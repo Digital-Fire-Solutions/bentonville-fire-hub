@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { createPageUrl } from './utils';
+import { createPageUrl } from '@/utils';
 import { ArrowLeft, Activity } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SectionCard from '../components/protocols/SectionCard';
