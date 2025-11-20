@@ -12,7 +12,7 @@ const EMS_SECTIONS = [
   { name: 'Medical/Environmental', icon: '🏥', color: 'from-green-600 to-green-700' },
   { name: 'Behavioral', icon: '🧠', color: 'from-purple-600 to-purple-700' },
   { name: 'Trauma', icon: '🩹', color: 'from-orange-600 to-orange-700' },
-  { name: 'Obstetrics', icon: '👶', color: 'from-pink-600 to-pink-700' },
+  { name: 'Obstetrics', icon: '🤰', color: 'from-pink-600 to-pink-700' },
   { name: 'Pediatric', icon: '🧸', color: 'from-indigo-600 to-indigo-700' },
   { name: 'Medications', icon: '💊', color: 'from-emerald-600 to-emerald-700' },
   { name: 'Appendices', icon: '📚', color: 'from-amber-600 to-amber-700' },
