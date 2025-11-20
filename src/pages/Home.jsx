@@ -1,10 +1,91 @@
-// Placeholder file, this should be overridden by the generated code
-
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from './utils';
+import { Activity, Flame } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export default function Home() {
-
   return (
-    <div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      {/* Header */}
+      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+              <Flame className="w-7 h-7 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-white tracking-tight">Protocol Access</h1>
+              <p className="text-slate-400 text-sm">Fire & EMS Department</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 py-16">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-12"
+        >
+          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            Select Department
+          </h2>
+          <p className="text-slate-400 text-lg">
+            Quick access to protocols and standard operating guidelines
+          </p>
+        </motion.div>
+
+        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          {/* EMS Button */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <Link to={createPageUrl('EMSProtocols')}>
+              <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-red-600 to-red-700 p-1 hover:shadow-2xl hover:shadow-red-600/30 transition-all duration-300">
+                <div className="relative bg-slate-900/90 rounded-xl p-12 h-full backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-gradient-to-br from-red-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  
+                  <div className="relative z-10 flex flex-col items-center text-center">
+                    <div className="w-24 h-24 mb-6 rounded-2xl bg-red-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Activity className="w-12 h-12 text-red-500" />
+                    </div>
+                    <h3 className="text-4xl font-bold text-white mb-3">EMS</h3>
+                    <p className="text-slate-400 text-lg">Emergency Medical Services Protocols</p>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+
+          {/* Fire Button */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <Link to={createPageUrl('FireSOGs')}>
+              <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-600 to-orange-700 p-1 hover:shadow-2xl hover:shadow-orange-600/30 transition-all duration-300">
+                <div className="relative bg-slate-900/90 rounded-xl p-12 h-full backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-gradient-to-br from-orange-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  
+                  <div className="relative z-10 flex flex-col items-center text-center">
+                    <div className="w-24 h-24 mb-6 rounded-2xl bg-orange-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Flame className="w-12 h-12 text-orange-500" />
+                    </div>
+                    <h3 className="text-4xl font-bold text-white mb-3">Fire</h3>
+                    <p className="text-slate-400 text-lg">Standard Operating Guidelines</p>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+        </div>
+      </div>
     </div>
   );
 }

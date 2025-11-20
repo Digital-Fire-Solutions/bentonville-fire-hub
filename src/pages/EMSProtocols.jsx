@@ -1,0 +1,74 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from './utils';
+import { ArrowLeft, Activity } from 'lucide-react';
+import { motion } from 'framer-motion';
+import SectionCard from '../components/protocols/SectionCard';
+
+const EMS_SECTIONS = [
+  { name: 'General Guidelines', icon: '📋', color: 'from-blue-600 to-blue-700' },
+  { name: 'Respiratory', icon: '🫁', color: 'from-cyan-600 to-cyan-700' },
+  { name: 'Cardiac/Resuscitation', icon: '❤️', color: 'from-red-600 to-red-700' },
+  { name: 'Medical/Environmental', icon: '🏥', color: 'from-green-600 to-green-700' },
+  { name: 'Behavioral', icon: '🧠', color: 'from-purple-600 to-purple-700' },
+  { name: 'Trauma', icon: '🩹', color: 'from-orange-600 to-orange-700' },
+  { name: 'Obstetrics', icon: '👶', color: 'from-pink-600 to-pink-700' },
+  { name: 'Pediatric', icon: '🧸', color: 'from-indigo-600 to-indigo-700' },
+  { name: 'Medications', icon: '💊', color: 'from-emerald-600 to-emerald-700' },
+  { name: 'Appendices', icon: '📚', color: 'from-amber-600 to-amber-700' },
+  { name: 'Resources', icon: '🔧', color: 'from-slate-600 to-slate-700' }
+];
+
+export default function EMSProtocols() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      {/* Header */}
+      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50 sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Link to={createPageUrl('Home')}>
+                <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+                  <ArrowLeft className="w-6 h-6 text-slate-400 hover:text-white" />
+                </button>
+              </Link>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                  <Activity className="w-7 h-7 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-white tracking-tight">EMS Protocols</h1>
+                  <p className="text-slate-400 text-sm">Emergency Medical Services</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 py-12">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-8"
+        >
+          <h2 className="text-3xl font-bold text-white mb-2">Select a Section</h2>
+          <p className="text-slate-400">Choose a protocol category to view documents</p>
+        </motion.div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {EMS_SECTIONS.map((section, index) => (
+            <SectionCard
+              key={section.name}
+              section={section}
+              type="EMS"
+              index={index}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
