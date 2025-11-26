@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 
-export default function UploadProtocolModal({ isOpen, onClose, type, section, typeColor }) {
+export default function UploadProtocolModal({ isOpen, onClose, type, section, subcategory, typeColor }) {
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -21,7 +21,7 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, ty
       return await base44.entities.Protocol.create(data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['protocols', type, section]);
+      queryClient.invalidateQueries(['protocols', type, section, subcategory]);
       onClose();
       setFile(null);
       setTitle('');
@@ -53,7 +53,8 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, ty
         file_url,
         file_name: file.name,
         type,
-        section
+        section,
+        subcategory: subcategory || undefined
       });
     } catch (error) {
       console.error('Upload error:', error);
@@ -87,7 +88,7 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, ty
           <div className="flex items-center justify-between p-6 border-b border-slate-700">
             <div>
               <h2 className="text-2xl font-bold text-white">Upload Protocol</h2>
-              <p className="text-slate-400 text-sm mt-1">{section} • {type}</p>
+              <p className="text-slate-400 text-sm mt-1">{subcategory ? `${subcategory} • ${section}` : section} • {type}</p>
             </div>
             <button
               onClick={onClose}
