@@ -132,6 +132,50 @@ const EMS_SECTIONS = {
       'Tachycardia',
       'V-Fib/V-Tach'
     ]
+  },
+  'Medications': {
+    icon: '💊',
+    color: 'from-emerald-600 to-emerald-700',
+    subcategories: [
+      'Introduction',
+      'Acetaminophen',
+      'Adenosine',
+      'Albuterol',
+      'Amiodarone',
+      'Aspirin',
+      'Atropine Sulfate',
+      'Calcium Chloride',
+      'Cefazolin (Ancef)',
+      'Cyanokit Guidelines',
+      'Dexamethasone (Decadron)',
+      'Dextrose 10%',
+      'Diltiazem (Cardizem)',
+      'Diphenhydramine (Benadryl)',
+      'Dopamine',
+      'Epinephrine (Adrenalin)',
+      'Etomidate (Amidate)',
+      'Fentanyl',
+      'Furosemide (Lasix)',
+      'Glucagon',
+      'Ipratropium (Atrovent)',
+      'Ketamine',
+      'Toradol (Ketorolac)',
+      'Labetalol',
+      'Lidocaine',
+      'Lorazepam (Ativan)',
+      'Magnesium Sulfate',
+      'Midazolam (Versed)',
+      'Morphine',
+      'Naloxone (Narcan)',
+      'Nitroglycerin',
+      'Norepinephrine (Levophed)',
+      'Ondansetron (Zofran)',
+      'Racemic Epinephrine',
+      'Rocuronium Bromide',
+      'Sodium Bicarbonate 8.4%',
+      'Succinylcholine',
+      'Tranexamic Acid (TXA)'
+    ]
   }
 };
 
