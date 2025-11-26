@@ -5,7 +5,10 @@ import { ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function SectionCard({ section, type, index }) {
-  const url = `${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section.name)}`;
+  const hasSubcategories = section.subcategories && section.subcategories.length > 0;
+  const url = hasSubcategories 
+    ? `${createPageUrl('SectionSubcategories')}?type=${type}&section=${encodeURIComponent(section.name)}`
+    : `${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section.name)}`;
 
   return (
     <motion.div

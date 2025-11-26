@@ -15,6 +15,7 @@ export default function ProtocolSection() {
   const urlParams = new URLSearchParams(location.search);
   const type = urlParams.get('type') || 'EMS';
   const section = urlParams.get('section') || '';
+  const subcategory = urlParams.get('subcategory') || '';
   
   const [searchQuery, setSearchQuery] = useState('');
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -22,10 +23,15 @@ export default function ProtocolSection() {
   const queryClient = useQueryClient();
 
   const { data: protocols = [], isLoading } = useQuery({
-    queryKey: ['protocols', type, section],
+    queryKey: ['protocols', type, section, subcategory],
     queryFn: async () => {
       const allProtocols = await base44.entities.Protocol.list();
-      return allProtocols.filter(p => p.type === type && p.section === section);
+      return allProtocols.filter(p => {
+        const matchesType = p.type === type;
+        const matchesSection = p.section === section;
+        const matchesSubcategory = subcategory ? p.subcategory === subcategory : true;
+        return matchesType && matchesSection && matchesSubcategory;
+      });
     }
   });
 
@@ -41,7 +47,9 @@ export default function ProtocolSection() {
     (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
-  const backUrl = type === 'EMS' ? createPageUrl('EMSProtocols') : createPageUrl('FireSOGs');
+  const backUrl = subcategory 
+    ? `${createPageUrl('SectionSubcategories')}?type=${type}&section=${encodeURIComponent(section)}`
+    : (type === 'EMS' ? createPageUrl('EMSProtocols') : createPageUrl('FireSOGs'));
   const typeColor = type === 'EMS' ? 'red' : 'orange';
 
   return (
@@ -57,8 +65,8 @@ export default function ProtocolSection() {
                 </button>
               </Link>
               <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">{section}</h1>
-                <p className="text-slate-400 text-sm">{type} Protocols</p>
+                <h1 className="text-2xl font-bold text-white tracking-tight">{subcategory || section}</h1>
+                <p className="text-slate-400 text-sm">{subcategory ? `${section} • ${type}` : `${type} Protocols`}</p>
               </div>
             </div>
             <Button
@@ -155,6 +163,7 @@ export default function ProtocolSection() {
         onClose={() => setShowUploadModal(false)}
         type={type}
         section={section}
+        subcategory={subcategory}
         typeColor={typeColor}
       />
     </div>

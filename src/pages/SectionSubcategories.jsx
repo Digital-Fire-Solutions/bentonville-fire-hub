@@ -1,0 +1,136 @@
+import React from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { ArrowLeft, ChevronRight, Activity, Flame } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+const EMS_SECTIONS = {
+  'General Guidelines': {
+    icon: '📋',
+    color: 'from-blue-600 to-blue-700',
+    subcategories: [
+      'Universal Patient Care',
+      'Chemical Exposure (HazMat)',
+      'Chemical Sedation for Violent Patients',
+      'Pain Management',
+      'Spinal Restriction',
+      'Treat in Place Protocol',
+      'Vascular Access'
+    ]
+  },
+  'Respiratory': {
+    icon: '🫁',
+    color: 'from-cyan-600 to-cyan-700',
+    subcategories: [
+      'Oxygen Administration',
+      'General Airway Management',
+      'Advanced Airway Management',
+      'Pharmacological Assisted Intubation',
+      'Allergic Reaction',
+      'Asthma',
+      'COPD',
+      'Pulmonary Edema',
+      'Stridor'
+    ]
+  },
+  'Cardiac/Resuscitation': {
+    icon: '❤️',
+    color: 'from-red-600 to-red-700',
+    subcategories: [
+      'AHA Guidelines',
+      'Acute Coronary Syndrome',
+      'Cardio Pulmonary Resuscitation',
+      'Death/Withholding Resuscitation',
+      'DNR',
+      'Termination of Resuscitation',
+      'Asystole',
+      'Bradycardia',
+      'Cardiac Arrest',
+      'Post Resuscitation',
+      'PEA',
+      'Tachycardia',
+      'V-Fib/V-Tach'
+    ]
+  }
+};
+
+export default function SectionSubcategories() {
+  const location = useLocation();
+  const urlParams = new URLSearchParams(location.search);
+  const type = urlParams.get('type') || 'EMS';
+  const section = urlParams.get('section') || '';
+
+  const sectionData = EMS_SECTIONS[section] || { icon: '📁', color: 'from-slate-600 to-slate-700', subcategories: [] };
+  const backUrl = type === 'EMS' ? createPageUrl('EMSProtocols') : createPageUrl('FireSOGs');
+  const typeColor = type === 'EMS' ? 'red' : 'orange';
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      {/* Header */}
+      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50 sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center gap-4">
+            <Link to={backUrl}>
+              <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+                <ArrowLeft className="w-6 h-6 text-slate-400 hover:text-white" />
+              </button>
+            </Link>
+            <div className="flex items-center gap-3">
+              <div className={`w-12 h-12 bg-${typeColor}-600 rounded-lg flex items-center justify-center`}
+                   style={{ backgroundColor: type === 'EMS' ? '#dc2626' : '#ea580c' }}>
+                {type === 'EMS' ? (
+                  <Activity className="w-7 h-7 text-white" />
+                ) : (
+                  <Flame className="w-7 h-7 text-white" />
+                )}
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-white tracking-tight">{section}</h1>
+                <p className="text-slate-400 text-sm">{type} Protocols</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 py-12">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-8"
+        >
+          <h2 className="text-3xl font-bold text-white mb-2">Select a Subcategory</h2>
+          <p className="text-slate-400">Choose a subcategory to view protocols</p>
+        </motion.div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {sectionData.subcategories.map((subcategory, index) => (
+            <motion.div
+              key={subcategory}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: index * 0.05 }}
+            >
+              <Link to={`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory)}`}>
+                <div className="group relative overflow-hidden rounded-xl bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/50">
+                  <div className={`absolute inset-0 bg-gradient-to-br ${sectionData.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}></div>
+                  
+                  <div className="relative p-5">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold text-white group-hover:text-white transition-colors">
+                        {subcategory}
+                      </h3>
+                      <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-white group-hover:translate-x-1 transition-all duration-300" />
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

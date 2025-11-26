@@ -6,9 +6,56 @@ import { motion } from 'framer-motion';
 import SectionCard from '../components/protocols/SectionCard';
 
 const EMS_SECTIONS = [
-  { name: 'General Guidelines', icon: '📋', color: 'from-blue-600 to-blue-700' },
-  { name: 'Respiratory', icon: '🫁', color: 'from-cyan-600 to-cyan-700' },
-  { name: 'Cardiac/Resuscitation', icon: '❤️', color: 'from-red-600 to-red-700' },
+  { 
+    name: 'General Guidelines', 
+    icon: '📋', 
+    color: 'from-blue-600 to-blue-700',
+    subcategories: [
+      'Universal Patient Care',
+      'Chemical Exposure (HazMat)',
+      'Chemical Sedation for Violent Patients',
+      'Pain Management',
+      'Spinal Restriction',
+      'Treat in Place Protocol',
+      'Vascular Access'
+    ]
+  },
+  { 
+    name: 'Respiratory', 
+    icon: '🫁', 
+    color: 'from-cyan-600 to-cyan-700',
+    subcategories: [
+      'Oxygen Administration',
+      'General Airway Management',
+      'Advanced Airway Management',
+      'Pharmacological Assisted Intubation',
+      'Allergic Reaction',
+      'Asthma',
+      'COPD',
+      'Pulmonary Edema',
+      'Stridor'
+    ]
+  },
+  { 
+    name: 'Cardiac/Resuscitation', 
+    icon: '❤️', 
+    color: 'from-red-600 to-red-700',
+    subcategories: [
+      'AHA Guidelines',
+      'Acute Coronary Syndrome',
+      'Cardio Pulmonary Resuscitation',
+      'Death/Withholding Resuscitation',
+      'DNR',
+      'Termination of Resuscitation',
+      'Asystole',
+      'Bradycardia',
+      'Cardiac Arrest',
+      'Post Resuscitation',
+      'PEA',
+      'Tachycardia',
+      'V-Fib/V-Tach'
+    ]
+  },
   { name: 'Medical/Environmental', icon: '🏥', color: 'from-green-600 to-green-700' },
   { name: 'Behavioral', icon: '🧠', color: 'from-purple-600 to-purple-700' },
   { name: 'Trauma', icon: '🩹', color: 'from-orange-600 to-orange-700' },
