@@ -56,11 +56,92 @@ const EMS_SECTIONS = [
       'V-Fib/V-Tach'
     ]
   },
-  { name: 'Medical/Environmental', icon: '🏥', color: 'from-green-600 to-green-700' },
-  { name: 'Behavioral', icon: '🧠', color: 'from-purple-600 to-purple-700' },
-  { name: 'Trauma', icon: '🩹', color: 'from-orange-600 to-orange-700' },
-  { name: 'Obstetrics', icon: '🤰', color: 'from-pink-600 to-pink-700' },
-  { name: 'Pediatric', icon: '🧸', color: 'from-indigo-600 to-indigo-700' },
+  { 
+    name: 'Medical/Environmental', 
+    icon: '🏥', 
+    color: 'from-green-600 to-green-700',
+    subcategories: [
+      'Abdominal Pain',
+      'Altered Level of Consciousness',
+      'Bites, Stings, and Envenomation',
+      'Diabetic Emergencies',
+      'Fever',
+      'Heat Emergencies',
+      'Hypertension-Symptomatic',
+      'Hypotension-Symptomatic',
+      'Hypothermia',
+      'Nausea-Vomiting-Diarrhea',
+      'Near Drowning/Drowning',
+      'Overdose/Toxic Exposure',
+      'Seizure',
+      'Sepsis',
+      'Stroke/CVA',
+      'Syncope'
+    ]
+  },
+  { 
+    name: 'Behavioral', 
+    icon: '🧠', 
+    color: 'from-purple-600 to-purple-700',
+    subcategories: [
+      'Chemical Sedation for Violent Patient'
+    ]
+  },
+  { 
+    name: 'Trauma', 
+    icon: '🩹', 
+    color: 'from-orange-600 to-orange-700',
+    subcategories: [
+      'Burns',
+      'Chest Trauma',
+      'Trauma Destination',
+      'GCS',
+      'Diving Emergencies',
+      'Crush Syndrome',
+      'Extremity Trauma',
+      'Shock-Trauma',
+      'Taser Removal',
+      'Trauma',
+      'Traumatic Brain Injury'
+    ]
+  },
+  { 
+    name: 'Obstetrics', 
+    icon: '🤰', 
+    color: 'from-pink-600 to-pink-700',
+    subcategories: [
+      'Childbirth',
+      '1st & 2nd Trimester Complications',
+      '3rd Trimester Complications',
+      'Preterm Birth',
+      'Multiple Babies',
+      'Prolapsed Cord',
+      'Shoulder Dystocia',
+      'Breech',
+      'Postpartum Care',
+      'Newborn Resuscitation'
+    ]
+  },
+  { 
+    name: 'Pediatric', 
+    icon: '🧸', 
+    color: 'from-indigo-600 to-indigo-700',
+    subcategories: [
+      'Universal Patient Care',
+      'Airway Management',
+      'Allergic Reaction',
+      'Asthma',
+      'Asystole/PEA',
+      'Bradycardia',
+      'Diabetic Emergencies',
+      'Multiple Trauma',
+      'Overdose/Toxic Exposure',
+      'Seizure',
+      'Stridor',
+      'Tachycardia',
+      'V-Fib/V-Tach'
+    ]
+  },
   { name: 'Medications', icon: '💊', color: 'from-emerald-600 to-emerald-700' },
   { name: 'Appendices', icon: '📚', color: 'from-amber-600 to-amber-700' },
   { name: 'Resources', icon: '🔧', color: 'from-slate-600 to-slate-700' }
