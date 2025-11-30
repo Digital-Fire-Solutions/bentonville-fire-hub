@@ -235,7 +235,7 @@ const EMS_SECTIONS = [
       'Triage'
     ]
   },
-  { name: 'Resources', icon: '🔧', color: 'from-slate-600 to-slate-700' }
+
 ];
 
 export default function EMSProtocols() {
