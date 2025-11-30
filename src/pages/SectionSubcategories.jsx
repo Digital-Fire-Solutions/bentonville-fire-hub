@@ -177,6 +177,53 @@ const EMS_SECTIONS = {
       'Succinylcholine',
       'Tranexamic Acid (TXA)'
     ]
+  },
+  'Appendices': {
+    icon: '📚',
+    color: 'from-amber-600 to-amber-700',
+    subcategories: [
+      'Appendices Introduction',
+      'Universal Precautions',
+      '12 Lead EKG',
+      'Abdominal Aortic and Junctional Tourniquet',
+      'APGAR Scoring System',
+      'Blood Draw',
+      'Blood Glucose Analysis',
+      'Capnography and ETCO2',
+      'Carbon Monoxide Oximetry',
+      'Chest Decompression',
+      'CPAP/BiPAP',
+      'Cricothyrotomy-Needle',
+      'Cricothyrotomy-Surgical',
+      'Crime Scene',
+      'Cyano Kit',
+      'Emergency Decon',
+      'Electrical Therapy',
+      'Dual Sequential Defibrillation',
+      'GCS',
+      'Intubation-Nasotracheal',
+      'Intubation-Orotracheal',
+      'IO Access',
+      'IV Access-Existing Central Line',
+      'IV Access-External Jugular',
+      'LVAD',
+      'Mechanical Ventilation',
+      'Medication Administration',
+      'MIST Report',
+      'Pulsara',
+      'Physician On Scene',
+      'Pulse Oximetry',
+      'Push-Dose Vasopressor',
+      'Restraints',
+      'Rule of Nines',
+      'SAM Pelvic Sling',
+      'BEFAST Stroke Scale',
+      'Supraglottic Airway',
+      'Toxicology Syndromes',
+      'Trauma Alert',
+      'Trauma Score-Adult',
+      'Triage'
+    ]
   }
 };
 
