@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft, ChevronRight, Activity, Flame } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Activity, Flame, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Input } from '@/components/ui/input';
 
 const EMS_SECTIONS = {
   'General Guidelines': {
@@ -185,9 +186,15 @@ export default function SectionSubcategories() {
   const type = urlParams.get('type') || 'EMS';
   const section = urlParams.get('section') || '';
 
+  const [searchQuery, setSearchQuery] = useState('');
+  
   const sectionData = EMS_SECTIONS[section] || { icon: '📁', color: 'from-slate-600 to-slate-700', subcategories: [] };
   const backUrl = type === 'EMS' ? createPageUrl('EMSProtocols') : createPageUrl('FireSOGs');
   const typeColor = type === 'EMS' ? 'red' : 'orange';
+
+  const filteredSubcategories = sectionData.subcategories.filter(sub =>
+    sub.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
@@ -230,8 +237,26 @@ export default function SectionSubcategories() {
           <p className="text-slate-400">Choose a subcategory to view protocols</p>
         </motion.div>
 
+        {/* Search Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <div className="relative max-w-2xl">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <Input
+              type="text"
+              placeholder="Search subcategories..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-12 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-400 h-12 text-lg"
+            />
+          </div>
+        </motion.div>
+
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {sectionData.subcategories.map((subcategory, index) => (
+          {filteredSubcategories.map((subcategory, index) => (
             <motion.div
               key={subcategory}
               initial={{ opacity: 0, y: 20 }}
