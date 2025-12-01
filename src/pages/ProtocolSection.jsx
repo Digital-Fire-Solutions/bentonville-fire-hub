@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { useQuery as useAuthQuery } from '@tanstack/react-query';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Upload, Search, FileText, Download, Trash2, Plus } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -20,8 +19,20 @@ export default function ProtocolSection() {
   
   const [searchQuery, setSearchQuery] = useState('');
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
   
   const queryClient = useQueryClient();
+
+  // Check if user is admin
+  React.useEffect(() => {
+    const fetchUser = async () => {
+      const user = await base44.auth.me();
+      setCurrentUser(user);
+    };
+    fetchUser();
+  }, []);
+
+  const isAdmin = currentUser?.role === 'admin';
 
   const { data: protocols = [], isLoading } = useQuery({
     queryKey: ['protocols', type, section, subcategory],
@@ -70,23 +81,25 @@ export default function ProtocolSection() {
                 <p className="text-slate-400 text-sm">{subcategory ? `${section} • ${type}` : `${type} Protocols`}</p>
               </div>
             </div>
-            <Button
-              onClick={() => setShowUploadModal(true)}
-              className={`bg-${typeColor}-600 hover:bg-${typeColor}-700`}
-              style={{
-                backgroundColor: type === 'EMS' ? '#dc2626' : '#ea580c',
-                color: 'white'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = type === 'EMS' ? '#b91c1c' : '#c2410c';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = type === 'EMS' ? '#dc2626' : '#ea580c';
-              }}
-            >
-              <Plus className="w-5 h-5 mr-2" />
-              Upload Protocol
-            </Button>
+            {isAdmin && (
+              <Button
+                onClick={() => setShowUploadModal(true)}
+                className={`bg-${typeColor}-600 hover:bg-${typeColor}-700`}
+                style={{
+                  backgroundColor: type === 'EMS' ? '#dc2626' : '#ea580c',
+                  color: 'white'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = type === 'EMS' ? '#b91c1c' : '#c2410c';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = type === 'EMS' ? '#dc2626' : '#ea580c';
+                }}
+              >
+                <Plus className="w-5 h-5 mr-2" />
+                Upload Protocol
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -131,7 +144,7 @@ export default function ProtocolSection() {
             <p className="text-slate-400 mb-6">
               {searchQuery ? 'Try a different search term' : 'Upload your first protocol to get started'}
             </p>
-            {!searchQuery && (
+            {!searchQuery && isAdmin && (
               <Button
                 onClick={() => setShowUploadModal(true)}
                 className="bg-red-600 hover:bg-red-700"
@@ -151,6 +164,7 @@ export default function ProtocolSection() {
                   index={index}
                   onDelete={() => deleteProtocolMutation.mutate(protocol.id)}
                   typeColor={typeColor}
+                  isAdmin={isAdmin}
                 />
               ))}
             </AnimatePresence>
