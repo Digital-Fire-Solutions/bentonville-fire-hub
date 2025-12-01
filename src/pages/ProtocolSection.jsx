@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import UploadProtocolModal from '../components/protocols/UploadProtocolModal';
 import ProtocolCard from '../components/protocols/ProtocolCard';
+import PDFViewer from '../components/protocols/PDFViewer';
 
 export default function ProtocolSection() {
   const location = useLocation();
@@ -133,7 +134,13 @@ export default function ProtocolSection() {
               </div>
             ))}
           </div>
-        ) : filteredProtocols.length === 0 ? (
+        ) : filteredProtocols.length === 1 ? (
+              <PDFViewer 
+                protocol={filteredProtocols[0]} 
+                onDelete={() => deleteProtocolMutation.mutate(filteredProtocols[0].id)}
+                isAdmin={isAdmin}
+              />
+            ) : filteredProtocols.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
