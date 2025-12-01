@@ -4,7 +4,7 @@ import { FileText, Download, Trash2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 
-export default function ProtocolCard({ protocol, index, onDelete, typeColor }) {
+export default function ProtocolCard({ protocol, index, onDelete, typeColor, isAdmin }) {
   const handleDownload = () => {
     window.open(protocol.file_url, '_blank');
   };
@@ -30,12 +30,14 @@ export default function ProtocolCard({ protocol, index, onDelete, typeColor }) {
             >
               <Download className="w-4 h-4 text-slate-400 group-hover/btn:text-white" />
             </button>
-            <button
-              onClick={onDelete}
-              className="p-2 hover:bg-red-600/20 rounded-lg transition-colors group/btn"
-            >
-              <Trash2 className="w-4 h-4 text-slate-400 group-hover/btn:text-red-400" />
-            </button>
+            {isAdmin && (
+              <button
+                onClick={onDelete}
+                className="p-2 hover:bg-red-600/20 rounded-lg transition-colors group/btn"
+              >
+                <Trash2 className="w-4 h-4 text-slate-400 group-hover/btn:text-red-400" />
+              </button>
+            )}
           </div>
         </div>
 
