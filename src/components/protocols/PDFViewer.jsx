@@ -62,9 +62,10 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
       {/* PDF Embed */}
       <div className="w-full bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden" style={{ height: 'calc(100vh - 280px)' }}>
         <iframe
-          src={`${protocol.file_url}#toolbar=1&navpanes=1&scrollbar=1`}
+          src={`https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true`}
           className="w-full h-full"
           title={protocol.title}
+          style={{ border: 'none' }}
         />
       </div>
 
