@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Activity, Flame } from 'lucide-react';
+import { Activity, Flame, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function Home() {
@@ -31,7 +31,7 @@ export default function Home() {
           className="text-center mb-6 md:mb-12"
         >
           <h2 className="text-2xl md:text-5xl font-bold text-white mb-2 md:mb-4">
-            Select Department
+            Select Division
           </h2>
           <p className="text-slate-400 text-sm md:text-lg">
             Quick access to protocols and SOGs
