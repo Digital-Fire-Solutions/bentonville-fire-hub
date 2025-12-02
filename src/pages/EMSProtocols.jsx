@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft, Activity } from 'lucide-react';
+import { ArrowLeft, Activity, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Input } from '@/components/ui/input';
 import SectionCard from '../components/protocols/SectionCard';
 
 const EMS_SECTIONS = [
@@ -239,6 +240,35 @@ const EMS_SECTIONS = [
 ];
 
 export default function EMSProtocols() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Filter sections and subcategories based on search
+  const getFilteredResults = () => {
+    if (!searchQuery.trim()) return { sections: EMS_SECTIONS, subcategoryMatches: [] };
+    
+    const query = searchQuery.toLowerCase();
+    const subcategoryMatches = [];
+    
+    const filteredSections = EMS_SECTIONS.filter(section => {
+      const sectionMatches = section.name.toLowerCase().includes(query);
+      
+      // Check subcategories
+      if (section.subcategories) {
+        section.subcategories.forEach(sub => {
+          if (sub.toLowerCase().includes(query)) {
+            subcategoryMatches.push({ subcategory: sub, section: section.name, color: section.color });
+          }
+        });
+      }
+      
+      return sectionMatches;
+    });
+    
+    return { sections: filteredSections, subcategoryMatches };
+  };
+
+  const { sections: filteredSections, subcategoryMatches } = getFilteredResults();
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       {/* Header */}
@@ -277,16 +307,77 @@ export default function EMSProtocols() {
           <p className="text-slate-400">Choose a protocol category to view documents</p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {EMS_SECTIONS.map((section, index) => (
-            <SectionCard
-              key={section.name}
-              section={section}
-              type="EMS"
-              index={index}
+        {/* Search Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <div className="relative max-w-2xl">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <Input
+              type="text"
+              placeholder="Search sections or subcategories..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-12 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-400 h-12 text-lg"
             />
-          ))}
-        </div>
+          </div>
+        </motion.div>
+
+        {/* Subcategory Matches */}
+        {subcategoryMatches.length > 0 && (
+          <div className="mb-8">
+            <h3 className="text-lg font-semibold text-slate-300 mb-4">Matching Subcategories</h3>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {subcategoryMatches.map((match, index) => (
+                <motion.div
+                  key={`${match.section}-${match.subcategory}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                >
+                  <Link to={`${createPageUrl('ProtocolSection')}?type=EMS&section=${encodeURIComponent(match.section)}&subcategory=${encodeURIComponent(match.subcategory)}`}>
+                    <div className="group relative overflow-hidden rounded-xl bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/50">
+                      <div className={`absolute inset-0 bg-gradient-to-br ${match.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}></div>
+                      <div className="relative p-4">
+                        <h4 className="text-white font-medium">{match.subcategory}</h4>
+                        <p className="text-slate-400 text-sm">{match.section}</p>
+                      </div>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Sections */}
+        {filteredSections.length > 0 && (
+          <>
+            {subcategoryMatches.length > 0 && (
+              <h3 className="text-lg font-semibold text-slate-300 mb-4">Sections</h3>
+            )}
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredSections.map((section, index) => (
+                <SectionCard
+                  key={section.name}
+                  section={section}
+                  type="EMS"
+                  index={index}
+                />
+              ))}
+            </div>
+          </>
+        )}
+
+        {filteredSections.length === 0 && subcategoryMatches.length === 0 && searchQuery && (
+          <div className="text-center py-16">
+            <Search className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-white mb-2">No results found</h3>
+            <p className="text-slate-400">Try a different search term</p>
+          </div>
+        )}
       </div>
     </div>
   );

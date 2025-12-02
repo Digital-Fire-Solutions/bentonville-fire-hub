@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { ArrowLeft, Flame } from 'lucide-react';
+import { ArrowLeft, Flame, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Input } from '@/components/ui/input';
 import SectionCard from '../components/protocols/SectionCard';
 
 const FIRE_SECTIONS = [
@@ -15,6 +16,12 @@ const FIRE_SECTIONS = [
 ];
 
 export default function FireSOGs() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredSections = FIRE_SECTIONS.filter(section =>
+    section.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       {/* Header */}
@@ -53,16 +60,42 @@ export default function FireSOGs() {
           <p className="text-slate-400">Choose an SOG category to view documents</p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {FIRE_SECTIONS.map((section, index) => (
-            <SectionCard
-              key={section.name}
-              section={section}
-              type="Fire"
-              index={index}
+        {/* Search Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-8"
+        >
+          <div className="relative max-w-2xl">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <Input
+              type="text"
+              placeholder="Search sections..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-12 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-400 h-12 text-lg"
             />
-          ))}
-        </div>
+          </div>
+        </motion.div>
+
+        {filteredSections.length > 0 ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredSections.map((section, index) => (
+              <SectionCard
+                key={section.name}
+                section={section}
+                type="Fire"
+                index={index}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16">
+            <Search className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-white mb-2">No results found</h3>
+            <p className="text-slate-400">Try a different search term</p>
+          </div>
+        )}
       </div>
     </div>
   );
