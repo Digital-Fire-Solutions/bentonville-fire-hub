@@ -23,22 +23,22 @@ export default function Home() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 py-16">
+      <div className="max-w-7xl mx-auto px-4 py-6 md:py-16 h-[calc(100vh-88px)] flex flex-col justify-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-12"
+          className="text-center mb-6 md:mb-12"
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+          <h2 className="text-2xl md:text-5xl font-bold text-white mb-2 md:mb-4">
             Select Department
           </h2>
-          <p className="text-slate-400 text-lg">
-            Quick access to protocols and standard operating guidelines
+          <p className="text-slate-400 text-sm md:text-lg">
+            Quick access to protocols and SOGs
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <div className="grid grid-cols-2 gap-3 md:gap-8 max-w-5xl mx-auto">
           {/* EMS Button */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -46,16 +46,15 @@ export default function Home() {
             transition={{ duration: 0.5, delay: 0.2 }}
           >
             <Link to={createPageUrl('EMSProtocols')}>
-              <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 p-1 hover:shadow-2xl hover:shadow-blue-600/30 transition-all duration-300">
-                                    <div className="relative bg-slate-900/90 rounded-xl p-12 h-full backdrop-blur-sm">
-                                      <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
-                                      <div className="relative z-10 flex flex-col items-center text-center">
-                                        <div className="w-24 h-24 mb-6 rounded-2xl bg-blue-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                          <Activity className="w-12 h-12 text-blue-500" />
+              <div className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 p-0.5 md:p-1 hover:shadow-2xl hover:shadow-blue-600/30 transition-all duration-300 h-full">
+                <div className="relative bg-slate-900/90 rounded-xl p-4 md:p-12 h-full backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="relative z-10 flex flex-col items-center text-center">
+                    <div className="w-14 h-14 md:w-24 md:h-24 mb-3 md:mb-6 rounded-xl md:rounded-2xl bg-blue-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Activity className="w-7 h-7 md:w-12 md:h-12 text-blue-500" />
                     </div>
-                    <h3 className="text-4xl font-bold text-white mb-3">EMS</h3>
-                    <p className="text-slate-400 text-lg">Emergency Medical Services Protocols</p>
+                    <h3 className="text-2xl md:text-4xl font-bold text-white mb-1 md:mb-3">EMS</h3>
+                    <p className="text-slate-400 text-xs md:text-lg">Protocols</p>
                   </div>
                 </div>
               </div>
@@ -69,16 +68,15 @@ export default function Home() {
             transition={{ duration: 0.5, delay: 0.3 }}
           >
             <Link to={createPageUrl('FireSOGs')}>
-              <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-red-600 to-red-700 p-1 hover:shadow-2xl hover:shadow-red-600/30 transition-all duration-300">
-                                    <div className="relative bg-slate-900/90 rounded-xl p-12 h-full backdrop-blur-sm">
-                                      <div className="absolute inset-0 bg-gradient-to-br from-red-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
-                                      <div className="relative z-10 flex flex-col items-center text-center">
-                                        <div className="w-24 h-24 mb-6 rounded-2xl bg-red-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                          <Flame className="w-12 h-12 text-red-500" />
+              <div className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-gradient-to-br from-red-600 to-red-700 p-0.5 md:p-1 hover:shadow-2xl hover:shadow-red-600/30 transition-all duration-300 h-full">
+                <div className="relative bg-slate-900/90 rounded-xl p-4 md:p-12 h-full backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-gradient-to-br from-red-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="relative z-10 flex flex-col items-center text-center">
+                    <div className="w-14 h-14 md:w-24 md:h-24 mb-3 md:mb-6 rounded-xl md:rounded-2xl bg-red-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Flame className="w-7 h-7 md:w-12 md:h-12 text-red-500" />
                     </div>
-                    <h3 className="text-4xl font-bold text-white mb-3">Fire</h3>
-                    <p className="text-slate-400 text-lg">Standard Operating Guidelines</p>
+                    <h3 className="text-2xl md:text-4xl font-bold text-white mb-1 md:mb-3">Fire</h3>
+                    <p className="text-slate-400 text-xs md:text-lg">SOGs</p>
                   </div>
                 </div>
               </div>
