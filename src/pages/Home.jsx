@@ -7,15 +7,17 @@ import { motion } from 'framer-motion';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1599074914978-2946b69e5a4a?q=80&w=2940&auto=format&fit=crop')` }}>
+    <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/79b496a83_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Header */}
       <div className="bg-slate-950/70 backdrop-blur-sm border-b border-slate-700/50">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
-                <Flame className="w-7 h-7 text-white" />
-              </div>
+              <img 
+                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/79b496a83_BFDStation.jpg" 
+                alt="BFD Logo"
+                className="w-12 h-12 rounded-lg object-cover"
+              />
               <div>
                 <h1 className="text-2xl font-bold text-white tracking-tight">Bentonville Fire Hub</h1>
                 <p className="text-slate-400 text-sm">Fire & EMS</p>
