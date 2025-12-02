@@ -21,7 +21,7 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, su
       return await base44.entities.Protocol.create(data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['protocols', type, section, subcategory]);
+      queryClient.invalidateQueries(['protocols']);
       onClose();
       setFile(null);
       setTitle('');
@@ -47,15 +47,21 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, su
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       
-      await uploadMutation.mutateAsync({
+      const protocolData = {
         title,
         description,
         file_url,
         file_name: file.name,
         type,
         section,
-        subcategory: subcategory || undefined
-      });
+        order: 0
+      };
+      
+      if (subcategory) {
+        protocolData.subcategory = subcategory;
+      }
+      
+      await uploadMutation.mutateAsync(protocolData);
     } catch (error) {
       console.error('Upload error:', error);
     } finally {
