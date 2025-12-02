@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Activity, Flame, BookOpen, Cloud } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 
@@ -21,12 +21,20 @@ export default function Home() {
                 <p className="text-slate-400 text-sm">Fire & EMS</p>
               </div>
             </div>
-            <Link to={createPageUrl('Weather')}>
-              <button className="flex items-center gap-2 px-4 py-2 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
-                <Cloud className="w-5 h-5 text-sky-400" />
-                <span className="text-white text-sm font-medium hidden sm:inline">Weather</span>
-              </button>
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link to={createPageUrl('Events')}>
+                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                  <Calendar className="w-5 h-5 text-amber-400" />
+                  <span className="text-white text-sm font-medium hidden sm:inline">Events</span>
+                </button>
+              </Link>
+              <Link to={createPageUrl('Weather')}>
+                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                  <Cloud className="w-5 h-5 text-sky-400" />
+                  <span className="text-white text-sm font-medium hidden sm:inline">Weather</span>
+                </button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -108,7 +116,7 @@ export default function Home() {
                     </div>
                     <div>
                       <h3 className="text-xl md:text-2xl font-bold text-white">Training</h3>
-                      <p className="text-slate-400 text-sm">Resources & Materials</p>
+                      <p className="text-slate-400 text-sm">Resources & Schedule</p>
                     </div>
                   </div>
                 </div>
