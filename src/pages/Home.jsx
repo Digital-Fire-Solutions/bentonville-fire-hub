@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/4c6d9fada_BFDStation.jpg')` }}>
       {/* Header */}
       <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50">
         <div className="max-w-7xl mx-auto px-6 py-6">
@@ -15,8 +15,8 @@ export default function Home() {
               <Flame className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">Protocol Access</h1>
-              <p className="text-slate-400 text-sm">Fire & EMS Department</p>
+              <h1 className="text-2xl font-bold text-white tracking-tight">BFD Hub</h1>
+              <p className="text-slate-400 text-sm">Fire & EMS</p>
             </div>
           </div>
         </div>
