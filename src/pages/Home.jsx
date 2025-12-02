@@ -98,7 +98,7 @@ export default function Home() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-10 min-h-[calc(100vh-88px)] flex flex-col">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-10 pb-6 min-h-[calc(100vh-88px)] flex flex-col justify-end md:justify-center">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
