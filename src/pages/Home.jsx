@@ -42,7 +42,7 @@ export default function Home() {
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
   return (
-    <div className="min-h-screen bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/79b496a83_BFDStation.jpg')`, backgroundSize: '100%', backgroundPosition: 'top center' }}>
+    <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/79b496a83_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Header */}
       <div className="bg-slate-950/70 backdrop-blur-sm border-b border-slate-700/50">
         <div className="max-w-7xl mx-auto px-6 py-6">
