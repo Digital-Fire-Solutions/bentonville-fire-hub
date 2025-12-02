@@ -42,7 +42,7 @@ export default function Home() {
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
   return (
-    <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/79b496a83_BFDStation.jpg')` }}>
+    <div className="min-h-screen bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/79b496a83_BFDStation.jpg')`, backgroundSize: '100%', backgroundPosition: 'top center' }}>
       {/* Header */}
       <div className="bg-slate-950/70 backdrop-blur-sm border-b border-slate-700/50">
         <div className="max-w-7xl mx-auto px-6 py-6">
@@ -123,7 +123,7 @@ export default function Home() {
             >
               <Link to={createPageUrl('EMSProtocols')} className="block h-full">
                 <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 p-[2px] hover:shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 h-full active:scale-[0.98]">
-                  <div className="relative bg-slate-900/50 backdrop-blur-sm rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
+                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
                     <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent rounded-2xl"></div>
                     <div className="relative z-10 flex flex-col items-center text-center">
                       <div className="w-14 h-14 md:w-24 md:h-24 mb-4 md:mb-6 rounded-2xl bg-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
@@ -145,7 +145,7 @@ export default function Home() {
             >
               <Link to={createPageUrl('FireSOGs')} className="block h-full">
                 <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 p-[2px] hover:shadow-2xl hover:shadow-orange-500/25 transition-all duration-300 h-full active:scale-[0.98]">
-                  <div className="relative bg-slate-900/50 backdrop-blur-sm rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
+                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
                     <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent rounded-2xl"></div>
                     <div className="relative z-10 flex flex-col items-center text-center">
                       <div className="w-14 h-14 md:w-24 md:h-24 mb-4 md:mb-6 rounded-2xl bg-orange-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
@@ -168,7 +168,7 @@ export default function Home() {
           >
             <Link to={createPageUrl('Training')} className="block">
               <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 p-[2px] hover:shadow-2xl hover:shadow-emerald-500/25 transition-all duration-300 active:scale-[0.99]">
-                <div className="relative bg-slate-900/50 backdrop-blur-sm rounded-2xl p-5 md:p-6">
+                <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-5 md:p-6">
                   <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent rounded-2xl"></div>
                   <div className="relative z-10 flex items-center justify-center gap-4">
                     <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
