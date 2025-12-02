@@ -30,13 +30,13 @@ export default function Home() {
     const fetchBurnStatus = async () => {
       try {
         const result = await base44.integrations.Core.InvokeLLM({
-          prompt: `Get the wind forecast for Bentonville, Arkansas from Weather Underground (wunderground.com).
+          prompt: `Get the wind forecast for Bentonville, Arkansas from Windy.com.
 
 What is the MAXIMUM wind speed and MAXIMUM wind gust speed forecasted for the ENTIRE day today (from now until midnight)?
 
 Look at the hourly forecast and find the highest sustained wind speed and highest gust speed expected at any point today.
 
-Use ONLY Weather Underground data.`,
+Use ONLY Windy.com data.`,
           add_context_from_internet: true,
           response_json_schema: {
             type: "object",

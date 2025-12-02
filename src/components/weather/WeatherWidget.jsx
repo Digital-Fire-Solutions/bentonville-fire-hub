@@ -49,7 +49,7 @@ export default function WeatherWidget({ isAdmin = false }) {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Get current weather for Bentonville, Arkansas from Weather Underground (wunderground.com).
+        prompt: `Get current weather for Bentonville, Arkansas from Windy.com.
 
 Provide:
 - Current temperature (Fahrenheit)
@@ -64,7 +64,7 @@ Provide:
 - Today's low temperature
 - Brief forecast for today
 
-Use ONLY Weather Underground data.`,
+Use ONLY Windy.com data.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: "object",
