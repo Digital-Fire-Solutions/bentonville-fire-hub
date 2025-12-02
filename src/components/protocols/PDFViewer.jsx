@@ -42,32 +42,32 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
             )}
           </div>
         </div>
-        <div className="flex gap-2">
-          <Button
-            onClick={handleRefresh}
-            variant="outline"
-            className="border-slate-600 text-slate-300 hover:bg-slate-700"
-          >
-            <RefreshCw className="w-4 h-4 mr-2" />
-            Refresh
-          </Button>
-          <Button
-            onClick={handleDownload}
-            variant="outline"
-            className="border-slate-600 text-slate-300 hover:bg-slate-700"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Download
-          </Button>
-          <Button
-            onClick={handleDownload}
-            variant="outline"
-            className="border-slate-600 text-slate-300 hover:bg-slate-700"
-          >
-            <ExternalLink className="w-4 h-4 mr-2" />
-            Open in New Tab
-          </Button>
-          {isAdmin && (
+        {isAdmin && (
+          <div className="flex gap-2">
+            <Button
+              onClick={handleRefresh}
+              variant="outline"
+              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Refresh
+            </Button>
+            <Button
+              onClick={handleDownload}
+              variant="outline"
+              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Download
+            </Button>
+            <Button
+              onClick={handleDownload}
+              variant="outline"
+              className="border-slate-600 text-slate-300 hover:bg-slate-700"
+            >
+              <ExternalLink className="w-4 h-4 mr-2" />
+              Open in New Tab
+            </Button>
             <Button
               onClick={onDelete}
               variant="outline"
@@ -76,8 +76,8 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
               <Trash2 className="w-4 h-4 mr-2" />
               Delete
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* PDF Embed */}
