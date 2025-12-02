@@ -34,6 +34,14 @@ export default function Home() {
 
   const location = preferences?.location || 'Bentonville, Arkansas';
   const burnThreshold = preferences?.burn_threshold || 10;
+  const bulletinNotificationsEnabled = preferences?.bulletin_notifications_enabled ?? true;
+
+  // Redirect to default page if set
+  useEffect(() => {
+    if (preferences?.default_page && preferences.default_page !== 'Home') {
+      window.location.href = createPageUrl(preferences.default_page);
+    }
+  }, [preferences?.default_page]);
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
@@ -165,7 +173,7 @@ Use ONLY Windy.com data.`,
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
           >
-            <BulletinBoard isAdmin={isAdmin} />
+            <BulletinBoard isAdmin={isAdmin} notificationsEnabled={bulletinNotificationsEnabled} />
           </motion.div>
 
           {/* EMS & Fire Row */}

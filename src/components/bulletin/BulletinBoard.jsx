@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function BulletinBoard({ isAdmin }) {
+export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) {
   const [showAddModal, setShowAddModal] = useState(false);
   const [newBulletin, setNewBulletin] = useState({ title: '', message: '', priority: 'normal' });
   const queryClient = useQueryClient();
@@ -19,6 +19,10 @@ export default function BulletinBoard({ isAdmin }) {
     queryKey: ['bulletins'],
     queryFn: () => base44.entities.Bulletin.filter({ is_active: true }, '-created_date')
   });
+
+  if (!notificationsEnabled) {
+    return null;
+  }
 
   const addMutation = useMutation({
     mutationFn: (data) => base44.entities.Bulletin.create(data),
