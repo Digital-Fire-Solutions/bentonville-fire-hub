@@ -3,6 +3,8 @@ import EMSProtocols from './pages/EMSProtocols';
 import FireSOGs from './pages/FireSOGs';
 import ProtocolSection from './pages/ProtocolSection';
 import SectionSubcategories from './pages/SectionSubcategories';
+import Weather from './pages/Weather';
+import Events from './pages/Events';
 
 
 export const PAGES = {
@@ -11,6 +13,8 @@ export const PAGES = {
     "FireSOGs": FireSOGs,
     "ProtocolSection": ProtocolSection,
     "SectionSubcategories": SectionSubcategories,
+    "Weather": Weather,
+    "Events": Events,
 }
 
 export const pagesConfig = {
