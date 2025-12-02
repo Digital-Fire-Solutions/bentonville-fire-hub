@@ -28,7 +28,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
       timeoutRef.current = setTimeout(() => {
         setRetryCount(prev => prev + 1);
         setIframeKey(Date.now());
-      }, 5000); // Retry after 5 seconds
+      }, 3000); // Retry after 3 seconds
     }
     
     return () => {
