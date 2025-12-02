@@ -3,16 +3,41 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2 } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 
 export default function Home() {
+  const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
+
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
     queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true }),
     refetchInterval: 60000
   });
+
+  useEffect(() => {
+    const fetchBurnStatus = async () => {
+      try {
+        const result = await base44.integrations.Core.InvokeLLM({
+          prompt: `What is the maximum wind speed and wind gust speed expected today in Bentonville, Arkansas? Just give me the numbers.`,
+          add_context_from_internet: true,
+          response_json_schema: {
+            type: "object",
+            properties: {
+              max_wind_speed: { type: "number", description: "Maximum wind speed in mph for today" },
+              max_gust_speed: { type: "number", description: "Maximum wind gust speed in mph for today" }
+            }
+          }
+        });
+        const maxWind = Math.max(result.max_wind_speed || 0, result.max_gust_speed || 0);
+        setBurnStatus({ canBurn: maxWind < 10, loading: false });
+      } catch (error) {
+        setBurnStatus({ canBurn: null, loading: false });
+      }
+    };
+    fetchBurnStatus();
+  }, []);
 
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
@@ -34,6 +59,19 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {/* Burn Status Box */}
+              <div className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 rounded-lg border border-slate-600/50">
+                <span className="text-slate-400 text-sm font-medium">Burn</span>
+                {burnStatus.loading ? (
+                  <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
+                ) : burnStatus.canBurn === null ? (
+                  <span className="text-slate-400 text-sm font-bold">--</span>
+                ) : burnStatus.canBurn ? (
+                  <span className="text-green-400 text-sm font-bold">Yes</span>
+                ) : (
+                  <span className="text-red-400 text-sm font-bold">No</span>
+                )}
+              </div>
               <Link to={createPageUrl('Events')}>
                 <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
                   <Calendar className="w-5 h-5 text-amber-400" />
