@@ -49,37 +49,37 @@ export default function WeatherWidget({ isAdmin = false }) {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `What is the current weather in Bentonville, Arkansas right now? 
-        
-I need EXACT current data from weather.gov or a reliable weather source:
+        prompt: `Go to weather.gov and get the current weather for Bentonville, Arkansas (ZIP 72712).
+
+From weather.gov ONLY, provide:
 - Current temperature (Fahrenheit)
 - What it feels like (Fahrenheit)  
-- Current conditions (one word like: Sunny, Cloudy, Partly Cloudy, Rainy, Snowy, Clear)
+- Current conditions (one word: Sunny, Cloudy, Partly Cloudy, Rainy, Snowy, Clear, Overcast, Foggy)
 - Current humidity percentage
 - Current wind speed in mph
-- Current wind gusts in mph (0 if none)
-- Wind direction (like N, NE, NW, S, SE, SW, E, W)
+- Current wind gusts in mph (0 if no gusts)
+- Wind direction (N, NE, NW, S, SE, SW, E, W)
 - Visibility in miles
-- Today's forecasted high temperature
-- Today's forecasted low temperature
-- A one sentence forecast for today
+- Today's forecasted high
+- Today's forecasted low
+- One sentence forecast summary
 
-Only return factual current weather data. Do not estimate or make up values.`,
+Use ONLY weather.gov data. Do not use any other source.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: "object",
           properties: {
-            temperature: { type: "number", description: "Current temperature in Fahrenheit" },
+            temperature: { type: "number", description: "Current temperature in Fahrenheit from weather.gov" },
             feels_like: { type: "number", description: "Feels like temperature in Fahrenheit" },
-            conditions: { type: "string", description: "One word: Sunny, Cloudy, Partly Cloudy, Rainy, Snowy, or Clear" },
+            conditions: { type: "string", description: "Current conditions in one word" },
             humidity: { type: "number", description: "Humidity percentage" },
-            wind_speed: { type: "number", description: "Wind speed in mph" },
+            wind_speed: { type: "number", description: "Current wind speed in mph" },
             wind_gust: { type: "number", description: "Wind gust speed in mph, 0 if none" },
-            wind_direction: { type: "string", description: "Wind direction abbreviation like N, NE, NW, S, SE, SW, E, W" },
+            wind_direction: { type: "string", description: "Wind direction abbreviation" },
             visibility: { type: "number", description: "Visibility in miles" },
-            high: { type: "number", description: "Today's high temperature in Fahrenheit" },
-            low: { type: "number", description: "Today's low temperature in Fahrenheit" },
-            forecast: { type: "string", description: "One sentence forecast for today" }
+            high: { type: "number", description: "Today's high temperature" },
+            low: { type: "number", description: "Today's low temperature" },
+            forecast: { type: "string", description: "One sentence forecast" }
           }
         }
       });

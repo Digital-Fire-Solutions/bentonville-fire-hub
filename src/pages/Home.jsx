@@ -30,13 +30,19 @@ export default function Home() {
     const fetchBurnStatus = async () => {
       try {
         const result = await base44.integrations.Core.InvokeLLM({
-          prompt: `What is the maximum wind speed and wind gust speed expected today in Bentonville, Arkansas? Just give me the numbers.`,
+          prompt: `Go to weather.gov for Bentonville, Arkansas (ZIP 72712).
+
+What is the MAXIMUM wind speed and MAXIMUM wind gust speed forecasted for the ENTIRE day today (from now until midnight)?
+
+Look at the hourly forecast on weather.gov and find the highest wind speed and highest gust speed expected at any point today.
+
+Use ONLY weather.gov data.`,
           add_context_from_internet: true,
           response_json_schema: {
             type: "object",
             properties: {
-              max_wind_speed: { type: "number", description: "Maximum wind speed in mph for today" },
-              max_gust_speed: { type: "number", description: "Maximum wind gust speed in mph for today" }
+              max_wind_speed: { type: "number", description: "Highest forecasted wind speed in mph for any hour today from weather.gov" },
+              max_gust_speed: { type: "number", description: "Highest forecasted wind gust in mph for any hour today from weather.gov, 0 if no gusts expected" }
             }
           }
         });
