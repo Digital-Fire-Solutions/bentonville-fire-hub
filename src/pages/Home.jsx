@@ -23,7 +23,7 @@ export default function Home() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-6 md:py-16 h-[calc(100vh-88px)] flex flex-col justify-center">
+      <div className="max-w-7xl mx-auto px-3 md:px-4 py-4 md:py-16 h-[calc(100vh-88px)] flex flex-col justify-center">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -38,7 +38,7 @@ export default function Home() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-2 gap-3 md:gap-8 max-w-5xl mx-auto">
+        <div className="grid grid-cols-2 gap-2 md:gap-8 max-w-5xl mx-auto flex-1 max-h-[50vh] md:max-h-none md:flex-none">
           {/* EMS Button */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -47,14 +47,14 @@ export default function Home() {
           >
             <Link to={createPageUrl('EMSProtocols')}>
               <div className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 p-0.5 md:p-1 hover:shadow-2xl hover:shadow-blue-600/30 transition-all duration-300 h-full">
-                <div className="relative bg-slate-900/90 rounded-xl p-4 md:p-12 h-full backdrop-blur-sm">
+                <div className="relative bg-slate-900/90 rounded-xl p-4 md:p-12 h-full backdrop-blur-sm flex items-center justify-center">
                   <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <div className="relative z-10 flex flex-col items-center text-center">
-                    <div className="w-14 h-14 md:w-24 md:h-24 mb-3 md:mb-6 rounded-xl md:rounded-2xl bg-blue-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <Activity className="w-7 h-7 md:w-12 md:h-12 text-blue-500" />
+                    <div className="w-16 h-16 md:w-24 md:h-24 mb-3 md:mb-6 rounded-xl md:rounded-2xl bg-blue-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Activity className="w-8 h-8 md:w-12 md:h-12 text-blue-500" />
                     </div>
-                    <h3 className="text-2xl md:text-4xl font-bold text-white mb-1 md:mb-3">EMS</h3>
-                    <p className="text-slate-400 text-xs md:text-lg">Protocols</p>
+                    <h3 className="text-3xl md:text-4xl font-bold text-white mb-1 md:mb-3">EMS</h3>
+                    <p className="text-slate-400 text-sm md:text-lg">Protocols</p>
                   </div>
                 </div>
               </div>
@@ -69,14 +69,14 @@ export default function Home() {
           >
             <Link to={createPageUrl('FireSOGs')}>
               <div className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-gradient-to-br from-red-600 to-red-700 p-0.5 md:p-1 hover:shadow-2xl hover:shadow-red-600/30 transition-all duration-300 h-full">
-                <div className="relative bg-slate-900/90 rounded-xl p-4 md:p-12 h-full backdrop-blur-sm">
+                <div className="relative bg-slate-900/90 rounded-xl p-4 md:p-12 h-full backdrop-blur-sm flex items-center justify-center">
                   <div className="absolute inset-0 bg-gradient-to-br from-red-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <div className="relative z-10 flex flex-col items-center text-center">
-                    <div className="w-14 h-14 md:w-24 md:h-24 mb-3 md:mb-6 rounded-xl md:rounded-2xl bg-red-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <Flame className="w-7 h-7 md:w-12 md:h-12 text-red-500" />
+                    <div className="w-16 h-16 md:w-24 md:h-24 mb-3 md:mb-6 rounded-xl md:rounded-2xl bg-red-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                      <Flame className="w-8 h-8 md:w-12 md:h-12 text-red-500" />
                     </div>
-                    <h3 className="text-2xl md:text-4xl font-bold text-white mb-1 md:mb-3">Fire</h3>
-                    <p className="text-slate-400 text-xs md:text-lg">SOGs</p>
+                    <h3 className="text-3xl md:text-4xl font-bold text-white mb-1 md:mb-3">Fire</h3>
+                    <p className="text-slate-400 text-sm md:text-lg">SOGs</p>
                   </div>
                 </div>
               </div>
@@ -89,7 +89,7 @@ export default function Home() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="max-w-5xl mx-auto mt-3 md:mt-8"
+          className="max-w-5xl mx-auto mt-2 md:mt-8"
         >
           <Link to={createPageUrl('Training')}>
             <div className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-700 p-0.5 md:p-1 hover:shadow-2xl hover:shadow-emerald-600/30 transition-all duration-300">
