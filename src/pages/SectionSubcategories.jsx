@@ -119,19 +119,19 @@ const EMS_SECTIONS = {
     icon: '🧸',
     color: 'from-indigo-600 to-indigo-700',
     subcategories: [
-      'Universal Patient Care',
-      'Airway Management',
-      'Allergic Reaction',
-      'Asthma',
-      'Asystole/PEA',
-      'Bradycardia',
-      'Diabetic Emergencies',
-      'Multiple Trauma',
-      'Overdose/Toxic Exposure',
-      'Seizure',
-      'Stridor',
-      'Tachycardia',
-      'V-Fib/V-Tach'
+      'Universal Patient Care-Pediatric',
+      'Airway Management-Pediatric',
+      'Allergic Reaction-Pediatric',
+      'Asthma-Pediatric',
+      'Asystole/PEA-Pediatric',
+      'Bradycardia-Pediatric',
+      'Diabetic Emergencies-Pediatric',
+      'Multiple Trauma-Pediatric',
+      'Overdose/Toxic Exposure-Pediatric',
+      'Seizure-Pediatric',
+      'Stridor-Pediatric',
+      'Tachycardia-Pediatric',
+      'V-Fib/V-Tach-Pediatric'
     ]
   },
   'Medications': {
