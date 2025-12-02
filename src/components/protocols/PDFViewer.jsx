@@ -42,7 +42,15 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
 
   const handleRefresh = () => {
     setIsLoading(true);
+    setLoadError(false);
+    setRetryCount(0);
     setIframeKey(Date.now());
+  };
+
+  const handleIframeLoad = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setIsLoading(false);
+    setLoadError(false);
   };
 
   return (
