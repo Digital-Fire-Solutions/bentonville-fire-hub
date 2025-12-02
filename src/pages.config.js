@@ -6,6 +6,7 @@ import SectionSubcategories from './pages/SectionSubcategories';
 import Weather from './pages/Weather';
 import Events from './pages/Events';
 import Training from './pages/Training';
+import Settings from './pages/Settings';
 
 
 export const PAGES = {
@@ -17,6 +18,7 @@ export const PAGES = {
     "Weather": Weather,
     "Events": Events,
     "Training": Training,
+    "Settings": Settings,
 }
 
 export const pagesConfig = {
