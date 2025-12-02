@@ -98,17 +98,19 @@ export default function Home() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-16 min-h-[calc(100vh-88px)] flex flex-col justify-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-8 md:mb-12"
-        >
-          <h2 className="text-3xl md:text-5xl font-bold text-white drop-shadow-lg" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.8)' }}>
-            {format(new Date(), 'EEEE, MMMM d, yyyy')}
-          </h2>
-        </motion.div>
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-10 min-h-[calc(100vh-88px)] flex flex-col">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5 }}
+                  className="text-center mb-8 md:mb-12"
+                >
+                  <div className="inline-block px-6 py-3 rounded-xl bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+                    <h2 className="text-2xl md:text-4xl font-bold text-white tracking-wide">
+                      {format(new Date(), 'EEEE, MMMM d, yyyy')}
+                    </h2>
+                  </div>
+                </motion.div>
 
         <div className="flex flex-col gap-4 md:gap-8 max-w-5xl mx-auto w-full">
           {/* EMS & Fire Row */}
