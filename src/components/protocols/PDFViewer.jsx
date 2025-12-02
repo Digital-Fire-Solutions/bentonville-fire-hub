@@ -1,12 +1,25 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, Download, Trash2, ExternalLink } from 'lucide-react';
+import { FileText, Download, Trash2, ExternalLink, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 
 export default function PDFViewer({ protocol, onDelete, isAdmin }) {
+  const [iframeKey, setIframeKey] = useState(Date.now());
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    setIframeKey(Date.now());
+    setIsLoading(true);
+  }, [protocol.id, protocol.file_url]);
+
   const handleDownload = () => {
     window.open(protocol.file_url, '_blank');
+  };
+
+  const handleRefresh = () => {
+    setIsLoading(true);
+    setIframeKey(Date.now());
   };
 
   return (
@@ -30,6 +43,14 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
           </div>
         </div>
         <div className="flex gap-2">
+          <Button
+            onClick={handleRefresh}
+            variant="outline"
+            className="border-slate-600 text-slate-300 hover:bg-slate-700"
+          >
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Refresh
+          </Button>
           <Button
             onClick={handleDownload}
             variant="outline"
@@ -60,13 +81,19 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
       </div>
 
       {/* PDF Embed */}
-      <div className="w-full bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden" style={{ height: 'calc(100vh - 280px)' }}>
+      <div className="w-full bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden relative" style={{ height: 'calc(100vh - 280px)' }}>
+        {isLoading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-800/80 z-10">
+            <RefreshCw className="w-8 h-8 text-slate-400 animate-spin" />
+          </div>
+        )}
         <iframe
-          key={protocol.id + protocol.file_url}
-          src={`https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true`}
+          key={iframeKey}
+          src={`https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true&t=${iframeKey}`}
           className="w-full h-full"
           title={protocol.title}
           style={{ border: 'none' }}
+          onLoad={() => setIsLoading(false)}
         />
       </div>
 
