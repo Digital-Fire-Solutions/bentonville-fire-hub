@@ -49,27 +49,27 @@ export default function WeatherWidget({ isAdmin = false }) {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Go to weather.gov and get the current weather for Bentonville, Arkansas (ZIP 72712).
+        prompt: `Get current weather for Bentonville, Arkansas from Weather Underground (wunderground.com).
 
-From weather.gov ONLY, provide:
+Provide:
 - Current temperature (Fahrenheit)
-- What it feels like (Fahrenheit)  
+- Feels like temperature (Fahrenheit)  
 - Current conditions (one word: Sunny, Cloudy, Partly Cloudy, Rainy, Snowy, Clear, Overcast, Foggy)
-- Current humidity percentage
-- Current wind speed in mph
-- Current wind gusts in mph (0 if no gusts)
+- Humidity percentage
+- Wind speed in mph
+- Wind gusts in mph (0 if no gusts reported)
 - Wind direction (N, NE, NW, S, SE, SW, E, W)
 - Visibility in miles
-- Today's forecasted high
-- Today's forecasted low
-- One sentence forecast summary
+- Today's high temperature
+- Today's low temperature
+- Brief forecast for today
 
-Use ONLY weather.gov data. Do not use any other source.`,
+Use ONLY Weather Underground data.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: "object",
           properties: {
-            temperature: { type: "number", description: "Current temperature in Fahrenheit from weather.gov" },
+            temperature: { type: "number", description: "Current temperature in Fahrenheit" },
             feels_like: { type: "number", description: "Feels like temperature in Fahrenheit" },
             conditions: { type: "string", description: "Current conditions in one word" },
             humidity: { type: "number", description: "Humidity percentage" },
@@ -79,7 +79,7 @@ Use ONLY weather.gov data. Do not use any other source.`,
             visibility: { type: "number", description: "Visibility in miles" },
             high: { type: "number", description: "Today's high temperature" },
             low: { type: "number", description: "Today's low temperature" },
-            forecast: { type: "string", description: "One sentence forecast" }
+            forecast: { type: "string", description: "Brief forecast" }
           }
         }
       });
