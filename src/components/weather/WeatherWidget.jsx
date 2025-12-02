@@ -1,17 +1,55 @@
 import React, { useState, useEffect } from 'react';
-import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Thermometer, Eye, Loader2 } from 'lucide-react';
+import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Thermometer, Eye, Loader2, AlertTriangle, X, Plus } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { addHours, isPast } from 'date-fns';
 
-export default function WeatherWidget() {
+export default function WeatherWidget({ isAdmin = false }) {
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [showAlertForm, setShowAlertForm] = useState(false);
+  const [alertMessage, setAlertMessage] = useState('');
+  const queryClient = useQueryClient();
+
+  const { data: alerts = [] } = useQuery({
+    queryKey: ['weather-alerts'],
+    queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true })
+  });
+
+  // Filter out expired alerts
+  const activeAlerts = alerts.filter(a => !isPast(new Date(a.expires_at)));
+
+  const createAlertMutation = useMutation({
+    mutationFn: (data) => base44.entities.WeatherAlert.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['weather-alerts']);
+      setAlertMessage('');
+      setShowAlertForm(false);
+    }
+  });
+
+  const removeAlertMutation = useMutation({
+    mutationFn: (id) => base44.entities.WeatherAlert.update(id, { is_active: false }),
+    onSuccess: () => queryClient.invalidateQueries(['weather-alerts'])
+  });
+
+  const handleCreateAlert = () => {
+    if (!alertMessage.trim()) return;
+    createAlertMutation.mutate({
+      message: alertMessage,
+      expires_at: addHours(new Date(), 12).toISOString(),
+      is_active: true
+    });
+  };
 
   const fetchWeather = async () => {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Get the current weather for Bentonville, Arkansas. Include temperature (in Fahrenheit), conditions, humidity, wind speed (in mph), wind direction, visibility, and a brief forecast for today. Be accurate and use real-time data.`,
+        prompt: `Get the current weather for Bentonville, Arkansas. Include temperature (in Fahrenheit), conditions, humidity, wind speed (in mph), wind gust speed (in mph), wind direction, visibility, and a brief forecast for today. Be accurate and use real-time data.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: "object",
@@ -21,6 +59,7 @@ export default function WeatherWidget() {
             conditions: { type: "string", description: "Current weather conditions (e.g., Sunny, Cloudy, Rainy)" },
             humidity: { type: "number", description: "Humidity percentage" },
             wind_speed: { type: "number", description: "Wind speed in mph" },
+            wind_gust: { type: "number", description: "Wind gust speed in mph" },
             wind_direction: { type: "string", description: "Wind direction (e.g., NW, SE)" },
             visibility: { type: "number", description: "Visibility in miles" },
             high: { type: "number", description: "Today's high temperature" },
@@ -70,6 +109,55 @@ export default function WeatherWidget() {
 
   return (
     <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden">
+      {/* Active Alerts */}
+      {activeAlerts.length > 0 && (
+        <div className="bg-red-600/20 border-b border-red-500/50 p-4">
+          {activeAlerts.map((alert) => (
+            <div key={alert.id} className="flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="text-red-200 font-medium">Weather Alert</p>
+                <p className="text-red-100">{alert.message}</p>
+              </div>
+              {isAdmin && (
+                <button onClick={() => removeAlertMutation.mutate(alert.id)} className="text-red-400 hover:text-red-300">
+                  <X className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Admin Alert Creation */}
+      {isAdmin && (
+        <div className="p-4 border-b border-slate-700/50">
+          {showAlertForm ? (
+            <div className="space-y-3">
+              <Textarea
+                placeholder="Enter weather alert message..."
+                value={alertMessage}
+                onChange={(e) => setAlertMessage(e.target.value)}
+                className="bg-slate-700 border-slate-600 text-white"
+              />
+              <div className="flex gap-2">
+                <Button onClick={handleCreateAlert} className="bg-red-600 hover:bg-red-700" disabled={createAlertMutation.isPending}>
+                  <AlertTriangle className="w-4 h-4 mr-2" /> Send Alert
+                </Button>
+                <Button variant="outline" onClick={() => setShowAlertForm(false)} className="border-slate-600">
+                  Cancel
+                </Button>
+              </div>
+              <p className="text-xs text-slate-400">Alert will expire in 12 hours</p>
+            </div>
+          ) : (
+            <Button onClick={() => setShowAlertForm(true)} variant="outline" className="border-red-600/50 text-red-400 hover:bg-red-600/20">
+              <Plus className="w-4 h-4 mr-2" /> Create Weather Alert
+            </Button>
+          )}
+        </div>
+      )}
+
       {/* Main Weather Display */}
       <div className="bg-gradient-to-br from-sky-600/20 to-blue-700/20 p-6 md:p-8">
         <div className="flex items-center justify-between mb-4">
@@ -98,6 +186,9 @@ export default function WeatherWidget() {
           </div>
           <p className="text-xl font-bold text-white">{weather.wind_speed} mph</p>
           <p className="text-sm text-slate-400">{weather.wind_direction}</p>
+          {weather.wind_gust && (
+            <p className="text-sm text-amber-400">Gusts: {weather.wind_gust} mph</p>
+          )}
         </div>
 
         <div className="bg-slate-700/30 rounded-lg p-4">

@@ -1,10 +1,21 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { base44 } from '@/api/base44Client';
 import { ArrowLeft, Cloud } from 'lucide-react';
 import WeatherWidget from '../components/weather/WeatherWidget';
 
 export default function Weather() {
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await base44.auth.me();
+      setIsAdmin(user?.role === 'admin');
+    };
+    fetchUser();
+  }, []);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50">
@@ -29,7 +40,7 @@ export default function Weather() {
       </div>
 
       <div className="max-w-3xl mx-auto px-6 py-8">
-        <WeatherWidget />
+        <WeatherWidget isAdmin={isAdmin} />
       </div>
     </div>
   );

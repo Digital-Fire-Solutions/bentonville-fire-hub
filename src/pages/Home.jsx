@@ -1,11 +1,21 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Activity, Flame, BookOpen, Cloud, Calendar } from 'lucide-react';
-import { format } from 'date-fns';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle } from 'lucide-react';
+import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 
 export default function Home() {
+  const { data: alerts = [] } = useQuery({
+    queryKey: ['weather-alerts'],
+    queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true }),
+    refetchInterval: 60000
+  });
+
+  const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
+
   return (
     <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/79b496a83_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Header */}
@@ -31,8 +41,11 @@ export default function Home() {
                 </button>
               </Link>
               <Link to={createPageUrl('Weather')}>
-                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50 relative">
                   <Cloud className="w-5 h-5 text-sky-400" />
+                  {hasActiveAlert && (
+                    <AlertTriangle className="w-4 h-4 text-red-500 absolute -top-1 -right-1 animate-pulse" />
+                  )}
                   <span className="text-white text-sm font-medium hidden sm:inline">Weather</span>
                 </button>
               </Link>
