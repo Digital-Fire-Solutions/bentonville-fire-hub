@@ -108,7 +108,7 @@ export default function Home() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 md:px-6 pt-10 md:pt-10 pb-6 min-h-[calc(100vh-88px)] flex flex-col justify-center">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 pt-4 md:pt-10 pb-4 min-h-[calc(100vh-88px)] flex flex-col justify-center">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -122,7 +122,7 @@ export default function Home() {
                   </div>
                 </motion.div>
 
-        <div className="flex flex-col gap-4 md:gap-8 max-w-5xl mx-auto w-full">
+        <div className="flex flex-col gap-3 md:gap-8 max-w-5xl mx-auto w-full">
           {/* Bulletin Board */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -142,7 +142,7 @@ export default function Home() {
             >
               <Link to={createPageUrl('EMSProtocols')} className="block h-full">
                 <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 p-[2px] hover:shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 h-full active:scale-[0.98]">
-                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
+                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-4 md:p-12 h-full flex items-center justify-center min-h-[120px] md:min-h-[240px]">
                     <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent rounded-2xl"></div>
                     <div className="relative z-10 flex flex-col items-center text-center">
                       <div className="w-14 h-14 md:w-24 md:h-24 mb-4 md:mb-6 rounded-2xl bg-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
@@ -164,7 +164,7 @@ export default function Home() {
             >
               <Link to={createPageUrl('FireSOGs')} className="block h-full">
                 <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 p-[2px] hover:shadow-2xl hover:shadow-orange-500/25 transition-all duration-300 h-full active:scale-[0.98]">
-                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
+                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-4 md:p-12 h-full flex items-center justify-center min-h-[120px] md:min-h-[240px]">
                     <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent rounded-2xl"></div>
                     <div className="relative z-10 flex flex-col items-center text-center">
                       <div className="w-14 h-14 md:w-24 md:h-24 mb-4 md:mb-6 rounded-2xl bg-orange-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
