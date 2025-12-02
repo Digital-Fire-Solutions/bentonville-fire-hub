@@ -1,23 +1,32 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Activity, Flame, BookOpen } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud } from 'lucide-react';
+import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/4c6d9fada_BFDStation.jpg')` }}>
       {/* Header */}
-      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50">
+      <div className="bg-slate-950/70 backdrop-blur-sm border-b border-slate-700/50">
         <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
-              <Flame className="w-7 h-7 text-white" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                <Flame className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-white tracking-tight">Bentonville Fire Hub</h1>
+                <p className="text-slate-400 text-sm">Fire & EMS</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">BFD Hub</h1>
-              <p className="text-slate-400 text-sm">Fire & EMS</p>
-            </div>
+            <Link to={createPageUrl('Weather')}>
+              <button className="flex items-center gap-2 px-4 py-2 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                <Cloud className="w-5 h-5 text-sky-400" />
+                <span className="text-white text-sm font-medium hidden sm:inline">Weather</span>
+              </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -30,12 +39,9 @@ export default function Home() {
           transition={{ duration: 0.5 }}
           className="text-center mb-8 md:mb-12"
         >
-          <h2 className="text-3xl md:text-5xl font-bold text-white mb-2 md:mb-4">
-            Select Division
+          <h2 className="text-3xl md:text-5xl font-bold text-white drop-shadow-lg" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.8)' }}>
+            {format(new Date(), 'EEEE, MMMM d, yyyy')}
           </h2>
-          <p className="text-slate-400 text-base md:text-lg">
-            Quick access to protocols and SOGs
-          </p>
         </motion.div>
 
         <div className="flex flex-col gap-4 md:gap-8 max-w-5xl mx-auto w-full">
@@ -49,8 +55,8 @@ export default function Home() {
             >
               <Link to={createPageUrl('EMSProtocols')} className="block h-full">
                 <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 p-[2px] hover:shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 h-full active:scale-[0.98]">
-                  <div className="relative bg-slate-900 rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent"></div>
+                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
+                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent rounded-2xl"></div>
                     <div className="relative z-10 flex flex-col items-center text-center">
                       <div className="w-14 h-14 md:w-24 md:h-24 mb-4 md:mb-6 rounded-2xl bg-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                         <Activity className="w-7 h-7 md:w-12 md:h-12 text-blue-400" />
@@ -71,8 +77,8 @@ export default function Home() {
             >
               <Link to={createPageUrl('FireSOGs')} className="block h-full">
                 <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 p-[2px] hover:shadow-2xl hover:shadow-orange-500/25 transition-all duration-300 h-full active:scale-[0.98]">
-                  <div className="relative bg-slate-900 rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
-                    <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent"></div>
+                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-6 md:p-12 h-full flex items-center justify-center min-h-[160px] md:min-h-[240px]">
+                    <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent rounded-2xl"></div>
                     <div className="relative z-10 flex flex-col items-center text-center">
                       <div className="w-14 h-14 md:w-24 md:h-24 mb-4 md:mb-6 rounded-2xl bg-orange-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                         <Flame className="w-7 h-7 md:w-12 md:h-12 text-orange-400" />
@@ -94,8 +100,8 @@ export default function Home() {
           >
             <Link to={createPageUrl('Training')} className="block">
               <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 p-[2px] hover:shadow-2xl hover:shadow-emerald-500/25 transition-all duration-300 active:scale-[0.99]">
-                <div className="relative bg-slate-900 rounded-2xl p-5 md:p-6">
-                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent"></div>
+                <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-5 md:p-6">
+                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent rounded-2xl"></div>
                   <div className="relative z-10 flex items-center justify-center gap-4">
                     <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                       <BookOpen className="w-6 h-6 md:w-7 md:h-7 text-emerald-400" />
