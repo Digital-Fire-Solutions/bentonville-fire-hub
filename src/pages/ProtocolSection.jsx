@@ -118,6 +118,7 @@ export default function ProtocolSection() {
           </div>
         ) : filteredProtocols.length === 1 ? (
               <PDFViewer 
+                key={filteredProtocols[0].id}
                 protocol={filteredProtocols[0]} 
                 onDelete={() => deleteProtocolMutation.mutate(filteredProtocols[0].id)}
                 isAdmin={isAdmin}
