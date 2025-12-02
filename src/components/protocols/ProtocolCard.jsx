@@ -1,10 +1,55 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FileText, Download, Trash2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import FavoriteButton from './FavoriteButton';
 
 export default function ProtocolCard({ protocol, index, onDelete, typeColor, isAdmin }) {
+  const [currentUser, setCurrentUser] = useState(null);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await base44.auth.me();
+      setCurrentUser(user);
+    };
+    fetchUser();
+  }, []);
+
+  const { data: preferences } = useQuery({
+    queryKey: ['user-preferences', currentUser?.email],
+    queryFn: async () => {
+      if (!currentUser?.email) return null;
+      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
+      return prefs[0] || null;
+    },
+    enabled: !!currentUser?.email
+  });
+
+  const favoriteProtocols = preferences?.favorite_protocols || [];
+  const isFavorite = favoriteProtocols.includes(protocol.id);
+
+  const updateFavoritesMutation = useMutation({
+    mutationFn: async (newFavorites) => {
+      if (preferences?.id) {
+        return base44.entities.UserPreferences.update(preferences.id, { favorite_protocols: newFavorites });
+      } else {
+        return base44.entities.UserPreferences.create({ favorite_protocols: newFavorites });
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries(['user-preferences'])
+  });
+
+  const toggleFavorite = () => {
+    const newFavorites = isFavorite
+      ? favoriteProtocols.filter(id => id !== protocol.id)
+      : [...favoriteProtocols, protocol.id];
+    updateFavoritesMutation.mutate(newFavorites);
+  };
+
   const handleDownload = () => {
     window.open(protocol.file_url, '_blank');
   };
@@ -23,7 +68,8 @@ export default function ProtocolCard({ protocol, index, onDelete, typeColor, isA
           <div className="w-12 h-12 rounded-lg bg-slate-700/50 flex items-center justify-center">
             <FileText className="w-6 h-6 text-slate-300" />
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-1">
+            <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="sm" />
             <button
               onClick={handleDownload}
               className="p-2 hover:bg-slate-700 rounded-lg transition-colors group/btn"
@@ -50,6 +96,15 @@ export default function ProtocolCard({ protocol, index, onDelete, typeColor, isA
           <p className="text-slate-400 text-sm mb-4 line-clamp-2">
             {protocol.description}
           </p>
+        )}
+
+        {/* Tags */}
+        {protocol.tags?.length > 0 && (
+          <div className="flex flex-wrap gap-1 mb-3">
+            {protocol.tags.slice(0, 3).map(tag => (
+              <span key={tag} className="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded">{tag}</span>
+            ))}
+          </div>
         )}
 
         {/* Metadata */}
