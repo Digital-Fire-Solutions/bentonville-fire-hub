@@ -12,7 +12,30 @@ export default function WeatherWidget({ isAdmin = false }) {
   const [lastUpdated, setLastUpdated] = useState(null);
   const [showAlertForm, setShowAlertForm] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
+  const [currentUser, setCurrentUser] = useState(null);
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await base44.auth.me();
+      setCurrentUser(user);
+    };
+    fetchUser();
+  }, []);
+
+  const { data: preferences } = useQuery({
+    queryKey: ['user-preferences', currentUser?.email],
+    queryFn: async () => {
+      if (!currentUser?.email) return null;
+      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
+      return prefs[0] || null;
+    },
+    enabled: !!currentUser?.email
+  });
+
+  const location = preferences?.location || 'Bentonville, Arkansas';
+  const tempUnit = preferences?.temperature_unit || 'fahrenheit';
+  const speedUnit = preferences?.speed_unit || 'mph';
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
@@ -49,7 +72,7 @@ export default function WeatherWidget({ isAdmin = false }) {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Get current weather for Bentonville, Arkansas from Windy.com.
+        prompt: `Get current weather for ${location} from Windy.com.
 
 Provide:
 - Current temperature (Fahrenheit)
@@ -92,10 +115,12 @@ Use ONLY Windy.com data.`,
   };
 
   useEffect(() => {
-    fetchWeather();
-    const interval = setInterval(fetchWeather, 10 * 60 * 1000); // Update every 10 minutes
-    return () => clearInterval(interval);
-  }, []);
+    if (location) {
+      fetchWeather();
+      const interval = setInterval(fetchWeather, 10 * 60 * 1000);
+      return () => clearInterval(interval);
+    }
+  }, [location]);
 
   const getWeatherIcon = (conditions) => {
     const c = conditions?.toLowerCase() || '';
@@ -177,17 +202,19 @@ Use ONLY Windy.com data.`,
       <div className="bg-gradient-to-br from-sky-600/20 to-blue-700/20 p-6 md:p-8">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-2xl font-bold text-white">Bentonville, AR</h2>
+            <h2 className="text-2xl font-bold text-white">{location}</h2>
             <p className="text-slate-400">{weather.conditions}</p>
           </div>
           {getWeatherIcon(weather.conditions)}
         </div>
         
         <div className="flex items-end gap-4">
-          <span className="text-6xl md:text-7xl font-bold text-white">{Math.round(weather.temperature)}°</span>
+          <span className="text-6xl md:text-7xl font-bold text-white">
+            {tempUnit === 'celsius' ? Math.round((weather.temperature - 32) * 5/9) : Math.round(weather.temperature)}°
+          </span>
           <div className="text-slate-400 mb-2">
-            <p>Feels like {Math.round(weather.feels_like)}°F</p>
-            <p>H: {Math.round(weather.high)}° L: {Math.round(weather.low)}°</p>
+            <p>Feels like {tempUnit === 'celsius' ? Math.round((weather.feels_like - 32) * 5/9) : Math.round(weather.feels_like)}°{tempUnit === 'celsius' ? 'C' : 'F'}</p>
+            <p>H: {tempUnit === 'celsius' ? Math.round((weather.high - 32) * 5/9) : Math.round(weather.high)}° L: {tempUnit === 'celsius' ? Math.round((weather.low - 32) * 5/9) : Math.round(weather.low)}°</p>
           </div>
         </div>
       </div>
@@ -199,10 +226,14 @@ Use ONLY Windy.com data.`,
             <Wind className="w-4 h-4" />
             <span className="text-sm">Wind</span>
           </div>
-          <p className="text-xl font-bold text-white">{weather.wind_speed} mph</p>
+          <p className="text-xl font-bold text-white">
+            {speedUnit === 'kph' ? Math.round(weather.wind_speed * 1.60934) : weather.wind_speed} {speedUnit}
+          </p>
           <p className="text-sm text-slate-400">{weather.wind_direction}</p>
-          {weather.wind_gust && (
-            <p className="text-sm text-amber-400">Gusts: {weather.wind_gust} mph</p>
+          {weather.wind_gust > 0 && (
+            <p className="text-sm text-amber-400">
+              Gusts: {speedUnit === 'kph' ? Math.round(weather.wind_gust * 1.60934) : weather.wind_gust} {speedUnit}
+            </p>
           )}
         </div>
 
@@ -219,7 +250,9 @@ Use ONLY Windy.com data.`,
             <Eye className="w-4 h-4" />
             <span className="text-sm">Visibility</span>
           </div>
-          <p className="text-xl font-bold text-white">{weather.visibility} mi</p>
+          <p className="text-xl font-bold text-white">
+            {speedUnit === 'kph' ? Math.round(weather.visibility * 1.60934) : weather.visibility} {speedUnit === 'kph' ? 'km' : 'mi'}
+          </p>
         </div>
 
         <div className="bg-slate-700/30 rounded-lg p-4">
@@ -227,7 +260,9 @@ Use ONLY Windy.com data.`,
             <Thermometer className="w-4 h-4" />
             <span className="text-sm">Feels Like</span>
           </div>
-          <p className="text-xl font-bold text-white">{Math.round(weather.feels_like)}°F</p>
+          <p className="text-xl font-bold text-white">
+            {tempUnit === 'celsius' ? Math.round((weather.feels_like - 32) * 5/9) : Math.round(weather.feels_like)}°{tempUnit === 'celsius' ? 'C' : 'F'}
+          </p>
         </div>
       </div>
 

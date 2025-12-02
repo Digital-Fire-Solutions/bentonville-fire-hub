@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2 } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Settings } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import BulletinBoard from '../components/bulletin/BulletinBoard';
@@ -11,14 +11,29 @@ import BulletinBoard from '../components/bulletin/BulletinBoard';
 export default function Home() {
   const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
   const [isAdmin, setIsAdmin] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
     const checkAdmin = async () => {
       const user = await base44.auth.me();
       setIsAdmin(user?.role === 'admin');
+      setCurrentUser(user);
     };
     checkAdmin();
   }, []);
+
+  const { data: preferences } = useQuery({
+    queryKey: ['user-preferences', currentUser?.email],
+    queryFn: async () => {
+      if (!currentUser?.email) return null;
+      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
+      return prefs[0] || null;
+    },
+    enabled: !!currentUser?.email
+  });
+
+  const location = preferences?.location || 'Bentonville, Arkansas';
+  const burnThreshold = preferences?.burn_threshold || 10;
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
@@ -30,7 +45,7 @@ export default function Home() {
     const fetchBurnStatus = async () => {
       try {
         const result = await base44.integrations.Core.InvokeLLM({
-          prompt: `Get the wind forecast for Bentonville, Arkansas from Windy.com.
+          prompt: `Get the wind forecast for ${location} from Windy.com.
 
 What is the MAXIMUM wind speed and MAXIMUM wind gust speed forecasted for the ENTIRE day today (from now until midnight)?
 
@@ -47,13 +62,15 @@ Use ONLY Windy.com data.`,
           }
         });
         const maxWind = Math.max(result.max_wind_speed || 0, result.max_gust_speed || 0);
-        setBurnStatus({ canBurn: maxWind < 10, loading: false });
+        setBurnStatus({ canBurn: maxWind < burnThreshold, loading: false });
       } catch (error) {
         setBurnStatus({ canBurn: null, loading: false });
       }
     };
-    fetchBurnStatus();
-  }, []);
+    if (location) {
+      fetchBurnStatus();
+    }
+  }, [location, burnThreshold]);
 
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
@@ -108,7 +125,12 @@ Use ONLY Windy.com data.`,
                   <span className="text-white text-sm font-medium hidden sm:inline">Weather</span>
                 </button>
               </Link>
-            </div>
+              <Link to={createPageUrl('Settings')}>
+                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                  <Settings className="w-5 h-5 text-slate-400" />
+                </button>
+              </Link>
+              </div>
           </div>
         </div>
       </div>
