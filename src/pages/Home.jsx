@@ -60,7 +60,12 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2">
               {/* Burn Status Box */}
-              <div className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 rounded-lg border border-slate-600/50">
+              <a 
+                href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg border border-slate-600/50 transition-colors cursor-pointer"
+              >
                 <span className="text-slate-400 text-sm font-medium">Burn</span>
                 {burnStatus.loading ? (
                   <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
@@ -71,7 +76,7 @@ export default function Home() {
                 ) : (
                   <span className="text-red-400 text-sm font-bold">No</span>
                 )}
-              </div>
+              </a>
               <Link to={createPageUrl('Events')}>
                 <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
                   <Calendar className="w-5 h-5 text-amber-400" />
