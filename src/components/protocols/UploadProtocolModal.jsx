@@ -12,6 +12,7 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, su
   const [file, setFile] = useState(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [tags, setTags] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
   const queryClient = useQueryClient();
@@ -26,6 +27,7 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, su
       setFile(null);
       setTitle('');
       setDescription('');
+      setTags('');
     }
   });
 
@@ -54,7 +56,9 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, su
         file_name: file.name,
         type,
         section,
-        order: 0
+        order: 0,
+        tags: tags.split(',').map(t => t.trim()).filter(t => t),
+        view_count: 0
       };
       
       if (subcategory) {
@@ -172,6 +176,21 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, su
                 placeholder="Brief description of this protocol..."
                 className="bg-slate-800 border-slate-700 text-white min-h-[100px]"
               />
+            </div>
+
+            {/* Tags */}
+            <div>
+              <Label htmlFor="tags" className="text-white mb-2 block">
+                Tags (Optional)
+              </Label>
+              <Input
+                id="tags"
+                value={tags}
+                onChange={(e) => setTags(e.target.value)}
+                placeholder="e.g., cardiac, adult, emergency (comma-separated)"
+                className="bg-slate-800 border-slate-700 text-white"
+              />
+              <p className="text-slate-500 text-xs mt-1">Separate tags with commas for better searchability</p>
             </div>
 
             {/* Actions */}
