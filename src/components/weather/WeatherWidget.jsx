@@ -1,0 +1,151 @@
+import React, { useState, useEffect } from 'react';
+import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Thermometer, Eye, Loader2 } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+
+export default function WeatherWidget() {
+  const [weather, setWeather] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+
+  const fetchWeather = async () => {
+    setLoading(true);
+    try {
+      const result = await base44.integrations.Core.InvokeLLM({
+        prompt: `Get the current weather for Bentonville, Arkansas. Include temperature (in Fahrenheit), conditions, humidity, wind speed (in mph), wind direction, visibility, and a brief forecast for today. Be accurate and use real-time data.`,
+        add_context_from_internet: true,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            temperature: { type: "number", description: "Current temperature in Fahrenheit" },
+            feels_like: { type: "number", description: "Feels like temperature in Fahrenheit" },
+            conditions: { type: "string", description: "Current weather conditions (e.g., Sunny, Cloudy, Rainy)" },
+            humidity: { type: "number", description: "Humidity percentage" },
+            wind_speed: { type: "number", description: "Wind speed in mph" },
+            wind_direction: { type: "string", description: "Wind direction (e.g., NW, SE)" },
+            visibility: { type: "number", description: "Visibility in miles" },
+            high: { type: "number", description: "Today's high temperature" },
+            low: { type: "number", description: "Today's low temperature" },
+            forecast: { type: "string", description: "Brief forecast for today" }
+          }
+        }
+      });
+      setWeather(result);
+      setLastUpdated(new Date());
+    } catch (error) {
+      console.error('Failed to fetch weather:', error);
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchWeather();
+    const interval = setInterval(fetchWeather, 10 * 60 * 1000); // Update every 10 minutes
+    return () => clearInterval(interval);
+  }, []);
+
+  const getWeatherIcon = (conditions) => {
+    const c = conditions?.toLowerCase() || '';
+    if (c.includes('rain') || c.includes('shower')) return <CloudRain className="w-16 h-16 text-blue-400" />;
+    if (c.includes('snow')) return <CloudSnow className="w-16 h-16 text-slate-200" />;
+    if (c.includes('cloud') || c.includes('overcast')) return <Cloud className="w-16 h-16 text-slate-400" />;
+    return <Sun className="w-16 h-16 text-yellow-400" />;
+  };
+
+  if (loading && !weather) {
+    return (
+      <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-8 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-slate-400 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!weather) {
+    return (
+      <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-8 text-center">
+        <Cloud className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+        <p className="text-slate-400">Unable to load weather data</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden">
+      {/* Main Weather Display */}
+      <div className="bg-gradient-to-br from-sky-600/20 to-blue-700/20 p-6 md:p-8">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-2xl font-bold text-white">Bentonville, AR</h2>
+            <p className="text-slate-400">{weather.conditions}</p>
+          </div>
+          {getWeatherIcon(weather.conditions)}
+        </div>
+        
+        <div className="flex items-end gap-4">
+          <span className="text-6xl md:text-7xl font-bold text-white">{Math.round(weather.temperature)}°</span>
+          <div className="text-slate-400 mb-2">
+            <p>Feels like {Math.round(weather.feels_like)}°F</p>
+            <p>H: {Math.round(weather.high)}° L: {Math.round(weather.low)}°</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Weather Details Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6">
+        <div className="bg-slate-700/30 rounded-lg p-4">
+          <div className="flex items-center gap-2 text-slate-400 mb-1">
+            <Wind className="w-4 h-4" />
+            <span className="text-sm">Wind</span>
+          </div>
+          <p className="text-xl font-bold text-white">{weather.wind_speed} mph</p>
+          <p className="text-sm text-slate-400">{weather.wind_direction}</p>
+        </div>
+
+        <div className="bg-slate-700/30 rounded-lg p-4">
+          <div className="flex items-center gap-2 text-slate-400 mb-1">
+            <Droplets className="w-4 h-4" />
+            <span className="text-sm">Humidity</span>
+          </div>
+          <p className="text-xl font-bold text-white">{weather.humidity}%</p>
+        </div>
+
+        <div className="bg-slate-700/30 rounded-lg p-4">
+          <div className="flex items-center gap-2 text-slate-400 mb-1">
+            <Eye className="w-4 h-4" />
+            <span className="text-sm">Visibility</span>
+          </div>
+          <p className="text-xl font-bold text-white">{weather.visibility} mi</p>
+        </div>
+
+        <div className="bg-slate-700/30 rounded-lg p-4">
+          <div className="flex items-center gap-2 text-slate-400 mb-1">
+            <Thermometer className="w-4 h-4" />
+            <span className="text-sm">Feels Like</span>
+          </div>
+          <p className="text-xl font-bold text-white">{Math.round(weather.feels_like)}°F</p>
+        </div>
+      </div>
+
+      {/* Forecast */}
+      <div className="px-6 pb-6">
+        <div className="bg-slate-700/30 rounded-lg p-4">
+          <h3 className="text-sm font-medium text-slate-400 mb-2">Today's Forecast</h3>
+          <p className="text-white">{weather.forecast}</p>
+        </div>
+      </div>
+
+      {/* Last Updated */}
+      <div className="px-6 pb-4 flex items-center justify-between">
+        <p className="text-xs text-slate-500">
+          Last updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : 'N/A'}
+        </p>
+        <button 
+          onClick={fetchWeather} 
+          disabled={loading}
+          className="text-xs text-sky-400 hover:text-sky-300 disabled:opacity-50"
+        >
+          {loading ? 'Updating...' : 'Refresh'}
+        </button>
+      </div>
+    </div>
+  );
+}

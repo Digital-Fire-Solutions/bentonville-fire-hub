@@ -1,0 +1,171 @@
+import React, { useState } from 'react';
+import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays, isSameMonth, isSameDay, addMonths, subMonths } from 'date-fns';
+import { ChevronLeft, ChevronRight, Plus, Trash2, Clock, MapPin } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEvent, eventType = 'general' }) {
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newEvent, setNewEvent] = useState({ title: '', description: '', time: '', location: '' });
+
+  const filteredEvents = events.filter(e => e.type === eventType);
+
+  const renderHeader = () => (
+    <div className="flex items-center justify-between mb-4">
+      <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="p-2 hover:bg-slate-700 rounded-lg">
+        <ChevronLeft className="w-5 h-5 text-slate-400" />
+      </button>
+      <h2 className="text-xl font-bold text-white">{format(currentMonth, 'MMMM yyyy')}</h2>
+      <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="p-2 hover:bg-slate-700 rounded-lg">
+        <ChevronRight className="w-5 h-5 text-slate-400" />
+      </button>
+    </div>
+  );
+
+  const renderDays = () => {
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return (
+      <div className="grid grid-cols-7 mb-2">
+        {days.map(day => (
+          <div key={day} className="text-center text-slate-400 text-sm font-medium py-2">{day}</div>
+        ))}
+      </div>
+    );
+  };
+
+  const renderCells = () => {
+    const monthStart = startOfMonth(currentMonth);
+    const monthEnd = endOfMonth(monthStart);
+    const startDate = startOfWeek(monthStart);
+    const endDate = endOfWeek(monthEnd);
+
+    const rows = [];
+    let days = [];
+    let day = startDate;
+
+    while (day <= endDate) {
+      for (let i = 0; i < 7; i++) {
+        const cloneDay = day;
+        const dayEvents = filteredEvents.filter(e => isSameDay(new Date(e.date), cloneDay));
+        const isToday = isSameDay(day, new Date());
+        const isCurrentMonth = isSameMonth(day, monthStart);
+
+        days.push(
+          <div
+            key={day.toString()}
+            onClick={() => { setSelectedDate(cloneDay); if (isAdmin) setShowAddModal(true); }}
+            className={`min-h-[80px] md:min-h-[100px] p-1 border border-slate-700/50 cursor-pointer transition-colors
+              ${!isCurrentMonth ? 'bg-slate-900/50 text-slate-600' : 'bg-slate-800/30 hover:bg-slate-700/50'}
+              ${isToday ? 'ring-2 ring-red-500' : ''}`}
+          >
+            <div className={`text-sm font-medium mb-1 ${isToday ? 'text-red-400' : isCurrentMonth ? 'text-white' : 'text-slate-600'}`}>
+              {format(day, 'd')}
+            </div>
+            <div className="space-y-1">
+              {dayEvents.slice(0, 2).map((event, idx) => (
+                <div key={idx} className="text-xs bg-red-600/80 text-white px-1 py-0.5 rounded truncate">
+                  {event.title}
+                </div>
+              ))}
+              {dayEvents.length > 2 && (
+                <div className="text-xs text-slate-400">+{dayEvents.length - 2} more</div>
+              )}
+            </div>
+          </div>
+        );
+        day = addDays(day, 1);
+      }
+      rows.push(<div key={day.toString()} className="grid grid-cols-7">{days}</div>);
+      days = [];
+    }
+    return <div>{rows}</div>;
+  };
+
+  const handleAddEvent = () => {
+    if (newEvent.title && selectedDate) {
+      onAddEvent({
+        ...newEvent,
+        date: format(selectedDate, 'yyyy-MM-dd'),
+        type: eventType
+      });
+      setNewEvent({ title: '', description: '', time: '', location: '' });
+      setShowAddModal(false);
+    }
+  };
+
+  const dayEvents = selectedDate ? filteredEvents.filter(e => isSameDay(new Date(e.date), selectedDate)) : [];
+
+  return (
+    <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-4 md:p-6">
+      {renderHeader()}
+      {renderDays()}
+      {renderCells()}
+
+      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+          <DialogHeader>
+            <DialogTitle>{selectedDate && format(selectedDate, 'MMMM d, yyyy')}</DialogTitle>
+          </DialogHeader>
+          
+          {dayEvents.length > 0 && (
+            <div className="space-y-2 mb-4">
+              <h4 className="text-sm font-medium text-slate-400">Events on this day:</h4>
+              {dayEvents.map((event) => (
+                <div key={event.id} className="flex items-center justify-between bg-slate-700/50 rounded-lg p-3">
+                  <div>
+                    <p className="font-medium">{event.title}</p>
+                    {event.time && <p className="text-sm text-slate-400 flex items-center gap-1"><Clock className="w-3 h-3" />{event.time}</p>}
+                    {event.location && <p className="text-sm text-slate-400 flex items-center gap-1"><MapPin className="w-3 h-3" />{event.location}</p>}
+                  </div>
+                  {isAdmin && (
+                    <Button size="icon" variant="ghost" onClick={() => onDeleteEvent(event.id)} className="text-red-400 hover:text-red-300">
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {isAdmin && (
+            <div className="space-y-3">
+              <h4 className="text-sm font-medium text-slate-400">Add new event:</h4>
+              <Input
+                placeholder="Event title"
+                value={newEvent.title}
+                onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
+                className="bg-slate-700 border-slate-600"
+              />
+              <Input
+                placeholder="Time (e.g., 9:00 AM)"
+                value={newEvent.time}
+                onChange={(e) => setNewEvent({ ...newEvent, time: e.target.value })}
+                className="bg-slate-700 border-slate-600"
+              />
+              <Input
+                placeholder="Location"
+                value={newEvent.location}
+                onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
+                className="bg-slate-700 border-slate-600"
+              />
+              <Textarea
+                placeholder="Description"
+                value={newEvent.description}
+                onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
+                className="bg-slate-700 border-slate-600"
+              />
+              <Button onClick={handleAddEvent} className="w-full bg-red-600 hover:bg-red-700">
+                <Plus className="w-4 h-4 mr-2" /> Add Event
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
