@@ -125,7 +125,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
         )}
         <iframe
           key={iframeKey}
-          src={`${protocol.file_url}#toolbar=1&navpanes=0&view=FitH`}
+          src={`https://docs.google.com/gview?url=${encodeURIComponent(protocol.file_url)}&embedded=true`}
           className="w-full h-full"
           title={protocol.title}
           style={{ border: 'none' }}
