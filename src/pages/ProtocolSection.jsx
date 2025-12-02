@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import UploadProtocolModal from '../components/protocols/UploadProtocolModal';
 import ProtocolCard from '../components/protocols/ProtocolCard';
 import PDFViewer from '../components/protocols/PDFViewer';
+import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
+import FavoriteButton from '../components/protocols/FavoriteButton';
 
 export default function ProtocolSection() {
   const location = useLocation();
@@ -19,13 +21,15 @@ export default function ProtocolSection() {
   const subcategory = urlParams.get('subcategory') || '';
   
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('name-asc');
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   
   const queryClient = useQueryClient();
 
-  // Check if user is admin
-  React.useEffect(() => {
+  useEffect(() => {
     const fetchUser = async () => {
       const user = await base44.auth.me();
       setCurrentUser(user);
@@ -34,6 +38,36 @@ export default function ProtocolSection() {
   }, []);
 
   const isAdmin = currentUser?.role === 'admin';
+
+  const { data: preferences } = useQuery({
+    queryKey: ['user-preferences', currentUser?.email],
+    queryFn: async () => {
+      if (!currentUser?.email) return null;
+      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
+      return prefs[0] || null;
+    },
+    enabled: !!currentUser?.email
+  });
+
+  const favoriteProtocols = preferences?.favorite_protocols || [];
+
+  const updateFavoritesMutation = useMutation({
+    mutationFn: async (newFavorites) => {
+      if (preferences?.id) {
+        return base44.entities.UserPreferences.update(preferences.id, { favorite_protocols: newFavorites });
+      } else {
+        return base44.entities.UserPreferences.create({ favorite_protocols: newFavorites });
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries(['user-preferences'])
+  });
+
+  const toggleFavorite = (protocolId) => {
+    const newFavorites = favoriteProtocols.includes(protocolId)
+      ? favoriteProtocols.filter(id => id !== protocolId)
+      : [...favoriteProtocols, protocolId];
+    updateFavoritesMutation.mutate(newFavorites);
+  };
 
   const { data: protocols = [], isLoading } = useQuery({
     queryKey: ['protocols', type, section, subcategory],
@@ -55,10 +89,33 @@ export default function ProtocolSection() {
     }
   });
 
-  const filteredProtocols = protocols.filter(p =>
-    p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (p.description && p.description.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const availableTags = [...new Set(protocols.flatMap(p => p.tags || []))];
+
+  const filteredProtocols = protocols.filter(p => {
+    const query = searchQuery.toLowerCase();
+    const matchesSearch = !query || 
+      p.title.toLowerCase().includes(query) ||
+      (p.description && p.description.toLowerCase().includes(query)) ||
+      (p.tags && p.tags.some(tag => tag.toLowerCase().includes(query)));
+    
+    const matchesTags = selectedTags.length === 0 || 
+      (p.tags && selectedTags.every(tag => p.tags.includes(tag)));
+    
+    const matchesFavorites = !showFavoritesOnly || favoriteProtocols.includes(p.id);
+
+    return matchesSearch && matchesTags && matchesFavorites;
+  });
+
+  const sortedProtocols = [...filteredProtocols].sort((a, b) => {
+    switch (sortBy) {
+      case 'name-asc': return a.title.localeCompare(b.title);
+      case 'name-desc': return b.title.localeCompare(a.title);
+      case 'date-desc': return new Date(b.updated_date) - new Date(a.updated_date);
+      case 'date-asc': return new Date(a.updated_date) - new Date(b.updated_date);
+      case 'popular': return (b.view_count || 0) - (a.view_count || 0);
+      default: return 0;
+    }
+  });
 
   const backUrl = subcategory 
     ? `${createPageUrl('SectionSubcategories')}?type=${type}&section=${encodeURIComponent(section)}`
@@ -106,8 +163,22 @@ export default function ProtocolSection() {
       </div>
 
       {/* Main Content */}
-                  <div className="max-w-7xl mx-auto px-6 py-12">
-                    {/* Protocols List */}
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {protocols.length > 1 && (
+          <ProtocolSearchFilter
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+            selectedTags={selectedTags}
+            setSelectedTags={setSelectedTags}
+            availableTags={availableTags}
+            showFavoritesOnly={showFavoritesOnly}
+            setShowFavoritesOnly={setShowFavoritesOnly}
+            favoritesCount={favoriteProtocols.filter(id => protocols.some(p => p.id === id)).length}
+          />
+        )}
+
         {isLoading ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -116,14 +187,14 @@ export default function ProtocolSection() {
               </div>
             ))}
           </div>
-        ) : filteredProtocols.length === 1 ? (
-              <PDFViewer 
-                key={filteredProtocols[0].id}
-                protocol={filteredProtocols[0]} 
-                onDelete={() => deleteProtocolMutation.mutate(filteredProtocols[0].id)}
-                isAdmin={isAdmin}
-              />
-            ) : filteredProtocols.length === 0 ? (
+        ) : sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly ? (
+          <PDFViewer 
+            key={sortedProtocols[0].id}
+            protocol={sortedProtocols[0]} 
+            onDelete={() => deleteProtocolMutation.mutate(sortedProtocols[0].id)}
+            isAdmin={isAdmin}
+          />
+        ) : sortedProtocols.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -147,7 +218,7 @@ export default function ProtocolSection() {
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             <AnimatePresence>
-              {filteredProtocols.map((protocol, index) => (
+              {sortedProtocols.map((protocol, index) => (
                 <ProtocolCard
                   key={protocol.id}
                   protocol={protocol}
