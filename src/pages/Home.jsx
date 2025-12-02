@@ -103,7 +103,7 @@ export default function Home() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
-                  className="text-center mb-8 md:mb-12"
+                  className="text-center mb-auto md:mb-12"
                 >
                   <div className="inline-block px-6 py-3 rounded-xl bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
                     <h2 className="text-2xl md:text-4xl font-bold text-white tracking-wide">
