@@ -3,8 +3,52 @@ import { motion } from 'framer-motion';
 import { FileText, Download, Trash2, ExternalLink, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import FavoriteButton from './FavoriteButton';
 
 export default function PDFViewer({ protocol, onDelete, isAdmin }) {
+  const [currentUser, setCurrentUser] = useState(null);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await base44.auth.me();
+      setCurrentUser(user);
+    };
+    fetchUser();
+  }, []);
+
+  const { data: preferences } = useQuery({
+    queryKey: ['user-preferences', currentUser?.email],
+    queryFn: async () => {
+      if (!currentUser?.email) return null;
+      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
+      return prefs[0] || null;
+    },
+    enabled: !!currentUser?.email
+  });
+
+  const favoriteProtocols = preferences?.favorite_protocols || [];
+  const isFavorite = favoriteProtocols.includes(protocol.id);
+
+  const updateFavoritesMutation = useMutation({
+    mutationFn: async (newFavorites) => {
+      if (preferences?.id) {
+        return base44.entities.UserPreferences.update(preferences.id, { favorite_protocols: newFavorites });
+      } else {
+        return base44.entities.UserPreferences.create({ favorite_protocols: newFavorites });
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries(['user-preferences'])
+  });
+
+  const toggleFavorite = () => {
+    const newFavorites = isFavorite
+      ? favoriteProtocols.filter(id => id !== protocol.id)
+      : [...favoriteProtocols, protocol.id];
+    updateFavoritesMutation.mutate(newFavorites);
+  };
   const [iframeKey, setIframeKey] = useState(Date.now());
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -72,6 +116,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
               <p className="text-slate-400 text-sm">{protocol.description}</p>
             )}
           </div>
+          <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="lg" />
         </div>
         {isAdmin && (
           <div className="flex gap-2">
