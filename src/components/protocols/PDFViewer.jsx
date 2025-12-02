@@ -115,16 +115,21 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
       <div className="w-full bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden relative" style={{ height: 'calc(100vh - 280px)' }}>
         {isLoading && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-800/80 z-10">
-            <RefreshCw className="w-8 h-8 text-slate-400 animate-spin" />
+            <div className="text-center">
+              <RefreshCw className="w-8 h-8 text-slate-400 animate-spin mx-auto mb-2" />
+              {retryCount > 0 && (
+                <p className="text-slate-400 text-sm">Retrying... ({retryCount}/3)</p>
+              )}
+            </div>
           </div>
         )}
         <iframe
           key={iframeKey}
-          src={`https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true&t=${iframeKey}`}
+          src={`${protocol.file_url}#toolbar=1&navpanes=0&view=FitH`}
           className="w-full h-full"
           title={protocol.title}
           style={{ border: 'none' }}
-          onLoad={() => setIsLoading(false)}
+          onLoad={handleIframeLoad}
         />
       </div>
 
