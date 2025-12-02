@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { FileText, Download, Trash2, ExternalLink, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -7,11 +7,34 @@ import { format } from 'date-fns';
 export default function PDFViewer({ protocol, onDelete, isAdmin }) {
   const [iframeKey, setIframeKey] = useState(Date.now());
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const timeoutRef = useRef(null);
 
   useEffect(() => {
     setIframeKey(Date.now());
     setIsLoading(true);
+    setLoadError(false);
+    setRetryCount(0);
+    
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
   }, [protocol.id, protocol.file_url]);
+
+  // Auto-retry if loading takes too long
+  useEffect(() => {
+    if (isLoading && retryCount < 3) {
+      timeoutRef.current = setTimeout(() => {
+        setRetryCount(prev => prev + 1);
+        setIframeKey(Date.now());
+      }, 5000); // Retry after 5 seconds
+    }
+    
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [isLoading, retryCount, iframeKey]);
 
   const handleDownload = () => {
     window.open(protocol.file_url, '_blank');
