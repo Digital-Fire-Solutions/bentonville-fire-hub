@@ -49,9 +49,9 @@ export default function Home() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <img 
-                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/79b496a83_BFDStation.jpg" 
+                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/4e0bc0b94_Maltese.jpg" 
                 alt="BFD Logo"
-                className="w-12 h-12 rounded-lg object-cover"
+                className="w-12 h-12 rounded-lg object-contain"
               />
               <div>
                 <h1 className="text-2xl font-bold text-white tracking-tight">Bentonville Fire Hub</h1>
