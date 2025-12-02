@@ -123,6 +123,15 @@ export default function Home() {
                 </motion.div>
 
         <div className="flex flex-col gap-4 md:gap-8 max-w-5xl mx-auto w-full">
+          {/* Bulletin Board */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <BulletinBoard isAdmin={isAdmin} />
+          </motion.div>
+
           {/* EMS & Fire Row */}
           <div className="grid grid-cols-2 gap-4 md:gap-8">
             {/* EMS Button */}
@@ -194,14 +203,6 @@ export default function Home() {
             </Link>
           </motion.div>
 
-          {/* Bulletin Board */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-          >
-            <BulletinBoard isAdmin={isAdmin} />
-          </motion.div>
         </div>
       </div>
     </div>
