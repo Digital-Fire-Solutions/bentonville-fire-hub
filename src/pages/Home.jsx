@@ -83,6 +83,31 @@ export default function Home() {
             </Link>
           </motion.div>
         </div>
+
+        {/* Training Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className="max-w-5xl mx-auto mt-3 md:mt-8"
+        >
+          <Link to={createPageUrl('Training')}>
+            <div className="group relative overflow-hidden rounded-xl md:rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-700 p-0.5 md:p-1 hover:shadow-2xl hover:shadow-emerald-600/30 transition-all duration-300">
+              <div className="relative bg-slate-900/90 rounded-xl p-3 md:p-6 backdrop-blur-sm">
+                <div className="absolute inset-0 bg-gradient-to-br from-emerald-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative z-10 flex items-center justify-center gap-3 md:gap-4">
+                  <div className="w-10 h-10 md:w-14 md:h-14 rounded-xl bg-emerald-600/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                    <BookOpen className="w-5 h-5 md:w-7 md:h-7 text-emerald-500" />
+                  </div>
+                  <div className="text-left">
+                    <h3 className="text-xl md:text-2xl font-bold text-white">Training</h3>
+                    <p className="text-slate-400 text-xs md:text-sm">Resources & Materials</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Link>
+        </motion.div>
       </div>
     </div>
   );
