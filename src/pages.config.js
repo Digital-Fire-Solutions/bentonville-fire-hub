@@ -5,6 +5,8 @@ import Weather from './pages/Weather';
 import Events from './pages/Events';
 import Training from './pages/Training';
 import Settings from './pages/Settings';
+import EMSProtocols from './pages/EMSProtocols';
+import FireSOGs from './pages/FireSOGs';
 
 
 export const PAGES = {
@@ -15,6 +17,8 @@ export const PAGES = {
     "Events": Events,
     "Training": Training,
     "Settings": Settings,
+    "EMSProtocols": EMSProtocols,
+    "FireSOGs": FireSOGs,
 }
 
 export const pagesConfig = {
