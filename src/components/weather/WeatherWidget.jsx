@@ -36,6 +36,8 @@ export default function WeatherWidget({ isAdmin = false }) {
   const location = preferences?.location || 'Bentonville, Arkansas';
   const tempUnit = preferences?.temperature_unit || 'fahrenheit';
   const speedUnit = preferences?.speed_unit || 'mph';
+  const alertsEnabled = preferences?.weather_alerts_enabled ?? true;
+  const refreshInterval = (preferences?.auto_refresh_interval || 10) * 60 * 1000;
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
@@ -59,11 +61,13 @@ export default function WeatherWidget({ isAdmin = false }) {
     onSuccess: () => queryClient.invalidateQueries(['weather-alerts'])
   });
 
+  const alertExpirationHours = preferences?.alert_expiration_hours || 12;
+
   const handleCreateAlert = () => {
     if (!alertMessage.trim()) return;
     createAlertMutation.mutate({
       message: alertMessage,
-      expires_at: addHours(new Date(), 12).toISOString(),
+      expires_at: addHours(new Date(), alertExpirationHours).toISOString(),
       is_active: true
     });
   };
@@ -117,10 +121,10 @@ Use ONLY Windy.com data.`,
   useEffect(() => {
     if (location) {
       fetchWeather();
-      const interval = setInterval(fetchWeather, 10 * 60 * 1000);
+      const interval = setInterval(fetchWeather, refreshInterval);
       return () => clearInterval(interval);
     }
-  }, [location]);
+  }, [location, refreshInterval]);
 
   const getWeatherIcon = (conditions) => {
     const c = conditions?.toLowerCase() || '';
@@ -150,7 +154,7 @@ Use ONLY Windy.com data.`,
   return (
     <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden">
       {/* Active Alerts */}
-      {activeAlerts.length > 0 && (
+      {alertsEnabled && activeAlerts.length > 0 && (
         <div className="bg-red-600/20 border-b border-red-500/50 p-4">
           {activeAlerts.map((alert) => (
             <div key={alert.id} className="flex items-start gap-3">

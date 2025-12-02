@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Settings as SettingsIcon, MapPin, Thermometer, Wind, Flame, Save, Loader2 } from 'lucide-react';
+import { ArrowLeft, Settings as SettingsIcon, MapPin, Thermometer, Wind, Flame, Save, Loader2, Bell, Home, Palette, Clock, Layout, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 
 export default function Settings() {
@@ -21,6 +22,8 @@ export default function Settings() {
     };
     fetchUser();
   }, []);
+
+  const isAdmin = currentUser?.role === 'admin';
 
   const { data: preferences, isLoading } = useQuery({
     queryKey: ['user-preferences', currentUser?.email],
@@ -36,7 +39,14 @@ export default function Settings() {
     location: 'Bentonville, Arkansas',
     temperature_unit: 'fahrenheit',
     speed_unit: 'mph',
-    burn_threshold: 10
+    burn_threshold: 10,
+    default_page: 'Home',
+    theme: 'dark',
+    weather_alerts_enabled: true,
+    bulletin_notifications_enabled: true,
+    alert_expiration_hours: 12,
+    display_density: 'comfortable',
+    auto_refresh_interval: 10
   });
 
   useEffect(() => {
@@ -45,7 +55,14 @@ export default function Settings() {
         location: preferences.location || 'Bentonville, Arkansas',
         temperature_unit: preferences.temperature_unit || 'fahrenheit',
         speed_unit: preferences.speed_unit || 'mph',
-        burn_threshold: preferences.burn_threshold || 10
+        burn_threshold: preferences.burn_threshold || 10,
+        default_page: preferences.default_page || 'Home',
+        theme: preferences.theme || 'dark',
+        weather_alerts_enabled: preferences.weather_alerts_enabled ?? true,
+        bulletin_notifications_enabled: preferences.bulletin_notifications_enabled ?? true,
+        alert_expiration_hours: preferences.alert_expiration_hours || 12,
+        display_density: preferences.display_density || 'comfortable',
+        auto_refresh_interval: preferences.auto_refresh_interval || 10
       });
     }
   }, [preferences]);
@@ -177,6 +194,149 @@ export default function Settings() {
                 </p>
               </div>
             </div>
+
+            {/* Default Page */}
+            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <Home className="w-5 h-5 text-emerald-400" />
+                <h2 className="text-lg font-semibold text-white">Default Home Page</h2>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-slate-300">Landing Page</Label>
+                <Select
+                  value={formData.default_page}
+                  onValueChange={(value) => setFormData({ ...formData, default_page: value })}
+                >
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Home">Home</SelectItem>
+                    <SelectItem value="EMSProtocols">EMS Protocols</SelectItem>
+                    <SelectItem value="FireSOGs">Fire SOGs</SelectItem>
+                    <SelectItem value="Training">Training</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-slate-500 text-sm">Choose which page to see when you open the app</p>
+              </div>
+            </div>
+
+            {/* Theme */}
+            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <Palette className="w-5 h-5 text-purple-400" />
+                <h2 className="text-lg font-semibold text-white">Appearance</h2>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Theme</Label>
+                  <Select
+                    value={formData.theme}
+                    onValueChange={(value) => setFormData({ ...formData, theme: value })}
+                  >
+                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="dark">Dark</SelectItem>
+                      <SelectItem value="light">Light</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Display Density</Label>
+                  <Select
+                    value={formData.display_density}
+                    onValueChange={(value) => setFormData({ ...formData, display_density: value })}
+                  >
+                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="comfortable">Comfortable</SelectItem>
+                      <SelectItem value="compact">Compact</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            {/* Notifications */}
+            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <Bell className="w-5 h-5 text-amber-400" />
+                <h2 className="text-lg font-semibold text-white">Notifications</h2>
+              </div>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-slate-300">Weather Alerts</Label>
+                    <p className="text-slate-500 text-sm">Show weather alert notifications</p>
+                  </div>
+                  <Switch
+                    checked={formData.weather_alerts_enabled}
+                    onCheckedChange={(checked) => setFormData({ ...formData, weather_alerts_enabled: checked })}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-slate-300">Bulletin Notifications</Label>
+                    <p className="text-slate-500 text-sm">Show bulletin board notifications</p>
+                  </div>
+                  <Switch
+                    checked={formData.bulletin_notifications_enabled}
+                    onCheckedChange={(checked) => setFormData({ ...formData, bulletin_notifications_enabled: checked })}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Auto Refresh */}
+            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <RefreshCw className="w-5 h-5 text-cyan-400" />
+                <h2 className="text-lg font-semibold text-white">Auto Refresh</h2>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-slate-300">Weather Update Interval</Label>
+                <Select
+                  value={String(formData.auto_refresh_interval)}
+                  onValueChange={(value) => setFormData({ ...formData, auto_refresh_interval: Number(value) })}
+                >
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white w-48">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">Every 5 minutes</SelectItem>
+                    <SelectItem value="10">Every 10 minutes</SelectItem>
+                    <SelectItem value="15">Every 15 minutes</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-slate-500 text-sm">How often weather data automatically refreshes</p>
+              </div>
+            </div>
+
+            {/* Admin Only - Alert Expiration */}
+            {isAdmin && (
+              <div className="bg-slate-800/50 rounded-xl border border-amber-700/50 p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <Clock className="w-5 h-5 text-amber-400" />
+                  <h2 className="text-lg font-semibold text-white">Admin Settings</h2>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Alert Expiration Time (hours)</Label>
+                  <Input
+                    type="number"
+                    value={formData.alert_expiration_hours}
+                    onChange={(e) => setFormData({ ...formData, alert_expiration_hours: Number(e.target.value) })}
+                    className="bg-slate-700 border-slate-600 text-white w-32"
+                    min={1}
+                    max={72}
+                  />
+                  <p className="text-slate-500 text-sm">How long weather alerts stay active before expiring</p>
+                </div>
+              </div>
+            )}
 
             {/* Save Button */}
             <Button
