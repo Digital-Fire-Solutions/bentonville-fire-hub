@@ -6,9 +6,19 @@ import { useQuery } from '@tanstack/react-query';
 import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2 } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
+import BulletinBoard from '../components/bulletin/BulletinBoard';
 
 export default function Home() {
   const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const checkAdmin = async () => {
+      const user = await base44.auth.me();
+      setIsAdmin(user?.role === 'admin');
+    };
+    checkAdmin();
+  }, []);
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
@@ -182,6 +192,15 @@ export default function Home() {
                 </div>
               </div>
             </Link>
+          </motion.div>
+
+          {/* Bulletin Board */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.5 }}
+          >
+            <BulletinBoard isAdmin={isAdmin} />
           </motion.div>
         </div>
       </div>
