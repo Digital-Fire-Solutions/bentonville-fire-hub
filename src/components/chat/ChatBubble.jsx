@@ -31,10 +31,10 @@ export default function ChatBubble() {
   });
 
   // Calculate total unread count for the bubble badge
-  const { data: allMessages = [] } = useQuery({
+  const { data: allMessages = [], refetch: refetchMessages } = useQuery({
     queryKey: ['all-messages-for-badge'],
     queryFn: () => base44.entities.Message.list('-created_date', 500),
-    refetchInterval: 5000,
+    refetchInterval: 10000,
     enabled: !!currentUser?.email
   });
 
@@ -127,9 +127,10 @@ export default function ChatBubble() {
                 group={selectedGroup}
                 currentUser={currentUser}
                 preferences={preferences}
-                onBack={() => {
+                onBack={async () => {
                   setSelectedGroup(null);
-                  refetchStatuses();
+                  await refetchStatuses();
+                  await refetchMessages();
                 }}
               />
             ) : (
