@@ -30,19 +30,10 @@ export default function ChatBubble() {
     enabled: !!currentUser?.email
   });
 
-  // Calculate total unread count for the bubble badge
-  const { data: allMessages = [], refetch: refetchMessages } = useQuery({
-    queryKey: ['all-messages-for-badge'],
-    queryFn: () => base44.entities.Message.list('-created_date', 500),
-    refetchInterval: 10000,
-    enabled: !!currentUser?.email
-  });
-
-  const { data: chatStatuses = [], refetch: refetchStatuses } = useQuery({
+  const { data: chatStatuses = [] } = useQuery({
     queryKey: ['chat-statuses', currentUser?.email],
     queryFn: () => base44.entities.UserChatStatus.filter({ user_email: currentUser?.email }),
-    enabled: !!currentUser?.email,
-    refetchInterval: 5000
+    enabled: !!currentUser?.email
   });
 
   const shift = preferences?.shift;
@@ -67,26 +58,7 @@ export default function ChatBubble() {
   const groups = getGroupsForShift(shift);
   const visibleGroups = groups.filter(g => !hiddenGroups.includes(g.id));
 
-  // Filter messages to last 48 hours
-  const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
-  const recentMessages = allMessages.filter(m => new Date(m.created_date) > fortyEightHoursAgo);
 
-  // Calculate total unread
-  const getTotalUnread = () => {
-    if (!currentUser?.email) return 0;
-    let total = 0;
-    visibleGroups.forEach(group => {
-      const status = chatStatuses.find(s => s.group_id === group.id && s.user_email === currentUser.email);
-      const lastRead = status?.last_read_date ? new Date(status.last_read_date) : new Date(0);
-      const unread = recentMessages.filter(m => 
-        m.group_id === group.id && new Date(m.created_date) > lastRead
-      ).length;
-      total += unread;
-    });
-    return total;
-  };
-
-  const totalUnread = getTotalUnread();
 
   if (!currentUser) return null;
 
@@ -127,10 +99,8 @@ export default function ChatBubble() {
                 group={selectedGroup}
                 currentUser={currentUser}
                 preferences={preferences}
-                onBack={async () => {
+                onBack={() => {
                   setSelectedGroup(null);
-                  await refetchStatuses();
-                  await refetchMessages();
                 }}
               />
             ) : (
