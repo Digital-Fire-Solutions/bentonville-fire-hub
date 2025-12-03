@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Activity, Star, Home, Baby } from 'lucide-react';
+import { ArrowLeft, Activity, Star, Home, Baby, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SectionCard from '../components/protocols/SectionCard';
 import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import PediatricWeightModal from '../components/protocols/PediatricWeightModal';
 import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
+import ProtocolSearchModal from '../components/protocols/ProtocolSearchModal';
 
 const EMS_SECTIONS = [
   { name: 'General Guidelines', icon: '📋', color: 'from-blue-600 to-blue-700',
@@ -41,6 +42,7 @@ export default function EMSProtocols() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [showPediatricModal, setShowPediatricModal] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -197,14 +199,20 @@ export default function EMSProtocols() {
               </div>
             </div>
             <button
-              onClick={() => setShowPediatricModal(true)}
-              className="p-3 rounded-xl transition-all hover:scale-105 border-2 border-pink-500 shadow-lg shadow-pink-500/30"
-              style={{
-                background: 'linear-gradient(135deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #8b5cf6, #ec4899)',
-              }}
-            >
-              <span className="text-3xl">🧸</span>
-            </button>
+                                onClick={() => setShowSearchModal(true)}
+                                className="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 transition-all"
+                              >
+                                <Search className="w-6 h-6 text-slate-300" />
+                              </button>
+                              <button
+                                onClick={() => setShowPediatricModal(true)}
+                                className="p-3 rounded-xl transition-all hover:scale-105 border-2 border-pink-500 shadow-lg shadow-pink-500/30"
+                                style={{
+                                  background: 'linear-gradient(135deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #8b5cf6, #ec4899)',
+                                }}
+                              >
+                                <span className="text-3xl">🧸</span>
+                              </button>
           </div>
         </div>
       </div>
@@ -322,6 +330,12 @@ export default function EMSProtocols() {
       <PediatricWeightModal 
                 isOpen={showPediatricModal} 
                 onClose={() => setShowPediatricModal(false)} 
+              />
+
+              <ProtocolSearchModal
+                isOpen={showSearchModal}
+                onClose={() => setShowSearchModal(false)}
+                defaultType="EMS"
               />
 
               <ProtocolAssistant protocolType="EMS" />
