@@ -49,16 +49,14 @@ export default function ChatWindow({ group, currentUser, preferences, onBack }) 
     }
   });
 
-  // Mark as read immediately when opening the chat and periodically while open
+  // Mark as read immediately when opening the chat
   useEffect(() => {
-    updateStatusMutation.mutate();
-    
-    // Also mark as read every few seconds while the chat is open
-    const interval = setInterval(() => {
+    // Small delay to ensure the component is mounted
+    const timer = setTimeout(() => {
       updateStatusMutation.mutate();
-    }, 3000);
+    }, 100);
     
-    return () => clearInterval(interval);
+    return () => clearTimeout(timer);
   }, [group.id]);
 
   // Scroll to bottom on new messages
