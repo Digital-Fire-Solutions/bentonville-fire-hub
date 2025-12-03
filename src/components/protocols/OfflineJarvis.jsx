@@ -1,13 +1,31 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useOfflineProtocols } from './OfflineManager';
-import { X, Send, Loader2, WifiOff, Minimize2, Maximize2 } from 'lucide-react';
+import { X, Send, Loader2, WifiOff, Minimize2, Maximize2, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 
+const BOT_CONFIG = {
+  EMS: {
+    name: 'Jarvis',
+    icon: '🧐',
+    description: 'EMS Protocol Assistant',
+    headerColor: '#1e40af',
+    buttonColor: '#2563eb'
+  },
+  Fire: {
+    name: 'Captain Query',
+    icon: '👨‍🚒',
+    description: 'Fire SOG Assistant',
+    headerColor: '#c2410c',
+    buttonColor: '#ea580c'
+  }
+};
+
 export default function OfflineJarvis({ protocolType = 'EMS' }) {
+  const botConfig = BOT_CONFIG[protocolType] || BOT_CONFIG.EMS;
   const { isOnline, offlineProtocols, offlineIndex } = useOfflineProtocols();
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -27,10 +45,14 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
   useEffect(() => {
     if (isOpen && messages.length === 0) {
       const offlineCount = offlineIndex.filter(p => p.type === protocolType).length;
+      const greeting = protocolType === 'Fire'
+        ? `Hello! I'm Captain Query, your Fire SOG assistant. I can search the web for the latest firefighting information and reference our SOGs. How can I help you today?`
+        : `Good day! I'm Jarvis, your EMS protocol assistant. I can search medical resources and our protocols to help answer your questions. How may I assist you?`;
+      
       setMessages([{
         role: 'assistant',
         content: isOnline 
-          ? `Good day! I'm Jarvis, your ${protocolType} protocol assistant. I have access to all protocols. How may I assist you?`
+          ? greeting
           : `I'm operating in **offline mode**. I have access to ${offlineCount} downloaded ${protocolType} protocols.\n\nI can help you:\n- Search through downloaded protocols\n- Answer questions based on cached content\n- Find specific information\n\n*Note: My capabilities are limited to downloaded content only.*`
       }]);
     }
@@ -124,38 +146,39 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
         setIsLoading(false);
       }, 500);
     } else {
-      // Online mode - use full Jarvis via agent
+      // Online mode - use LLM with internet search
       try {
-        const conversation = await base44.agents.createConversation({
-          agent_name: 'protocol_assistant',
-          metadata: { name: `${protocolType} Query`, type: protocolType }
-        });
+        const contextPrompt = protocolType === 'Fire'
+          ? `You are Captain Query, a knowledgeable fire service assistant. Answer questions about firefighting, fire SOGs, rescue operations, hazmat, and related topics. Search the internet for current best practices and cite your sources.`
+          : `You are Jarvis, a knowledgeable EMS protocol assistant. Answer questions about emergency medical services, protocols, medications, and patient care. Search the internet for current medical guidelines and cite your sources.`;
 
-        const unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
-          if (data.messages?.length > 0) {
-            const assistantMessages = data.messages.filter(m => m.role === 'assistant');
-            if (assistantMessages.length > 0) {
-              const latest = assistantMessages[assistantMessages.length - 1];
-              if (latest.content) {
-                setMessages(prev => {
-                  const filtered = prev.filter(m => !m.isStreaming);
-                  return [...filtered, { role: 'assistant', content: latest.content, isStreaming: true }];
-                });
+        const result = await base44.integrations.Core.InvokeLLM({
+          prompt: `${contextPrompt}
+
+User Question: ${userMessage}
+
+Provide a helpful, accurate answer. At the end of your response, include a "References" section with any sources you used. Format references as a bulleted list.`,
+          add_context_from_internet: true,
+          response_json_schema: {
+            type: "object",
+            properties: {
+              answer: { type: "string", description: "The main answer to the question" },
+              references: { 
+                type: "array", 
+                items: { type: "string" },
+                description: "List of source URLs or references used"
               }
             }
           }
         });
 
-        await base44.agents.addMessage(conversation, {
-          role: 'user',
-          content: `Context: User is browsing ${protocolType} protocols.\n\nQuestion: ${userMessage}`
-        });
+        let responseContent = result.answer || result;
+        if (result.references && result.references.length > 0) {
+          responseContent += '\n\n**References:**\n' + result.references.map(ref => `- ${ref}`).join('\n');
+        }
 
-        setTimeout(() => {
-          unsubscribe();
-          setMessages(prev => prev.map(m => ({ ...m, isStreaming: false })));
-          setIsLoading(false);
-        }, 2000);
+        setMessages(prev => [...prev, { role: 'assistant', content: responseContent }]);
+        setIsLoading(false);
       } catch (error) {
         console.error('Error:', error);
         setMessages(prev => [...prev, { 
@@ -174,8 +197,6 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
     }
   };
 
-  const accentColor = protocolType === 'EMS' ? 'blue' : 'orange';
-
   return (
     <>
       {/* Floating Button */}
@@ -187,10 +208,10 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
             className="fixed bottom-6 right-6 z-50 p-4 rounded-full text-white shadow-lg transition-all hover:scale-105"
-            style={{ backgroundColor: protocolType === 'EMS' ? '#2563eb' : '#ea580c' }}
+            style={{ backgroundColor: botConfig.buttonColor }}
           >
             <div className="relative">
-              <span className="text-2xl">🎩</span>
+              <span className="text-2xl">{botConfig.icon}</span>
               {!isOnline && (
                 <WifiOff className="w-4 h-4 absolute -top-1 -right-1 text-amber-400" />
               )}
@@ -213,26 +234,26 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
             }`}
           >
             {/* Header */}
-            <div 
-              className="p-4 border-b border-slate-700 flex items-center justify-between"
-              style={{ backgroundColor: protocolType === 'EMS' ? '#1e40af' : '#c2410c' }}
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                  <span className="text-xl">🧐</span>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-white">Jarvis</h3>
-                    {!isOnline && (
-                      <span className="text-xs bg-amber-500/30 text-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <WifiOff className="w-3 h-3" /> Offline
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-white/70">{protocolType} Protocol Assistant</p>
-                </div>
-              </div>
+                          <div 
+                            className="p-4 border-b border-slate-700 flex items-center justify-between"
+                            style={{ backgroundColor: botConfig.headerColor }}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                                <span className="text-xl">{botConfig.icon}</span>
+                              </div>
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <h3 className="font-semibold text-white">{botConfig.name}</h3>
+                                  {!isOnline && (
+                                    <span className="text-xs bg-amber-500/30 text-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                      <WifiOff className="w-3 h-3" /> Offline
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-xs text-white/70">{botConfig.description}</p>
+                              </div>
+                            </div>
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => setIsExpanded(!isExpanded)}
@@ -307,21 +328,21 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
             <div className="p-4 border-t border-slate-700 bg-slate-800/50">
               <div className="flex gap-2">
                 <Input
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  placeholder={isOnline ? "Ask about protocols..." : "Search offline protocols..."}
-                  className="flex-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
-                  disabled={isLoading}
-                />
-                <Button
-                  onClick={handleSend}
-                  disabled={!inputValue.trim() || isLoading}
-                  className="px-3"
-                  style={{ backgroundColor: protocolType === 'EMS' ? '#2563eb' : '#ea580c' }}
-                >
-                  <Send className="w-4 h-4" />
-                </Button>
+                                      value={inputValue}
+                                      onChange={(e) => setInputValue(e.target.value)}
+                                      onKeyPress={handleKeyPress}
+                                      placeholder={isOnline ? `Ask ${botConfig.name} anything...` : "Search offline protocols..."}
+                                      className="flex-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+                                      disabled={isLoading}
+                                    />
+                                    <Button
+                                      onClick={handleSend}
+                                      disabled={!inputValue.trim() || isLoading}
+                                      className="px-3"
+                                      style={{ backgroundColor: botConfig.buttonColor }}
+                                    >
+                                      <Send className="w-4 h-4" />
+                                    </Button>
               </div>
             </div>
           </motion.div>
