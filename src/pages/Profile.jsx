@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings } from 'lucide-react';
+import { ArrowLeft, User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -107,11 +107,13 @@ export default function Profile() {
         <div className="max-w-4xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link to={createPageUrl('Home')}>
-                <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                  <ArrowLeft className="w-6 h-6 text-slate-400 hover:text-white" />
-                </button>
-              </Link>
+              <div className="flex items-center gap-1">
+                <Link to={createPageUrl('Home')}>
+                  <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+                    <Home className="w-6 h-6 text-slate-400 hover:text-white" />
+                  </button>
+                </Link>
+              </div>
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
                   <User className="w-7 h-7 text-white" />

@@ -249,7 +249,7 @@ export default function Settings() {
             {/* Default Page */}
             <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
               <div className="flex items-center gap-3 mb-4">
-                <Home className="w-5 h-5 text-emerald-400" />
+                <HomeIcon className="w-5 h-5 text-emerald-400" />
                 <h2 className="text-lg font-semibold text-white">Default Home Page</h2>
               </div>
               <div className="space-y-2">

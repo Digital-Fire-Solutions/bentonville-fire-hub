@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Upload, Search, FileText, Download, Trash2, Plus } from 'lucide-react';
+import { ArrowLeft, Upload, Search, FileText, Download, Trash2, Plus, Home } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -129,11 +129,18 @@ export default function ProtocolSection() {
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link to={backUrl}>
-                <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                  <ArrowLeft className="w-6 h-6 text-slate-400 hover:text-white" />
-                </button>
-              </Link>
+              <div className="flex items-center gap-1">
+                <Link to={createPageUrl('Home')}>
+                  <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+                    <Home className="w-6 h-6 text-slate-400 hover:text-white" />
+                  </button>
+                </Link>
+                <Link to={backUrl}>
+                  <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+                    <ArrowLeft className="w-6 h-6 text-slate-400 hover:text-white" />
+                  </button>
+                </Link>
+              </div>
               <div>
                 <h1 className="text-2xl font-bold text-white tracking-tight">{subcategory || section}</h1>
                 <p className="text-slate-400 text-sm">{subcategory ? `${section} • ${type}` : `${type} Protocols`}</p>

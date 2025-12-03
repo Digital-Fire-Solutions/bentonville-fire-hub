@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Calendar } from 'lucide-react';
+import { ArrowLeft, Calendar, Home } from 'lucide-react';
 import EventCalendar from '../components/calendar/EventCalendar';
 
 export default function Events() {
@@ -40,11 +40,13 @@ export default function Events() {
       <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center gap-4">
-            <Link to={createPageUrl('Home')}>
-              <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                <ArrowLeft className="w-6 h-6 text-slate-400 hover:text-white" />
-              </button>
-            </Link>
+            <div className="flex items-center gap-1">
+              <Link to={createPageUrl('Home')}>
+                <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+                  <Home className="w-6 h-6 text-slate-400 hover:text-white" />
+                </button>
+              </Link>
+            </div>
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-amber-600 rounded-lg flex items-center justify-center">
                 <Calendar className="w-7 h-7 text-white" />
