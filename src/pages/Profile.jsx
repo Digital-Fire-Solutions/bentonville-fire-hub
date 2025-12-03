@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Home } from 'lucide-react';
+import { ArrowLeft, User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Home, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,6 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import PushNotificationManager from '../components/notifications/PushNotificationManager';
 
 export default function Profile() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -229,6 +230,15 @@ export default function Profile() {
 
           {/* Notifications Tab */}
           <TabsContent value="notifications" className="space-y-6">
+            {/* Push Notifications */}
+            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <Smartphone className="w-5 h-5 text-blue-400" />
+                Device Notifications
+              </h3>
+              <PushNotificationManager userEmail={currentUser.email} />
+            </div>
+
             <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <Bell className="w-5 h-5 text-amber-400" />
