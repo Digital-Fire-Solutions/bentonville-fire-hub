@@ -7,7 +7,7 @@ import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Set
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import BulletinBoard from '../components/bulletin/BulletinBoard';
-import NotificationBell from '../components/notifications/NotificationBell';
+import NotificationBell from '../components/notifications/NotificationBell.jsx';
 
 export default function Home() {
   const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
