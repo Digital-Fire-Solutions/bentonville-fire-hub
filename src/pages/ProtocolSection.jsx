@@ -149,7 +149,8 @@ export default function ProtocolSection() {
             {isAdmin && (
               <Button
                 onClick={() => setShowUploadModal(true)}
-                className={`bg-${typeColor}-600 hover:bg-${typeColor}-700`}
+                size="sm"
+                className="h-9 px-3"
                 style={{
                   backgroundColor: type === 'EMS' ? '#dc2626' : '#ea580c',
                   color: 'white'
@@ -161,8 +162,8 @@ export default function ProtocolSection() {
                   e.currentTarget.style.backgroundColor = type === 'EMS' ? '#dc2626' : '#ea580c';
                 }}
               >
-                <Plus className="w-5 h-5 mr-2" />
-                Upload Protocol
+                <Plus className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Upload</span>
               </Button>
             )}
           </div>
@@ -215,10 +216,11 @@ export default function ProtocolSection() {
             {!searchQuery && isAdmin && (
               <Button
                 onClick={() => setShowUploadModal(true)}
+                size="sm"
                 className="bg-red-600 hover:bg-red-700"
               >
-                <Upload className="w-5 h-5 mr-2" />
-                Upload Protocol
+                <Upload className="w-4 h-4 mr-2" />
+                Upload
               </Button>
             )}
           </motion.div>
