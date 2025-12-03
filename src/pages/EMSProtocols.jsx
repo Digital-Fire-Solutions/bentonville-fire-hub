@@ -176,23 +176,34 @@ export default function EMSProtocols() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1">
-                  <Link to={createPageUrl('Home')}>
-                    <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                      <Home className="w-6 h-6 text-slate-400 hover:text-white" />
-                    </button>
-                  </Link>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-1">
+                    <Link to={createPageUrl('Home')}>
+                      <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+                        <Home className="w-6 h-6 text-slate-400 hover:text-white" />
+                      </button>
+                    </Link>
+                  </div>
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                  <Activity className="w-7 h-7 text-white" />
                 </div>
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
-                <Activity className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">EMS Protocols</h1>
-                <p className="text-slate-400 text-sm">Emergency Medical Services</p>
+                <div>
+                  <h1 className="text-2xl font-bold text-white tracking-tight">EMS Protocols</h1>
+                  <p className="text-slate-400 text-sm">Emergency Medical Services</p>
+                </div>
               </div>
             </div>
+            <button
+              onClick={() => setShowPediatricModal(true)}
+              className="p-2 rounded-lg transition-all hover:scale-105"
+              style={{
+                background: 'linear-gradient(135deg, red, orange, yellow, green, blue, indigo, violet)',
+              }}
+            >
+              <span className="text-2xl">👶</span>
+            </button>
           </div>
         </div>
       </div>
