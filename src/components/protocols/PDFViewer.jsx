@@ -127,10 +127,10 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
             <DropdownMenuTrigger asChild>
               <Button
                 size="sm"
-                variant="outline"
-                className="h-9 w-9 p-0 border-slate-600"
+                variant="ghost"
+                className="h-9 w-9 p-0 hover:bg-slate-700"
               >
-                <MoreVertical className="w-4 h-4 text-slate-300" />
+                <MoreVertical className="w-4 h-4 text-slate-400" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700 w-48">

@@ -13,6 +13,7 @@ import { format } from 'date-fns';
 export default function Training() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [activeCalendar, setActiveCalendar] = useState('bfd');
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -26,8 +27,13 @@ export default function Training() {
   const isAdmin = currentUser?.role === 'admin';
 
   const { data: events = [] } = useQuery({
-    queryKey: ['events'],
-    queryFn: () => base44.entities.Event.list()
+    queryKey: ['training-events'],
+    queryFn: () => base44.entities.Event.filter({ type: 'training' })
+  });
+
+  const { data: afaEvents = [] } = useQuery({
+    queryKey: ['afa-events'],
+    queryFn: () => base44.entities.Event.filter({ type: 'afa' })
   });
 
   const { data: resources = [] } = useQuery({
@@ -36,13 +42,23 @@ export default function Training() {
   });
 
   const addEventMutation = useMutation({
-    mutationFn: (eventData) => base44.entities.Event.create(eventData),
-    onSuccess: () => queryClient.invalidateQueries(['events'])
+    mutationFn: (eventData) => base44.entities.Event.create({ ...eventData, type: 'training' }),
+    onSuccess: () => queryClient.invalidateQueries(['training-events'])
   });
 
   const deleteEventMutation = useMutation({
     mutationFn: (id) => base44.entities.Event.delete(id),
-    onSuccess: () => queryClient.invalidateQueries(['events'])
+    onSuccess: () => queryClient.invalidateQueries(['training-events'])
+  });
+
+  const addAfaEventMutation = useMutation({
+    mutationFn: (eventData) => base44.entities.Event.create({ ...eventData, type: 'afa' }),
+    onSuccess: () => queryClient.invalidateQueries(['afa-events'])
+  });
+
+  const deleteAfaEventMutation = useMutation({
+    mutationFn: (id) => base44.entities.Event.delete(id),
+    onSuccess: () => queryClient.invalidateQueries(['afa-events'])
   });
 
   const deleteResourceMutation = useMutation({
@@ -86,17 +102,48 @@ export default function Training() {
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
         {/* Training Calendar */}
         <div>
-          <h2 className="text-xl font-bold text-white mb-4">Training Schedule</h2>
+          <div className="flex items-center gap-2 mb-4">
+            <button
+              onClick={() => setActiveCalendar('bfd')}
+              className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                activeCalendar === 'bfd'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'
+              }`}
+            >
+              BFD Training Schedule
+            </button>
+            <button
+              onClick={() => setActiveCalendar('afa')}
+              className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                activeCalendar === 'afa'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'
+              }`}
+            >
+              AFA/IFSTA Classes
+            </button>
+          </div>
           {!isAdmin && (
             <p className="text-slate-400 text-sm mb-4">Only administrators can add or remove training events.</p>
           )}
-          <EventCalendar
-            events={events}
-            isAdmin={isAdmin}
-            onAddEvent={(data) => addEventMutation.mutate(data)}
-            onDeleteEvent={(id) => deleteEventMutation.mutate(id)}
-            eventType="training"
-          />
+          {activeCalendar === 'bfd' ? (
+            <EventCalendar
+              events={events}
+              isAdmin={isAdmin}
+              onAddEvent={(data) => addEventMutation.mutate(data)}
+              onDeleteEvent={(id) => deleteEventMutation.mutate(id)}
+              eventType="training"
+            />
+          ) : (
+            <EventCalendar
+              events={afaEvents}
+              isAdmin={isAdmin}
+              onAddEvent={(data) => addAfaEventMutation.mutate(data)}
+              onDeleteEvent={(id) => deleteAfaEventMutation.mutate(id)}
+              eventType="afa"
+            />
+          )}
         </div>
 
         {/* Resources Section */}
