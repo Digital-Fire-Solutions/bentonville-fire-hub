@@ -9,6 +9,7 @@ import SectionCard from '../components/protocols/SectionCard';
 import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import PediatricWeightModal from '../components/protocols/PediatricWeightModal';
+import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
 
 const EMS_SECTIONS = [
   { name: 'General Guidelines', icon: '📋', color: 'from-blue-600 to-blue-700',
@@ -319,9 +320,11 @@ export default function EMSProtocols() {
       </div>
 
       <PediatricWeightModal 
-        isOpen={showPediatricModal} 
-        onClose={() => setShowPediatricModal(false)} 
-      />
-    </div>
-  );
-}
+                isOpen={showPediatricModal} 
+                onClose={() => setShowPediatricModal(false)} 
+              />
+
+              <ProtocolAssistant protocolType="EMS" />
+            </div>
+          );
+        }
