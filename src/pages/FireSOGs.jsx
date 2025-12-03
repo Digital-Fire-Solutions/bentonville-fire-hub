@@ -12,7 +12,7 @@ import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
 import OfflineManager, { OfflineStatusBanner, useOfflineProtocols } from '../components/protocols/OfflineManager';
 import OfflineJarvis from '../components/protocols/OfflineJarvis';
 
-const FIRE_SECTIONS = [
+const DEFAULT_FIRE_SECTIONS = [
   { name: 'Operations', icon: '🚒', color: 'from-orange-600 to-orange-700' },
   { name: 'Safety', icon: '⚠️', color: 'from-yellow-600 to-yellow-700' },
   { name: 'Equipment', icon: '🔧', color: 'from-slate-600 to-slate-700' },
@@ -54,6 +54,17 @@ export default function FireSOGs() {
     queryKey: ['all-fire-protocols'],
     queryFn: () => base44.entities.Protocol.filter({ type: 'Fire' })
   });
+
+  const { data: customSections = [] } = useQuery({
+    queryKey: ['sections', 'Fire'],
+    queryFn: async () => {
+      const sections = await base44.entities.Section.filter({ type: 'Fire' });
+      return sections.sort((a, b) => (a.order || 0) - (b.order || 0));
+    }
+  });
+
+  // Use custom sections if available, otherwise fall back to defaults
+  const FIRE_SECTIONS = customSections.length > 0 ? customSections : DEFAULT_FIRE_SECTIONS;
 
   const favoriteProtocols = preferences?.favorite_protocols || [];
   const favoriteSections = preferences?.favorite_sections || [];
