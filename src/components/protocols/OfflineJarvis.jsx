@@ -146,39 +146,79 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
         setIsLoading(false);
       }, 500);
     } else {
-      // Online mode - use LLM with internet search
+      // Online mode - use agent for admin actions or LLM for general queries
       try {
-        const contextPrompt = protocolType === 'Fire'
-          ? `You are Captain Query, a seasoned Boston firefighter assistant. Speak like a friendly, experienced Boston fireman - use Boston slang, say things like "wicked", "kid", "buddy", drop your R's occasionally. Be knowledgeable about firefighting, fire SOGs, rescue operations, hazmat, and related topics. Search the internet for current best practices and cite your sources. Keep it professional but with that classic Boston firefighter charm.`
-          : `You are Jarvis, an impeccably proper British butler serving as an EMS protocol assistant. Speak in a refined, eloquent manner befitting a distinguished gentleman's gentleman. Use formal language, proper etiquette, and the occasional "indeed", "quite so", "very good, sir/madam". Be knowledgeable about emergency medical services, protocols, medications, and patient care. Search the internet for current medical guidelines and cite your sources.`;
+        const agentName = protocolType === 'Fire' ? 'fire_assistant' : 'ems_assistant';
+        const isAdminAction = /bulletin|event|calendar|weather alert|create|add|update|delete|change|post|schedule/i.test(userMessage);
 
-        const result = await base44.integrations.Core.InvokeLLM({
-          prompt: `${contextPrompt}
+        if (isAdminAction) {
+          // Use agent for potential admin actions
+          const conversation = await base44.agents.createConversation({
+            agent_name: agentName,
+            metadata: { name: `${protocolType} Admin Action`, type: protocolType }
+          });
+
+          let finalResponse = '';
+          const unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
+            if (data.messages?.length > 0) {
+              const assistantMessages = data.messages.filter(m => m.role === 'assistant');
+              if (assistantMessages.length > 0) {
+                const latest = assistantMessages[assistantMessages.length - 1];
+                if (latest.content) {
+                  finalResponse = latest.content;
+                  setMessages(prev => {
+                    const filtered = prev.filter(m => !m.isStreaming);
+                    return [...filtered, { role: 'assistant', content: latest.content, isStreaming: true }];
+                  });
+                }
+              }
+            }
+          });
+
+          await base44.agents.addMessage(conversation, {
+            role: 'user',
+            content: userMessage
+          });
+
+          setTimeout(() => {
+            unsubscribe();
+            setMessages(prev => prev.map(m => ({ ...m, isStreaming: false })));
+            setIsLoading(false);
+          }, 5000);
+        } else {
+          // Use LLM with internet search for general queries
+          const contextPrompt = protocolType === 'Fire'
+            ? `You are Captain Query, a seasoned Boston firefighter assistant. Speak like a friendly, experienced Boston fireman - use Boston slang, say things like "wicked", "kid", "buddy", drop your R's occasionally. Be knowledgeable about firefighting, fire SOGs, rescue operations, hazmat, and related topics. Search the internet for current best practices and cite your sources. Keep it professional but with that classic Boston firefighter charm.`
+            : `You are Jarvis, an impeccably proper British butler serving as an EMS protocol assistant. Speak in a refined, eloquent manner befitting a distinguished gentleman's gentleman. Use formal language, proper etiquette, and the occasional "indeed", "quite so", "very good, sir/madam". Be knowledgeable about emergency medical services, protocols, medications, and patient care. Search the internet for current medical guidelines and cite your sources.`;
+
+          const result = await base44.integrations.Core.InvokeLLM({
+            prompt: `${contextPrompt}
 
 User Question: ${userMessage}
 
 Provide a helpful, accurate answer. At the end of your response, include a "References" section with any sources you used. Format references as a bulleted list.`,
-          add_context_from_internet: true,
-          response_json_schema: {
-            type: "object",
-            properties: {
-              answer: { type: "string", description: "The main answer to the question" },
-              references: { 
-                type: "array", 
-                items: { type: "string" },
-                description: "List of source URLs or references used"
+            add_context_from_internet: true,
+            response_json_schema: {
+              type: "object",
+              properties: {
+                answer: { type: "string", description: "The main answer to the question" },
+                references: { 
+                  type: "array", 
+                  items: { type: "string" },
+                  description: "List of source URLs or references used"
+                }
               }
             }
+          });
+
+          let responseContent = result.answer || result;
+          if (result.references && result.references.length > 0) {
+            responseContent += '\n\n**References:**\n' + result.references.map(ref => `- ${ref}`).join('\n');
           }
-        });
 
-        let responseContent = result.answer || result;
-        if (result.references && result.references.length > 0) {
-          responseContent += '\n\n**References:**\n' + result.references.map(ref => `- ${ref}`).join('\n');
+          setMessages(prev => [...prev, { role: 'assistant', content: responseContent }]);
+          setIsLoading(false);
         }
-
-        setMessages(prev => [...prev, { role: 'assistant', content: responseContent }]);
-        setIsLoading(false);
       } catch (error) {
         console.error('Error:', error);
         setMessages(prev => [...prev, { 
