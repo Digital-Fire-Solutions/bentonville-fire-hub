@@ -18,18 +18,7 @@ import RecentActivityWidget from '../components/admin/RecentActivityWidget';
 
 export default function AdminDashboard() {
   const [currentUser, setCurrentUser] = useState(null);
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      const user = await base44.auth.me();
-      if (user?.role !== 'admin') {
-        window.location.href = createPageUrl('Home');
-        return;
-      }
-      setCurrentUser(user);
-    };
-    fetchUser();
-  }, []);
+  const [isLoading, setIsLoading] = useState(true);
 
   const { data: protocols = [] } = useQuery({
     queryKey: ['all-protocols'],
@@ -66,6 +55,19 @@ export default function AdminDashboard() {
     queryFn: () => base44.entities.TrainingResource.list()
   });
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await base44.auth.me();
+      if (user?.role !== 'admin') {
+        window.location.href = createPageUrl('Home');
+        return;
+      }
+      setCurrentUser(user);
+      setIsLoading(false);
+    };
+    fetchUser();
+  }, []);
+
   // Calculate metrics
   const emsProtocols = protocols.filter(p => p.type === 'EMS');
   const fireProtocols = protocols.filter(p => p.type === 'Fire');
@@ -73,7 +75,7 @@ export default function AdminDashboard() {
   const recentComments = comments.filter(c => isAfter(new Date(c.created_date), subDays(new Date(), 7)));
   const recentSuggestions = suggestions.filter(s => isAfter(new Date(s.created_date), subDays(new Date(), 7)));
 
-  if (!currentUser) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-900 flex items-center justify-center">
         <div className="text-white">Loading...</div>
