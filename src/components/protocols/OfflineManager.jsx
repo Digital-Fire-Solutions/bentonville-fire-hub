@@ -153,16 +153,22 @@ export function useOfflineProtocols() {
     localStorage.removeItem(OFFLINE_INDEX_KEY);
   };
 
-  const downloadAllProtocols = async (protocolType) => {
-    if (!isOnline) return { downloaded: 0, failed: 0 };
+  const downloadAllProtocols = async (protocolType, onProgress) => {
+    if (!isOnline) return { downloaded: 0, failed: 0, total: 0 };
     
     let downloaded = 0;
     let failed = 0;
 
     const protocols = await base44.entities.Protocol.filter({ type: protocolType });
+    const total = protocols.length;
+    
+    // Get current offline state from localStorage to check what's already downloaded
+    const currentStored = localStorage.getItem(OFFLINE_STORAGE_KEY);
+    const currentOffline = currentStored ? JSON.parse(currentStored) : {};
     
     for (const protocol of protocols) {
-      if (isProtocolOffline(protocol.id)) continue;
+      // Check if already downloaded using localStorage directly
+      if (currentOffline[protocol.id]) continue;
       
       try {
         let indexData = null;
@@ -173,15 +179,47 @@ export function useOfflineProtocols() {
           }
         } catch (e) {}
         
-        await saveProtocolOffline(protocol, indexData);
+        // Fetch PDF as blob and convert to base64
+        const response = await fetch(protocol.file_url);
+        const blob = await response.blob();
+        const base64 = await blobToBase64(blob);
+        
+        const offlineData = {
+          ...protocol,
+          offlineContent: base64,
+          contentType: blob.type,
+          downloadedAt: new Date().toISOString(),
+          indexData: indexData
+        };
+
+        // Update localStorage directly
+        currentOffline[protocol.id] = offlineData;
+        localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(currentOffline));
+        
         downloaded++;
+        if (onProgress) onProgress({ downloaded, total });
       } catch (error) {
         console.error(`Failed to download ${protocol.title}:`, error);
         failed++;
       }
     }
 
-    return { downloaded, failed, total: protocols.length };
+    // Update state with final results
+    setOfflineProtocols(currentOffline);
+    
+    // Update index
+    const newIndex = Object.values(currentOffline).map(p => ({
+      id: p.id,
+      title: p.title,
+      section: p.section,
+      subcategory: p.subcategory,
+      type: p.type,
+      downloadedAt: p.downloadedAt
+    }));
+    setOfflineIndex(newIndex);
+    localStorage.setItem(OFFLINE_INDEX_KEY, JSON.stringify(newIndex));
+
+    return { downloaded, failed, total };
   };
 
   return {
@@ -389,7 +427,9 @@ export default function OfflineManager({ isOpen, onClose, protocolType = 'EMS' }
   const handleDownloadAll = async () => {
     setIsDownloadingAll(true);
     setDownloadProgress({ downloaded: 0, total: 0 });
-    const result = await downloadAllProtocols(protocolType);
+    const result = await downloadAllProtocols(protocolType, (progress) => {
+      setDownloadProgress(progress);
+    });
     setDownloadProgress(result);
     setIsDownloadingAll(false);
     setTimeout(() => setDownloadProgress(null), 3000);
@@ -428,24 +468,15 @@ export default function OfflineManager({ isOpen, onClose, protocolType = 'EMS' }
           </button>
         </div>
 
-        {/* Status */}
+        {/* Actions */}
         <div className="p-4 bg-slate-900/50 border-b border-slate-700">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              {isOnline ? (
-                <Wifi className="w-4 h-4 text-green-400" />
-              ) : (
-                <WifiOff className="w-4 h-4 text-amber-400" />
-              )}
-              <span className={`text-sm ${isOnline ? 'text-green-400' : 'text-amber-400'}`}>
-                {isOnline ? 'Online' : 'Offline'}
+            {lastSync && (
+              <span className="text-slate-500 text-xs">
+                Last sync: {format(lastSync, 'MMM d, h:mm a')}
               </span>
-              {lastSync && (
-                <span className="text-slate-500 text-xs">
-                  • Last sync: {format(lastSync, 'MMM d, h:mm a')}
-                </span>
-              )}
-            </div>
+            )}
+            {!lastSync && <span></span>}
             {isOnline && (
               <div className="flex gap-2">
                 <Button
@@ -461,7 +492,7 @@ export default function OfflineManager({ isOpen, onClose, protocolType = 'EMS' }
                   )}
                   Download All
                 </Button>
-                {offlineIndex.length > 0 && (
+                {offlineIndex.filter(p => p.type === protocolType).length > 0 && (
                   <Button
                     size="sm"
                     onClick={handleSync}

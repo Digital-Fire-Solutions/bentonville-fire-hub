@@ -242,15 +242,12 @@ export default function EMSProtocols() {
                                   onClick={() => setShowOfflineManager(true)}
                                   className="flex items-center gap-2 px-4 py-3 rounded-xl border bg-slate-800/50 border-slate-600 text-slate-400 hover:border-slate-500 transition-all relative"
                                 >
-                                  <HardDrive className="w-4 h-4" />
+                                  <HardDrive className={`w-4 h-4 ${isOnline ? 'text-green-400' : 'text-red-400'}`} />
                                   <span className="hidden sm:inline">Offline</span>
                                   {offlineIndex.filter(p => p.type === 'EMS').length > 0 && (
                                     <span className="bg-cyan-500 text-white text-xs px-1.5 py-0.5 rounded-full">
                                       {offlineIndex.filter(p => p.type === 'EMS').length}
                                     </span>
-                                  )}
-                                  {!isOnline && (
-                                    <WifiOff className="w-3 h-3 text-amber-400" />
                                   )}
                                 </button>
                               </div>
