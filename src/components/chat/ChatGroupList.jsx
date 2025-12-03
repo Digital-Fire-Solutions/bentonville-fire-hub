@@ -29,7 +29,7 @@ export default function ChatGroupList({
   };
 
   const getUnreadCount = (groupId) => {
-    const status = chatStatuses.find(s => s.group_id === groupId);
+    const status = chatStatuses.find(s => s.group_id === groupId && s.user_email === currentUser?.email);
     const lastRead = status?.last_read_date ? new Date(status.last_read_date) : new Date(0);
     return messages.filter(m => m.group_id === groupId && new Date(m.created_date) > lastRead).length;
   };

@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
+import FavoriteButton from './FavoriteButton';
 
-export default function SectionCard({ section, type, index }) {
+export default function SectionCard({ section, type, index, isFavorite, onToggleFavorite }) {
   const hasSubcategories = section.subcategories && section.subcategories.length > 0;
   const url = hasSubcategories 
     ? `${createPageUrl('SectionSubcategories')}?type=${type}&section=${encodeURIComponent(section.name)}`
@@ -23,7 +24,16 @@ export default function SectionCard({ section, type, index }) {
           <div className="relative p-6">
             <div className="flex items-start justify-between mb-4">
               <div className="text-4xl">{section.icon}</div>
-              <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-white group-hover:translate-x-1 transition-all duration-300" />
+              <div className="flex items-center gap-2">
+                {onToggleFavorite && (
+                  <FavoriteButton
+                    isFavorite={isFavorite}
+                    onToggle={onToggleFavorite}
+                    size="md"
+                  />
+                )}
+                <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-white group-hover:translate-x-1 transition-all duration-300" />
+              </div>
             </div>
             
             <h3 className="text-xl font-bold text-white mb-1 group-hover:text-white transition-colors">

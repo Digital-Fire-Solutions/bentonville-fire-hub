@@ -64,13 +64,14 @@ export default function EMSProtocols() {
   });
 
   const favoriteProtocols = preferences?.favorite_protocols || [];
+  const favoriteSections = preferences?.favorite_sections || [];
 
   const updateFavoritesMutation = useMutation({
-    mutationFn: async (newFavorites) => {
+    mutationFn: async (data) => {
       if (preferences?.id) {
-        return base44.entities.UserPreferences.update(preferences.id, { favorite_protocols: newFavorites });
+        return base44.entities.UserPreferences.update(preferences.id, data);
       } else {
-        return base44.entities.UserPreferences.create({ favorite_protocols: newFavorites });
+        return base44.entities.UserPreferences.create(data);
       }
     },
     onSuccess: () => queryClient.invalidateQueries(['user-preferences'])
@@ -80,7 +81,15 @@ export default function EMSProtocols() {
     const newFavorites = favoriteProtocols.includes(protocolId)
       ? favoriteProtocols.filter(id => id !== protocolId)
       : [...favoriteProtocols, protocolId];
-    updateFavoritesMutation.mutate(newFavorites);
+    updateFavoritesMutation.mutate({ favorite_protocols: newFavorites });
+  };
+
+  const toggleSectionFavorite = (sectionName) => {
+    const sectionId = `EMS-${sectionName}`;
+    const newFavorites = favoriteSections.includes(sectionId)
+      ? favoriteSections.filter(id => id !== sectionId)
+      : [...favoriteSections, sectionId];
+    updateFavoritesMutation.mutate({ favorite_sections: newFavorites });
   };
 
   const availableTags = [...new Set(protocols.flatMap(p => p.tags || []))];
@@ -245,7 +254,14 @@ export default function EMSProtocols() {
             )}
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredSections.map((section, index) => (
-                <SectionCard key={section.name} section={section} type="EMS" index={index} />
+                <SectionCard 
+                  key={section.name} 
+                  section={section} 
+                  type="EMS" 
+                  index={index}
+                  isFavorite={favoriteSections.includes(`EMS-${section.name}`)}
+                  onToggleFavorite={() => toggleSectionFavorite(section.name)}
+                />
               ))}
             </div>
           </>
