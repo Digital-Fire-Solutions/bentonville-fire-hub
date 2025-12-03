@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, Download, Trash2, ExternalLink, RefreshCw } from 'lucide-react';
+import { FileText, Download, Trash2, ExternalLink, RefreshCw, MoreVertical, MessageSquare, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { format } from 'date-fns';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FavoriteButton from './FavoriteButton';
-import ProtocolSubscribeButton from './ProtocolSubscribeButton';
 import ProtocolComments from './ProtocolComments';
 import ProtocolSuggestions from './ProtocolSuggestions';
 
@@ -110,63 +110,72 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
     >
       {/* Header with actions */}
       <div className="flex items-center justify-between mb-4 bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
-        <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-lg bg-slate-700/50 flex items-center justify-center">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="w-10 h-10 rounded-lg bg-slate-700/50 flex items-center justify-center flex-shrink-0">
             <FileText className="w-5 h-5 text-slate-300" />
           </div>
-          <div>
-            <h3 className="text-lg font-bold text-white">{protocol.title}</h3>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-lg font-bold text-white truncate">{protocol.title}</h3>
             {protocol.description && (
-              <p className="text-slate-400 text-sm">{protocol.description}</p>
+              <p className="text-slate-400 text-sm truncate">{protocol.description}</p>
             )}
           </div>
-          <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="lg" />
-          <ProtocolSubscribeButton protocolId={protocol.id} currentUser={currentUser} />
         </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={() => setShowCollaboration(!showCollaboration)}
-            className={`border-slate-600 ${showCollaboration ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-700'}`}
-          >
-            {showCollaboration ? 'Hide Discussion' : 'Discussion & Suggestions'}
-          </Button>
-          {isAdmin && (
-            <>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="lg" />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <Button
-                onClick={handleRefresh}
+                size="sm"
                 variant="outline"
-                className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                className="h-9 w-9 p-0 border-slate-600"
+              >
+                <MoreVertical className="w-4 h-4 text-slate-300" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700 w-48">
+              <DropdownMenuItem 
+                onClick={() => setShowCollaboration(!showCollaboration)}
+                className="text-white hover:bg-slate-700 cursor-pointer"
+              >
+                <MessageSquare className="w-4 h-4 mr-2" />
+                {showCollaboration ? 'Hide Discussion' : 'Discussion'}
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                onClick={handleRefresh}
+                className="text-white hover:bg-slate-700 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Refresh
-              </Button>
-              <Button
+              </DropdownMenuItem>
+              <DropdownMenuItem 
                 onClick={handleDownload}
-                variant="outline"
-                className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                className="text-white hover:bg-slate-700 cursor-pointer"
               >
                 <Download className="w-4 h-4 mr-2" />
                 Download
-              </Button>
-              <Button
-                onClick={handleDownload}
-                variant="outline"
-                className="border-slate-600 text-slate-300 hover:bg-slate-700"
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                onClick={() => window.open(protocol.file_url, '_blank')}
+                className="text-white hover:bg-slate-700 cursor-pointer"
               >
                 <ExternalLink className="w-4 h-4 mr-2" />
                 Open in New Tab
-              </Button>
-              <Button
-                onClick={onDelete}
-                variant="outline"
-                className="border-red-600/50 text-red-400 hover:bg-red-600/20"
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Delete
-              </Button>
-            </>
-          )}
+              </DropdownMenuItem>
+              {isAdmin && (
+                <>
+                  <DropdownMenuSeparator className="bg-slate-700" />
+                  <DropdownMenuItem 
+                    onClick={onDelete}
+                    className="text-red-400 hover:bg-red-600/20 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Delete Protocol
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
