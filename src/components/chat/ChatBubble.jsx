@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageCircle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ChatGroupList from './ChatGroupList';
@@ -10,6 +10,7 @@ export default function ChatBubble() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -130,7 +131,11 @@ export default function ChatBubble() {
                 group={selectedGroup}
                 currentUser={currentUser}
                 preferences={preferences}
-                onBack={() => setSelectedGroup(null)}
+                onBack={() => {
+                  setSelectedGroup(null);
+                  queryClient.invalidateQueries(['chat-statuses']);
+                  queryClient.invalidateQueries(['all-messages-for-badge']);
+                }}
               />
             ) : (
               <ChatGroupList
@@ -140,7 +145,13 @@ export default function ChatBubble() {
                 currentUser={currentUser}
                 messages={recentMessages}
                 chatStatuses={chatStatuses}
-                onSelectGroup={setSelectedGroup}
+                onSelectGroup={(group) => {
+                  setSelectedGroup(group);
+                  // Immediately invalidate to trigger status update
+                  setTimeout(() => {
+                    queryClient.invalidateQueries(['chat-statuses']);
+                  }, 500);
+                }}
               />
             )}
           </motion.div>

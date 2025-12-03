@@ -52,7 +52,10 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
     while (day <= endDate) {
       for (let i = 0; i < 7; i++) {
         const cloneDay = day;
-        const dayEvents = filteredEvents.filter(e => isSameDay(new Date(e.date), cloneDay));
+        const dayEvents = filteredEvents.filter(e => {
+          const eventDate = new Date(e.date + 'T00:00:00');
+          return isSameDay(eventDate, cloneDay);
+        });
         const isToday = isSameDay(day, new Date());
         const isCurrentMonth = isSameMonth(day, monthStart);
 
@@ -91,7 +94,7 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
     if (newEvent.title && selectedDate) {
       const eventData = {
         ...newEvent,
-        date: format(selectedDate, 'yyyy-MM-dd'),
+        date: selectedDate.toISOString().split('T')[0],
         type: eventType
       };
       onAddEvent(eventData);
@@ -108,7 +111,10 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
     }
   };
 
-  const dayEvents = selectedDate ? filteredEvents.filter(e => isSameDay(new Date(e.date), selectedDate)) : [];
+  const dayEvents = selectedDate ? filteredEvents.filter(e => {
+    const eventDate = new Date(e.date + 'T00:00:00');
+    return isSameDay(eventDate, selectedDate);
+  }) : [];
 
   return (
     <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-4 md:p-6">
