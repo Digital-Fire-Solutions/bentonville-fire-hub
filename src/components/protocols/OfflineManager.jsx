@@ -1,0 +1,475 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { 
+  Download, Wifi, WifiOff, Check, Trash2, RefreshCw, 
+  Loader2, HardDrive, AlertCircle, X
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { format } from 'date-fns';
+
+const OFFLINE_STORAGE_KEY = 'bfd_offline_protocols';
+const OFFLINE_INDEX_KEY = 'bfd_offline_index';
+const OFFLINE_SYNC_KEY = 'bfd_offline_last_sync';
+
+export function useOfflineProtocols() {
+  const [offlineProtocols, setOfflineProtocols] = useState({});
+  const [offlineIndex, setOfflineIndex] = useState([]);
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [lastSync, setLastSync] = useState(null);
+
+  useEffect(() => {
+    // Load from localStorage
+    const stored = localStorage.getItem(OFFLINE_STORAGE_KEY);
+    const storedIndex = localStorage.getItem(OFFLINE_INDEX_KEY);
+    const storedSync = localStorage.getItem(OFFLINE_SYNC_KEY);
+    
+    if (stored) setOfflineProtocols(JSON.parse(stored));
+    if (storedIndex) setOfflineIndex(JSON.parse(storedIndex));
+    if (storedSync) setLastSync(new Date(storedSync));
+
+    // Online/offline listeners
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const saveProtocolOffline = async (protocol, indexData = null) => {
+    try {
+      // Fetch PDF as blob and convert to base64
+      const response = await fetch(protocol.file_url);
+      const blob = await response.blob();
+      const base64 = await blobToBase64(blob);
+      
+      const offlineData = {
+        ...protocol,
+        offlineContent: base64,
+        contentType: blob.type,
+        downloadedAt: new Date().toISOString(),
+        indexData: indexData
+      };
+
+      const updated = { ...offlineProtocols, [protocol.id]: offlineData };
+      setOfflineProtocols(updated);
+      localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(updated));
+
+      // Update index
+      const newIndex = [...offlineIndex.filter(p => p.id !== protocol.id), {
+        id: protocol.id,
+        title: protocol.title,
+        section: protocol.section,
+        subcategory: protocol.subcategory,
+        type: protocol.type,
+        downloadedAt: offlineData.downloadedAt
+      }];
+      setOfflineIndex(newIndex);
+      localStorage.setItem(OFFLINE_INDEX_KEY, JSON.stringify(newIndex));
+
+      return true;
+    } catch (error) {
+      console.error('Failed to save protocol offline:', error);
+      return false;
+    }
+  };
+
+  const removeProtocolOffline = (protocolId) => {
+    const updated = { ...offlineProtocols };
+    delete updated[protocolId];
+    setOfflineProtocols(updated);
+    localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(updated));
+
+    const newIndex = offlineIndex.filter(p => p.id !== protocolId);
+    setOfflineIndex(newIndex);
+    localStorage.setItem(OFFLINE_INDEX_KEY, JSON.stringify(newIndex));
+  };
+
+  const isProtocolOffline = (protocolId) => {
+    return !!offlineProtocols[protocolId];
+  };
+
+  const getOfflineProtocol = (protocolId) => {
+    return offlineProtocols[protocolId];
+  };
+
+  const syncOfflineProtocols = async () => {
+    if (!isOnline) return { updated: 0, failed: 0 };
+    
+    let updated = 0;
+    let failed = 0;
+
+    for (const protocol of offlineIndex) {
+      try {
+        // Fetch latest version from server
+        const serverProtocols = await base44.entities.Protocol.filter({ id: protocol.id });
+        if (serverProtocols.length > 0) {
+          const serverProtocol = serverProtocols[0];
+          const offlineVersion = offlineProtocols[protocol.id];
+          
+          // Check if updated
+          if (new Date(serverProtocol.updated_date) > new Date(offlineVersion.downloadedAt)) {
+            // Fetch updated index data if available
+            let indexData = null;
+            try {
+              const indexResults = await base44.entities.ProtocolSearchIndex.filter({ protocol_id: protocol.id });
+              if (indexResults.length > 0) {
+                indexData = indexResults[0];
+              }
+            } catch (e) {}
+            
+            await saveProtocolOffline(serverProtocol, indexData);
+            updated++;
+          }
+        }
+      } catch (error) {
+        console.error(`Failed to sync ${protocol.title}:`, error);
+        failed++;
+      }
+    }
+
+    const syncTime = new Date();
+    setLastSync(syncTime);
+    localStorage.setItem(OFFLINE_SYNC_KEY, syncTime.toISOString());
+
+    return { updated, failed };
+  };
+
+  const getOfflineStorageSize = () => {
+    const data = localStorage.getItem(OFFLINE_STORAGE_KEY) || '';
+    const bytes = new Blob([data]).size;
+    return formatBytes(bytes);
+  };
+
+  const clearAllOffline = () => {
+    setOfflineProtocols({});
+    setOfflineIndex([]);
+    localStorage.removeItem(OFFLINE_STORAGE_KEY);
+    localStorage.removeItem(OFFLINE_INDEX_KEY);
+  };
+
+  return {
+    offlineProtocols,
+    offlineIndex,
+    isOnline,
+    lastSync,
+    saveProtocolOffline,
+    removeProtocolOffline,
+    isProtocolOffline,
+    getOfflineProtocol,
+    syncOfflineProtocols,
+    getOfflineStorageSize,
+    clearAllOffline
+  };
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function formatBytes(bytes) {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// Download button for individual protocols
+export function OfflineDownloadButton({ protocol, size = 'sm' }) {
+  const { isProtocolOffline, saveProtocolOffline, removeProtocolOffline, isOnline } = useOfflineProtocols();
+  const [isDownloading, setIsDownloading] = useState(false);
+  const isOffline = isProtocolOffline(protocol.id);
+
+  const handleToggle = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (isOffline) {
+      removeProtocolOffline(protocol.id);
+    } else {
+      if (!isOnline) return;
+      setIsDownloading(true);
+      
+      // Try to get index data
+      let indexData = null;
+      try {
+        const indexResults = await base44.entities.ProtocolSearchIndex.filter({ protocol_id: protocol.id });
+        if (indexResults.length > 0) {
+          indexData = indexResults[0];
+        }
+      } catch (e) {}
+      
+      await saveProtocolOffline(protocol, indexData);
+      setIsDownloading(false);
+    }
+  };
+
+  const iconSize = size === 'lg' ? 'w-5 h-5' : 'w-4 h-4';
+  const buttonSize = size === 'lg' ? 'p-2' : 'p-1.5';
+
+  return (
+    <button
+      onClick={handleToggle}
+      disabled={isDownloading || (!isOnline && !isOffline)}
+      className={`${buttonSize} rounded-lg transition-colors ${
+        isOffline 
+          ? 'bg-green-600/20 text-green-400 hover:bg-red-600/20 hover:text-red-400' 
+          : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700 hover:text-white'
+      } ${(!isOnline && !isOffline) ? 'opacity-50 cursor-not-allowed' : ''}`}
+      title={isOffline ? 'Remove from offline' : 'Download for offline'}
+    >
+      {isDownloading ? (
+        <Loader2 className={`${iconSize} animate-spin`} />
+      ) : isOffline ? (
+        <Check className={iconSize} />
+      ) : (
+        <Download className={iconSize} />
+      )}
+    </button>
+  );
+}
+
+// Offline status banner
+export function OfflineStatusBanner() {
+  const { isOnline, offlineIndex, lastSync, syncOfflineProtocols, getOfflineStorageSize } = useOfflineProtocols();
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncResult, setSyncResult] = useState(null);
+  const [showBanner, setShowBanner] = useState(true);
+
+  useEffect(() => {
+    // Auto-sync when coming back online
+    if (isOnline && offlineIndex.length > 0) {
+      handleSync();
+    }
+  }, [isOnline]);
+
+  const handleSync = async () => {
+    setIsSyncing(true);
+    setSyncResult(null);
+    const result = await syncOfflineProtocols();
+    setSyncResult(result);
+    setIsSyncing(false);
+    
+    // Clear result after 3 seconds
+    setTimeout(() => setSyncResult(null), 3000);
+  };
+
+  if (isOnline && offlineIndex.length === 0) return null;
+
+  return (
+    <AnimatePresence>
+      {showBanner && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          className={`rounded-xl p-3 mb-4 ${
+            isOnline 
+              ? 'bg-slate-800/50 border border-slate-700/50' 
+              : 'bg-amber-600/20 border border-amber-500/30'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              {isOnline ? (
+                <Wifi className="w-5 h-5 text-green-400" />
+              ) : (
+                <WifiOff className="w-5 h-5 text-amber-400" />
+              )}
+              <div>
+                <p className={`text-sm font-medium ${isOnline ? 'text-white' : 'text-amber-200'}`}>
+                  {isOnline ? 'Online' : 'Offline Mode'}
+                </p>
+                <p className="text-xs text-slate-400">
+                  {offlineIndex.length} protocols available offline • {getOfflineStorageSize()}
+                  {lastSync && ` • Synced ${format(lastSync, 'MMM d, h:mm a')}`}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              {syncResult && (
+                <span className="text-xs text-green-400">
+                  {syncResult.updated} updated
+                </span>
+              )}
+              {isOnline && offlineIndex.length > 0 && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={handleSync}
+                  disabled={isSyncing}
+                  className="h-8 px-3 text-slate-300 hover:text-white"
+                >
+                  {isSyncing ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4" />
+                  )}
+                </Button>
+              )}
+              <button
+                onClick={() => setShowBanner(false)}
+                className="p-1 hover:bg-slate-700 rounded transition-colors"
+              >
+                <X className="w-4 h-4 text-slate-400" />
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+// Offline protocols manager panel
+export default function OfflineManager({ isOpen, onClose }) {
+  const { 
+    offlineIndex, 
+    isOnline, 
+    lastSync, 
+    syncOfflineProtocols, 
+    removeProtocolOffline,
+    getOfflineStorageSize,
+    clearAllOffline 
+  } = useOfflineProtocols();
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const handleSync = async () => {
+    setIsSyncing(true);
+    await syncOfflineProtocols();
+    setIsSyncing(false);
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.95, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.95, opacity: 0 }}
+        className="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-lg max-h-[80vh] overflow-hidden"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="p-4 border-b border-slate-700 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-cyan-600/20 flex items-center justify-center">
+              <HardDrive className="w-5 h-5 text-cyan-400" />
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-white">Offline Protocols</h2>
+              <p className="text-xs text-slate-400">{getOfflineStorageSize()} used</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="p-2 hover:bg-slate-700 rounded-lg">
+            <X className="w-5 h-5 text-slate-400" />
+          </button>
+        </div>
+
+        {/* Status */}
+        <div className="p-4 bg-slate-900/50 border-b border-slate-700">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {isOnline ? (
+                <Wifi className="w-4 h-4 text-green-400" />
+              ) : (
+                <WifiOff className="w-4 h-4 text-amber-400" />
+              )}
+              <span className={`text-sm ${isOnline ? 'text-green-400' : 'text-amber-400'}`}>
+                {isOnline ? 'Online' : 'Offline'}
+              </span>
+              {lastSync && (
+                <span className="text-slate-500 text-xs">
+                  • Last sync: {format(lastSync, 'MMM d, h:mm a')}
+                </span>
+              )}
+            </div>
+            {isOnline && offlineIndex.length > 0 && (
+              <Button
+                size="sm"
+                onClick={handleSync}
+                disabled={isSyncing}
+                className="bg-cyan-600 hover:bg-cyan-700"
+              >
+                {isSyncing ? (
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                ) : (
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                )}
+                Sync All
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Protocol List */}
+        <div className="p-4 overflow-y-auto max-h-[50vh]">
+          {offlineIndex.length === 0 ? (
+            <div className="text-center py-8">
+              <Download className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+              <p className="text-slate-400 text-sm">No protocols downloaded yet</p>
+              <p className="text-slate-500 text-xs mt-1">
+                Tap the download icon on any protocol to save it for offline use
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {offlineIndex.map(protocol => (
+                <div 
+                  key={protocol.id}
+                  className="flex items-center justify-between p-3 bg-slate-700/30 rounded-lg"
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white text-sm truncate">{protocol.title}</p>
+                    <p className="text-slate-500 text-xs">
+                      {protocol.section} • Downloaded {format(new Date(protocol.downloadedAt), 'MMM d')}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => removeProtocolOffline(protocol.id)}
+                    className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-600/20 rounded-lg transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        {offlineIndex.length > 0 && (
+          <div className="p-4 border-t border-slate-700">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={clearAllOffline}
+              className="w-full border-red-600/50 text-red-400 hover:bg-red-600/20"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Clear All Offline Data
+            </Button>
+          </div>
+        )}
+      </motion.div>
+    </motion.div>
+  );
+}
