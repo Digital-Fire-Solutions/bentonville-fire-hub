@@ -90,11 +90,20 @@ Use ONLY Windy.com data.`,
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <img 
-                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/4e0bc0b94_Maltese.jpg" 
-                alt="BFD Logo"
-                className="w-12 h-12 rounded-lg object-contain"
-              />
+              <div className="flex flex-col items-center gap-1">
+                <img 
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/4e0bc0b94_Maltese.jpg" 
+                  alt="BFD Logo"
+                  className="w-12 h-12 rounded-lg object-contain"
+                />
+                {isAdmin && (
+                  <Link to={createPageUrl('AdminDashboard')}>
+                    <button className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/30 rounded text-xs text-purple-400 border border-purple-600/50 transition-colors">
+                      Admin
+                    </button>
+                  </Link>
+                )}
+              </div>
               <div>
                 <h1 className="text-2xl font-bold text-white tracking-tight">Bentonville Fire Hub</h1>
                 <p className="text-slate-400 text-sm">Fire & EMS</p>
@@ -135,13 +144,7 @@ Use ONLY Windy.com data.`,
               {currentUser && (
                 <NotificationBell userEmail={currentUser.email} />
               )}
-              {isAdmin && (
-                <Link to={createPageUrl('AdminDashboard')}>
-                  <button className="p-2 sm:px-4 sm:py-3 bg-purple-600/20 hover:bg-purple-600/30 rounded-lg transition-colors border border-purple-600/50">
-                    <Shield className="w-5 h-5 text-purple-400" />
-                  </button>
-                </Link>
-              )}
+
               <Link to={createPageUrl('Settings')}>
                 <button className="p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
                   <Settings className="w-5 h-5 text-slate-400" />
