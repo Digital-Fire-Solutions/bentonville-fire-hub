@@ -23,6 +23,17 @@ Deno.serve(async (req) => {
 
     const protocol = protocols[0];
 
+    // Check if already indexed
+    const existingIndex = await base44.asServiceRole.entities.ProtocolSearchIndex.filter({ protocol_id: protocol_id });
+    if (existingIndex && existingIndex.length > 0) {
+      return Response.json({ 
+        success: true, 
+        message: 'Protocol already indexed',
+        already_indexed: true,
+        last_indexed: existingIndex[0].last_indexed
+      });
+    }
+
     // Extract text content from PDF using the LLM with file context
     const extractionResult = await base44.integrations.Core.ExtractDataFromUploadedFile({
       file_url: protocol.file_url,
@@ -79,9 +90,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Check if index already exists
-    const existingIndex = await base44.asServiceRole.entities.ProtocolSearchIndex.filter({ protocol_id: protocol_id });
-
     const indexData = {
       protocol_id: protocol.id,
       protocol_title: protocol.title,
@@ -94,11 +102,7 @@ Deno.serve(async (req) => {
       last_indexed: new Date().toISOString()
     };
 
-    if (existingIndex && existingIndex.length > 0) {
-      await base44.asServiceRole.entities.ProtocolSearchIndex.update(existingIndex[0].id, indexData);
-    } else {
-      await base44.asServiceRole.entities.ProtocolSearchIndex.create(indexData);
-    }
+    await base44.asServiceRole.entities.ProtocolSearchIndex.create(indexData);
 
     return Response.json({ 
       success: true, 
