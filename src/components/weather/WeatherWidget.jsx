@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { addHours, isPast } from 'date-fns';
+import NotificationService from '../notifications/NotificationService';
 
 export default function WeatherWidget({ isAdmin = false }) {
   const [weather, setWeather] = useState(null);
@@ -63,13 +64,19 @@ export default function WeatherWidget({ isAdmin = false }) {
 
   const alertExpirationHours = preferences?.alert_expiration_hours || 12;
 
-  const handleCreateAlert = () => {
+  const handleCreateAlert = async () => {
     if (!alertMessage.trim()) return;
-    createAlertMutation.mutate({
+    await createAlertMutation.mutateAsync({
       message: alertMessage,
       expires_at: addHours(new Date(), alertExpirationHours).toISOString(),
       is_active: true
     });
+    // Send notification to subscribed users
+    await NotificationService.sendWeatherAlert(
+      'Weather Alert',
+      alertMessage,
+      'high'
+    );
   };
 
   const fetchWeather = async () => {

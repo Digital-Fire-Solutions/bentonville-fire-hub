@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { motion, AnimatePresence } from 'framer-motion';
+import NotificationService from '../notifications/NotificationService';
 
 export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEvent, eventType = 'general' }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -86,13 +87,22 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
     return <div>{rows}</div>;
   };
 
-  const handleAddEvent = () => {
+  const handleAddEvent = async () => {
     if (newEvent.title && selectedDate) {
-      onAddEvent({
+      const eventData = {
         ...newEvent,
         date: format(selectedDate, 'yyyy-MM-dd'),
         type: eventType
-      });
+      };
+      onAddEvent(eventData);
+      
+      // Send notification to subscribed users
+      const dateStr = format(selectedDate, 'MMMM d, yyyy');
+      await NotificationService.sendEventNotification(
+        'New Event Added',
+        `${newEvent.title} on ${dateStr}${newEvent.time ? ` at ${newEvent.time}` : ''}`
+      );
+      
       setNewEvent({ title: '', description: '', time: '', location: '' });
       setShowAddModal(false);
     }
