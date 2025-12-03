@@ -2,27 +2,13 @@
 
 Deno.serve(async (req) => {
   const swScript = `
-const CACHE_NAME = 'bfd-cache-v4';
-const STATIC_CACHE = 'bfd-static-v4';
-
-// Essential app shell URLs to pre-cache
-const APP_SHELL_URLS = [
-  '/',
-  '/Home'
-];
+const CACHE_NAME = 'bfd-cache-v3';
+const STATIC_CACHE = 'bfd-static-v3';
 
 self.addEventListener('install', function(event) {
   console.log('Service Worker installing...');
   event.waitUntil(
-    caches.open(CACHE_NAME).then(function(cache) {
-      console.log('Pre-caching app shell...');
-      return cache.addAll(APP_SHELL_URLS);
-    }).then(function() {
-      return self.skipWaiting();
-    }).catch(function(err) {
-      console.log('Pre-cache failed, continuing:', err);
-      return self.skipWaiting();
-    })
+    self.skipWaiting()
   );
 });
 
@@ -62,29 +48,25 @@ self.addEventListener('fetch', function(event) {
     return;
   }
 
-  // For navigation requests (page loads) - serve cached app shell
+  // For navigation requests (page loads) - network first, fall back to cache
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      caches.match('/').then(function(cachedResponse) {
-        if (cachedResponse) {
-          // Update cache in background
-          fetch(event.request).then(function(response) {
-            if (response && response.ok) {
-              caches.open(CACHE_NAME).then(function(cache) {
-                cache.put('/', response);
-              });
-            }
-          }).catch(function() {});
-          return cachedResponse;
+      fetch(event.request).then(function(response) {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(event.request.url, clone);
+            cache.put('/', clone);
+          });
         }
-        return fetch(event.request).then(function(response) {
-          if (response && response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then(function(cache) {
-              cache.put('/', clone);
-            });
+        return response;
+      }).catch(function() {
+        // Offline - return cached app shell
+        return caches.match('/').then(function(cachedResponse) {
+          if (cachedResponse) {
+            return cachedResponse;
           }
-          return response;
+          return caches.match(event.request);
         });
       })
     );
