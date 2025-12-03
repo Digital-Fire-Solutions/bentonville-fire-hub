@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, Download, Trash2, ExternalLink, RefreshCw, MoreVertical, MessageSquare, Bell } from 'lucide-react';
+import { FileText, Download, Trash2, ExternalLink, RefreshCw, MoreVertical, MessageSquare, Bell, Flag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { format } from 'date-fns';
@@ -12,9 +12,11 @@ import ProtocolSuggestions from './ProtocolSuggestions';
 import JarvisInsights from './JarvisInsights';
 import { OfflineDownloadButton, useOfflineProtocols } from './OfflineManager';
 import OfflinePDFViewer from './OfflinePDFViewer';
+import FeedbackModal from './FeedbackModal';
 
 export default function PDFViewer({ protocol, onDelete, isAdmin }) {
   const [showCollaboration, setShowCollaboration] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const queryClient = useQueryClient();
   const { isOnline, isProtocolOffline, getOfflineProtocol } = useOfflineProtocols();
@@ -148,6 +150,13 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
                 {showCollaboration ? 'Hide Discussion' : 'Discussion'}
               </DropdownMenuItem>
               <DropdownMenuItem 
+                onClick={() => setShowFeedbackModal(true)}
+                className="text-white hover:bg-slate-700 cursor-pointer"
+              >
+                <Flag className="w-4 h-4 mr-2" />
+                Submit Feedback
+              </DropdownMenuItem>
+              <DropdownMenuItem 
                 onClick={handleRefresh}
                 className="text-white hover:bg-slate-700 cursor-pointer"
               >
@@ -221,6 +230,14 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
 
       {/* Jarvis Insights */}
       <JarvisInsights protocol={protocol} />
+
+      {/* Feedback Modal */}
+      <FeedbackModal
+        isOpen={showFeedbackModal}
+        onClose={() => setShowFeedbackModal(false)}
+        protocol={protocol}
+        currentUser={currentUser}
+      />
 
       {/* Collaboration Section */}
       {showCollaboration && (

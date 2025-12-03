@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { 
   ArrowLeft, Shield, FileText, Users, Lightbulb, MessageCircle, 
   Bell, Calendar, TrendingUp, Clock, Activity, AlertTriangle,
-  CheckCircle, XCircle, Eye, Database, RefreshCw, Loader2
+  CheckCircle, XCircle, Eye, Database, RefreshCw, Loader2, Flag
 } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -147,6 +147,11 @@ export default function AdminDashboard() {
     queryFn: () => base44.entities.Event.list('-date', 10)
   });
 
+  const { data: feedback = [] } = useQuery({
+    queryKey: ['all-feedback'],
+    queryFn: () => base44.entities.ProtocolFeedback.list('-created_date')
+  });
+
   // Calculate metrics
   const totalProtocols = emsProtocols.length + fireProtocols.length;
   const pendingSuggestions = suggestions.filter(s => s.status === 'pending');
@@ -156,6 +161,8 @@ export default function AdminDashboard() {
   const sevenDaysAgo = subDays(new Date(), 7);
   const recentComments = comments.filter(c => isAfter(new Date(c.created_date), sevenDaysAgo));
   const recentSuggestions = suggestions.filter(s => isAfter(new Date(s.created_date), sevenDaysAgo));
+  const pendingFeedback = feedback.filter(f => f.status === 'pending');
+  const criticalFeedback = feedback.filter(f => f.severity === 'critical' && f.status === 'pending');
 
   // Build activity feed
   const activityFeed = [
@@ -283,6 +290,35 @@ export default function AdminDashboard() {
             color="bg-pink-600"
           />
         </div>
+
+        {/* Feedback Alert */}
+        {pendingFeedback.length > 0 && (
+          <Link to={createPageUrl('FeedbackDashboard')}>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`rounded-xl p-4 mb-8 border cursor-pointer transition-colors ${
+                criticalFeedback.length > 0 
+                  ? 'bg-red-600/20 border-red-500/50 hover:bg-red-600/30' 
+                  : 'bg-indigo-600/20 border-indigo-500/50 hover:bg-indigo-600/30'
+              }`}
+            >
+              <div className="flex items-center gap-4">
+                <div className={`w-12 h-12 rounded-xl ${criticalFeedback.length > 0 ? 'bg-red-600' : 'bg-indigo-600'} flex items-center justify-center`}>
+                  <Flag className="w-6 h-6 text-white" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-white font-semibold">
+                    {pendingFeedback.length} Pending Feedback
+                    {criticalFeedback.length > 0 && ` (${criticalFeedback.length} Critical)`}
+                  </h3>
+                  <p className="text-slate-400 text-sm">Click to review and respond to user feedback</p>
+                </div>
+                <ArrowLeft className="w-5 h-5 text-slate-400 rotate-180" />
+              </div>
+            </motion.div>
+          </Link>
+        )}
 
         {/* Search Index Status */}
         <motion.div
