@@ -128,6 +128,7 @@ export default function ChatBubble() {
               <ChatWindow
                 group={selectedGroup}
                 currentUser={currentUser}
+                preferences={preferences}
                 onBack={() => setSelectedGroup(null)}
               />
             ) : (

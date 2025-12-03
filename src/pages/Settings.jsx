@@ -52,7 +52,8 @@ export default function Settings() {
     alert_expiration_hours: 12,
     display_density: 'comfortable',
     auto_refresh_interval: 10,
-    shift: ''
+    shift: '',
+    chat_display_name: ''
   });
 
   useEffect(() => {
@@ -74,7 +75,8 @@ export default function Settings() {
         alert_expiration_hours: preferences.alert_expiration_hours || 12,
         display_density: preferences.display_density || 'comfortable',
         auto_refresh_interval: preferences.auto_refresh_interval || 10,
-        shift: preferences.shift || ''
+        shift: preferences.shift || '',
+        chat_display_name: preferences.chat_display_name || ''
       });
     }
   }, [preferences]);
@@ -149,6 +151,16 @@ export default function Settings() {
                   </SelectContent>
                 </Select>
                 <p className="text-slate-500 text-sm">Select your shift to access shift-specific chat groups</p>
+              </div>
+              <div className="space-y-2 mt-4 pt-4 border-t border-slate-700">
+                <Label className="text-slate-300">Chat Display Name</Label>
+                <Input
+                  value={formData.chat_display_name}
+                  onChange={(e) => setFormData({ ...formData, chat_display_name: e.target.value })}
+                  placeholder={currentUser?.full_name || "Your name"}
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+                <p className="text-slate-500 text-sm">Name shown when you send messages (defaults to your account name)</p>
               </div>
             </div>
 

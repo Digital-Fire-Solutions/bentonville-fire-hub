@@ -5,7 +5,7 @@ import { ArrowLeft, Send, Loader2 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { motion } from 'framer-motion';
 
-export default function ChatWindow({ group, currentUser, onBack }) {
+export default function ChatWindow({ group, currentUser, preferences, onBack }) {
   const [message, setMessage] = useState('');
   const messagesEndRef = useRef(null);
   const queryClient = useQueryClient();
@@ -57,11 +57,13 @@ export default function ChatWindow({ group, currentUser, onBack }) {
   }, [messages.length]);
 
   // Send message mutation
+  const displayName = preferences?.chat_display_name || currentUser.full_name || currentUser.email;
+
   const sendMessageMutation = useMutation({
     mutationFn: (content) => base44.entities.Message.create({
       content,
       sender_email: currentUser.email,
-      sender_name: currentUser.full_name || currentUser.email,
+      sender_name: displayName,
       group_id: group.id
     }),
     onSuccess: () => {
