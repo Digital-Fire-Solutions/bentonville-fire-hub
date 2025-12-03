@@ -38,7 +38,7 @@ export default function ChatBubble() {
     enabled: !!currentUser?.email
   });
 
-  const { data: chatStatuses = [] } = useQuery({
+  const { data: chatStatuses = [], refetch: refetchStatuses } = useQuery({
     queryKey: ['chat-statuses', currentUser?.email],
     queryFn: () => base44.entities.UserChatStatus.filter({ user_email: currentUser?.email }),
     enabled: !!currentUser?.email,
