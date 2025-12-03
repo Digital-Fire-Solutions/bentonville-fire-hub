@@ -317,6 +317,11 @@ export default function EMSProtocols() {
           </div>
         )}
       </div>
+
+      <PediatricWeightModal 
+        isOpen={showPediatricModal} 
+        onClose={() => setShowPediatricModal(false)} 
+      />
     </div>
   );
 }
