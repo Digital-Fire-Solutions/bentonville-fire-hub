@@ -30,6 +30,17 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
         data.message,
         data.priority === 'urgent' ? 'urgent' : data.priority === 'important' ? 'high' : 'normal'
       );
+      // Send email notifications
+      try {
+        await base44.functions.invoke('sendEmailNotifications', {
+          type: 'bulletin',
+          title: data.title,
+          message: data.message,
+          priority: data.priority
+        });
+      } catch (err) {
+        console.error('Failed to send email notifications:', err);
+      }
       return bulletin;
     },
     onSuccess: () => {
