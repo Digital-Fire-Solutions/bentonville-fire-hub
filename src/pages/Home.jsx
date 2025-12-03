@@ -35,7 +35,7 @@ export default function Home() {
 
   const location = preferences?.location || 'Bentonville, Arkansas';
   const burnThreshold = preferences?.burn_threshold || 10;
-  const bulletinNotificationsEnabled = preferences?.bulletin_notifications_enabled ?? true;
+  const bulletinNotificationsEnabled = preferences?.bulletin_notifications_enabled !== false;
 
   // Redirect to default page if set
   useEffect(() => {
