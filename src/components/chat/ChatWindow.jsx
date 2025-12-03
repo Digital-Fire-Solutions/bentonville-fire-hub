@@ -46,12 +46,10 @@ export default function ChatWindow({ group, currentUser, preferences, onBack }) 
     onSuccess: () => queryClient.invalidateQueries(['chat-statuses'])
   });
 
-  // Mark as read when opening and when new messages arrive
+  // Mark as read immediately when opening the chat
   useEffect(() => {
-    if (messages.length > 0) {
-      updateStatusMutation.mutate();
-    }
-  }, [group.id, messages.length]);
+    updateStatusMutation.mutate();
+  }, [group.id]);
 
   // Scroll to bottom on new messages
   useEffect(() => {
