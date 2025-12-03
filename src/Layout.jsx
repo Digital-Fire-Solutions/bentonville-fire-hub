@@ -8,8 +8,12 @@ const registerServiceWorker = async () => {
   if (!('serviceWorker' in navigator)) return;
   
   try {
+    // Always update the service worker to get latest version
     const existingReg = await navigator.serviceWorker.getRegistration();
-    if (existingReg) return; // Already registered
+    if (existingReg) {
+      existingReg.update();
+      return;
+    }
     
     const response = await base44.functions.invoke('sw');
     const swScript = response.data.script;
