@@ -94,6 +94,8 @@ export default function EMSProtocols() {
 
   const availableTags = [...new Set(protocols.flatMap(p => p.tags || []))];
 
+  const favoriteSubcategories = preferences?.favorite_subcategories || [];
+
   const getFilteredResults = () => {
     if (!searchQuery.trim() && selectedTags.length === 0 && !showFavoritesOnly) {
       return { sections: EMS_SECTIONS, subcategoryMatches: [], protocolMatches: [] };
@@ -119,6 +121,27 @@ export default function EMSProtocols() {
       }
     });
 
+    // When showing favorites, include favorite sections and subcategories
+    if (showFavoritesOnly) {
+      // Add favorite sections
+      const favSections = EMS_SECTIONS.filter(section => 
+        favoriteSections.includes(`EMS-${section.name}`)
+      );
+      
+      // Add favorite subcategories
+      EMS_SECTIONS.forEach(section => {
+        if (section.subcategories) {
+          section.subcategories.forEach(sub => {
+            if (favoriteSubcategories.includes(`EMS-${section.name}-${sub}`)) {
+              subcategoryMatches.push({ subcategory: sub, section: section.name, color: section.color });
+            }
+          });
+        }
+      });
+      
+      return { sections: favSections, subcategoryMatches, protocolMatches };
+    }
+
     const filteredSections = EMS_SECTIONS.filter(section => {
       const sectionMatches = section.name.toLowerCase().includes(query);
       if (section.subcategories) {
@@ -131,7 +154,7 @@ export default function EMSProtocols() {
       return sectionMatches;
     });
     
-    return { sections: showFavoritesOnly ? [] : filteredSections, subcategoryMatches: showFavoritesOnly ? [] : subcategoryMatches, protocolMatches };
+    return { sections: filteredSections, subcategoryMatches, protocolMatches };
   };
 
   const { sections: filteredSections, subcategoryMatches, protocolMatches } = getFilteredResults();

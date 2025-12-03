@@ -100,11 +100,19 @@ export default function FireSOGs() {
       }
     });
 
+    // When showing favorites, include favorite sections
+    if (showFavoritesOnly) {
+      const favSections = FIRE_SECTIONS.filter(section => 
+        favoriteSections.includes(`Fire-${section.name}`)
+      );
+      return { sections: favSections, protocolMatches };
+    }
+
     const filteredSections = FIRE_SECTIONS.filter(section =>
       section.name.toLowerCase().includes(query)
     );
     
-    return { sections: showFavoritesOnly ? [] : filteredSections, protocolMatches };
+    return { sections: filteredSections, protocolMatches };
   };
 
   const { sections: filteredSections, protocolMatches } = getFilteredResults();
