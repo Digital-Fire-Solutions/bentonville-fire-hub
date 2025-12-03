@@ -84,7 +84,7 @@ Use ONLY AccuWeather data.`,
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 md:bg-cover md:bg-center md:bg-no-repeat" style={{ backgroundImage: window.innerWidth >= 768 ? `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg')` : `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/1934e0186_BFDStation1unedited.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Header */}
       <div className="bg-slate-950/70 backdrop-blur-sm border-b border-slate-700/50">
         <div className="max-w-7xl mx-auto px-6 py-6">
@@ -92,10 +92,10 @@ Use ONLY AccuWeather data.`,
             <div className="flex items-center gap-3">
               <div className="flex flex-col items-center gap-1">
                 <img 
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/4e0bc0b94_Maltese.jpg" 
-                  alt="BFD Logo"
-                  className="w-12 h-12 rounded-lg object-contain"
-                />
+                                      src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/1934e0186_BFDStation1unedited.jpg" 
+                                      alt="BFD Logo"
+                                      className="w-12 h-12 rounded-lg object-cover"
+                                    />
                 {isAdmin && (
                   <Link to={createPageUrl('AdminDashboard')}>
                     <button className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/30 rounded text-xs text-purple-400 border border-purple-600/50 transition-colors">
