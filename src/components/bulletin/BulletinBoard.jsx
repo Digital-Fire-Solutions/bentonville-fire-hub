@@ -20,10 +20,6 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
     queryFn: () => base44.entities.Bulletin.filter({ is_active: true }, '-created_date')
   });
 
-  if (!notificationsEnabled) {
-    return null;
-  }
-
   const addMutation = useMutation({
     mutationFn: (data) => base44.entities.Bulletin.create(data),
     onSuccess: () => {
@@ -37,6 +33,10 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
     mutationFn: (id) => base44.entities.Bulletin.delete(id),
     onSuccess: () => queryClient.invalidateQueries(['bulletins'])
   });
+
+  if (!notificationsEnabled) {
+    return null;
+  }
 
   const getPriorityStyles = (priority) => {
     switch (priority) {
