@@ -9,7 +9,7 @@ import SectionCard from '../components/protocols/SectionCard';
 
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import PediatricWeightModal from '../components/protocols/PediatricWeightModal';
-import ProtocolSearchModal from '../components/protocols/ProtocolSearchModal';
+import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
 import OfflineManager, { OfflineStatusBanner, useOfflineProtocols } from '../components/protocols/OfflineManager';
 import OfflineJarvis from '../components/protocols/OfflineJarvis';
 
@@ -347,7 +347,7 @@ export default function EMSProtocols() {
                 onClose={() => setShowPediatricModal(false)} 
               />
 
-              <ProtocolSearchModal
+              <AdvancedSearchModal
                         isOpen={showSearchModal}
                         onClose={() => setShowSearchModal(false)}
                         defaultType="EMS"
