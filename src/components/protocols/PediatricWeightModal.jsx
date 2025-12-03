@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
@@ -55,9 +57,15 @@ export default function PediatricWeightModal({ isOpen, onClose }) {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className={`${bar.color} ${bar.textColor} rounded-lg px-4 py-3 font-semibold text-center shadow-md`}
               >
-                {bar.label}
+                <Link 
+                  to={`${createPageUrl('PediatricReference')}?weight=${encodeURIComponent(bar.label)}`}
+                  onClick={onClose}
+                >
+                  <div className={`${bar.color} ${bar.textColor} rounded-lg px-4 py-3 font-semibold text-center shadow-md hover:opacity-90 hover:scale-[1.02] transition-all cursor-pointer`}>
+                    {bar.label}
+                  </div>
+                </Link>
               </motion.div>
             ))}
           </div>

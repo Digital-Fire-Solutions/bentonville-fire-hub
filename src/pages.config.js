@@ -10,6 +10,7 @@ import FireSOGs from './pages/FireSOGs';
 import AdminDashboard from './pages/AdminDashboard';
 import NotificationCenter from './pages/NotificationCenter';
 import Profile from './pages/Profile';
+import PediatricReference from './pages/PediatricReference';
 import __Layout from './Layout.jsx';
 
 
@@ -26,6 +27,7 @@ export const PAGES = {
     "AdminDashboard": AdminDashboard,
     "NotificationCenter": NotificationCenter,
     "Profile": Profile,
+    "PediatricReference": PediatricReference,
 }
 
 export const pagesConfig = {
