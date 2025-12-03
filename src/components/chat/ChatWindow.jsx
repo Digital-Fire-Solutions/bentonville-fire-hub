@@ -43,12 +43,22 @@ export default function ChatWindow({ group, currentUser, preferences, onBack }) 
         });
       }
     },
-    onSuccess: () => queryClient.invalidateQueries(['chat-statuses'])
+    onSuccess: () => {
+      queryClient.invalidateQueries(['chat-statuses']);
+      queryClient.invalidateQueries(['all-messages-for-badge']);
+    }
   });
 
-  // Mark as read immediately when opening the chat
+  // Mark as read immediately when opening the chat and periodically while open
   useEffect(() => {
     updateStatusMutation.mutate();
+    
+    // Also mark as read every few seconds while the chat is open
+    const interval = setInterval(() => {
+      updateStatusMutation.mutate();
+    }, 3000);
+    
+    return () => clearInterval(interval);
   }, [group.id]);
 
   // Scroll to bottom on new messages
