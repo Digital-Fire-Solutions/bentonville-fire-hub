@@ -145,7 +145,7 @@ Use ONLY Windy.com data.`,
                 <NotificationBell userEmail={currentUser.email} />
               )}
 
-              <Link to={createPageUrl('Settings')}>
+              <Link to={createPageUrl('Profile')}>
                 <button className="p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
                   <Settings className="w-5 h-5 text-slate-400" />
                 </button>
