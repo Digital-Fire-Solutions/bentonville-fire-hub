@@ -92,12 +92,18 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
 
   const handleAddEvent = async () => {
     if (newEvent.title && selectedDate) {
+      // Create date string in local timezone
+      const year = selectedDate.getFullYear();
+      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const day = String(selectedDate.getDate()).padStart(2, '0');
+      const dateString = `${year}-${month}-${day}`;
+      
       const eventData = {
         ...newEvent,
-        date: selectedDate.toISOString().split('T')[0],
+        date: dateString,
         type: eventType
       };
-      onAddEvent(eventData);
+      await onAddEvent(eventData);
       
       // Send notification to subscribed users
       const dateStr = format(selectedDate, 'MMMM d, yyyy');

@@ -104,11 +104,7 @@ export default function ChatBubble() {
         ) : (
           <MessageCircle className="w-6 h-6 text-white" />
         )}
-        {!isOpen && totalUnread > 0 && (
-          <span className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
-            {totalUnread > 99 ? '99+' : totalUnread}
-          </span>
-        )}
+
       </motion.button>
 
       {/* Chat Panel */}

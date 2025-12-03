@@ -34,32 +34,25 @@ export default function Layout({ children }) {
     <div className={`min-h-screen ${theme === 'light' ? 'light-theme' : ''}`}>
       <style>{`
         .light-theme {
-          --bg-primary: #f8fafc;
-          --bg-secondary: #e2e8f0;
-          --bg-card: #ffffff;
+          --bg-card: rgba(255, 255, 255, 0.85);
+          --bg-card-solid: #f1f5f9;
           --text-primary: #1e293b;
           --text-secondary: #475569;
-          --border-color: #cbd5e1;
+          --border-color: rgba(148, 163, 184, 0.5);
         }
-        .light-theme .bg-slate-900,
-        .light-theme .bg-gradient-to-br.from-slate-900 {
-          background: var(--bg-primary) !important;
-        }
-        .light-theme .bg-slate-800,
         .light-theme .bg-slate-800\\/50,
-        .light-theme .bg-slate-800\\/30,
-        .light-theme .bg-slate-800\\/70 {
+        .light-theme .bg-slate-800\\/30 {
           background: var(--bg-card) !important;
+          backdrop-filter: blur(8px);
         }
         .light-theme .bg-slate-950\\/50,
-        .light-theme .bg-slate-950\\/70,
-        .light-theme .bg-slate-900\\/60,
-        .light-theme .bg-slate-900\\/80 {
-          background: rgba(255, 255, 255, 0.9) !important;
+        .light-theme .bg-slate-950\\/70 {
+          background: rgba(255, 255, 255, 0.8) !important;
+          backdrop-filter: blur(8px);
         }
         .light-theme .bg-slate-700,
         .light-theme .bg-slate-700\\/50 {
-          background: var(--bg-secondary) !important;
+          background: var(--bg-card-solid) !important;
         }
         .light-theme .text-white {
           color: var(--text-primary) !important;
@@ -68,26 +61,16 @@ export default function Layout({ children }) {
         .light-theme .text-slate-300 {
           color: var(--text-secondary) !important;
         }
-        .light-theme .text-slate-500 {
-          color: #64748b !important;
-        }
         .light-theme .border-slate-700,
         .light-theme .border-slate-700\\/50,
-        .light-theme .border-slate-600,
         .light-theme .border-slate-600\\/50 {
           border-color: var(--border-color) !important;
         }
-        .light-theme input,
-        .light-theme textarea,
-        .light-theme select {
-          background: var(--bg-secondary) !important;
+        .light-theme input.bg-slate-700,
+        .light-theme textarea.bg-slate-700 {
+          background: white !important;
           color: var(--text-primary) !important;
-          border-color: var(--border-color) !important;
-        }
-        .light-theme .hover\\:bg-slate-800:hover,
-        .light-theme .hover\\:bg-slate-700:hover,
-        .light-theme .hover\\:bg-slate-700\\/70:hover {
-          background: var(--bg-secondary) !important;
+          border-color: #cbd5e1 !important;
         }
       `}</style>
       {children}
