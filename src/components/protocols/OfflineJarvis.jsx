@@ -475,19 +475,44 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
                     }`}
                   >
                     {message.role === 'assistant' ? (
-                      <ReactMarkdown 
-                        className="text-sm prose prose-sm prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
-                        components={{
-                          p: ({ children }) => <p className="my-1">{children}</p>,
-                          ul: ({ children }) => <ul className="my-1 ml-4 list-disc">{children}</ul>,
-                          ol: ({ children }) => <ol className="my-1 ml-4 list-decimal">{children}</ol>,
-                          li: ({ children }) => <li className="my-0.5">{children}</li>,
-                          strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
-                          em: ({ children }) => <em className="text-slate-400">{children}</em>,
-                        }}
-                      >
-                        {message.content}
-                      </ReactMarkdown>
+                      <>
+                        <ReactMarkdown 
+                          className="text-sm prose prose-sm prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                          components={{
+                            p: ({ children }) => <p className="my-1">{children}</p>,
+                            ul: ({ children }) => <ul className="my-1 ml-4 list-disc">{children}</ul>,
+                            ol: ({ children }) => <ol className="my-1 ml-4 list-decimal">{children}</ol>,
+                            li: ({ children }) => <li className="my-0.5">{children}</li>,
+                            strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+                            em: ({ children }) => <em className="text-slate-400">{children}</em>,
+                            a: ({ href, children }) => (
+                              <a 
+                                href={href} 
+                                className="text-blue-400 hover:text-blue-300 underline"
+                                onClick={(e) => {
+                                  if (href?.includes('ProtocolSection')) {
+                                    e.preventDefault();
+                                    window.location.href = href;
+                                  }
+                                }}
+                              >
+                                {children}
+                              </a>
+                            ),
+                          }}
+                        >
+                          {message.content}
+                        </ReactMarkdown>
+                        {message.protocolLink && (
+                          <button
+                            onClick={() => window.location.href = message.protocolLink.url}
+                            className="mt-2 flex items-center gap-2 px-3 py-2 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/50 rounded-lg text-blue-300 text-sm transition-colors"
+                          >
+                            <FileText className="w-4 h-4" />
+                            Open {message.protocolLink.title}
+                          </button>
+                        )}
+                      </>
                     ) : (
                       <p className="text-sm">{message.content}</p>
                     )}
