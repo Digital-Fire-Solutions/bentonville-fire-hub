@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useOfflineProtocols } from './OfflineManager';
-import { X, Send, Loader2, WifiOff, Minimize2, Maximize2, ExternalLink } from 'lucide-react';
+import { X, Send, Loader2, WifiOff, Minimize2, Maximize2, ExternalLink, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
+import { createPageUrl } from '@/utils';
 
 const BOT_CONFIG = {
   EMS: {
