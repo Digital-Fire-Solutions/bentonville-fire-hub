@@ -73,18 +73,19 @@ export default function SectionManager({ type = 'EMS' }) {
   };
 
   const handleUpdate = (section) => {
-    updateMutation.mutate({ id: section.id, data: section });
+    const { id, created_date, updated_date, created_by, ...data } = section;
+    updateMutation.mutate({ id: section.id, data });
   };
 
   const handleAddSubcategory = (section, newSub) => {
     if (!newSub.trim()) return;
-    const updated = { ...section, subcategories: [...(section.subcategories || []), newSub] };
-    updateMutation.mutate({ id: section.id, data: updated });
+    const newSubcategories = [...(section.subcategories || []), newSub];
+    updateMutation.mutate({ id: section.id, data: { subcategories: newSubcategories } });
   };
 
   const handleRemoveSubcategory = (section, index) => {
-    const updated = { ...section, subcategories: section.subcategories.filter((_, i) => i !== index) };
-    updateMutation.mutate({ id: section.id, data: updated });
+    const newSubcategories = section.subcategories.filter((_, i) => i !== index);
+    updateMutation.mutate({ id: section.id, data: { subcategories: newSubcategories } });
   };
 
   const typeColor = type === 'EMS' ? 'blue' : 'orange';
