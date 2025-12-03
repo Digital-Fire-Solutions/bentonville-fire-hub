@@ -6,8 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { 
   ArrowLeft, Shield, FileText, Users, Lightbulb, MessageCircle, 
   Bell, Calendar, TrendingUp, Clock, Activity, AlertTriangle,
-  CheckCircle, XCircle, Eye
+  CheckCircle, XCircle, Eye, Database, RefreshCw, Loader2
 } from 'lucide-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { format, subDays, isAfter } from 'date-fns';
 
@@ -69,6 +70,8 @@ function PendingSuggestionItem({ suggestion, onView }) {
 export default function AdminDashboard() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [indexingStatus, setIndexingStatus] = useState({ isIndexing: false, progress: 0, total: 0, current: '' });
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -78,6 +81,30 @@ export default function AdminDashboard() {
     };
     fetchUser();
   }, []);
+
+  const { data: searchIndex = [] } = useQuery({
+    queryKey: ['search-index'],
+    queryFn: () => base44.entities.ProtocolSearchIndex.list()
+  });
+
+  const indexAllProtocols = async () => {
+    const allProtocols = [...emsProtocols, ...fireProtocols];
+    setIndexingStatus({ isIndexing: true, progress: 0, total: allProtocols.length, current: '' });
+    
+    for (let i = 0; i < allProtocols.length; i++) {
+      const protocol = allProtocols[i];
+      setIndexingStatus(prev => ({ ...prev, progress: i + 1, current: protocol.title }));
+      
+      try {
+        await base44.functions.invoke('indexProtocol', { protocol_id: protocol.id });
+      } catch (error) {
+        console.error(`Failed to index ${protocol.title}:`, error);
+      }
+    }
+    
+    setIndexingStatus({ isIndexing: false, progress: 0, total: 0, current: '' });
+    queryClient.invalidateQueries(['search-index']);
+  };
 
   // Fetch all data
   const { data: emsProtocols = [] } = useQuery({
@@ -256,6 +283,58 @@ export default function AdminDashboard() {
             color="bg-pink-600"
           />
         </div>
+
+        {/* Search Index Status */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5 mb-8"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-cyan-600 rounded-lg flex items-center justify-center">
+                <Database className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="text-white font-medium">Protocol Search Index</h3>
+                <p className="text-slate-400 text-sm">
+                  {searchIndex.length} of {totalProtocols} protocols indexed for full-text search
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={indexAllProtocols}
+              disabled={indexingStatus.isIndexing}
+              className="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:bg-slate-600 text-white rounded-lg transition-colors"
+            >
+              {indexingStatus.isIndexing ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Indexing {indexingStatus.progress}/{indexingStatus.total}
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="w-4 h-4" />
+                  Index All Protocols
+                </>
+              )}
+            </button>
+          </div>
+          {indexingStatus.isIndexing && (
+            <div className="mt-4">
+              <div className="flex justify-between text-sm text-slate-400 mb-1">
+                <span>Indexing: {indexingStatus.current}</span>
+                <span>{Math.round((indexingStatus.progress / indexingStatus.total) * 100)}%</span>
+              </div>
+              <div className="w-full bg-slate-700 rounded-full h-2">
+                <div 
+                  className="bg-cyan-500 h-2 rounded-full transition-all"
+                  style={{ width: `${(indexingStatus.progress / indexingStatus.total) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </motion.div>
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Recent Activity */}
