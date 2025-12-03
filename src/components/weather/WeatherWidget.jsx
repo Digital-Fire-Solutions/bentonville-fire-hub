@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Thermometer, Eye, Loader2, AlertTriangle, X, Plus } from 'lucide-react';
+import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Thermometer, Loader2, AlertTriangle, X, Plus } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -241,11 +241,16 @@ Use ONLY Windy.com data.`,
             {speedUnit === 'kph' ? Math.round(weather.wind_speed * 1.60934) : weather.wind_speed} {speedUnit}
           </p>
           <p className="text-sm text-slate-400">{weather.wind_direction}</p>
-          {weather.wind_gust > 0 && (
-            <p className="text-sm text-amber-400">
-              Gusts: {speedUnit === 'kph' ? Math.round(weather.wind_gust * 1.60934) : weather.wind_gust} {speedUnit}
-            </p>
-          )}
+        </div>
+
+        <div className="bg-slate-700/30 rounded-lg p-4">
+          <div className="flex items-center gap-2 text-slate-400 mb-1">
+            <Wind className="w-4 h-4" />
+            <span className="text-sm">Wind Gusts</span>
+          </div>
+          <p className="text-xl font-bold text-white">
+            {weather.wind_gust > 0 ? (speedUnit === 'kph' ? Math.round(weather.wind_gust * 1.60934) : weather.wind_gust) : 0} {speedUnit}
+          </p>
         </div>
 
         <div className="bg-slate-700/30 rounded-lg p-4">
@@ -254,16 +259,6 @@ Use ONLY Windy.com data.`,
             <span className="text-sm">Humidity</span>
           </div>
           <p className="text-xl font-bold text-white">{weather.humidity}%</p>
-        </div>
-
-        <div className="bg-slate-700/30 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-slate-400 mb-1">
-            <Eye className="w-4 h-4" />
-            <span className="text-sm">Visibility</span>
-          </div>
-          <p className="text-xl font-bold text-white">
-            {speedUnit === 'kph' ? Math.round(weather.visibility * 1.60934) : weather.visibility} {speedUnit === 'kph' ? 'km' : 'mi'}
-          </p>
         </div>
 
         <div className="bg-slate-700/30 rounded-lg p-4">
