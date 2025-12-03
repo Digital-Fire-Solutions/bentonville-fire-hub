@@ -9,12 +9,6 @@ import ChatWindow from './ChatWindow';
 
 export default function ChatBubble() {
   const location = useLocation();
-  
-  // Hide chat bubble on protocol pages
-  const hiddenPaths = ['/EMSProtocols', '/FireSOGs', '/ProtocolSection', '/SectionSubcategories', '/PediatricReference'];
-  const shouldHide = hiddenPaths.some(path => location.pathname.includes(path));
-  
-  if (shouldHide) return null;
   const [isOpen, setIsOpen] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
@@ -68,7 +62,14 @@ export default function ChatBubble() {
 
 
 
+  // Hide chat bubble on protocol pages where Jarvis is shown
+  const protocolPaths = ['/EMSProtocols', '/FireSOGs', '/ProtocolSection', '/SectionSubcategories', '/PediatricReference'];
+  const isOnProtocolPage = protocolPaths.some(path => location.pathname.includes(path));
+
   if (!currentUser) return null;
+
+  // Don't render on protocol pages
+  if (isOnProtocolPage) return null;
 
   return (
     <>
