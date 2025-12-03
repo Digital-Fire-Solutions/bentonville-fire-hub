@@ -23,18 +23,21 @@ export default function PushNotificationManager({ userEmail }) {
 
       setPermission(Notification.permission);
 
-      // Check if already subscribed
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      
-      if (subscription) {
-        // Verify subscription exists in database
-        const subs = await base44.entities.PushSubscription.filter({
-          user_email: userEmail,
-          endpoint: subscription.endpoint,
-          is_active: true
-        });
-        setIsSubscribed(subs.length > 0);
+      // Check if there's an existing service worker registration
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      if (registrations.length > 0) {
+        const registration = registrations[0];
+        const subscription = await registration.pushManager.getSubscription();
+        
+        if (subscription) {
+          // Verify subscription exists in database
+          const subs = await base44.entities.PushSubscription.filter({
+            user_email: userEmail,
+            endpoint: subscription.endpoint,
+            is_active: true
+          });
+          setIsSubscribed(subs.length > 0);
+        }
       }
     } catch (error) {
       console.error('Error checking subscription:', error);
