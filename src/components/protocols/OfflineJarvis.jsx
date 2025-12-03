@@ -12,6 +12,7 @@ const BOT_CONFIG = {
   EMS: {
     name: 'Jarvis',
     icon: '🧐',
+    image: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/38a7800ae_Gemini_Generated_Image_iks677iks677iks6.png',
     description: 'EMS Protocol Assistant',
     headerColor: '#1e40af',
     buttonColor: '#2563eb'
@@ -19,6 +20,7 @@ const BOT_CONFIG = {
   Fire: {
     name: 'Captain Query',
     icon: '👨‍🚒',
+    image: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/58895e8fa_Gemini_Generated_Image_x57wnex57wnex57w.png',
     description: 'Fire SOG Assistant',
     headerColor: '#c2410c',
     buttonColor: '#ea580c'
@@ -387,11 +389,15 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-50 p-4 rounded-full text-white shadow-lg transition-all hover:scale-105"
-            style={{ backgroundColor: botConfig.buttonColor }}
+            className="fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full shadow-lg transition-all hover:scale-105 overflow-hidden border-2 border-blue-400"
+            style={{ backgroundColor: '#2563eb' }}
           >
-            <div className="relative">
-              <span className="text-2xl">{botConfig.icon}</span>
+            <div className="relative w-full h-full">
+              <img 
+                src={botConfig.image} 
+                alt={botConfig.name}
+                className="w-full h-full object-cover"
+              />
               {!isOnline && (
                 <WifiOff className="w-4 h-4 absolute -top-1 -right-1 text-amber-400" />
               )}
@@ -419,8 +425,12 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
                             style={{ backgroundColor: botConfig.headerColor }}
                           >
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                                <span className="text-xl">{botConfig.icon}</span>
+                              <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/30">
+                                <img 
+                                  src={botConfig.image} 
+                                  alt={botConfig.name}
+                                  className="w-full h-full object-cover"
+                                />
                               </div>
                               <div>
                                 <div className="flex items-center gap-2">
