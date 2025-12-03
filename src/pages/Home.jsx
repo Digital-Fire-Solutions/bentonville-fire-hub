@@ -134,15 +134,23 @@ Use ONLY Windy.com data.`,
                   <span className="text-white text-sm font-medium hidden sm:inline">Weather</span>
                 </button>
               </Link>
+              {isAdmin && (
+                <Link to={createPageUrl('AdminDashboard')}>
+                  <button className="flex items-center gap-2 px-4 py-3 bg-purple-600/30 hover:bg-purple-600/40 rounded-lg transition-colors border border-purple-500/50">
+                    <Activity className="w-5 h-5 text-purple-400" />
+                    <span className="text-white text-sm font-medium hidden sm:inline">Admin</span>
+                  </button>
+                </Link>
+              )}
               {currentUser && (
-                                <NotificationBell userEmail={currentUser.email} />
-                              )}
-                              <Link to={createPageUrl('Settings')}>
-                                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
-                                  <Settings className="w-5 h-5 text-slate-400" />
-                                </button>
-                              </Link>
-                            </div>
+                <NotificationBell userEmail={currentUser.email} />
+              )}
+              <Link to={createPageUrl('Settings')}>
+                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                  <Settings className="w-5 h-5 text-slate-400" />
+                </button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
