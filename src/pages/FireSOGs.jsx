@@ -157,20 +157,6 @@ export default function FireSOGs() {
                 </div>
               </div>
             </div>
-            <button
-                                onClick={() => setShowOfflineManager(true)}
-                                className="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 transition-all relative"
-                              >
-                                <HardDrive className="w-6 h-6 text-slate-300" />
-                                {offlineIndex.filter(p => p.type === 'Fire').length > 0 && (
-                                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-cyan-500 text-white text-xs rounded-full flex items-center justify-center">
-                                    {offlineIndex.filter(p => p.type === 'Fire').length}
-                                  </span>
-                                )}
-                                {!isOnline && (
-                                  <WifiOff className="w-3 h-3 text-amber-400 absolute -bottom-1 -right-1" />
-                                )}
-                              </button>
           </div>
         </div>
       </div>
@@ -198,6 +184,21 @@ export default function FireSOGs() {
                           <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
                           <span className="hidden sm:inline">Favorites</span>
                           {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
+                        </button>
+                        <button
+                          onClick={() => setShowOfflineManager(true)}
+                          className="flex items-center gap-2 px-4 py-3 rounded-xl border bg-slate-800/50 border-slate-600 text-slate-400 hover:border-slate-500 transition-all relative"
+                        >
+                          <HardDrive className="w-4 h-4" />
+                          <span className="hidden sm:inline">Offline</span>
+                          {offlineIndex.filter(p => p.type === 'Fire').length > 0 && (
+                            <span className="bg-cyan-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                              {offlineIndex.filter(p => p.type === 'Fire').length}
+                            </span>
+                          )}
+                          {!isOnline && (
+                            <WifiOff className="w-3 h-3 text-amber-400" />
+                          )}
                         </button>
                       </div>
 
@@ -283,6 +284,7 @@ export default function FireSOGs() {
       <OfflineManager
         isOpen={showOfflineManager}
         onClose={() => setShowOfflineManager(false)}
+        protocolType="Fire"
       />
 
       <OfflineJarvis protocolType="Fire" />
