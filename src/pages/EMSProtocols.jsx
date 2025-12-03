@@ -39,6 +39,7 @@ export default function EMSProtocols() {
   const [selectedTags, setSelectedTags] = useState([]);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [showPediatricModal, setShowPediatricModal] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
