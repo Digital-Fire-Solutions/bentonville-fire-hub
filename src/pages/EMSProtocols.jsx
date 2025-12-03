@@ -216,12 +216,6 @@ export default function EMSProtocols() {
                                 )}
                               </button>
                               <button
-                                onClick={() => setShowSearchModal(true)}
-                                className="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 transition-all"
-                              >
-                                <Search className="w-6 h-6 text-slate-300" />
-                              </button>
-                              <button
                                 onClick={() => setShowPediatricModal(true)}
                                 className="p-3 rounded-xl transition-all hover:scale-105 border-2 border-pink-500 shadow-lg shadow-pink-500/30"
                                 style={{
@@ -237,18 +231,26 @@ export default function EMSProtocols() {
       <div className="max-w-7xl mx-auto px-6 py-8">
                 <OfflineStatusBanner />
 
-                {/* Favorites filter only - search is handled by the search modal */}
+                {/* Search bar and favorites filter */}
                               <div className="mb-6 flex items-center gap-3">
                                 <button
+                                  onClick={() => setShowSearchModal(true)}
+                                  className="flex-1 flex items-center gap-3 px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-slate-400 hover:border-slate-500 hover:bg-slate-700/50 transition-all cursor-pointer"
+                                >
+                                  <Search className="w-5 h-5" />
+                                  <span>Search protocols, keywords, content...</span>
+                                </button>
+                                <button
                                   onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-                                  className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-all ${
+                                  className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all ${
                                     showFavoritesOnly 
                                       ? 'bg-amber-500/20 border-amber-500 text-amber-400' 
                                       : 'bg-slate-800/50 border-slate-600 text-slate-400 hover:border-slate-500'
                                   }`}
                                 >
                                   <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
-                                  Favorites {favoriteProtocols.length > 0 && `(${favoriteProtocols.length})`}
+                                  <span className="hidden sm:inline">Favorites</span>
+                                  {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
                                 </button>
                               </div>
 
