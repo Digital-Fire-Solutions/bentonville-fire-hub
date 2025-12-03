@@ -44,6 +44,11 @@ export default function Settings() {
     theme: 'dark',
     weather_alerts_enabled: true,
     bulletin_notifications_enabled: true,
+    training_notifications_enabled: true,
+    protocol_update_notifications_enabled: true,
+    event_notifications_enabled: true,
+    ems_notifications_enabled: true,
+    fire_notifications_enabled: true,
     alert_expiration_hours: 12,
     display_density: 'comfortable',
     auto_refresh_interval: 10
@@ -60,6 +65,11 @@ export default function Settings() {
         theme: preferences.theme || 'dark',
         weather_alerts_enabled: preferences.weather_alerts_enabled ?? true,
         bulletin_notifications_enabled: preferences.bulletin_notifications_enabled ?? true,
+        training_notifications_enabled: preferences.training_notifications_enabled ?? true,
+        protocol_update_notifications_enabled: preferences.protocol_update_notifications_enabled ?? true,
+        event_notifications_enabled: preferences.event_notifications_enabled ?? true,
+        ems_notifications_enabled: preferences.ems_notifications_enabled ?? true,
+        fire_notifications_enabled: preferences.fire_notifications_enabled ?? true,
         alert_expiration_hours: preferences.alert_expiration_hours || 12,
         display_density: preferences.display_density || 'comfortable',
         auto_refresh_interval: preferences.auto_refresh_interval || 10
@@ -265,13 +275,14 @@ export default function Settings() {
             <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
               <div className="flex items-center gap-3 mb-4">
                 <Bell className="w-5 h-5 text-amber-400" />
-                <h2 className="text-lg font-semibold text-white">Notifications</h2>
+                <h2 className="text-lg font-semibold text-white">Notification Subscriptions</h2>
               </div>
+              <p className="text-slate-400 text-sm mb-4">Choose which notifications you want to receive</p>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <Label className="text-slate-300">Weather Alerts</Label>
-                    <p className="text-slate-500 text-sm">Show weather alert notifications</p>
+                    <p className="text-slate-500 text-sm">Severe weather warnings and updates</p>
                   </div>
                   <Switch
                     checked={formData.weather_alerts_enabled}
@@ -280,13 +291,69 @@ export default function Settings() {
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
-                    <Label className="text-slate-300">Bulletin Notifications</Label>
-                    <p className="text-slate-500 text-sm">Show bulletin board notifications</p>
+                    <Label className="text-slate-300">Bulletins</Label>
+                    <p className="text-slate-500 text-sm">Department announcements</p>
                   </div>
                   <Switch
                     checked={formData.bulletin_notifications_enabled}
                     onCheckedChange={(checked) => setFormData({ ...formData, bulletin_notifications_enabled: checked })}
                   />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-slate-300">Training Materials</Label>
+                    <p className="text-slate-500 text-sm">New training resources and updates</p>
+                  </div>
+                  <Switch
+                    checked={formData.training_notifications_enabled}
+                    onCheckedChange={(checked) => setFormData({ ...formData, training_notifications_enabled: checked })}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-slate-300">Protocol Updates</Label>
+                    <p className="text-slate-500 text-sm">Changes to EMS or Fire protocols</p>
+                  </div>
+                  <Switch
+                    checked={formData.protocol_update_notifications_enabled}
+                    onCheckedChange={(checked) => setFormData({ ...formData, protocol_update_notifications_enabled: checked })}
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="text-slate-300">Events</Label>
+                    <p className="text-slate-500 text-sm">Upcoming events and schedule changes</p>
+                  </div>
+                  <Switch
+                    checked={formData.event_notifications_enabled}
+                    onCheckedChange={(checked) => setFormData({ ...formData, event_notifications_enabled: checked })}
+                  />
+                </div>
+                
+                <div className="border-t border-slate-700 pt-4 mt-4">
+                  <p className="text-slate-400 text-sm mb-3">Filter by incident type</p>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <Label className="text-slate-300">EMS Notifications</Label>
+                        <p className="text-slate-500 text-sm">EMS-specific updates</p>
+                      </div>
+                      <Switch
+                        checked={formData.ems_notifications_enabled}
+                        onCheckedChange={(checked) => setFormData({ ...formData, ems_notifications_enabled: checked })}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <Label className="text-slate-300">Fire Notifications</Label>
+                        <p className="text-slate-500 text-sm">Fire-specific updates</p>
+                      </div>
+                      <Switch
+                        checked={formData.fire_notifications_enabled}
+                        onCheckedChange={(checked) => setFormData({ ...formData, fire_notifications_enabled: checked })}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

@@ -1,13 +1,22 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bell, Check, Trash2, MessageCircle, RefreshCw, Lightbulb, FileText } from 'lucide-react';
+import { Bell, Check, Trash2, Cloud, MessageSquare, BookOpen, FileText, Calendar, Info, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
-import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
+
+const NOTIFICATION_ICONS = {
+  weather_alert: { icon: Cloud, color: 'text-sky-400' },
+  bulletin: { icon: MessageSquare, color: 'text-amber-400' },
+  training: { icon: BookOpen, color: 'text-emerald-400' },
+  protocol_update: { icon: FileText, color: 'text-blue-400' },
+  event: { icon: Calendar, color: 'text-purple-400' },
+  system: { icon: Info, color: 'text-slate-400' }
+};
 
 export default function NotificationBell({ userEmail }) {
   const [open, setOpen] = useState(false);
@@ -15,45 +24,41 @@ export default function NotificationBell({ userEmail }) {
 
   const { data: notifications = [] } = useQuery({
     queryKey: ['notifications', userEmail],
-    queryFn: () => base44.entities.ProtocolNotification.filter({ user_email: userEmail }, '-created_date'),
+    queryFn: () => base44.entities.Notification.filter({ user_email: userEmail }, '-created_date'),
     enabled: !!userEmail,
     refetchInterval: 30000
   });
 
   const markReadMutation = useMutation({
-    mutationFn: (id) => base44.entities.ProtocolNotification.update(id, { is_read: true }),
+    mutationFn: (id) => base44.entities.Notification.update(id, { is_read: true }),
     onSuccess: () => queryClient.invalidateQueries(['notifications', userEmail])
   });
 
   const markAllReadMutation = useMutation({
     mutationFn: async () => {
       const unread = notifications.filter(n => !n.is_read);
-      await Promise.all(unread.map(n => base44.entities.ProtocolNotification.update(n.id, { is_read: true })));
+      await Promise.all(unread.map(n => base44.entities.Notification.update(n.id, { is_read: true })));
     },
     onSuccess: () => queryClient.invalidateQueries(['notifications', userEmail])
   });
 
   const deleteNotificationMutation = useMutation({
-    mutationFn: (id) => base44.entities.ProtocolNotification.delete(id),
+    mutationFn: (id) => base44.entities.Notification.delete(id),
     onSuccess: () => queryClient.invalidateQueries(['notifications', userEmail])
   });
 
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
   const getIcon = (type) => {
-    switch (type) {
-      case 'update': return <RefreshCw className="w-4 h-4 text-blue-400" />;
-      case 'comment_reply': 
-      case 'new_comment': return <MessageCircle className="w-4 h-4 text-green-400" />;
-      case 'suggestion_status': return <Lightbulb className="w-4 h-4 text-amber-400" />;
-      default: return <FileText className="w-4 h-4 text-slate-400" />;
-    }
+    const config = NOTIFICATION_ICONS[type] || NOTIFICATION_ICONS.system;
+    const Icon = config.icon;
+    return <Icon className={`w-4 h-4 ${config.color}`} />;
   };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button className="relative p-2 hover:bg-slate-800 rounded-lg transition-colors">
+        <button className="relative p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
           <Bell className="w-5 h-5 text-slate-400 hover:text-white" />
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
@@ -65,19 +70,21 @@ export default function NotificationBell({ userEmail }) {
       <PopoverContent className="w-80 p-0 bg-slate-800 border-slate-700" align="end">
         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-700">
           <h3 className="text-white font-semibold">Notifications</h3>
-          {unreadCount > 0 && (
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => markAllReadMutation.mutate()}
-              className="text-xs text-slate-400 hover:text-white"
-            >
-              <Check className="w-3 h-3 mr-1" /> Mark all read
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {unreadCount > 0 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => markAllReadMutation.mutate()}
+                className="text-xs text-slate-400 hover:text-white h-7 px-2"
+              >
+                <Check className="w-3 h-3 mr-1" /> All read
+              </Button>
+            )}
+          </div>
         </div>
 
-        <div className="max-h-96 overflow-y-auto">
+        <div className="max-h-80 overflow-y-auto">
           {notifications.length === 0 ? (
             <div className="p-6 text-center">
               <Bell className="w-8 h-8 text-slate-600 mx-auto mb-2" />
@@ -85,7 +92,7 @@ export default function NotificationBell({ userEmail }) {
             </div>
           ) : (
             <AnimatePresence>
-              {notifications.slice(0, 20).map(notification => (
+              {notifications.slice(0, 10).map(notification => (
                 <motion.div
                   key={notification.id}
                   initial={{ opacity: 0 }}
@@ -100,14 +107,17 @@ export default function NotificationBell({ userEmail }) {
                       {getIcon(notification.type)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className={`text-sm ${notification.is_read ? 'text-slate-400' : 'text-white'}`}>
+                      <p className={`text-sm font-medium ${notification.is_read ? 'text-slate-400' : 'text-white'}`}>
+                        {notification.title}
+                      </p>
+                      <p className={`text-xs mt-0.5 ${notification.is_read ? 'text-slate-500' : 'text-slate-300'} line-clamp-2`}>
                         {notification.message}
                       </p>
                       <p className="text-xs text-slate-500 mt-1">
                         {format(new Date(notification.created_date), 'MMM d, h:mm a')}
                       </p>
                     </div>
-                    <div className="flex gap-1">
+                    <div className="flex flex-col gap-1">
                       {!notification.is_read && (
                         <button
                           onClick={() => markReadMutation.mutate(notification.id)}
@@ -128,6 +138,15 @@ export default function NotificationBell({ userEmail }) {
               ))}
             </AnimatePresence>
           )}
+        </div>
+
+        <div className="p-2 border-t border-slate-700">
+          <Link to={createPageUrl('NotificationCenter')} onClick={() => setOpen(false)}>
+            <Button variant="ghost" className="w-full text-slate-400 hover:text-white text-sm h-8">
+              <ExternalLink className="w-4 h-4 mr-2" />
+              View all notifications
+            </Button>
+          </Link>
         </div>
       </PopoverContent>
     </Popover>
