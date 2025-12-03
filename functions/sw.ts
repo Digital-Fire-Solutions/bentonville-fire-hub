@@ -1,8 +1,7 @@
 // Service Worker for Push Notifications
-// This file should be served at /sw.js from your domain
 
 Deno.serve(async (req) => {
-  const swContent = `
+  const swScript = `
 self.addEventListener('install', function(event) {
   console.log('Service Worker installed');
   self.skipWaiting();
@@ -71,12 +70,5 @@ self.addEventListener('notificationclose', function(event) {
 });
 `;
 
-  return new Response(swContent, {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/javascript',
-      'Service-Worker-Allowed': '/',
-      'Cache-Control': 'no-cache'
-    }
-  });
+  return Response.json({ script: swScript });
 });

@@ -69,8 +69,10 @@ export default function PushNotificationManager({ userEmail }) {
       }
 
       // Register service worker - use the backend function that serves sw.js
-      const swUrl = `${window.location.origin}/api/sw`;
-      const registration = await navigator.serviceWorker.register(swUrl, { scope: '/' });
+      const { data: swData } = await base44.functions.invoke('sw');
+      const swBlob = new Blob([swData.script], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      const registration = await navigator.serviceWorker.register(swUrl);
       await registration.update();
       
       // Wait for the service worker to be ready
