@@ -3,10 +3,11 @@ import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Upload, Search, FileText, Download, Trash2, Plus, Home } from 'lucide-react';
+import { ArrowLeft, Upload, Search, FileText, Download, Trash2, Plus, Home, MoreVertical } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import UploadProtocolModal from '../components/protocols/UploadProtocolModal';
 import ProtocolCard from '../components/protocols/ProtocolCard';
 import PDFViewer from '../components/protocols/PDFViewer';
@@ -147,24 +148,26 @@ export default function ProtocolSection() {
               </div>
             </div>
             {isAdmin && (
-              <Button
-                onClick={() => setShowUploadModal(true)}
-                size="sm"
-                className="h-9 px-3"
-                style={{
-                  backgroundColor: type === 'EMS' ? '#dc2626' : '#ea580c',
-                  color: 'white'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = type === 'EMS' ? '#b91c1c' : '#c2410c';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = type === 'EMS' ? '#dc2626' : '#ea580c';
-                }}
-              >
-                <Plus className="w-4 h-4 sm:mr-2" />
-                <span className="hidden sm:inline">Upload</span>
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-9 w-9 p-0 border-slate-600"
+                  >
+                    <MoreVertical className="w-4 h-4 text-slate-300" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700">
+                  <DropdownMenuItem 
+                    onClick={() => setShowUploadModal(true)}
+                    className="text-white hover:bg-slate-700 cursor-pointer"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Upload Protocol
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         </div>
