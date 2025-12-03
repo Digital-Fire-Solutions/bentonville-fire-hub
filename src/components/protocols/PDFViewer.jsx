@@ -6,8 +6,12 @@ import { format } from 'date-fns';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FavoriteButton from './FavoriteButton';
+import ProtocolSubscribeButton from './ProtocolSubscribeButton';
+import ProtocolComments from './ProtocolComments';
+import ProtocolSuggestions from './ProtocolSuggestions';
 
 export default function PDFViewer({ protocol, onDelete, isAdmin }) {
+  const [showCollaboration, setShowCollaboration] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const queryClient = useQueryClient();
 
@@ -117,7 +121,16 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
             )}
           </div>
           <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="lg" />
+          <ProtocolSubscribeButton protocolId={protocol.id} currentUser={currentUser} />
         </div>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setShowCollaboration(!showCollaboration)}
+            className={`border-slate-600 ${showCollaboration ? 'bg-slate-700 text-white' : 'text-slate-300 hover:bg-slate-700'}`}
+          >
+            {showCollaboration ? 'Hide Discussion' : 'Discussion & Suggestions'}
+          </Button>
         {isAdmin && (
           <div className="flex gap-2">
             <Button
@@ -152,8 +165,9 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
               <Trash2 className="w-4 h-4 mr-2" />
               Delete
             </Button>
-          </div>
+          </>
         )}
+        </div>
       </div>
 
       {/* PDF Embed */}
@@ -183,6 +197,28 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
         <span>{protocol.file_name || 'Document'}</span>
         <span>Uploaded {format(new Date(protocol.created_date), 'MMM d, yyyy')}</span>
       </div>
+
+      {/* Collaboration Section */}
+      {showCollaboration && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-6 grid md:grid-cols-2 gap-6"
+        >
+          <ProtocolComments
+            protocolId={protocol.id}
+            protocolTitle={protocol.title}
+            currentUser={currentUser}
+            isAdmin={isAdmin}
+          />
+          <ProtocolSuggestions
+            protocolId={protocol.id}
+            protocolTitle={protocol.title}
+            currentUser={currentUser}
+            isAdmin={isAdmin}
+          />
+        </motion.div>
+      )}
     </motion.div>
   );
 }

@@ -7,6 +7,7 @@ import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Set
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import BulletinBoard from '../components/bulletin/BulletinBoard';
+import NotificationBell from '../components/notifications/NotificationBell';
 
 export default function Home() {
   const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
@@ -133,12 +134,15 @@ Use ONLY Windy.com data.`,
                   <span className="text-white text-sm font-medium hidden sm:inline">Weather</span>
                 </button>
               </Link>
-              <Link to={createPageUrl('Settings')}>
-                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
-                  <Settings className="w-5 h-5 text-slate-400" />
-                </button>
-              </Link>
-              </div>
+              {currentUser && (
+                    <NotificationBell userEmail={currentUser.email} />
+                  )}
+                  <Link to={createPageUrl('Settings')}>
+                    <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                      <Settings className="w-5 h-5 text-slate-400" />
+                    </button>
+                  </Link>
+                  </div>
           </div>
         </div>
       </div>
