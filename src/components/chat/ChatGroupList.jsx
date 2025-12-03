@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { MessageCircle, Settings, Eye, EyeOff, ChevronRight } from 'lucide-react';
+import { MessageCircle, Settings, Eye, EyeOff, ChevronRight, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function ChatGroupList({ 
@@ -28,10 +28,10 @@ export default function ChatGroupList({
     updatePreferencesMutation.mutate({ hidden_chat_groups: newHidden });
   };
 
-  const getUnreadCount = (groupId) => {
+  const hasUnread = (groupId) => {
     const status = chatStatuses.find(s => s.group_id === groupId && s.user_email === currentUser?.email);
     const lastRead = status?.last_read_date ? new Date(status.last_read_date) : new Date(0);
-    return messages.filter(m => m.group_id === groupId && new Date(m.created_date) > lastRead).length;
+    return messages.some(m => m.group_id === groupId && new Date(m.created_date) > lastRead);
   };
 
   const getLastMessage = (groupId) => {
@@ -96,7 +96,7 @@ export default function ChatGroupList({
           </div>
         ) : (
           visibleGroups.map(group => {
-            const unread = getUnreadCount(group.id);
+            const unread = hasUnread(group.id);
             const lastMessage = getLastMessage(group.id);
             
             return (
@@ -105,18 +105,16 @@ export default function ChatGroupList({
                 onClick={() => onSelectGroup(group)}
                 className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-700/50 transition-colors border-b border-slate-700/50"
               >
-                <div className="w-10 h-10 rounded-full bg-blue-600/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-full bg-blue-600/20 flex items-center justify-center flex-shrink-0 relative">
                   <MessageCircle className="w-5 h-5 text-blue-400" />
+                  {unread && (
+                    <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
+                      <AlertCircle className="w-3.5 h-3.5 text-white" />
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1 min-w-0 text-left">
-                  <div className="flex items-center justify-between">
-                    <span className="text-white font-medium text-sm">{group.name}</span>
-                    {unread > 0 && (
-                      <span className="w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
-                        {unread > 9 ? '9+' : unread}
-                      </span>
-                    )}
-                  </div>
+                  <span className="text-white font-medium text-sm">{group.name}</span>
                   {lastMessage && (
                     <p className="text-slate-400 text-xs truncate mt-0.5">
                       <span className="font-medium">{lastMessage.sender_name.split(' ')[0]}:</span> {lastMessage.content}
