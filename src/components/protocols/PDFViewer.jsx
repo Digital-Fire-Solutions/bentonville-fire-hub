@@ -9,6 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FavoriteButton from './FavoriteButton';
 import ProtocolComments from './ProtocolComments';
 import ProtocolSuggestions from './ProtocolSuggestions';
+import JarvisInsights from './JarvisInsights';
 
 export default function PDFViewer({ protocol, onDelete, isAdmin }) {
   const [showCollaboration, setShowCollaboration] = useState(false);
@@ -206,6 +207,9 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
         <span>{protocol.file_name || 'Document'}</span>
         <span>Uploaded {format(new Date(protocol.created_date), 'MMM d, yyyy')}</span>
       </div>
+
+      {/* Jarvis Insights */}
+      <JarvisInsights protocol={protocol} />
 
       {/* Collaboration Section */}
       {showCollaboration && (
