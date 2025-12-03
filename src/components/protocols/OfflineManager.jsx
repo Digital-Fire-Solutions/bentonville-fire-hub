@@ -153,6 +153,37 @@ export function useOfflineProtocols() {
     localStorage.removeItem(OFFLINE_INDEX_KEY);
   };
 
+  const downloadAllProtocols = async (protocolType) => {
+    if (!isOnline) return { downloaded: 0, failed: 0 };
+    
+    let downloaded = 0;
+    let failed = 0;
+
+    const protocols = await base44.entities.Protocol.filter({ type: protocolType });
+    
+    for (const protocol of protocols) {
+      if (isProtocolOffline(protocol.id)) continue;
+      
+      try {
+        let indexData = null;
+        try {
+          const indexResults = await base44.entities.ProtocolSearchIndex.filter({ protocol_id: protocol.id });
+          if (indexResults.length > 0) {
+            indexData = indexResults[0];
+          }
+        } catch (e) {}
+        
+        await saveProtocolOffline(protocol, indexData);
+        downloaded++;
+      } catch (error) {
+        console.error(`Failed to download ${protocol.title}:`, error);
+        failed++;
+      }
+    }
+
+    return { downloaded, failed, total: protocols.length };
+  };
+
   return {
     offlineProtocols,
     offlineIndex,
@@ -164,7 +195,8 @@ export function useOfflineProtocols() {
     getOfflineProtocol,
     syncOfflineProtocols,
     getOfflineStorageSize,
-    clearAllOffline
+    clearAllOffline,
+    downloadAllProtocols
   };
 }
 
@@ -333,7 +365,7 @@ export function OfflineStatusBanner() {
 }
 
 // Offline protocols manager panel
-export default function OfflineManager({ isOpen, onClose }) {
+export default function OfflineManager({ isOpen, onClose, protocolType = 'EMS' }) {
   const { 
     offlineIndex, 
     isOnline, 
@@ -341,14 +373,26 @@ export default function OfflineManager({ isOpen, onClose }) {
     syncOfflineProtocols, 
     removeProtocolOffline,
     getOfflineStorageSize,
-    clearAllOffline 
+    clearAllOffline,
+    downloadAllProtocols
   } = useOfflineProtocols();
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isDownloadingAll, setIsDownloadingAll] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(null);
 
   const handleSync = async () => {
     setIsSyncing(true);
     await syncOfflineProtocols();
     setIsSyncing(false);
+  };
+
+  const handleDownloadAll = async () => {
+    setIsDownloadingAll(true);
+    setDownloadProgress({ downloaded: 0, total: 0 });
+    const result = await downloadAllProtocols(protocolType);
+    setDownloadProgress(result);
+    setIsDownloadingAll(false);
+    setTimeout(() => setDownloadProgress(null), 3000);
   };
 
   if (!isOpen) return null;
@@ -402,27 +446,55 @@ export default function OfflineManager({ isOpen, onClose }) {
                 </span>
               )}
             </div>
-            {isOnline && offlineIndex.length > 0 && (
-              <Button
-                size="sm"
-                onClick={handleSync}
-                disabled={isSyncing}
-                className="bg-cyan-600 hover:bg-cyan-700"
-              >
-                {isSyncing ? (
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                ) : (
-                  <RefreshCw className="w-4 h-4 mr-2" />
+            {isOnline && (
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  onClick={handleDownloadAll}
+                  disabled={isDownloadingAll}
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  {isDownloadingAll ? (
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  ) : (
+                    <Download className="w-4 h-4 mr-2" />
+                  )}
+                  Download All
+                </Button>
+                {offlineIndex.length > 0 && (
+                  <Button
+                    size="sm"
+                    onClick={handleSync}
+                    disabled={isSyncing}
+                    className="bg-cyan-600 hover:bg-cyan-700"
+                  >
+                    {isSyncing ? (
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    ) : (
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                    )}
+                    Sync
+                  </Button>
                 )}
-                Sync All
-              </Button>
+              </div>
             )}
           </div>
         </div>
 
+        {/* Download Progress */}
+        {downloadProgress && (
+          <div className="px-4 py-2 bg-green-600/20 border-b border-green-500/30">
+            <p className="text-green-300 text-sm">
+              {isDownloadingAll 
+                ? `Downloading... ${downloadProgress.downloaded} protocols` 
+                : `Downloaded ${downloadProgress.downloaded} new protocols`}
+            </p>
+          </div>
+        )}
+
         {/* Protocol List */}
         <div className="p-4 overflow-y-auto max-h-[50vh]">
-          {offlineIndex.length === 0 ? (
+          {offlineIndex.filter(p => p.type === protocolType).length === 0 ? (
             <div className="text-center py-8">
               <Download className="w-12 h-12 text-slate-600 mx-auto mb-3" />
               <p className="text-slate-400 text-sm">No protocols downloaded yet</p>
@@ -432,7 +504,7 @@ export default function OfflineManager({ isOpen, onClose }) {
             </div>
           ) : (
             <div className="space-y-2">
-              {offlineIndex.map(protocol => (
+              {offlineIndex.filter(p => p.type === protocolType).map(protocol => (
                 <div 
                   key={protocol.id}
                   className="flex items-center justify-between p-3 bg-slate-700/30 rounded-lg"
