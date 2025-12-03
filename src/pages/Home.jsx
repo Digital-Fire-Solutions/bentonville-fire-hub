@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Settings } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Settings, Shield } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import BulletinBoard from '../components/bulletin/BulletinBoard';
