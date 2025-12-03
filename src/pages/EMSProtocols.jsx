@@ -3,14 +3,15 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Activity, Star, Home, Baby, Search } from 'lucide-react';
+import { ArrowLeft, Activity, Star, Home, Baby, Search, HardDrive, WifiOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SectionCard from '../components/protocols/SectionCard';
 import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import PediatricWeightModal from '../components/protocols/PediatricWeightModal';
-import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
 import ProtocolSearchModal from '../components/protocols/ProtocolSearchModal';
+import OfflineManager, { OfflineStatusBanner, useOfflineProtocols } from '../components/protocols/OfflineManager';
+import OfflineJarvis from '../components/protocols/OfflineJarvis';
 
 const EMS_SECTIONS = [
   { name: 'General Guidelines', icon: '📋', color: 'from-blue-600 to-blue-700',
@@ -43,7 +44,9 @@ export default function EMSProtocols() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showPediatricModal, setShowPediatricModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
+  const [showOfflineManager, setShowOfflineManager] = useState(false);
   const queryClient = useQueryClient();
+  const { isOnline, offlineIndex } = useOfflineProtocols();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -199,6 +202,20 @@ export default function EMSProtocols() {
               </div>
             </div>
             <button
+                                onClick={() => setShowOfflineManager(true)}
+                                className="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 transition-all relative"
+                              >
+                                <HardDrive className="w-6 h-6 text-slate-300" />
+                                {offlineIndex.filter(p => p.type === 'EMS').length > 0 && (
+                                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-cyan-500 text-white text-xs rounded-full flex items-center justify-center">
+                                    {offlineIndex.filter(p => p.type === 'EMS').length}
+                                  </span>
+                                )}
+                                {!isOnline && (
+                                  <WifiOff className="w-3 h-3 text-amber-400 absolute -bottom-1 -right-1" />
+                                )}
+                              </button>
+                              <button
                                 onClick={() => setShowSearchModal(true)}
                                 className="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 transition-all"
                               >
@@ -218,7 +235,9 @@ export default function EMSProtocols() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-8">
-        <ProtocolSearchFilter
+                <OfflineStatusBanner />
+
+                <ProtocolSearchFilter
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           sortBy={sortBy}
@@ -333,12 +352,17 @@ export default function EMSProtocols() {
               />
 
               <ProtocolSearchModal
-                isOpen={showSearchModal}
-                onClose={() => setShowSearchModal(false)}
-                defaultType="EMS"
-              />
+                        isOpen={showSearchModal}
+                        onClose={() => setShowSearchModal(false)}
+                        defaultType="EMS"
+                      />
 
-              <ProtocolAssistant protocolType="EMS" />
-            </div>
-          );
-        }
+                      <OfflineManager
+                        isOpen={showOfflineManager}
+                        onClose={() => setShowOfflineManager(false)}
+                      />
+
+                      <OfflineJarvis protocolType="EMS" />
+                    </div>
+                  );
+                }

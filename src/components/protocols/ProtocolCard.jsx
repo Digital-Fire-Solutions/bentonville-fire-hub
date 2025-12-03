@@ -70,6 +70,7 @@ export default function ProtocolCard({ protocol, index, onDelete, typeColor, isA
             <FileText className="w-6 h-6 text-slate-300" />
           </div>
           <div className="flex gap-1">
+            <OfflineDownloadButton protocol={protocol} size="sm" />
             <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="sm" />
             <button
               onClick={handleDownload}
