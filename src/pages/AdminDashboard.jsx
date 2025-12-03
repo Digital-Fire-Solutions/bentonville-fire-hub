@@ -6,8 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { 
   ArrowLeft, Shield, FileText, Users, Lightbulb, MessageCircle, 
   Bell, Calendar, TrendingUp, Clock, Activity, AlertTriangle,
-  CheckCircle, XCircle, Eye, Database, RefreshCw, Loader2, Flag
+  CheckCircle, XCircle, Eye, Database, RefreshCw, Loader2, Flag, Layers
 } from 'lucide-react';
+import SectionManager from '../components/admin/SectionManager';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { format, subDays, isAfter } from 'date-fns';
@@ -438,11 +439,28 @@ export default function AdminDashboard() {
           </motion.div>
         </div>
 
-        {/* Quick Actions */}
+        {/* Section Management */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
+          className="mt-6 bg-slate-800/50 border border-slate-700/50 rounded-xl p-5"
+        >
+          <div className="flex items-center gap-2 mb-6">
+            <Layers className="w-5 h-5 text-purple-400" />
+            <h2 className="text-lg font-semibold text-white">Section Management</h2>
+          </div>
+          <div className="grid md:grid-cols-2 gap-6">
+            <SectionManager type="EMS" />
+            <SectionManager type="Fire" />
+          </div>
+        </motion.div>
+
+        {/* Quick Actions */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
           className="mt-6 bg-slate-800/50 border border-slate-700/50 rounded-xl p-5"
         >
           <h2 className="text-lg font-semibold text-white mb-4">Quick Actions</h2>
