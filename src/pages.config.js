@@ -7,7 +7,6 @@ import Training from './pages/Training';
 import Settings from './pages/Settings';
 import EMSProtocols from './pages/EMSProtocols';
 import FireSOGs from './pages/FireSOGs';
-import AdminDashboard from './pages/AdminDashboard';
 
 
 export const PAGES = {
@@ -20,7 +19,6 @@ export const PAGES = {
     "Settings": Settings,
     "EMSProtocols": EMSProtocols,
     "FireSOGs": FireSOGs,
-    "AdminDashboard": AdminDashboard,
 }
 
 export const pagesConfig = {
