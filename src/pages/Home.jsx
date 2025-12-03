@@ -137,6 +137,13 @@ Use ONLY Windy.com data.`,
               {currentUser && (
                     <NotificationBell userEmail={currentUser.email} />
                   )}
+                  {isAdmin && (
+                    <Link to={createPageUrl('AdminDashboard')}>
+                      <button className="flex items-center gap-2 px-4 py-3 bg-purple-600/20 hover:bg-purple-600/30 rounded-lg transition-colors border border-purple-600/50">
+                        <Shield className="w-5 h-5 text-purple-400" />
+                      </button>
+                    </Link>
+                  )}
                   <Link to={createPageUrl('Settings')}>
                     <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
                       <Settings className="w-5 h-5 text-slate-400" />

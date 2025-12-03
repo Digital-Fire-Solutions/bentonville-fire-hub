@@ -1,0 +1,368 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { 
+  ArrowLeft, Shield, FileText, Users, Lightbulb, MessageCircle, 
+  Bell, Calendar, TrendingUp, Clock, Activity, AlertTriangle,
+  CheckCircle, XCircle, Eye
+} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { format, subDays, isAfter } from 'date-fns';
+
+function StatCard({ icon: Icon, label, value, subValue, color, link }) {
+  const content = (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={`bg-slate-800/50 border border-slate-700/50 rounded-xl p-5 hover:border-slate-600 transition-all ${link ? 'cursor-pointer' : ''}`}
+    >
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-slate-400 text-sm mb-1">{label}</p>
+          <p className="text-3xl font-bold text-white">{value}</p>
+          {subValue && <p className="text-slate-500 text-xs mt-1">{subValue}</p>}
+        </div>
+        <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center`}>
+          <Icon className="w-6 h-6 text-white" />
+        </div>
+      </div>
+    </motion.div>
+  );
+
+  return link ? <Link to={link}>{content}</Link> : content;
+}
+
+function RecentActivityItem({ icon: Icon, iconColor, title, subtitle, time }) {
+  return (
+    <div className="flex items-start gap-3 py-3 border-b border-slate-700/50 last:border-0">
+      <div className={`w-8 h-8 rounded-lg ${iconColor} flex items-center justify-center flex-shrink-0`}>
+        <Icon className="w-4 h-4 text-white" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-white text-sm truncate">{title}</p>
+        <p className="text-slate-500 text-xs">{subtitle}</p>
+      </div>
+      <span className="text-slate-500 text-xs whitespace-nowrap">{time}</span>
+    </div>
+  );
+}
+
+function PendingSuggestionItem({ suggestion, onView }) {
+  return (
+    <div className="flex items-center justify-between py-3 border-b border-slate-700/50 last:border-0">
+      <div className="flex-1 min-w-0">
+        <p className="text-white text-sm truncate">{suggestion.title}</p>
+        <p className="text-slate-500 text-xs">by {suggestion.author_name} • {format(new Date(suggestion.created_date), 'MMM d')}</p>
+      </div>
+      <button
+        onClick={onView}
+        className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors"
+      >
+        <Eye className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
+
+export default function AdminDashboard() {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await base44.auth.me();
+      setCurrentUser(user);
+      setIsAdmin(user?.role === 'admin');
+    };
+    fetchUser();
+  }, []);
+
+  // Fetch all data
+  const { data: emsProtocols = [] } = useQuery({
+    queryKey: ['ems-protocols'],
+    queryFn: () => base44.entities.Protocol.filter({ type: 'EMS' })
+  });
+
+  const { data: fireProtocols = [] } = useQuery({
+    queryKey: ['fire-protocols'],
+    queryFn: () => base44.entities.Protocol.filter({ type: 'Fire' })
+  });
+
+  const { data: suggestions = [] } = useQuery({
+    queryKey: ['all-suggestions'],
+    queryFn: () => base44.entities.ProtocolSuggestion.list('-created_date')
+  });
+
+  const { data: comments = [] } = useQuery({
+    queryKey: ['all-comments'],
+    queryFn: () => base44.entities.ProtocolComment.list('-created_date', 50)
+  });
+
+  const { data: users = [] } = useQuery({
+    queryKey: ['all-users'],
+    queryFn: () => base44.entities.User.list()
+  });
+
+  const { data: alerts = [] } = useQuery({
+    queryKey: ['weather-alerts'],
+    queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true })
+  });
+
+  const { data: bulletins = [] } = useQuery({
+    queryKey: ['bulletins'],
+    queryFn: () => base44.entities.Bulletin.filter({ is_active: true })
+  });
+
+  const { data: events = [] } = useQuery({
+    queryKey: ['events'],
+    queryFn: () => base44.entities.Event.list('-date', 10)
+  });
+
+  // Calculate metrics
+  const totalProtocols = emsProtocols.length + fireProtocols.length;
+  const pendingSuggestions = suggestions.filter(s => s.status === 'pending');
+  const approvedSuggestions = suggestions.filter(s => s.status === 'approved');
+  const rejectedSuggestions = suggestions.filter(s => s.status === 'rejected');
+  
+  const sevenDaysAgo = subDays(new Date(), 7);
+  const recentComments = comments.filter(c => isAfter(new Date(c.created_date), sevenDaysAgo));
+  const recentSuggestions = suggestions.filter(s => isAfter(new Date(s.created_date), sevenDaysAgo));
+
+  // Build activity feed
+  const activityFeed = [
+    ...comments.slice(0, 10).map(c => ({
+      type: 'comment',
+      icon: MessageCircle,
+      iconColor: 'bg-green-600',
+      title: `New comment on protocol`,
+      subtitle: `by ${c.author_name}`,
+      time: format(new Date(c.created_date), 'MMM d, h:mm a'),
+      date: new Date(c.created_date)
+    })),
+    ...suggestions.slice(0, 10).map(s => ({
+      type: 'suggestion',
+      icon: Lightbulb,
+      iconColor: s.status === 'pending' ? 'bg-amber-600' : s.status === 'approved' ? 'bg-green-600' : 'bg-red-600',
+      title: s.title,
+      subtitle: `${s.status} • by ${s.author_name}`,
+      time: format(new Date(s.created_date), 'MMM d, h:mm a'),
+      date: new Date(s.created_date)
+    }))
+  ].sort((a, b) => b.date - a.date).slice(0, 8);
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <Shield className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-white mb-2">Admin Access Required</h1>
+          <p className="text-slate-400 mb-4">You need admin privileges to view this page.</p>
+          <Link to={createPageUrl('Home')}>
+            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              Return Home
+            </button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      {/* Header */}
+      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50 sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center gap-4">
+            <Link to={createPageUrl('Home')}>
+              <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
+                <ArrowLeft className="w-6 h-6 text-slate-400 hover:text-white" />
+              </button>
+            </Link>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center">
+                <Shield className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-white tracking-tight">Admin Dashboard</h1>
+                <p className="text-slate-400 text-sm">System overview and management</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Key Metrics */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <StatCard
+            icon={FileText}
+            label="Total Protocols"
+            value={totalProtocols}
+            subValue={`${emsProtocols.length} EMS • ${fireProtocols.length} Fire`}
+            color="bg-blue-600"
+          />
+          <StatCard
+            icon={Lightbulb}
+            label="Pending Suggestions"
+            value={pendingSuggestions.length}
+            subValue={`${approvedSuggestions.length} approved • ${rejectedSuggestions.length} rejected`}
+            color="bg-amber-600"
+          />
+          <StatCard
+            icon={MessageCircle}
+            label="Comments (7 days)"
+            value={recentComments.length}
+            subValue={`${comments.length} total comments`}
+            color="bg-green-600"
+          />
+          <StatCard
+            icon={Users}
+            label="Total Users"
+            value={users.length}
+            subValue={`${users.filter(u => u.role === 'admin').length} admins`}
+            color="bg-purple-600"
+          />
+        </div>
+
+        {/* Secondary Metrics */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <StatCard
+            icon={AlertTriangle}
+            label="Active Alerts"
+            value={alerts.length}
+            color="bg-red-600"
+            link={createPageUrl('Weather')}
+          />
+          <StatCard
+            icon={Bell}
+            label="Active Bulletins"
+            value={bulletins.length}
+            color="bg-indigo-600"
+            link={createPageUrl('Home')}
+          />
+          <StatCard
+            icon={Calendar}
+            label="Upcoming Events"
+            value={events.filter(e => isAfter(new Date(e.date), new Date())).length}
+            color="bg-cyan-600"
+            link={createPageUrl('Events')}
+          />
+          <StatCard
+            icon={TrendingUp}
+            label="New Suggestions (7d)"
+            value={recentSuggestions.length}
+            color="bg-pink-600"
+          />
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Recent Activity */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5"
+          >
+            <div className="flex items-center gap-2 mb-4">
+              <Activity className="w-5 h-5 text-blue-400" />
+              <h2 className="text-lg font-semibold text-white">Recent Activity</h2>
+            </div>
+            <div className="space-y-1">
+              {activityFeed.length === 0 ? (
+                <p className="text-slate-500 text-sm text-center py-4">No recent activity</p>
+              ) : (
+                activityFeed.map((item, index) => (
+                  <RecentActivityItem
+                    key={index}
+                    icon={item.icon}
+                    iconColor={item.iconColor}
+                    title={item.title}
+                    subtitle={item.subtitle}
+                    time={item.time}
+                  />
+                ))
+              )}
+            </div>
+          </motion.div>
+
+          {/* Pending Suggestions */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Lightbulb className="w-5 h-5 text-amber-400" />
+                <h2 className="text-lg font-semibold text-white">Pending Suggestions</h2>
+                {pendingSuggestions.length > 0 && (
+                  <span className="bg-amber-600/20 text-amber-400 text-xs px-2 py-0.5 rounded-full">
+                    {pendingSuggestions.length}
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="space-y-1">
+              {pendingSuggestions.length === 0 ? (
+                <div className="text-center py-6">
+                  <CheckCircle className="w-10 h-10 text-green-500 mx-auto mb-2" />
+                  <p className="text-slate-400 text-sm">All suggestions reviewed!</p>
+                </div>
+              ) : (
+                pendingSuggestions.slice(0, 5).map(suggestion => (
+                  <PendingSuggestionItem
+                    key={suggestion.id}
+                    suggestion={suggestion}
+                    onView={() => {/* Navigate to protocol */}}
+                  />
+                ))
+              )}
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Quick Actions */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mt-6 bg-slate-800/50 border border-slate-700/50 rounded-xl p-5"
+        >
+          <h2 className="text-lg font-semibold text-white mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Link to={createPageUrl('EMSProtocols')}>
+              <button className="w-full p-4 bg-slate-700/50 hover:bg-slate-700 rounded-xl transition-colors text-left">
+                <Activity className="w-6 h-6 text-red-400 mb-2" />
+                <p className="text-white font-medium">EMS Protocols</p>
+                <p className="text-slate-500 text-xs">Manage EMS content</p>
+              </button>
+            </Link>
+            <Link to={createPageUrl('FireSOGs')}>
+              <button className="w-full p-4 bg-slate-700/50 hover:bg-slate-700 rounded-xl transition-colors text-left">
+                <FileText className="w-6 h-6 text-orange-400 mb-2" />
+                <p className="text-white font-medium">Fire SOGs</p>
+                <p className="text-slate-500 text-xs">Manage Fire content</p>
+              </button>
+            </Link>
+            <Link to={createPageUrl('Weather')}>
+              <button className="w-full p-4 bg-slate-700/50 hover:bg-slate-700 rounded-xl transition-colors text-left">
+                <AlertTriangle className="w-6 h-6 text-yellow-400 mb-2" />
+                <p className="text-white font-medium">Weather Alerts</p>
+                <p className="text-slate-500 text-xs">Manage alerts</p>
+              </button>
+            </Link>
+            <Link to={createPageUrl('Training')}>
+              <button className="w-full p-4 bg-slate-700/50 hover:bg-slate-700 rounded-xl transition-colors text-left">
+                <Calendar className="w-6 h-6 text-blue-400 mb-2" />
+                <p className="text-white font-medium">Training</p>
+                <p className="text-slate-500 text-xs">Manage resources</p>
+              </button>
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
