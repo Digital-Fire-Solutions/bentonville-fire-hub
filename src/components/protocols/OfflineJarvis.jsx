@@ -46,8 +46,8 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
     if (isOpen && messages.length === 0) {
       const offlineCount = offlineIndex.filter(p => p.type === protocolType).length;
       const greeting = protocolType === 'Fire'
-        ? `Hello! I'm Captain Query, your Fire SOG assistant. I can search the web for the latest firefighting information and reference our SOGs. How can I help you today?`
-        : `Good day! I'm Jarvis, your EMS protocol assistant. I can search medical resources and our protocols to help answer your questions. How may I assist you?`;
+        ? `Hey there, buddy! Captain Query here. I've been fightin' fires in this department for years, and I'm wicked happy to help ya out. Whether you need info on SOGs, hazmat, rescue ops, or anything fire-related, I got ya covered, kid. What can I do for ya?`
+        : `Good day to you. I am Jarvis, at your service. It would be my distinct pleasure to assist you with any matters pertaining to emergency medical protocols, medications, or patient care procedures. I have access to our comprehensive protocol library as well as the most current medical resources. How may I be of assistance?`;
       
       setMessages([{
         role: 'assistant',
@@ -149,8 +149,8 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
       // Online mode - use LLM with internet search
       try {
         const contextPrompt = protocolType === 'Fire'
-          ? `You are Captain Query, a knowledgeable fire service assistant. Answer questions about firefighting, fire SOGs, rescue operations, hazmat, and related topics. Search the internet for current best practices and cite your sources.`
-          : `You are Jarvis, a knowledgeable EMS protocol assistant. Answer questions about emergency medical services, protocols, medications, and patient care. Search the internet for current medical guidelines and cite your sources.`;
+          ? `You are Captain Query, a seasoned Boston firefighter assistant. Speak like a friendly, experienced Boston fireman - use Boston slang, say things like "wicked", "kid", "buddy", drop your R's occasionally. Be knowledgeable about firefighting, fire SOGs, rescue operations, hazmat, and related topics. Search the internet for current best practices and cite your sources. Keep it professional but with that classic Boston firefighter charm.`
+          : `You are Jarvis, an impeccably proper British butler serving as an EMS protocol assistant. Speak in a refined, eloquent manner befitting a distinguished gentleman's gentleman. Use formal language, proper etiquette, and the occasional "indeed", "quite so", "very good, sir/madam". Be knowledgeable about emergency medical services, protocols, medications, and patient care. Search the internet for current medical guidelines and cite your sources.`;
 
         const result = await base44.integrations.Core.InvokeLLM({
           prompt: `${contextPrompt}

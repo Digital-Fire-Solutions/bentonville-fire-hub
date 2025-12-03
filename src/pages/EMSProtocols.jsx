@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Activity, Star, Home, Baby, Search, HardDrive, WifiOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SectionCard from '../components/protocols/SectionCard';
-import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
+
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import PediatricWeightModal from '../components/protocols/PediatricWeightModal';
 import ProtocolSearchModal from '../components/protocols/ProtocolSearchModal';
@@ -237,18 +237,20 @@ export default function EMSProtocols() {
       <div className="max-w-7xl mx-auto px-6 py-8">
                 <OfflineStatusBanner />
 
-                <ProtocolSearchFilter
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          sortBy={sortBy}
-          setSortBy={setSortBy}
-          selectedTags={selectedTags}
-          setSelectedTags={setSelectedTags}
-          availableTags={availableTags}
-          showFavoritesOnly={showFavoritesOnly}
-          setShowFavoritesOnly={setShowFavoritesOnly}
-          favoritesCount={favoriteProtocols.length}
-        />
+                {/* Favorites filter only - search is handled by the search modal */}
+                              <div className="mb-6 flex items-center gap-3">
+                                <button
+                                  onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+                                  className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-all ${
+                                    showFavoritesOnly 
+                                      ? 'bg-amber-500/20 border-amber-500 text-amber-400' 
+                                      : 'bg-slate-800/50 border-slate-600 text-slate-400 hover:border-slate-500'
+                                  }`}
+                                >
+                                  <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
+                                  Favorites {favoriteProtocols.length > 0 && `(${favoriteProtocols.length})`}
+                                </button>
+                              </div>
 
         {sortedProtocols.length > 0 && (
           <div className="mb-8">
