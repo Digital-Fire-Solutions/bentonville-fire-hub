@@ -83,7 +83,7 @@ export default function WeatherWidget({ isAdmin = false }) {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Get current weather for ${location} from Windy.com.
+        prompt: `Get current weather for ${location} from Windfinder.
 
 Provide:
 - Current temperature (Fahrenheit)
@@ -98,7 +98,7 @@ Provide:
 - Today's low temperature
 - Brief forecast for today
 
-Use ONLY Windy.com data.`,
+Use ONLY Windfinder data.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: "object",
