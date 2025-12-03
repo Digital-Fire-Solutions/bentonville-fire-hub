@@ -92,7 +92,7 @@ Use ONLY AccuWeather data.`,
             <div className="flex items-center gap-3">
               <div className="flex flex-col items-center gap-1">
                 <img 
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/4e0bc0b94_Maltese.jpg" 
+                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/155d70d43_CroptheBentonville.png" 
                   alt="BFD Logo"
                   className="w-12 h-12 rounded-lg object-contain"
                 />
