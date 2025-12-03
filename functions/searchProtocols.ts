@@ -1,5 +1,47 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
 
+// Medical synonyms for symptom/condition search
+const MEDICAL_SYNONYMS = {
+  'heart attack': ['stemi', 'nstemi', 'myocardial infarction', 'mi', 'cardiac', 'chest pain', 'acs'],
+  'chest pain': ['cardiac', 'angina', 'acs', 'stemi', 'heart'],
+  'cardiac arrest': ['code', 'vfib', 'vtach', 'asystole', 'pea', 'cpr', 'resuscitation'],
+  'arrhythmia': ['afib', 'atrial fibrillation', 'bradycardia', 'tachycardia', 'svt', 'rhythm'],
+  'difficulty breathing': ['dyspnea', 'respiratory', 'sob', 'shortness of breath', 'breathing', 'airway'],
+  'asthma': ['bronchospasm', 'wheezing', 'respiratory', 'albuterol'],
+  'copd': ['emphysema', 'chronic bronchitis', 'respiratory'],
+  'bleeding': ['hemorrhage', 'blood loss', 'trauma', 'laceration', 'wound'],
+  'fracture': ['broken bone', 'orthopedic', 'splint', 'immobilization'],
+  'head injury': ['tbi', 'traumatic brain', 'concussion', 'skull', 'neuro'],
+  'burn': ['thermal', 'chemical burn', 'scald', 'fire injury'],
+  'diabetic': ['hypoglycemia', 'hyperglycemia', 'dka', 'blood sugar', 'glucose', 'insulin'],
+  'stroke': ['cva', 'tpa', 'cerebrovascular', 'neuro', 'facial droop', 'slurred speech'],
+  'seizure': ['convulsion', 'epilepsy', 'status epilepticus', 'neuro'],
+  'allergic reaction': ['anaphylaxis', 'epipen', 'epinephrine', 'allergy', 'hives'],
+  'overdose': ['poisoning', 'toxicology', 'narcan', 'naloxone', 'drugs'],
+  'sepsis': ['infection', 'fever', 'shock', 'septic'],
+  'pediatric': ['child', 'infant', 'baby', 'newborn', 'neonate', 'peds'],
+  'childbirth': ['delivery', 'labor', 'obstetric', 'ob', 'pregnancy', 'birth'],
+  'intubation': ['airway', 'ett', 'endotracheal', 'laryngoscope', 'tube'],
+  'iv': ['intravenous', 'access', 'line', 'catheter', 'fluids'],
+  'monitor': ['ecg', 'ekg', 'cardiac monitor', 'vitals', 'pulse ox'],
+  'defibrillator': ['aed', 'defib', 'shock', 'cardioversion']
+};
+
+function expandSearchTerms(query) {
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  const expandedTerms = new Set(terms);
+  
+  for (const [key, synonyms] of Object.entries(MEDICAL_SYNONYMS)) {
+    const queryLower = query.toLowerCase();
+    if (queryLower.includes(key) || synonyms.some(s => queryLower.includes(s))) {
+      key.split(' ').forEach(t => expandedTerms.add(t));
+      synonyms.forEach(s => s.split(' ').forEach(t => expandedTerms.add(t)));
+    }
+  }
+  
+  return Array.from(expandedTerms);
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -9,13 +51,14 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { query, type } = await req.json();
+    const { query, type, expandedTerms: clientExpandedTerms } = await req.json();
 
     if (!query || query.trim().length < 2) {
       return Response.json({ error: 'Query must be at least 2 characters' }, { status: 400 });
     }
 
-    const searchTerms = query.toLowerCase().trim().split(/\s+/);
+    // Use client-provided expanded terms or generate our own
+    const searchTerms = clientExpandedTerms || expandSearchTerms(query);
 
     // Get all indexed protocols
     let indexedProtocols = await base44.entities.ProtocolSearchIndex.list();
