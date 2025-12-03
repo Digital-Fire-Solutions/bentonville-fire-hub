@@ -63,7 +63,7 @@ export default function ChatBubble() {
 
 
   // Hide chat bubble on protocol pages where Jarvis is shown
-  const protocolPaths = ['/EMSProtocols', '/FireSOGs', '/ProtocolSection', '/SectionSubcategories', '/PediatricReference'];
+  const protocolPaths = ['EMSProtocols', 'FireSOGs', 'ProtocolSection', 'SectionSubcategories', 'PediatricReference'];
   const isOnProtocolPage = protocolPaths.some(path => location.pathname.includes(path));
 
   if (!currentUser) return null;
