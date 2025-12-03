@@ -477,13 +477,19 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
                   key={index}
                   className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${
-                      message.role === 'user'
-                        ? 'bg-slate-700 text-white'
-                        : 'bg-slate-800 border border-slate-700 text-slate-200'
-                    }`}
-                  >
+                  <div className={`flex items-start gap-2 max-w-[85%]`}>
+                    {message.role === 'assistant' && (
+                      <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 border border-slate-600">
+                        <img src={botConfig.image} alt={botConfig.name} className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    <div
+                      className={`rounded-2xl px-4 py-2.5 ${
+                        message.role === 'user'
+                          ? 'bg-slate-700 text-white'
+                          : 'bg-slate-800 border border-slate-700 text-slate-200'
+                      }`}
+                    >
                     {message.role === 'assistant' ? (
                       <>
                         <ReactMarkdown 
@@ -526,6 +532,7 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
                     ) : (
                       <p className="text-sm">{message.content}</p>
                     )}
+                    </div>
                   </div>
                 </div>
               ))}
