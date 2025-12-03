@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Settings as SettingsIcon, MapPin, Thermometer, Wind, Flame, Save, Loader2, Bell, Home, Palette, Clock, Layout, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Settings as SettingsIcon, MapPin, Thermometer, Wind, Flame, Save, Loader2, Bell, Home, Palette, Clock, RefreshCw, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -51,7 +51,8 @@ export default function Settings() {
     fire_notifications_enabled: true,
     alert_expiration_hours: 12,
     display_density: 'comfortable',
-    auto_refresh_interval: 10
+    auto_refresh_interval: 10,
+    shift: ''
   });
 
   useEffect(() => {
@@ -72,7 +73,8 @@ export default function Settings() {
         fire_notifications_enabled: preferences.fire_notifications_enabled ?? true,
         alert_expiration_hours: preferences.alert_expiration_hours || 12,
         display_density: preferences.display_density || 'comfortable',
-        auto_refresh_interval: preferences.auto_refresh_interval || 10
+        auto_refresh_interval: preferences.auto_refresh_interval || 10,
+        shift: preferences.shift || ''
       });
     }
   }, [preferences]);
@@ -125,6 +127,31 @@ export default function Settings() {
           </div>
         ) : (
           <div className="space-y-6">
+            {/* Shift Assignment */}
+            <div className="bg-slate-800/50 rounded-xl border border-blue-700/50 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <Users className="w-5 h-5 text-blue-400" />
+                <h2 className="text-lg font-semibold text-white">Shift Assignment</h2>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-slate-300">Your Shift</Label>
+                <Select
+                  value={formData.shift}
+                  onValueChange={(value) => setFormData({ ...formData, shift: value })}
+                >
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white w-32">
+                    <SelectValue placeholder="Select shift" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="A">A-Shift</SelectItem>
+                    <SelectItem value="B">B-Shift</SelectItem>
+                    <SelectItem value="C">C-Shift</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-slate-500 text-sm">Select your shift to access shift-specific chat groups</p>
+              </div>
+            </div>
+
             {/* Location */}
             <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
               <div className="flex items-center gap-3 mb-4">
