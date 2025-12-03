@@ -109,7 +109,7 @@ export default function ChatBubble() {
                 hiddenGroups={hiddenGroups}
                 preferences={preferences}
                 currentUser={currentUser}
-                messages={recentMessages}
+                messages={[]}
                 chatStatuses={chatStatuses}
                 onSelectGroup={(group) => {
                   setSelectedGroup(group);
