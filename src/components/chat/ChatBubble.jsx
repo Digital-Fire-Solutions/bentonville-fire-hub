@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageCircle, X } from 'lucide-react';
@@ -7,6 +8,13 @@ import ChatGroupList from './ChatGroupList';
 import ChatWindow from './ChatWindow';
 
 export default function ChatBubble() {
+  const location = useLocation();
+  
+  // Hide chat bubble on protocol pages
+  const hiddenPaths = ['/EMSProtocols', '/FireSOGs', '/ProtocolSection', '/SectionSubcategories', '/PediatricReference'];
+  const shouldHide = hiddenPaths.some(path => location.pathname.includes(path));
+  
+  if (shouldHide) return null;
   const [isOpen, setIsOpen] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);

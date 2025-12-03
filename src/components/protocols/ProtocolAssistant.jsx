@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Bot, X, Send, Loader2, MessageSquare, Minimize2, Maximize2 } from 'lucide-react';
+import { X, Send, Loader2, MessageSquare, Minimize2, Maximize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -41,7 +41,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS' }) {
       setConversationId(conversation.id);
       setMessages([{
         role: 'assistant',
-        content: `Hi! I'm your ${protocolType} protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nWhat would you like to know?`
+        content: `Good day! I'm Jarvis, your ${protocolType} protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nHow may I be of service?`
       }]);
     } catch (error) {
       console.error('Error creating conversation:', error);
@@ -134,7 +134,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS' }) {
             className={`fixed bottom-6 right-6 z-50 p-4 rounded-full bg-${accentColor}-600 hover:bg-${accentColor}-700 text-white shadow-lg shadow-${accentColor}-500/30 transition-all hover:scale-105`}
             style={{ backgroundColor: protocolType === 'EMS' ? '#2563eb' : '#ea580c' }}
           >
-            <Bot className="w-6 h-6" />
+            <span className="text-2xl">🎩</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -159,11 +159,11 @@ export default function ProtocolAssistant({ protocolType = 'EMS' }) {
             >
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-white" />
+                  <span className="text-xl">🧐</span>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-white">Protocol Assistant</h3>
-                  <p className="text-xs text-white/70">{protocolType} Protocols</p>
+                  <h3 className="font-semibold text-white">Jarvis</h3>
+                  <p className="text-xs text-white/70">{protocolType} Protocol Assistant</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
