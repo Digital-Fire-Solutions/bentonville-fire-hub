@@ -197,12 +197,13 @@ export default function EMSProtocols() {
             </div>
             <button
               onClick={() => setShowPediatricModal(true)}
-              className="p-2 rounded-lg transition-all hover:scale-105"
+              className="p-3 rounded-xl transition-all hover:scale-105 border border-slate-600/50 shadow-lg"
               style={{
-                background: 'linear-gradient(135deg, red, orange, yellow, green, blue, indigo, violet)',
+                background: 'linear-gradient(135deg, rgba(239,68,68,0.7), rgba(249,115,22,0.7), rgba(234,179,8,0.7), rgba(34,197,94,0.7), rgba(59,130,246,0.7), rgba(139,92,246,0.7))',
+                backdropFilter: 'blur(8px)',
               }}
             >
-              <span className="text-2xl">👶</span>
+              <span className="text-3xl">👶</span>
             </button>
           </div>
         </div>
