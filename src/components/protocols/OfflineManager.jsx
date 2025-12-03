@@ -158,29 +158,34 @@ export function useOfflineProtocols() {
     
     let downloaded = 0;
     let failed = 0;
+    let skipped = 0;
 
+    // Fetch all protocols of this type
     const protocols = await base44.entities.Protocol.filter({ type: protocolType });
     const total = protocols.length;
     
-    // Get current offline state from localStorage to check what's already downloaded
+    // Get current offline state from localStorage
     const currentStored = localStorage.getItem(OFFLINE_STORAGE_KEY);
-    const currentOffline = currentStored ? JSON.parse(currentStored) : {};
+    let currentOffline = currentStored ? JSON.parse(currentStored) : {};
     
-    for (const protocol of protocols) {
-      // Check if already downloaded using localStorage directly
-      if (currentOffline[protocol.id]) continue;
+    // Get current index
+    const currentIndexStored = localStorage.getItem(OFFLINE_INDEX_KEY);
+    let currentIndex = currentIndexStored ? JSON.parse(currentIndexStored) : [];
+    
+    for (let i = 0; i < protocols.length; i++) {
+      const protocol = protocols[i];
+      
+      // Skip if already downloaded
+      if (currentOffline[protocol.id]) {
+        skipped++;
+        continue;
+      }
       
       try {
-        let indexData = null;
-        try {
-          const indexResults = await base44.entities.ProtocolSearchIndex.filter({ protocol_id: protocol.id });
-          if (indexResults.length > 0) {
-            indexData = indexResults[0];
-          }
-        } catch (e) {}
-        
         // Fetch PDF as blob and convert to base64
         const response = await fetch(protocol.file_url);
+        if (!response.ok) throw new Error('Failed to fetch');
+        
         const blob = await response.blob();
         const base64 = await blobToBase64(blob);
         
@@ -189,37 +194,40 @@ export function useOfflineProtocols() {
           offlineContent: base64,
           contentType: blob.type,
           downloadedAt: new Date().toISOString(),
-          indexData: indexData
+          indexData: null
         };
 
-        // Update localStorage directly
+        // Update the object
         currentOffline[protocol.id] = offlineData;
+        
+        // Update index
+        currentIndex = currentIndex.filter(p => p.id !== protocol.id);
+        currentIndex.push({
+          id: protocol.id,
+          title: protocol.title,
+          section: protocol.section,
+          subcategory: protocol.subcategory,
+          type: protocol.type,
+          downloadedAt: offlineData.downloadedAt
+        });
+        
+        // Save to localStorage after each successful download
         localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(currentOffline));
+        localStorage.setItem(OFFLINE_INDEX_KEY, JSON.stringify(currentIndex));
         
         downloaded++;
-        if (onProgress) onProgress({ downloaded, total });
+        if (onProgress) onProgress({ downloaded, total: total - skipped, current: protocol.title });
       } catch (error) {
         console.error(`Failed to download ${protocol.title}:`, error);
         failed++;
       }
     }
 
-    // Update state with final results
+    // Update React state with final results
     setOfflineProtocols(currentOffline);
-    
-    // Update index
-    const newIndex = Object.values(currentOffline).map(p => ({
-      id: p.id,
-      title: p.title,
-      section: p.section,
-      subcategory: p.subcategory,
-      type: p.type,
-      downloadedAt: p.downloadedAt
-    }));
-    setOfflineIndex(newIndex);
-    localStorage.setItem(OFFLINE_INDEX_KEY, JSON.stringify(newIndex));
+    setOfflineIndex(currentIndex);
 
-    return { downloaded, failed, total };
+    return { downloaded, failed, total, skipped };
   };
 
   return {
@@ -517,7 +525,7 @@ export default function OfflineManager({ isOpen, onClose, protocolType = 'EMS' }
           <div className="px-4 py-2 bg-green-600/20 border-b border-green-500/30">
             <p className="text-green-300 text-sm">
               {isDownloadingAll 
-                ? `Downloading... ${downloadProgress.downloaded} protocols` 
+                ? `Downloading... ${downloadProgress.downloaded}${downloadProgress.total ? ` of ${downloadProgress.total}` : ''} ${downloadProgress.current ? `(${downloadProgress.current})` : ''}` 
                 : `Downloaded ${downloadProgress.downloaded} new protocols`}
             </p>
           </div>
