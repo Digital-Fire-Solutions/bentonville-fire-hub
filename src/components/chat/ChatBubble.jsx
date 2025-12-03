@@ -143,10 +143,6 @@ export default function ChatBubble() {
                 chatStatuses={chatStatuses}
                 onSelectGroup={(group) => {
                   setSelectedGroup(group);
-                  // Immediately invalidate to trigger status update
-                  setTimeout(() => {
-                    queryClient.invalidateQueries(['chat-statuses']);
-                  }, 500);
                 }}
               />
             )}
