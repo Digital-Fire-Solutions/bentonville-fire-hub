@@ -68,8 +68,9 @@ export default function PushNotificationManager({ userEmail }) {
         throw new Error('Could not get VAPID key');
       }
 
-      // Register service worker
-      const registration = await navigator.serviceWorker.register('/sw.js');
+      // Register service worker - use the backend function that serves sw.js
+      const swUrl = `${window.location.origin}/api/sw`;
+      const registration = await navigator.serviceWorker.register(swUrl, { scope: '/' });
       await registration.update();
       
       // Wait for the service worker to be ready
