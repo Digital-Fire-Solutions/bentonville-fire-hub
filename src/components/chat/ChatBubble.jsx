@@ -72,9 +72,10 @@ export default function ChatBubble() {
 
   // Calculate total unread
   const getTotalUnread = () => {
+    if (!currentUser?.email) return 0;
     let total = 0;
     visibleGroups.forEach(group => {
-      const status = chatStatuses.find(s => s.group_id === group.id);
+      const status = chatStatuses.find(s => s.group_id === group.id && s.user_email === currentUser.email);
       const lastRead = status?.last_read_date ? new Date(status.last_read_date) : new Date(0);
       const unread = recentMessages.filter(m => 
         m.group_id === group.id && new Date(m.created_date) > lastRead
