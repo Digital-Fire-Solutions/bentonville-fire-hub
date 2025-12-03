@@ -6,6 +6,7 @@ import { format } from 'date-fns';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FavoriteButton from './FavoriteButton';
+import { OfflineDownloadButton } from './OfflineManager';
 
 export default function ProtocolCard({ protocol, index, onDelete, typeColor, isAdmin }) {
   const [currentUser, setCurrentUser] = useState(null);

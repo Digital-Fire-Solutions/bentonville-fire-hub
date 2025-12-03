@@ -10,11 +10,15 @@ import FavoriteButton from './FavoriteButton';
 import ProtocolComments from './ProtocolComments';
 import ProtocolSuggestions from './ProtocolSuggestions';
 import JarvisInsights from './JarvisInsights';
+import { OfflineDownloadButton, useOfflineProtocols } from './OfflineManager';
+import OfflinePDFViewer from './OfflinePDFViewer';
 
 export default function PDFViewer({ protocol, onDelete, isAdmin }) {
   const [showCollaboration, setShowCollaboration] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const queryClient = useQueryClient();
+  const { isOnline, isProtocolOffline, getOfflineProtocol } = useOfflineProtocols();
+  const isOffline = isProtocolOffline(protocol.id);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -123,6 +127,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
+          <OfflineDownloadButton protocol={protocol} size="lg" />
           <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="lg" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -182,24 +187,30 @@ export default function PDFViewer({ protocol, onDelete, isAdmin }) {
 
       {/* PDF Embed */}
       <div className="w-full bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden relative" style={{ height: 'calc(100vh - 280px)' }}>
-        {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-800/80 z-10">
-            <div className="text-center">
-              <RefreshCw className="w-8 h-8 text-slate-400 animate-spin mx-auto mb-2" />
-              {retryCount > 0 && (
-                <p className="text-slate-400 text-sm">Retrying... ({retryCount}/3)</p>
-              )}
-            </div>
-          </div>
+        {!isOnline && isOffline ? (
+          <OfflinePDFViewer protocolId={protocol.id} />
+        ) : (
+          <>
+            {isLoading && (
+              <div className="absolute inset-0 flex items-center justify-center bg-slate-800/80 z-10">
+                <div className="text-center">
+                  <RefreshCw className="w-8 h-8 text-slate-400 animate-spin mx-auto mb-2" />
+                  {retryCount > 0 && (
+                    <p className="text-slate-400 text-sm">Retrying... ({retryCount}/3)</p>
+                  )}
+                </div>
+              </div>
+            )}
+            <iframe
+              key={iframeKey}
+              src={`https://docs.google.com/gview?url=${encodeURIComponent(protocol.file_url)}&embedded=true`}
+              className="w-full h-full"
+              title={protocol.title}
+              style={{ border: 'none' }}
+              onLoad={handleIframeLoad}
+            />
+          </>
         )}
-        <iframe
-          key={iframeKey}
-          src={`https://docs.google.com/gview?url=${encodeURIComponent(protocol.file_url)}&embedded=true`}
-          className="w-full h-full"
-          title={protocol.title}
-          style={{ border: 'none' }}
-          onLoad={handleIframeLoad}
-        />
       </div>
 
       {/* Metadata */}
