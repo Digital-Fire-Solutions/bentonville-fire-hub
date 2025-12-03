@@ -9,6 +9,7 @@ import EMSProtocols from './pages/EMSProtocols';
 import FireSOGs from './pages/FireSOGs';
 import AdminDashboard from './pages/AdminDashboard';
 import NotificationCenter from './pages/NotificationCenter';
+import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
@@ -28,4 +29,5 @@ export const PAGES = {
 export const pagesConfig = {
     mainPage: "Home",
     Pages: PAGES,
+    Layout: __Layout,
 };
