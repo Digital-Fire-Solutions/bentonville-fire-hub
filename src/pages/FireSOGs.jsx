@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 import SectionCard from '../components/protocols/SectionCard';
 
 import FavoriteButton from '../components/protocols/FavoriteButton';
-import ProtocolSearchModal from '../components/protocols/ProtocolSearchModal';
+import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
 import OfflineManager, { OfflineStatusBanner, useOfflineProtocols } from '../components/protocols/OfflineManager';
 import OfflineJarvis from '../components/protocols/OfflineJarvis';
 
@@ -266,7 +266,7 @@ export default function FireSOGs() {
         )}
       </div>
 
-      <ProtocolSearchModal
+      <AdvancedSearchModal
         isOpen={showSearchModal}
         onClose={() => setShowSearchModal(false)}
         defaultType="Fire"
