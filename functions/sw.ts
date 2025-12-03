@@ -2,13 +2,27 @@
 
 Deno.serve(async (req) => {
   const swScript = `
-const CACHE_NAME = 'bfd-cache-v3';
-const STATIC_CACHE = 'bfd-static-v3';
+const CACHE_NAME = 'bfd-cache-v4';
+const STATIC_CACHE = 'bfd-static-v4';
+
+// Essential app shell URLs to pre-cache
+const APP_SHELL_URLS = [
+  '/',
+  '/Home'
+];
 
 self.addEventListener('install', function(event) {
   console.log('Service Worker installing...');
   event.waitUntil(
-    self.skipWaiting()
+    caches.open(CACHE_NAME).then(function(cache) {
+      console.log('Pre-caching app shell...');
+      return cache.addAll(APP_SHELL_URLS);
+    }).then(function() {
+      return self.skipWaiting();
+    }).catch(function(err) {
+      console.log('Pre-cache failed, continuing:', err);
+      return self.skipWaiting();
+    })
   );
 });
 
