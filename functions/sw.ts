@@ -1,15 +1,95 @@
-// Service Worker for Push Notifications
+// Service Worker for Push Notifications and Offline Support
 
 Deno.serve(async (req) => {
   const swScript = `
+const CACHE_NAME = 'bfd-cache-v1';
+const OFFLINE_URL = '/';
+
+// Core app shell files to cache
+const PRECACHE_URLS = [
+  '/',
+  '/index.html'
+];
+
 self.addEventListener('install', function(event) {
   console.log('Service Worker installed');
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(function(cache) {
+      console.log('Caching app shell');
+      return cache.addAll(PRECACHE_URLS);
+    }).then(function() {
+      return self.skipWaiting();
+    })
+  );
 });
 
 self.addEventListener('activate', function(event) {
   console.log('Service Worker activated');
-  event.waitUntil(clients.claim());
+  event.waitUntil(
+    caches.keys().then(function(cacheNames) {
+      return Promise.all(
+        cacheNames.filter(function(cacheName) {
+          return cacheName !== CACHE_NAME;
+        }).map(function(cacheName) {
+          return caches.delete(cacheName);
+        })
+      );
+    }).then(function() {
+      return clients.claim();
+    })
+  );
+});
+
+self.addEventListener('fetch', function(event) {
+  // Skip non-GET requests and API calls
+  if (event.request.method !== 'GET') return;
+  
+  const url = new URL(event.request.url);
+  
+  // Skip API requests and external resources
+  if (url.pathname.startsWith('/api/') || 
+      url.pathname.startsWith('/functions/') ||
+      !url.origin.includes(self.location.origin)) {
+    return;
+  }
+
+  event.respondWith(
+    caches.match(event.request).then(function(cachedResponse) {
+      if (cachedResponse) {
+        // Return cached version, but also fetch updated version in background
+        event.waitUntil(
+          fetch(event.request).then(function(response) {
+            if (response && response.status === 200) {
+              const responseClone = response.clone();
+              caches.open(CACHE_NAME).then(function(cache) {
+                cache.put(event.request, responseClone);
+              });
+            }
+          }).catch(function() {})
+        );
+        return cachedResponse;
+      }
+
+      return fetch(event.request).then(function(response) {
+        if (!response || response.status !== 200) {
+          return response;
+        }
+
+        const responseClone = response.clone();
+        caches.open(CACHE_NAME).then(function(cache) {
+          cache.put(event.request, responseClone);
+        });
+
+        return response;
+      }).catch(function() {
+        // If fetch fails (offline), try to return cached index for navigation
+        if (event.request.mode === 'navigate') {
+          return caches.match('/');
+        }
+        return new Response('Offline', { status: 503 });
+      });
+    })
+  );
 });
 
 self.addEventListener('push', function(event) {
