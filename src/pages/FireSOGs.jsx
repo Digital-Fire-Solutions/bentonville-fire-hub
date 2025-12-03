@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import SectionCard from '../components/protocols/SectionCard';
 import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
 import FavoriteButton from '../components/protocols/FavoriteButton';
+import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
 
 const FIRE_SECTIONS = [
   { name: 'Operations', icon: '🚒', color: 'from-orange-600 to-orange-700' },
@@ -239,6 +240,8 @@ export default function FireSOGs() {
           </div>
         )}
       </div>
+
+      <ProtocolAssistant protocolType="Fire" />
     </div>
   );
 }
