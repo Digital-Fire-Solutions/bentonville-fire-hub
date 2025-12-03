@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { protocol_id } = await req.json();
+    const { protocol_id, force_reindex } = await req.json();
 
     if (!protocol_id) {
       return Response.json({ error: 'protocol_id is required' }, { status: 400 });
@@ -22,6 +22,23 @@ Deno.serve(async (req) => {
     }
 
     const protocol = protocols[0];
+
+    // Check if already indexed (skip unless force_reindex is true)
+    const existingIndex = await base44.asServiceRole.entities.ProtocolSearchIndex.filter({ protocol_id: protocol_id });
+    
+    if (existingIndex && existingIndex.length > 0 && !force_reindex) {
+      // Check if protocol was updated after last index
+      const lastIndexed = new Date(existingIndex[0].last_indexed);
+      const protocolUpdated = new Date(protocol.updated_date);
+      
+      if (protocolUpdated <= lastIndexed) {
+        return Response.json({ 
+          success: true, 
+          message: 'Protocol already indexed and up to date',
+          skipped: true
+        });
+      }
+    }
 
     // Extract text content from PDF using the LLM with file context
     const extractionResult = await base44.integrations.Core.ExtractDataFromUploadedFile({
@@ -78,9 +95,6 @@ Deno.serve(async (req) => {
         contentChunks.push(sentences.slice(i, i + 3).join('. ').trim());
       }
     }
-
-    // Check if index already exists
-    const existingIndex = await base44.asServiceRole.entities.ProtocolSearchIndex.filter({ protocol_id: protocol_id });
 
     const indexData = {
       protocol_id: protocol.id,
