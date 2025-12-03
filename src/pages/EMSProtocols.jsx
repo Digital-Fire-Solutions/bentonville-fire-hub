@@ -13,7 +13,7 @@ import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
 import OfflineManager, { OfflineStatusBanner, useOfflineProtocols } from '../components/protocols/OfflineManager';
 import OfflineJarvis from '../components/protocols/OfflineJarvis';
 
-const EMS_SECTIONS = [
+const DEFAULT_EMS_SECTIONS = [
   { name: 'General Guidelines', icon: '📋', color: 'from-blue-600 to-blue-700',
     subcategories: ['Universal Patient Care', 'Chemical Exposure (HazMat)', 'Chemical Sedation for Violent Patients', 'Pain Management', 'Spinal Restriction', 'Treat in Place Protocol', 'Vascular Access'] },
   { name: 'Respiratory', icon: '🫁', color: 'from-cyan-600 to-cyan-700',
@@ -70,6 +70,17 @@ export default function EMSProtocols() {
     queryKey: ['all-ems-protocols'],
     queryFn: () => base44.entities.Protocol.filter({ type: 'EMS' })
   });
+
+  const { data: customSections = [] } = useQuery({
+    queryKey: ['sections', 'EMS'],
+    queryFn: async () => {
+      const sections = await base44.entities.Section.filter({ type: 'EMS' });
+      return sections.sort((a, b) => (a.order || 0) - (b.order || 0));
+    }
+  });
+
+  // Use custom sections if available, otherwise fall back to defaults
+  const EMS_SECTIONS = customSections.length > 0 ? customSections : DEFAULT_EMS_SECTIONS;
 
   const favoriteProtocols = preferences?.favorite_protocols || [];
   const favoriteSections = preferences?.favorite_sections || [];
