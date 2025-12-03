@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
+import NotificationService from '../notifications/NotificationService';
 
 export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) {
   const [showAddModal, setShowAddModal] = useState(false);
@@ -21,7 +22,16 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
   });
 
   const addMutation = useMutation({
-    mutationFn: (data) => base44.entities.Bulletin.create(data),
+    mutationFn: async (data) => {
+      const bulletin = await base44.entities.Bulletin.create(data);
+      // Send notification to subscribed users
+      await NotificationService.sendBulletinNotification(
+        data.title,
+        data.message,
+        data.priority === 'urgent' ? 'urgent' : data.priority === 'important' ? 'high' : 'normal'
+      );
+      return bulletin;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['bulletins']);
       setShowAddModal(false);
