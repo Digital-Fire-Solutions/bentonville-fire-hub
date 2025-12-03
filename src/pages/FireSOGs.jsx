@@ -162,7 +162,6 @@ export default function FireSOGs() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-8">
-        <OfflineStatusBanner />
         
         {/* Search bar and favorites filter */}
                       <div className="mb-6 flex items-center gap-3">
@@ -191,11 +190,6 @@ export default function FireSOGs() {
                         >
                           <HardDrive className={`w-4 h-4 ${isOnline ? 'text-green-400' : 'text-red-400'}`} />
                           <span className="hidden sm:inline">Offline</span>
-                          {offlineIndex.filter(p => p.type === 'Fire').length > 0 && (
-                            <span className="bg-cyan-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-                              {offlineIndex.filter(p => p.type === 'Fire').length}
-                            </span>
-                          )}
                         </button>
                       </div>
 
