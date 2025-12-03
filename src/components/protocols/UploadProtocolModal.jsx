@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import NotificationService from '../notifications/NotificationService';
 
 export default function UploadProtocolModal({ isOpen, onClose, type, section, subcategory, typeColor }) {
   const [file, setFile] = useState(null);
@@ -65,7 +66,15 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, su
         protocolData.subcategory = subcategory;
       }
       
-      await uploadMutation.mutateAsync(protocolData);
+      const protocol = await uploadMutation.mutateAsync(protocolData);
+      
+      // Send notification to subscribed users
+      await NotificationService.sendProtocolUpdateNotification(
+        'New Protocol Added',
+        `New ${type} protocol: ${title}`,
+        protocol?.id,
+        type
+      );
     } catch (error) {
       console.error('Upload error:', error);
     } finally {

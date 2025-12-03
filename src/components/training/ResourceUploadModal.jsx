@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Upload, X, Loader2 } from 'lucide-react';
+import NotificationService from '../notifications/NotificationService';
 
 export default function ResourceUploadModal({ isOpen, onClose }) {
   const [file, setFile] = useState(null);
@@ -44,13 +45,19 @@ export default function ResourceUploadModal({ isOpen, onClose }) {
     setUploading(true);
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      await createResourceMutation.mutateAsync({
+      const resource = await createResourceMutation.mutateAsync({
         title,
         description,
         category,
         file_url,
         file_name: file.name
       });
+      // Send notification to subscribed users
+      await NotificationService.sendTrainingNotification(
+        'New Training Resource',
+        `New training material added: ${title}`,
+        resource?.id
+      );
     } catch (error) {
       console.error('Upload failed:', error);
     }
