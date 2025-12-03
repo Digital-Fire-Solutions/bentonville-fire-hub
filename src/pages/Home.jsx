@@ -100,56 +100,54 @@ Use ONLY Windy.com data.`,
                 <p className="text-slate-400 text-sm">Fire & EMS</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
               {/* Burn Status Box */}
               <a 
                 href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg border border-slate-600/50 transition-colors cursor-pointer"
+                className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg border border-slate-600/50 transition-colors cursor-pointer"
               >
-                <span className="text-slate-400 text-sm font-medium">Burn</span>
+                <span className="text-slate-400 text-xs sm:text-sm font-medium">Burn</span>
                 {burnStatus.loading ? (
                   <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
                 ) : burnStatus.canBurn === null ? (
-                  <span className="text-slate-400 text-sm font-bold">--</span>
+                  <span className="text-slate-400 text-xs sm:text-sm font-bold">--</span>
                 ) : burnStatus.canBurn ? (
-                  <span className="text-green-400 text-sm font-bold">Yes</span>
+                  <span className="text-green-400 text-xs sm:text-sm font-bold">Yes</span>
                 ) : (
-                  <span className="text-red-400 text-sm font-bold">No</span>
+                  <span className="text-red-400 text-xs sm:text-sm font-bold">No</span>
                 )}
               </a>
               <Link to={createPageUrl('Events')}>
-                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                <button className="p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
                   <Calendar className="w-5 h-5 text-amber-400" />
-                  <span className="text-white text-sm font-medium hidden sm:inline">Events</span>
                 </button>
               </Link>
               <Link to={createPageUrl('Weather')}>
-                <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50 relative">
+                <button className="p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50 relative">
                   <Cloud className="w-5 h-5 text-sky-400" />
                   {hasActiveAlert && (
                     <AlertTriangle className="w-4 h-4 text-red-500 absolute -top-1 -right-1 animate-pulse" />
                   )}
-                  <span className="text-white text-sm font-medium hidden sm:inline">Weather</span>
                 </button>
               </Link>
               {currentUser && (
-                    <NotificationBell userEmail={currentUser.email} />
-                  )}
-                  {isAdmin && (
-                    <Link to={createPageUrl('AdminDashboard')}>
-                      <button className="flex items-center gap-2 px-4 py-3 bg-purple-600/20 hover:bg-purple-600/30 rounded-lg transition-colors border border-purple-600/50">
-                        <Shield className="w-5 h-5 text-purple-400" />
-                      </button>
-                    </Link>
-                  )}
-                  <Link to={createPageUrl('Settings')}>
-                    <button className="flex items-center gap-2 px-4 py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
-                      <Settings className="w-5 h-5 text-slate-400" />
-                    </button>
-                  </Link>
-                  </div>
+                <NotificationBell userEmail={currentUser.email} />
+              )}
+              {isAdmin && (
+                <Link to={createPageUrl('AdminDashboard')}>
+                  <button className="p-2 sm:px-4 sm:py-3 bg-purple-600/20 hover:bg-purple-600/30 rounded-lg transition-colors border border-purple-600/50">
+                    <Shield className="w-5 h-5 text-purple-400" />
+                  </button>
+                </Link>
+              )}
+              <Link to={createPageUrl('Settings')}>
+                <button className="p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                  <Settings className="w-5 h-5 text-slate-400" />
+                </button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
