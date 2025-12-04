@@ -196,6 +196,44 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
           )}
         </DialogContent>
       </Dialog>
+
+      {/* View Events Modal for non-admins */}
+      <Dialog open={showViewModal} onOpenChange={setShowViewModal}>
+        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+          <DialogHeader>
+            <DialogTitle>{selectedDate && format(selectedDate, 'MMMM d, yyyy')}</DialogTitle>
+          </DialogHeader>
+          
+          {dayEvents.length > 0 ? (
+            <div className="space-y-3">
+              {dayEvents.map((event) => (
+                <div key={event.id} className="bg-slate-700/50 rounded-lg p-4 space-y-2">
+                  <h3 className="font-semibold text-lg">{event.title}</h3>
+                  {event.time && (
+                    <p className="text-sm text-slate-300 flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-red-400" />
+                      {event.time}
+                    </p>
+                  )}
+                  {event.location && (
+                    <p className="text-sm text-slate-300 flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-red-400" />
+                      {event.location}
+                    </p>
+                  )}
+                  {event.description && (
+                    <p className="text-sm text-slate-400 mt-2 pt-2 border-t border-slate-600">
+                      {event.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-slate-400 text-center py-4">No events on this day.</p>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
