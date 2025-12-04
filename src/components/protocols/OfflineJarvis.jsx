@@ -8,6 +8,79 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import { createPageUrl } from '@/utils';
 
+// Medical synonyms for EMS
+const EMS_SYNONYMS = {
+  'heart attack': ['mi', 'myocardial infarction', 'stemi', 'nstemi', 'acute coronary syndrome', 'acs', 'cardiac arrest'],
+  'stroke': ['cva', 'cerebrovascular accident', 'tia', 'transient ischemic attack', 'brain attack'],
+  'breathing': ['respiratory', 'dyspnea', 'shortness of breath', 'sob', 'airway', 'ventilation'],
+  'sugar': ['glucose', 'diabetic', 'hypoglycemia', 'hyperglycemia', 'blood sugar', 'dka'],
+  'allergic': ['anaphylaxis', 'allergy', 'allergic reaction', 'epipen', 'epinephrine'],
+  'pain': ['analgesia', 'pain management', 'pain control', 'narcotic'],
+  'seizure': ['convulsion', 'epilepsy', 'status epilepticus', 'postictal'],
+  'overdose': ['od', 'poisoning', 'toxic', 'narcan', 'naloxone', 'ingestion'],
+  'trauma': ['injury', 'accident', 'mva', 'mvc', 'fall', 'wound', 'bleeding'],
+  'pediatric': ['child', 'children', 'infant', 'baby', 'neonate', 'peds'],
+  'cardiac': ['heart', 'cardiovascular', 'arrhythmia', 'bradycardia', 'tachycardia', 'afib'],
+  'cpr': ['resuscitation', 'code', 'acls', 'bls', 'chest compressions'],
+  'intubation': ['airway management', 'eti', 'rsi', 'supraglottic', 'king airway', 'igel'],
+  'blood pressure': ['bp', 'hypotension', 'hypertension', 'shock'],
+  'iv': ['intravenous', 'io', 'intraosseous', 'vascular access', 'line']
+};
+
+// Fire/rescue synonyms for Captain Query
+const FIRE_SYNONYMS = {
+  'fire': ['blaze', 'flames', 'burn', 'combustion', 'ignition', 'structure fire'],
+  'hazmat': ['hazardous materials', 'chemical', 'toxic', 'spill', 'decon', 'decontamination', 'cbrne'],
+  'rescue': ['extrication', 'entrapment', 'confined space', 'trench', 'rope rescue', 'water rescue', 'swift water'],
+  'ventilation': ['vent', 'ppa', 'ppv', 'positive pressure', 'roof ops', 'horizontal vent', 'vertical vent'],
+  'attack': ['fire attack', 'suppression', 'hoseline', 'nozzle', 'interior attack', 'offensive'],
+  'defensive': ['exterior', 'surround and drown', 'master stream', 'defensive operations'],
+  'search': ['primary search', 'secondary search', 'rit', 'rapid intervention', 'ric', 'victim search'],
+  'ladder': ['aerial', 'ground ladder', 'truck ops', 'truck company', 'extension ladder'],
+  'engine': ['pump', 'pumper', 'engine company', 'water supply', 'hydrant'],
+  'ppe': ['bunker gear', 'turnouts', 'scba', 'self contained breathing', 'protective equipment'],
+  'mayday': ['firefighter down', 'emergency', 'rescue', 'trapped firefighter', 'lunar'],
+  'incident command': ['ics', 'command', 'ic', 'nims', 'unified command', 'staging'],
+  'overhaul': ['salvage', 'mop up', 'fire investigation', 'cause and origin'],
+  'size up': ['size-up', 'assessment', 'recon', 'reconnaissance', '360'],
+  'exposure': ['exposures', 'adjacent', 'protect in place', 'evacuation'],
+  'accountability': ['passport', 'par', 'personnel accountability', 'roll call'],
+  'water supply': ['hydrant', 'tanker', 'tender', 'drafting', 'relay', 'water shuttle'],
+  'forcible entry': ['forced entry', 'irons', 'halligan', 'axe', 'through the lock', 'breach'],
+  'apparatus': ['truck', 'engine', 'rescue', 'quint', 'squad', 'unit'],
+  'hose': ['hoseline', 'attack line', 'supply line', 'preconnect', 'handline', 'blitz'],
+  'alarm': ['dispatch', 'response', 'first alarm', 'second alarm', 'mutual aid', 'automatic aid'],
+  'flashover': ['rollover', 'backdraft', 'fire behavior', 'smoke reading', 'flow path'],
+  'thermal imaging': ['tic', 'thermal camera', 'infrared']
+};
+
+// Function to expand search terms with synonyms
+const expandSearchTerms = (query, protocolType) => {
+  const synonyms = protocolType === 'Fire' ? FIRE_SYNONYMS : EMS_SYNONYMS;
+  const terms = new Set(query.toLowerCase().split(/\s+/).filter(t => t.length > 2));
+  
+  // Add original terms
+  const expanded = new Set(terms);
+  
+  // Check each term against synonym keys and values
+  terms.forEach(term => {
+    // Check if term is a key
+    if (synonyms[term]) {
+      synonyms[term].forEach(syn => expanded.add(syn));
+    }
+    
+    // Check if term appears in any synonym list
+    Object.entries(synonyms).forEach(([key, values]) => {
+      if (values.some(v => v.includes(term) || term.includes(v))) {
+        expanded.add(key);
+        values.forEach(syn => expanded.add(syn));
+      }
+    });
+  });
+  
+  return Array.from(expanded);
+};
+
 const BOT_CONFIG = {
   EMS: {
     name: 'Jarvis',
@@ -62,7 +135,7 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
   }, [isOpen, isOnline, protocolType]);
 
   const searchOfflineProtocols = (query) => {
-    const queryLower = query.toLowerCase();
+    const expandedTerms = expandSearchTerms(query, protocolType);
     const results = [];
 
     Object.values(offlineProtocols).forEach(protocol => {
@@ -70,35 +143,48 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
       
       let score = 0;
       const matches = [];
+      const titleLower = protocol.title.toLowerCase();
+      const sectionLower = protocol.section.toLowerCase();
 
-      // Check title
-      if (protocol.title.toLowerCase().includes(queryLower)) {
-        score += 10;
-        matches.push(`Title: ${protocol.title}`);
-      }
-
-      // Check section
-      if (protocol.section.toLowerCase().includes(queryLower)) {
-        score += 5;
-        matches.push(`Section: ${protocol.section}`);
-      }
-
-      // Check indexed content if available
-      if (protocol.indexData) {
-        if (protocol.indexData.keywords?.some(k => k.toLowerCase().includes(queryLower))) {
-          score += 8;
-          matches.push('Matched keywords');
+      // Check each expanded term
+      expandedTerms.forEach(term => {
+        // Check title
+        if (titleLower.includes(term)) {
+          score += 10;
+          if (!matches.some(m => m.startsWith('Title:'))) {
+            matches.push(`Title: ${protocol.title}`);
+          }
         }
-        if (protocol.indexData.content_text?.toLowerCase().includes(queryLower)) {
-          score += 3;
-          // Extract snippet around match
-          const idx = protocol.indexData.content_text.toLowerCase().indexOf(queryLower);
-          const start = Math.max(0, idx - 50);
-          const end = Math.min(protocol.indexData.content_text.length, idx + query.length + 50);
-          const snippet = '...' + protocol.indexData.content_text.slice(start, end) + '...';
-          matches.push(`Content: "${snippet}"`);
+
+        // Check section
+        if (sectionLower.includes(term)) {
+          score += 5;
+          if (!matches.some(m => m.startsWith('Section:'))) {
+            matches.push(`Section: ${protocol.section}`);
+          }
         }
-      }
+
+        // Check indexed content if available
+        if (protocol.indexData) {
+          if (protocol.indexData.keywords?.some(k => k.toLowerCase().includes(term))) {
+            score += 8;
+            if (!matches.includes('Matched keywords')) {
+              matches.push('Matched keywords');
+            }
+          }
+          if (protocol.indexData.content_text?.toLowerCase().includes(term)) {
+            score += 3;
+            // Extract snippet around match
+            const idx = protocol.indexData.content_text.toLowerCase().indexOf(term);
+            if (idx !== -1 && !matches.some(m => m.startsWith('Content:'))) {
+              const start = Math.max(0, idx - 50);
+              const end = Math.min(protocol.indexData.content_text.length, idx + term.length + 50);
+              const snippet = '...' + protocol.indexData.content_text.slice(start, end) + '...';
+              matches.push(`Content: "${snippet}"`);
+            }
+          }
+        }
+      });
 
       if (score > 0) {
         results.push({ protocol, score, matches });
@@ -197,8 +283,8 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
           const viewPatterns = /(?:show|open|view|see|display|pull up|bring up|find|get|look at|take me to)\s+(?:the\s+)?(.+?)(?:\s+protocol|\s+sog)?$/i;
           const viewMatch = userMessage.match(viewPatterns);
           
-          // Search for matching protocols in the index
-          const queryTerms = userMessage.toLowerCase().split(/\s+/);
+          // Search for matching protocols in the index using expanded terms
+          const expandedTerms = expandSearchTerms(userMessage, protocolType);
           const matchingProtocols = [];
           
           protocols.forEach(protocol => {
@@ -210,8 +296,8 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
             // Find matching index entry
             const indexEntry = searchIndex.find(idx => idx.protocol_id === protocol.id);
             
-            queryTerms.forEach(term => {
-              if (term.length < 3) return;
+            expandedTerms.forEach(term => {
+              if (term.length < 2) return;
               if (titleLower.includes(term)) score += 10;
               if (sectionLower.includes(term)) score += 5;
               if (subcategoryLower.includes(term)) score += 5;
