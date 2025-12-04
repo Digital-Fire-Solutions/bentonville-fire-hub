@@ -80,7 +80,7 @@ export default function SectionManager({ type = 'EMS' }) {
 
   const handleAddSubcategory = (section, newSub) => {
     if (!newSub.trim()) return;
-    const newSubcategories = [...(section.subcategories || []), newSub];
+    const newSubcategories = [...(section.subcategories || []), newSub.trim()];
     updateMutation.mutate({ id: section.id, data: { subcategories: newSubcategories } });
   };
 
