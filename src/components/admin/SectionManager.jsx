@@ -336,6 +336,51 @@ export default function SectionManager({ type = 'EMS' }) {
 
 function SubcategoryManager({ section, onAdd, onRemove }) {
   const [newSub, setNewSub] = useState('');
+  const [dragOverSub, setDragOverSub] = useState(null);
+  const [uploading, setUploading] = useState(null);
+  const queryClient = useQueryClient();
+
+  const handleDrop = async (e, subcategory) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragOverSub(null);
+    
+    const files = Array.from(e.dataTransfer.files).filter(f => f.type === 'application/pdf');
+    if (files.length === 0) return;
+    
+    setUploading(subcategory);
+    
+    for (const file of files) {
+      try {
+        const { file_url } = await base44.integrations.Core.UploadFile({ file });
+        const title = file.name.replace('.pdf', '').replace(/_/g, ' ').replace(/-/g, ' ');
+        
+        await base44.entities.Protocol.create({
+          title,
+          file_url,
+          file_name: file.name,
+          type: section.type,
+          section: section.name,
+          subcategory: subcategory,
+          order: 0
+        });
+      } catch (error) {
+        console.error('Upload failed:', error);
+      }
+    }
+    
+    setUploading(null);
+    queryClient.invalidateQueries(['protocols']);
+  };
+
+  const handleDragOver = (e, subcategory) => {
+    e.preventDefault();
+    setDragOverSub(subcategory);
+  };
+
+  const handleDragLeave = () => {
+    setDragOverSub(null);
+  };
 
   return (
     <div className="space-y-3">
@@ -356,17 +401,36 @@ function SubcategoryManager({ section, onAdd, onRemove }) {
           <Plus className="w-4 h-4" />
         </Button>
       </div>
+      <p className="text-xs text-slate-500">Drop PDF files onto subcategories to upload protocols</p>
       <div className="flex flex-wrap gap-2">
         {(section.subcategories || []).map((sub, index) => (
-          <span
+          <div
             key={index}
-            className="inline-flex items-center gap-1 px-3 py-1 bg-slate-700 rounded-full text-sm text-slate-200"
+            onDrop={(e) => handleDrop(e, sub)}
+            onDragOver={(e) => handleDragOver(e, sub)}
+            onDragLeave={handleDragLeave}
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm transition-all ${
+              dragOverSub === sub 
+                ? 'bg-blue-600 ring-2 ring-blue-400 text-white' 
+                : uploading === sub
+                ? 'bg-green-600/50 text-green-200'
+                : 'bg-slate-700 text-slate-200'
+            }`}
           >
-            {sub}
-            <button onClick={() => onRemove(index)} className="text-slate-400 hover:text-red-400">
-              <X className="w-3 h-3" />
-            </button>
-          </span>
+            {uploading === sub ? (
+              <span className="flex items-center gap-2">
+                <span className="w-3 h-3 border-2 border-green-300 border-t-transparent rounded-full animate-spin" />
+                Uploading...
+              </span>
+            ) : (
+              <>
+                {sub}
+                <button onClick={() => onRemove(index)} className="text-slate-400 hover:text-red-400 ml-1">
+                  <X className="w-3 h-3" />
+                </button>
+              </>
+            )}
+          </div>
         ))}
       </div>
     </div>
