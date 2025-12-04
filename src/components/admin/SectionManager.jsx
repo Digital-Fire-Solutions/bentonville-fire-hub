@@ -397,7 +397,12 @@ function SubcategoryManager({ section, onAdd, onRemove }) {
             }
           }}
         />
-        <Button size="sm" onClick={() => { onAdd(newSub); setNewSub(''); }} disabled={!newSub.trim()}>
+        <Button size="sm" onClick={() => { 
+          if (newSub.trim()) {
+            onAdd(newSub.trim()); 
+            setNewSub(''); 
+          }
+        }} disabled={!newSub.trim()}>
           <Plus className="w-4 h-4" />
         </Button>
       </div>
