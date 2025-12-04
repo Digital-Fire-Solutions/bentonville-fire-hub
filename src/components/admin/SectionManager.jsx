@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, GripVertical, X, Save, ChevronDown, ChevronUp } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
 const DEFAULT_COLORS = [
   'from-blue-600 to-blue-700',
