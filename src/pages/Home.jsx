@@ -8,6 +8,7 @@ import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import BulletinBoard from '../components/bulletin/BulletinBoard';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
+import QuickLinksMenu from '../components/home/QuickLinksMenu';
 
 export default function Home() {
   const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
@@ -156,10 +157,11 @@ Use ONLY AccuWeather data.`,
       </div>
 
       {/* Date - Mobile Only (under header) */}
-      <div className="md:hidden bg-slate-900/60 backdrop-blur-sm border-b border-slate-700/50 py-2 text-center">
+      <div className="md:hidden bg-slate-900/60 backdrop-blur-sm border-b border-slate-700/50 py-2 px-4 flex items-center justify-between">
         <h2 className="text-lg font-bold text-white tracking-wide">
           {format(new Date(), 'EEEE, MMMM d, yyyy')}
         </h2>
+        <QuickLinksMenu />
       </div>
 
       {/* Main Content */}
@@ -171,10 +173,11 @@ Use ONLY AccuWeather data.`,
                   transition={{ duration: 0.5 }}
                   className="hidden md:block text-center mb-2 md:mb-12"
                 >
-                  <div className="inline-block px-6 py-3 rounded-xl bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+                  <div className="inline-flex items-center gap-4 px-6 py-3 rounded-xl bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
                     <h2 className="text-2xl md:text-4xl font-bold text-white tracking-wide">
                       {format(new Date(), 'EEEE, MMMM d, yyyy')}
                     </h2>
+                    <QuickLinksMenu />
                   </div>
                 </motion.div>
 
