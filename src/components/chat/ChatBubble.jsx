@@ -62,20 +62,14 @@ export default function ChatBubble() {
 
 
 
-  // Only show chat bubble on home page
-  const isOnHomePage = location.pathname === '/' || location.pathname === '/Home' || location.pathname.endsWith('/Home');
-
   if (!currentUser) return null;
-
-  // Only render on home page
-  if (!isOnHomePage) return null;
 
   return (
     <>
       {/* Chat Bubble Button */}
       <motion.button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-blue-600 hover:bg-blue-700 rounded-full shadow-lg flex items-center justify-center transition-colors"
+        className="fixed bottom-6 right-6 z-40 w-14 h-14 bg-blue-600 hover:bg-blue-700 rounded-full shadow-lg flex items-center justify-center transition-colors"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
       >
@@ -94,7 +88,7 @@ export default function ChatBubble() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-24 right-6 z-50 w-80 sm:w-96 h-[500px] bg-slate-800 rounded-xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col"
+            className="fixed bottom-24 right-6 z-40 w-80 sm:w-96 h-[500px] bg-slate-800 rounded-xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col"
           >
             {!shift ? (
               <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
