@@ -12,6 +12,7 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showViewModal, setShowViewModal] = useState(false);
   const [newEvent, setNewEvent] = useState({ title: '', description: '', time: '', location: '' });
 
   const filteredEvents = events.filter(e => e.type === eventType);
