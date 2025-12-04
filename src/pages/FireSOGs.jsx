@@ -204,45 +204,7 @@ export default function FireSOGs() {
                         </button>
                       </div>
 
-        {sortedProtocols.length > 0 && (
-          <div className="mb-8">
-            <h3 className="text-lg font-semibold text-slate-300 mb-4">
-              {showFavoritesOnly ? 'Favorite Protocols' : 'Matching Protocols'}
-            </h3>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {sortedProtocols.map((protocol, index) => (
-                <motion.div
-                  key={protocol.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                >
-                  <Link to={`${createPageUrl('ProtocolSection')}?type=Fire&section=${encodeURIComponent(protocol.section)}`}>
-                    <div className="group bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 rounded-xl p-4 transition-all">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-white font-medium truncate">{protocol.title}</h4>
-                          <p className="text-slate-400 text-sm">{protocol.section}</p>
-                          {protocol.tags?.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-2">
-                              {protocol.tags.slice(0, 3).map(tag => (
-                                <span key={tag} className="text-xs bg-slate-700 text-slate-300 px-2 py-0.5 rounded">{tag}</span>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                        <FavoriteButton
-                          isFavorite={favoriteProtocols.includes(protocol.id)}
-                          onToggle={() => toggleFavorite(protocol.id)}
-                        />
-                      </div>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        )}
+
 
         {filteredSections.length > 0 && (
           <>
