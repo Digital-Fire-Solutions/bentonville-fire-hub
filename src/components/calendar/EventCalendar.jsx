@@ -63,7 +63,14 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
         days.push(
           <div
             key={day.toString()}
-            onClick={() => { setSelectedDate(cloneDay); if (isAdmin) setShowAddModal(true); }}
+            onClick={() => { 
+              setSelectedDate(cloneDay); 
+              if (isAdmin) {
+                setShowAddModal(true);
+              } else if (dayEvents.length > 0) {
+                setShowViewModal(true);
+              }
+            }}
             className={`min-h-[80px] md:min-h-[100px] p-1 border border-slate-700/50 cursor-pointer transition-colors
               ${!isCurrentMonth ? 'bg-slate-900/50 text-slate-600' : 'bg-slate-800/30 hover:bg-slate-700/50'}
               ${isToday ? 'ring-2 ring-red-500' : ''}`}
