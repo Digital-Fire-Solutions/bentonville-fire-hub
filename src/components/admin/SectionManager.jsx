@@ -89,6 +89,27 @@ export default function SectionManager({ type = 'EMS' }) {
     updateMutation.mutate({ id: section.id, data: { subcategories: newSubcategories } });
   };
 
+  const handleDragEnd = async (result) => {
+    if (!result.destination) return;
+    
+    const sourceIndex = result.source.index;
+    const destIndex = result.destination.index;
+    
+    if (sourceIndex === destIndex) return;
+    
+    const reordered = Array.from(sections);
+    const [removed] = reordered.splice(sourceIndex, 1);
+    reordered.splice(destIndex, 0, removed);
+    
+    // Update all affected sections with new order
+    const updates = reordered.map((section, index) => 
+      base44.entities.Section.update(section.id, { order: index })
+    );
+    
+    await Promise.all(updates);
+    queryClient.invalidateQueries(['sections', type]);
+  };
+
   const typeColor = type === 'EMS' ? 'blue' : 'orange';
 
   return (
