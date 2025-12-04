@@ -26,6 +26,18 @@ export default function SectionSubcategories() {
     fetchUser();
   }, []);
 
+  // Fetch the section from the database
+  const { data: sectionData, isLoading: sectionLoading } = useQuery({
+    queryKey: ['section-detail', type, section],
+    queryFn: async () => {
+      const sections = await base44.entities.Section.filter({ type, name: section });
+      if (sections.length > 0) {
+        return sections[0];
+      }
+      return { icon: '📁', color: 'from-slate-600 to-slate-700', subcategories: [] };
+    }
+  });
+
   const { data: preferences } = useQuery({
     queryKey: ['user-preferences', currentUser?.email],
     queryFn: async () => {
@@ -57,11 +69,11 @@ export default function SectionSubcategories() {
     updateFavoritesMutation.mutate({ favorite_subcategories: newFavorites });
   };
   
-  const sectionData = EMS_SECTIONS[section] || { icon: '📁', color: 'from-slate-600 to-slate-700', subcategories: [] };
   const backUrl = type === 'EMS' ? createPageUrl('EMSProtocols') : createPageUrl('FireSOGs');
   const typeColor = type === 'EMS' ? 'red' : 'orange';
 
-  const filteredSubcategories = sectionData.subcategories.filter(sub =>
+  const subcategories = sectionData?.subcategories || [];
+  const filteredSubcategories = subcategories.filter(sub =>
     sub.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
