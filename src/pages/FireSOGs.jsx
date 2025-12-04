@@ -208,9 +208,6 @@ export default function FireSOGs() {
 
         {filteredSections.length > 0 && (
           <>
-            {sortedProtocols.length > 0 && (
-              <h3 className="text-lg font-semibold text-slate-300 mb-4">Sections</h3>
-            )}
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredSections.map((section, index) => (
                 <SectionCard 
