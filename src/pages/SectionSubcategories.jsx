@@ -143,43 +143,53 @@ export default function SectionSubcategories() {
           </div>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredSubcategories.map((subcategory, index) => (
-            <motion.div
-              key={subcategory}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
-            >
-              <div className="group relative overflow-hidden rounded-xl bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/50">
-                <div className={`absolute inset-0 bg-gradient-to-br ${sectionData.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}></div>
-                
-                <div className="relative p-5">
-                  <div className="flex items-center justify-between">
-                    <Link 
-                      to={`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory)}`}
-                      className="flex-1"
-                    >
-                      <h3 className="text-lg font-semibold text-white group-hover:text-white transition-colors">
-                        {subcategory}
-                      </h3>
-                    </Link>
-                    <div className="flex items-center gap-2">
-                      <FavoriteButton
-                        isFavorite={favoriteSubcategories.includes(`${type}-${section}-${subcategory}`)}
-                        onToggle={() => toggleSubcategoryFavorite(subcategory)}
-                        size="sm"
-                      />
-                      <Link to={`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory)}`}>
-                        <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-white group-hover:translate-x-1 transition-all duration-300" />
+        {sectionLoading ? (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 className="w-8 h-8 text-slate-400 animate-spin" />
+          </div>
+        ) : filteredSubcategories.length === 0 ? (
+          <div className="text-center py-16">
+            <p className="text-slate-400">No subcategories found for this section.</p>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredSubcategories.map((subcategory, index) => (
+              <motion.div
+                key={subcategory}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: index * 0.05 }}
+              >
+                <div className="group relative overflow-hidden rounded-xl bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/50">
+                  <div className={`absolute inset-0 bg-gradient-to-br ${sectionData?.color || 'from-slate-600 to-slate-700'} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}></div>
+                  
+                  <div className="relative p-5">
+                    <div className="flex items-center justify-between">
+                      <Link 
+                        to={`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory)}`}
+                        className="flex-1"
+                      >
+                        <h3 className="text-lg font-semibold text-white group-hover:text-white transition-colors">
+                          {subcategory}
+                        </h3>
                       </Link>
+                      <div className="flex items-center gap-2">
+                        <FavoriteButton
+                          isFavorite={favoriteSubcategories.includes(`${type}-${section}-${subcategory}`)}
+                          onToggle={() => toggleSubcategoryFavorite(subcategory)}
+                          size="sm"
+                        />
+                        <Link to={`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory)}`}>
+                          <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-white group-hover:translate-x-1 transition-all duration-300" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
