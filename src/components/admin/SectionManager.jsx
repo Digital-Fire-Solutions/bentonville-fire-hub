@@ -203,105 +203,132 @@ export default function SectionManager({ type = 'EMS' }) {
           No custom sections yet. Add your first section above.
         </div>
       ) : (
-        <div className="space-y-2">
-          {sections.map((section) => (
-            <div key={section.id} className="bg-slate-800/50 border border-slate-700 rounded-xl overflow-hidden">
-              {editingSection?.id === section.id ? (
-                <div className="p-4">
-                  <div className="grid gap-4">
-                    <Input
-                      value={editingSection.name}
-                      onChange={(e) => setEditingSection({ ...editingSection, name: e.target.value })}
-                      className="bg-slate-700 border-slate-600 text-white"
-                    />
-                    <div className="flex flex-wrap gap-2">
-                      {COMMON_EMOJIS.map(emoji => (
-                        <button
-                          key={emoji}
-                          onClick={() => setEditingSection({ ...editingSection, icon: emoji })}
-                          className={`w-8 h-8 rounded text-lg flex items-center justify-center ${
-                            editingSection.icon === emoji ? 'bg-blue-600' : 'bg-slate-700 hover:bg-slate-600'
-                          }`}
-                        >
-                          {emoji}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {DEFAULT_COLORS.map(color => (
-                        <button
-                          key={color}
-                          onClick={() => setEditingSection({ ...editingSection, color })}
-                          className={`w-8 h-8 rounded bg-gradient-to-br ${color} ${
-                            editingSection.color === color ? 'ring-2 ring-white' : ''
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex justify-end gap-2">
-                      <Button variant="outline" size="sm" onClick={() => setEditingSection(null)}>Cancel</Button>
-                      <Button size="sm" onClick={() => handleUpdate(editingSection)}>Save</Button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div className="p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${section.color} flex items-center justify-center text-xl`}>
-                        {section.icon}
+        <DragDropContext onDragEnd={handleDragEnd}>
+          <Droppable droppableId={`sections-${type}`}>
+            {(provided) => (
+              <div 
+                className="space-y-2"
+                {...provided.droppableProps}
+                ref={provided.innerRef}
+              >
+                {sections.map((section, index) => (
+                  <Draggable key={section.id} draggableId={section.id} index={index}>
+                    {(provided, snapshot) => (
+                      <div
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        className={`bg-slate-800/50 border border-slate-700 rounded-xl overflow-hidden ${
+                          snapshot.isDragging ? 'shadow-lg ring-2 ring-blue-500' : ''
+                        }`}
+                      >
+                        {editingSection?.id === section.id ? (
+                          <div className="p-4">
+                            <div className="grid gap-4">
+                              <Input
+                                value={editingSection.name}
+                                onChange={(e) => setEditingSection({ ...editingSection, name: e.target.value })}
+                                className="bg-slate-700 border-slate-600 text-white"
+                              />
+                              <div className="flex flex-wrap gap-2">
+                                {COMMON_EMOJIS.map(emoji => (
+                                  <button
+                                    key={emoji}
+                                    onClick={() => setEditingSection({ ...editingSection, icon: emoji })}
+                                    className={`w-8 h-8 rounded text-lg flex items-center justify-center ${
+                                      editingSection.icon === emoji ? 'bg-blue-600' : 'bg-slate-700 hover:bg-slate-600'
+                                    }`}
+                                  >
+                                    {emoji}
+                                  </button>
+                                ))}
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                {DEFAULT_COLORS.map(color => (
+                                  <button
+                                    key={color}
+                                    onClick={() => setEditingSection({ ...editingSection, color })}
+                                    className={`w-8 h-8 rounded bg-gradient-to-br ${color} ${
+                                      editingSection.color === color ? 'ring-2 ring-white' : ''
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                              <div className="flex justify-end gap-2">
+                                <Button variant="outline" size="sm" onClick={() => setEditingSection(null)}>Cancel</Button>
+                                <Button size="sm" onClick={() => handleUpdate(editingSection)}>Save</Button>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="p-4 flex items-center justify-between">
+                              <div className="flex items-center gap-3">
+                                <div
+                                  {...provided.dragHandleProps}
+                                  className="p-1 text-slate-500 hover:text-slate-300 cursor-grab active:cursor-grabbing"
+                                >
+                                  <GripVertical className="w-5 h-5" />
+                                </div>
+                                <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${section.color} flex items-center justify-center text-xl`}>
+                                  {section.icon}
+                                </div>
+                                <div>
+                                  <h4 className="font-medium text-white">{section.name}</h4>
+                                  <p className="text-xs text-slate-400">{section.subcategories?.length || 0} subcategories</p>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={() => setExpandedSection(expandedSection === section.id ? null : section.id)}
+                                  className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg"
+                                >
+                                  {expandedSection === section.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                                </button>
+                                <button
+                                  onClick={() => setEditingSection(section)}
+                                  className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg"
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => deleteMutation.mutate(section.id)}
+                                  className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-600/20 rounded-lg"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                            
+                            {/* Subcategories */}
+                            <AnimatePresence>
+                              {expandedSection === section.id && (
+                                <motion.div
+                                  initial={{ height: 0 }}
+                                  animate={{ height: 'auto' }}
+                                  exit={{ height: 0 }}
+                                  className="overflow-hidden border-t border-slate-700"
+                                >
+                                  <div className="p-4 bg-slate-900/50">
+                                    <SubcategoryManager
+                                      section={section}
+                                      onAdd={(sub) => handleAddSubcategory(section, sub)}
+                                      onRemove={(index) => handleRemoveSubcategory(section, index)}
+                                    />
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </>
+                        )}
                       </div>
-                      <div>
-                        <h4 className="font-medium text-white">{section.name}</h4>
-                        <p className="text-xs text-slate-400">{section.subcategories?.length || 0} subcategories</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setExpandedSection(expandedSection === section.id ? null : section.id)}
-                        className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg"
-                      >
-                        {expandedSection === section.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </button>
-                      <button
-                        onClick={() => setEditingSection(section)}
-                        className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => deleteMutation.mutate(section.id)}
-                        className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-600/20 rounded-lg"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                  
-                  {/* Subcategories */}
-                  <AnimatePresence>
-                    {expandedSection === section.id && (
-                      <motion.div
-                        initial={{ height: 0 }}
-                        animate={{ height: 'auto' }}
-                        exit={{ height: 0 }}
-                        className="overflow-hidden border-t border-slate-700"
-                      >
-                        <div className="p-4 bg-slate-900/50">
-                          <SubcategoryManager
-                            section={section}
-                            onAdd={(sub) => handleAddSubcategory(section, sub)}
-                            onRemove={(index) => handleRemoveSubcategory(section, index)}
-                          />
-                        </div>
-                      </motion.div>
                     )}
-                  </AnimatePresence>
-                </>
-              )}
-            </div>
-          ))}
-        </div>
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </div>
+            )}
+          </Droppable>
+        </DragDropContext>
       )}
     </div>
   );
