@@ -58,7 +58,7 @@ export default function SectionManager({ type = 'EMS' }) {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Section.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries(['sections', type]);
+      queryClient.invalidateQueries(['sections']);
       setEditingSection(null);
     }
   });
