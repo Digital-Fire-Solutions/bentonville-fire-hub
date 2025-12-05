@@ -3,12 +3,25 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Settings, Shield } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Settings, Shield, Sparkles } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import BulletinBoard from '../components/bulletin/BulletinBoard';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import QuickLinksMenu from '../components/home/QuickLinksMenu';
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1, delayChildren: 0.2 }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } }
+};
 
 export default function Home() {
   const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
@@ -85,184 +98,263 @@ Use ONLY AccuWeather data.`,
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat relative" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      {/* Overlay gradient for better readability */}
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/90 pointer-events-none" />
+      
       {/* Header */}
-      <div className="bg-slate-950/70 backdrop-blur-sm border-b border-slate-700/50">
-        <div className="max-w-7xl mx-auto px-6 py-6">
+      <motion.div 
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="relative z-10 bg-slate-950/60 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20"
+      >
+        <div className="max-w-7xl mx-auto px-6 py-5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex flex-col items-center gap-1">
-                <img 
-                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/155d70d43_CroptheBentonville.png" 
-                  alt="BFD Logo"
-                  className="w-12 h-12 rounded-lg object-contain"
-                />
+            <div className="flex items-center gap-4">
+              <div className="flex flex-col items-center gap-1.5">
+                <div className="relative">
+                  <div className="absolute inset-0 bg-gradient-to-br from-amber-500/30 to-orange-500/30 rounded-xl blur-lg" />
+                  <img 
+                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/155d70d43_CroptheBentonville.png" 
+                    alt="BFD Logo"
+                    className="relative w-14 h-14 rounded-xl object-contain border border-white/10 shadow-lg"
+                  />
+                </div>
                 {isAdmin && (
                   <Link to={createPageUrl('AdminDashboard')}>
-                    <button className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/30 rounded text-xs text-purple-400 border border-purple-600/50 transition-colors">
+                    <motion.button 
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="px-2.5 py-1 bg-gradient-to-r from-purple-600/30 to-indigo-600/30 hover:from-purple-600/40 hover:to-indigo-600/40 rounded-md text-xs font-medium text-purple-300 border border-purple-500/30 transition-all duration-300 shadow-lg shadow-purple-500/10"
+                    >
                       Admin
-                    </button>
+                    </motion.button>
                   </Link>
                 )}
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">Bentonville Fire Hub</h1>
-                <p className="text-slate-400 text-sm">Fire & EMS</p>
+                <h1 className="text-2xl font-bold text-white tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">Bentonville Fire Hub</h1>
+                <p className="text-slate-400 text-sm font-medium">Fire & EMS Operations Center</p>
               </div>
             </div>
-            <div className="flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               {/* Burn Status Box */}
-              <a 
+              <motion.a 
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg border border-slate-600/50 transition-colors cursor-pointer"
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border transition-all duration-300 cursor-pointer shadow-lg ${
+                  burnStatus.canBurn === null ? 'bg-slate-800/60 border-slate-600/50' :
+                  burnStatus.canBurn ? 'bg-emerald-500/10 border-emerald-500/30 shadow-emerald-500/10' :
+                  'bg-red-500/10 border-red-500/30 shadow-red-500/10'
+                }`}
               >
-                <span className="text-slate-400 text-xs sm:text-sm font-medium">Burn</span>
+                <Flame className={`w-4 h-4 ${burnStatus.canBurn ? 'text-emerald-400' : burnStatus.canBurn === false ? 'text-red-400' : 'text-slate-400'}`} />
+                <span className="text-slate-300 text-xs sm:text-sm font-medium">Burn</span>
                 {burnStatus.loading ? (
                   <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
                 ) : burnStatus.canBurn === null ? (
                   <span className="text-slate-400 text-xs sm:text-sm font-bold">--</span>
                 ) : burnStatus.canBurn ? (
-                  <span className="text-green-400 text-xs sm:text-sm font-bold">Yes</span>
+                  <span className="text-emerald-400 text-xs sm:text-sm font-bold">Yes</span>
                 ) : (
                   <span className="text-red-400 text-xs sm:text-sm font-bold">No</span>
                 )}
-              </a>
-              <Link to={createPageUrl('Events')}>
-                <button className="p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
-                  <Calendar className="w-5 h-5 text-amber-400" />
-                </button>
-              </Link>
-              <Link to={createPageUrl('Weather')}>
-                <button className="p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50 relative">
-                  <Cloud className="w-5 h-5 text-sky-400" />
-                  {hasActiveAlert && (
-                    <AlertTriangle className="w-4 h-4 text-red-500 absolute -top-1 -right-1 animate-pulse" />
-                  )}
-                </button>
-              </Link>
+              </motion.a>
+              
+              {[
+                { to: 'Events', icon: Calendar, color: 'text-amber-400', hoverBg: 'hover:bg-amber-500/10 hover:border-amber-500/30' },
+                { to: 'Weather', icon: Cloud, color: 'text-sky-400', hoverBg: 'hover:bg-sky-500/10 hover:border-sky-500/30', alert: hasActiveAlert },
+              ].map(({ to, icon: Icon, color, hoverBg, alert }) => (
+                <Link key={to} to={createPageUrl(to)}>
+                  <motion.button 
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className={`relative p-2.5 sm:px-4 sm:py-2.5 bg-slate-800/50 ${hoverBg} rounded-xl transition-all duration-300 border border-white/10 shadow-lg`}
+                  >
+                    <Icon className={`w-5 h-5 ${color}`} />
+                    {alert && (
+                      <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                      </span>
+                    )}
+                  </motion.button>
+                </Link>
+              ))}
+              
               {currentUser && (
                 <NotificationBell userEmail={currentUser.email} />
               )}
 
               <Link to={createPageUrl('Profile')}>
-                <button className="p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="p-2.5 sm:px-4 sm:py-2.5 bg-slate-800/50 hover:bg-slate-700/50 rounded-xl transition-all duration-300 border border-white/10 shadow-lg"
+                >
                   <Settings className="w-5 h-5 text-slate-400" />
-                </button>
+                </motion.button>
               </Link>
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Date - Mobile Only (under header) */}
-      <div className="md:hidden bg-slate-900/60 backdrop-blur-sm border-b border-slate-700/50 py-2 px-4 flex items-center justify-between">
-        <h2 className="text-lg font-bold text-white tracking-wide">
-          {format(new Date(), 'EEEE, MMMM d, yyyy')}
-        </h2>
+      <div className="relative z-10 md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between">
+        <div>
+          <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
+          <h2 className="text-lg font-bold text-white tracking-wide">
+            {format(new Date(), 'MMMM d, yyyy')}
+          </h2>
+        </div>
         <QuickLinksMenu />
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 md:px-6 pt-4 md:pt-10 pb-4 min-h-[calc(100vh-88px)] flex flex-col justify-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 pt-4 md:pt-10 pb-4 min-h-[calc(100vh-88px)] flex flex-col justify-center">
                 {/* Date - Desktop Only */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5 }}
-                  className="hidden md:block text-center mb-2 md:mb-12"
+                  transition={{ duration: 0.6, ease: "easeOut" }}
+                  className="hidden md:block text-center mb-4 md:mb-10"
                 >
-                  <div className="inline-flex items-center gap-4 px-6 py-3 rounded-xl bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
-                    <h2 className="text-2xl md:text-4xl font-bold text-white tracking-wide">
-                      {format(new Date(), 'EEEE, MMMM d, yyyy')}
-                    </h2>
+                  <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20">
+                    <div className="text-left">
+                      <p className="text-slate-400 text-sm font-medium uppercase tracking-widest mb-1">{format(new Date(), 'EEEE')}</p>
+                      <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent tracking-tight">
+                        {format(new Date(), 'MMMM d, yyyy')}
+                      </h2>
+                    </div>
+                    <div className="w-px h-12 bg-gradient-to-b from-transparent via-white/20 to-transparent" />
                     <QuickLinksMenu />
                   </div>
                 </motion.div>
 
-        <div className="flex flex-col gap-3 md:gap-8 max-w-5xl mx-auto w-full">
+        <motion.div 
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
+        >
           {/* Bulletin Board */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
+          <motion.div variants={itemVariants}>
             <BulletinBoard isAdmin={isAdmin} notificationsEnabled={bulletinNotificationsEnabled} />
           </motion.div>
 
           {/* EMS & Fire Row */}
-          <div className="grid grid-cols-2 gap-4 md:gap-8">
+          <div className="grid grid-cols-2 gap-4 md:gap-6">
             {/* EMS Button */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
+            <motion.div variants={itemVariants}>
               <Link to={createPageUrl('EMSProtocols')} className="block h-full">
-                <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 p-[2px] hover:shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 h-full active:scale-[0.98]">
-                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-4 md:p-12 h-full flex items-center justify-center min-h-[120px] md:min-h-[240px]">
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent rounded-2xl"></div>
+                <motion.div 
+                  whileHover={{ scale: 1.02, y: -4 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="group relative overflow-hidden rounded-2xl h-full"
+                >
+                  {/* Animated gradient border */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-400 via-blue-500 to-indigo-600 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute inset-[2px] bg-slate-900/95 backdrop-blur-xl rounded-2xl" />
+                  
+                  {/* Glow effect */}
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                    <div className="absolute inset-0 bg-blue-500/20 blur-xl" />
+                  </div>
+                  
+                  <div className="relative p-5 md:p-10 h-full flex items-center justify-center min-h-[140px] md:min-h-[220px]">
+                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-500/10 via-transparent to-transparent rounded-2xl" />
                     <div className="relative z-10 flex flex-col items-center text-center">
-                      <div className="w-14 h-14 md:w-24 md:h-24 mb-4 md:mb-6 rounded-2xl bg-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                        <Activity className="w-7 h-7 md:w-12 md:h-12 text-blue-400" />
+                      <div className="relative w-16 h-16 md:w-20 md:h-20 mb-4 md:mb-5">
+                        <div className="absolute inset-0 bg-blue-500/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500" />
+                        <div className="relative w-full h-full rounded-2xl bg-gradient-to-br from-blue-500/30 to-blue-600/20 border border-blue-400/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                          <Activity className="w-8 h-8 md:w-10 md:h-10 text-blue-400" />
+                        </div>
                       </div>
-                      <h3 className="text-2xl md:text-4xl font-bold text-white mb-1">EMS</h3>
-                      <p className="text-slate-400 text-sm md:text-lg">Protocols</p>
+                      <h3 className="text-2xl md:text-3xl font-bold text-white mb-1 tracking-tight">EMS</h3>
+                      <p className="text-blue-300/70 text-sm md:text-base font-medium">Protocols</p>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </Link>
             </motion.div>
 
             {/* Fire Button */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-            >
+            <motion.div variants={itemVariants}>
               <Link to={createPageUrl('FireSOGs')} className="block h-full">
-                <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 p-[2px] hover:shadow-2xl hover:shadow-orange-500/25 transition-all duration-300 h-full active:scale-[0.98]">
-                  <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-4 md:p-12 h-full flex items-center justify-center min-h-[120px] md:min-h-[240px]">
-                    <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent rounded-2xl"></div>
+                <motion.div 
+                  whileHover={{ scale: 1.02, y: -4 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="group relative overflow-hidden rounded-2xl h-full"
+                >
+                  {/* Animated gradient border */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-orange-400 via-orange-500 to-red-600 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute inset-[2px] bg-slate-900/95 backdrop-blur-xl rounded-2xl" />
+                  
+                  {/* Glow effect */}
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                    <div className="absolute inset-0 bg-orange-500/20 blur-xl" />
+                  </div>
+                  
+                  <div className="relative p-5 md:p-10 h-full flex items-center justify-center min-h-[140px] md:min-h-[220px]">
+                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-orange-500/10 via-transparent to-transparent rounded-2xl" />
                     <div className="relative z-10 flex flex-col items-center text-center">
-                      <div className="w-14 h-14 md:w-24 md:h-24 mb-4 md:mb-6 rounded-2xl bg-orange-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                        <Flame className="w-7 h-7 md:w-12 md:h-12 text-orange-400" />
+                      <div className="relative w-16 h-16 md:w-20 md:h-20 mb-4 md:mb-5">
+                        <div className="absolute inset-0 bg-orange-500/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500" />
+                        <div className="relative w-full h-full rounded-2xl bg-gradient-to-br from-orange-500/30 to-red-600/20 border border-orange-400/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                          <Flame className="w-8 h-8 md:w-10 md:h-10 text-orange-400" />
+                        </div>
                       </div>
-                      <h3 className="text-2xl md:text-4xl font-bold text-white mb-1">Fire</h3>
-                      <p className="text-slate-400 text-sm md:text-lg">SOGs</p>
+                      <h3 className="text-2xl md:text-3xl font-bold text-white mb-1 tracking-tight">Fire</h3>
+                      <p className="text-orange-300/70 text-sm md:text-base font-medium">SOGs</p>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </Link>
             </motion.div>
           </div>
 
           {/* Training Button */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
+          <motion.div variants={itemVariants}>
             <Link to={createPageUrl('Training')} className="block">
-              <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 p-[2px] hover:shadow-2xl hover:shadow-emerald-500/25 transition-all duration-300 active:scale-[0.99]">
-                <div className="relative bg-slate-900/80 backdrop-blur-sm rounded-2xl p-5 md:p-6">
-                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent rounded-2xl"></div>
+              <motion.div 
+                whileHover={{ scale: 1.01, y: -2 }}
+                whileTap={{ scale: 0.99 }}
+                className="group relative overflow-hidden rounded-2xl"
+              >
+                {/* Animated gradient border */}
+                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-600 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="absolute inset-[2px] bg-slate-900/95 backdrop-blur-xl rounded-2xl" />
+                
+                {/* Glow effect */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                  <div className="absolute inset-0 bg-emerald-500/20 blur-xl" />
+                </div>
+                
+                <div className="relative p-5 md:p-6">
+                  <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent rounded-2xl" />
                   <div className="relative z-10 flex items-center justify-center gap-4">
-                    <div className="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <BookOpen className="w-6 h-6 md:w-7 md:h-7 text-emerald-400" />
+                    <div className="relative w-12 h-12 md:w-14 md:h-14">
+                      <div className="absolute inset-0 bg-emerald-500/30 rounded-xl blur-lg group-hover:blur-xl transition-all duration-500" />
+                      <div className="relative w-full h-full rounded-xl bg-gradient-to-br from-emerald-500/30 to-teal-600/20 border border-emerald-400/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                        <BookOpen className="w-6 h-6 md:w-7 md:h-7 text-emerald-400" />
+                      </div>
                     </div>
                     <div>
-                      <h3 className="text-xl md:text-2xl font-bold text-white">Training</h3>
-                      <p className="text-slate-400 text-sm">Resources & Schedule</p>
+                      <h3 className="text-xl md:text-2xl font-bold text-white tracking-tight">Training</h3>
+                      <p className="text-emerald-300/70 text-sm font-medium">Resources & Schedule</p>
                     </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </Link>
           </motion.div>
 
-        </div>
+        </motion.div>
       </div>
     </div>
   );
