@@ -9,7 +9,6 @@ import { motion } from 'framer-motion';
 import BulletinBoard from '../components/bulletin/BulletinBoard';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import QuickLinksMenu from '../components/home/QuickLinksMenu';
-import { useTheme, THEME_DECORATIONS } from '../components/theme/ThemeDecorations';
 
 const DEFAULT_WIDGETS = [
   { id: 'bulletin', name: 'Bulletin Board', enabled: true, size: 'full', order: 0, design: 'default' },
@@ -35,7 +34,6 @@ export default function Home() {
   const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const { themeId, decorations, isHoliday } = useTheme();
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -131,7 +129,7 @@ Use ONLY AccuWeather data.`,
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className={`relative z-10 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
+        className="relative z-10 bg-slate-950/60 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20"
       >
         <div className="max-w-7xl mx-auto px-6 py-5">
           <div className="flex items-center justify-between">
