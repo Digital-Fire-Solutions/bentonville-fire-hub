@@ -5,6 +5,42 @@ import { Home, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../theme/ThemeDecorations';
 
+// Theme-specific header decorations
+const HEADER_DECORATIONS = {
+  christmas: {
+    topBorder: '💡🔴💡🟢💡🔴💡🟢💡🔴💡🟢💡🔴💡🟢💡🔴💡🟢💡🔴💡🟢💡',
+    bottomBorder: '🎁🎄🎁🎅🎁🎄🎁🦌🎁🎄🎁🎅🎁🎄🎁🦌🎁🎄🎁🎅🎁🎄🎁'
+  },
+  thanksgiving: {
+    topBorder: '🍂🍁🍂🍁🍂🍁🍂🍁🍂🍁🍂🍁🍂🍁🍂🍁🍂🍁🍂🍁🍂🍁🍂🍁🍂',
+    bottomBorder: '🦃🌽🥧🍂🦃🌽🥧🍁🦃🌽🥧🍂🦃🌽🥧🍁🦃🌽🥧🍂🦃🌽🥧🍁🦃'
+  },
+  easter: {
+    topBorder: '🥚🐣🥚🐰🥚🐣🥚🐰🥚🐣🥚🐰🥚🐣🥚🐰🥚🐣🥚🐰🥚🐣🥚🐰🥚',
+    bottomBorder: '🐰🍬🐥🥚🌷🐰🍬🐥🥚🌷🐰🍬🐥🥚🌷🐰🍬🐥🥚🌷🐰🍬🐥🥚🌷'
+  },
+  valentines: {
+    topBorder: '💕❤️💕💖💕❤️💕💖💕❤️💕💖💕❤️💕💖💕❤️💕💖💕❤️💕💖💕',
+    bottomBorder: '🌹💝🍫💕🌹💝🍫💕🌹💝🍫💕🌹💝🍫💕🌹💝🍫💕🌹💝🍫💕🌹'
+  },
+  stpatricks: {
+    topBorder: '☘️🍀☘️🍀☘️🍀☘️🍀☘️🍀☘️🍀☘️🍀☘️🍀☘️🍀☘️🍀☘️🍀☘️🍀☘️',
+    bottomBorder: '🌈🪙🎩☘️🌈🪙🎩🍀🌈🪙🎩☘️🌈🪙🎩🍀🌈🪙🎩☘️🌈🪙🎩🍀🌈'
+  },
+  halloween: {
+    topBorder: '🎃👻🎃🦇🎃👻🎃🦇🎃👻🎃🦇🎃👻🎃🦇🎃👻🎃🦇🎃👻🎃🦇🎃',
+    bottomBorder: '🕷️💀🕸️🎃🦇🕷️💀🕸️🎃🦇🕷️💀🕸️🎃🦇🕷️💀🕸️🎃🦇🕷️💀🕸️🎃🦇'
+  },
+  newyear: {
+    topBorder: '🎆✨🎇✨🎆✨🎇✨🎆✨🎇✨🎆✨🎇✨🎆✨🎇✨🎆✨🎇✨🎆',
+    bottomBorder: '🥂🎉🍾💫🥂🎉🍾💫🥂🎉🍾💫🥂🎉🍾💫🥂🎉🍾💫🥂🎉🍾💫🥂'
+  },
+  independence: {
+    topBorder: '🇺🇸⭐🇺🇸⭐🇺🇸⭐🇺🇸⭐🇺🇸⭐🇺🇸⭐🇺🇸⭐🇺🇸⭐🇺🇸⭐🇺🇸⭐🇺🇸',
+    bottomBorder: '🎆🦅🗽🎇🎆🦅🗽🎇🎆🦅🗽🎇🎆🦅🗽🎇🎆🦅🗽🎇🎆🦅🗽🎇🎆'
+  }
+};
+
 export default function PageHeader({ 
   title, 
   subtitle, 
@@ -16,14 +52,15 @@ export default function PageHeader({
   rightContent,
   children 
 }) {
-  const { decorations, isHoliday } = useTheme();
+  const { decorations, isHoliday, themeId } = useTheme();
+  const headerDeco = HEADER_DECORATIONS[themeId];
   
   return (
     <motion.div 
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className={`backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 sticky top-0 z-10 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
+      className={`relative backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 sticky top-0 z-10 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
         <div className="flex items-center justify-between">
@@ -76,6 +113,38 @@ export default function PageHeader({
         </div>
         {children}
       </div>
+      
+      {/* Holiday decorative borders */}
+      {isHoliday && headerDeco && (
+        <>
+          <div className="absolute top-0 left-0 right-0 overflow-hidden whitespace-nowrap text-xs leading-none opacity-70 pointer-events-none">
+            <div className="animate-marquee-slow inline-block">
+              {headerDeco.topBorder}{headerDeco.topBorder}
+            </div>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 overflow-hidden whitespace-nowrap text-sm leading-none opacity-80 pointer-events-none">
+            <div className="animate-marquee-reverse inline-block">
+              {headerDeco.bottomBorder}{headerDeco.bottomBorder}
+            </div>
+          </div>
+          <style>{`
+            @keyframes marquee-slow {
+              0% { transform: translateX(0); }
+              100% { transform: translateX(-50%); }
+            }
+            @keyframes marquee-reverse {
+              0% { transform: translateX(-50%); }
+              100% { transform: translateX(0); }
+            }
+            .animate-marquee-slow {
+              animation: marquee-slow 30s linear infinite;
+            }
+            .animate-marquee-reverse {
+              animation: marquee-reverse 25s linear infinite;
+            }
+          `}</style>
+        </>
+      )}
     </motion.div>
   );
 }
