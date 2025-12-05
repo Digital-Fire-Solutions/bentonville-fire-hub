@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { 
   Shield, FileText, Users, Lightbulb, MessageCircle, 
   Bell, Calendar, TrendingUp, Activity, AlertTriangle,
-  CheckCircle, Eye, Database, RefreshCw, Loader2, Flag, Layers, ArrowRight
+  CheckCircle, Eye, Database, RefreshCw, Loader2, Flag, Layers, ArrowRight, Minimize2
 } from 'lucide-react';
 import SectionManager from '../components/admin/SectionManager';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -80,6 +80,7 @@ export default function AdminDashboard() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [indexingStatus, setIndexingStatus] = useState({ isIndexing: false, progress: 0, total: 0, current: '' });
+  const [compressStatus, setCompressStatus] = useState({ isCompressing: false, type: '', results: null });
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -113,6 +114,19 @@ export default function AdminDashboard() {
     
     setIndexingStatus({ isIndexing: false, progress: 0, total: 0, current: '' });
     queryClient.invalidateQueries(['search-index']);
+  };
+
+  const compressPdfs = async (type) => {
+    setCompressStatus({ isCompressing: true, type, results: null });
+    try {
+      const response = await base44.functions.invoke('compressPdfs', { type });
+      setCompressStatus({ isCompressing: false, type: '', results: response.data });
+      queryClient.invalidateQueries(['ems-protocols']);
+      queryClient.invalidateQueries(['fire-protocols']);
+    } catch (error) {
+      console.error('Compression failed:', error);
+      setCompressStatus({ isCompressing: false, type: '', results: { error: error.message } });
+    }
   };
 
   // Fetch all data
@@ -322,6 +336,83 @@ export default function AdminDashboard() {
             </motion.div>
           </Link>
         )}
+
+        {/* PDF Compression */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5 mb-8"
+        >
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
+                <Minimize2 className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="text-white font-medium">PDF Compression</h3>
+                <p className="text-slate-400 text-sm">
+                  Compress protocol PDFs to reduce storage and improve load times
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => compressPdfs('EMS')}
+                disabled={compressStatus.isCompressing}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-600 text-white rounded-lg transition-colors"
+              >
+                {compressStatus.isCompressing && compressStatus.type === 'EMS' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Compressing...
+                  </>
+                ) : (
+                  <>
+                    <Minimize2 className="w-4 h-4" />
+                    Compress EMS
+                  </>
+                )}
+              </button>
+              <button
+                onClick={() => compressPdfs('Fire')}
+                disabled={compressStatus.isCompressing}
+                className="flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-slate-600 text-white rounded-lg transition-colors"
+              >
+                {compressStatus.isCompressing && compressStatus.type === 'Fire' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Compressing...
+                  </>
+                ) : (
+                  <>
+                    <Minimize2 className="w-4 h-4" />
+                    Compress Fire
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+          {compressStatus.results && !compressStatus.results.error && (
+            <div className="mt-4 p-4 bg-green-600/20 border border-green-500/30 rounded-lg">
+              <p className="text-green-300 font-medium">
+                Compressed {compressStatus.results.compressed} of {compressStatus.results.results?.length || 0} protocols
+                {compressStatus.results.totalSavings && ` • Total savings: ${compressStatus.results.totalSavings}`}
+              </p>
+              {compressStatus.results.results && compressStatus.results.results.filter(r => r.status === 'compressed').length > 0 && (
+                <div className="mt-2 max-h-32 overflow-y-auto text-sm text-green-200/70">
+                  {compressStatus.results.results.filter(r => r.status === 'compressed').map((r, i) => (
+                    <div key={i}>{r.title}: {r.originalSize} → {r.newSize} ({r.savings} saved)</div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          {compressStatus.results?.error && (
+            <div className="mt-4 p-4 bg-red-600/20 border border-red-500/30 rounded-lg">
+              <p className="text-red-300">Error: {compressStatus.results.error}</p>
+            </div>
+          )}
+        </motion.div>
 
         {/* Search Index Status */}
         <motion.div
