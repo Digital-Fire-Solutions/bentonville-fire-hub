@@ -31,7 +31,7 @@ export default function QuickLinksMenu() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm" 
+              className="fixed inset-0 z-[60] bg-black/20 backdrop-blur-sm" 
               onClick={() => setIsOpen(false)}
             />
             
@@ -41,7 +41,7 @@ export default function QuickLinksMenu() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="absolute right-0 top-full mt-3 z-50 w-56 bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-black/40 overflow-hidden"
+              className="absolute right-0 top-full mt-3 z-[70] w-56 bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-black/40 overflow-hidden"
             >
               {/* Header */}
               <div className="px-4 py-3 border-b border-white/5 bg-gradient-to-r from-cyan-500/10 to-transparent">
