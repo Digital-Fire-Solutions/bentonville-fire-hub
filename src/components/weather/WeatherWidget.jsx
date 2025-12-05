@@ -172,50 +172,61 @@ Use ONLY AccuWeather data. Make sure to get the actual wind gust value from Accu
   }
 
   return (
-    <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden">
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-gradient-to-br from-slate-900/80 via-slate-800/60 to-slate-900/80 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden shadow-2xl shadow-black/20"
+    >
       {/* Active Alerts */}
       {alertsEnabled && activeAlerts.length > 0 && (
-        <div className="bg-red-600/20 border-b border-red-500/50 p-4">
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="bg-gradient-to-r from-red-600/20 via-red-500/15 to-red-600/20 border-b border-red-500/30 p-4"
+        >
           {activeAlerts.map((alert) => (
             <div key={alert.id} className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+              <div className="relative">
+                <div className="absolute inset-0 bg-red-500/30 rounded-full blur-md animate-pulse" />
+                <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5 relative" />
+              </div>
               <div className="flex-1">
-                <p className="text-red-200 font-medium">Weather Alert</p>
-                <p className="text-red-100">{alert.message}</p>
+                <p className="text-red-200 font-semibold">Weather Alert</p>
+                <p className="text-red-100/90">{alert.message}</p>
               </div>
               {isAdmin && (
-                <button onClick={() => removeAlertMutation.mutate(alert.id)} className="text-red-400 hover:text-red-300">
+                <button onClick={() => removeAlertMutation.mutate(alert.id)} className="text-red-400 hover:text-red-300 transition-colors">
                   <X className="w-5 h-5" />
                 </button>
               )}
             </div>
           ))}
-        </div>
+        </motion.div>
       )}
 
       {/* Admin Alert Creation */}
       {isAdmin && (
-        <div className="p-4 border-b border-slate-700/50">
+        <div className="p-4 border-b border-white/5">
           {showAlertForm ? (
             <div className="space-y-3">
               <Textarea
                 placeholder="Enter weather alert message..."
                 value={alertMessage}
                 onChange={(e) => setAlertMessage(e.target.value)}
-                className="bg-slate-700 border-slate-600 text-white"
+                className="bg-slate-800/50 border-slate-600/50 text-white placeholder:text-slate-500 rounded-xl"
               />
               <div className="flex gap-2">
-                <Button onClick={handleCreateAlert} className="bg-red-600 hover:bg-red-700" disabled={createAlertMutation.isPending}>
+                <Button onClick={handleCreateAlert} className="bg-red-600 hover:bg-red-700 rounded-xl" disabled={createAlertMutation.isPending}>
                   <AlertTriangle className="w-4 h-4 mr-2" /> Send Alert
                 </Button>
-                <Button variant="outline" onClick={() => setShowAlertForm(false)} className="border-slate-600">
+                <Button variant="outline" onClick={() => setShowAlertForm(false)} className="border-slate-600 rounded-xl">
                   Cancel
                 </Button>
               </div>
-              <p className="text-xs text-slate-400">Alert will expire in 12 hours</p>
+              <p className="text-xs text-slate-500">Alert will expire in 12 hours</p>
             </div>
           ) : (
-            <Button onClick={() => setShowAlertForm(true)} variant="outline" className="border-red-600/50 text-red-400 hover:bg-red-600/20">
+            <Button onClick={() => setShowAlertForm(true)} variant="outline" className="border-red-500/30 text-red-400 hover:bg-red-600/20 rounded-xl">
               <Plus className="w-4 h-4 mr-2" /> Create Weather Alert
             </Button>
           )}
@@ -223,22 +234,40 @@ Use ONLY AccuWeather data. Make sure to get the actual wind gust value from Accu
       )}
 
       {/* Main Weather Display */}
-      <div className="bg-gradient-to-br from-sky-600/20 to-blue-700/20 p-6 md:p-8">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-2xl font-bold text-white">{location}</h2>
-            <p className="text-slate-400">{weather.conditions}</p>
-          </div>
-          {getWeatherIcon(weather.conditions)}
-        </div>
+      <div className="relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-sky-500/20 via-blue-600/10 to-indigo-700/20" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-blue-600/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
         
-        <div className="flex items-end gap-4">
-          <span className="text-6xl md:text-7xl font-bold text-white">
-            {tempUnit === 'celsius' ? Math.round((weather.temperature - 32) * 5/9) : Math.round(weather.temperature)}°
-          </span>
-          <div className="text-slate-400 mb-2">
-            <p>Feels like {tempUnit === 'celsius' ? Math.round((weather.feels_like - 32) * 5/9) : Math.round(weather.feels_like)}°{tempUnit === 'celsius' ? 'C' : 'F'}</p>
-            <p>H: {tempUnit === 'celsius' ? Math.round((weather.high - 32) * 5/9) : Math.round(weather.high)}° L: {tempUnit === 'celsius' ? Math.round((weather.low - 32) * 5/9) : Math.round(weather.low)}°</p>
+        <div className="relative p-6 md:p-8">
+          <div className="flex items-start justify-between mb-6">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-bold text-white tracking-tight">{location}</h2>
+              <p className="text-sky-300/80 font-medium mt-1">{weather.conditions}</p>
+            </div>
+            <motion.div
+              animate={{ rotate: [0, 5, -5, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            >
+              {getWeatherIcon(weather.conditions)}
+            </motion.div>
+          </div>
+          
+          <div className="flex items-end gap-4">
+            <span className="text-7xl md:text-8xl font-bold bg-gradient-to-b from-white to-slate-300 bg-clip-text text-transparent tracking-tighter">
+              {tempUnit === 'celsius' ? Math.round((weather.temperature - 32) * 5/9) : Math.round(weather.temperature)}°
+            </span>
+            <div className="text-slate-300/80 mb-3 space-y-1">
+              <p className="flex items-center gap-2">
+                <Thermometer className="w-4 h-4 text-sky-400" />
+                Feels like {tempUnit === 'celsius' ? Math.round((weather.feels_like - 32) * 5/9) : Math.round(weather.feels_like)}°{tempUnit === 'celsius' ? 'C' : 'F'}
+              </p>
+              <p className="text-sm">
+                <span className="text-red-400">H: {tempUnit === 'celsius' ? Math.round((weather.high - 32) * 5/9) : Math.round(weather.high)}°</span>
+                <span className="mx-2 text-slate-500">|</span>
+                <span className="text-blue-400">L: {tempUnit === 'celsius' ? Math.round((weather.low - 32) * 5/9) : Math.round(weather.low)}°</span>
+              </p>
+            </div>
           </div>
         </div>
       </div>
