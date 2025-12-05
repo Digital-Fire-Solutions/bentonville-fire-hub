@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import SectionManager from '../components/admin/SectionManager';
 import UserManagement from '../components/admin/UserManagement';
+import ITGuyAssistant from '../components/admin/ITGuyAssistant';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { format, subDays, isAfter } from 'date-fns';
@@ -600,6 +601,9 @@ export default function AdminDashboard() {
           </div>
         </motion.div>
       </ContentContainer>
+
+      {/* The IT Guy Assistant */}
+      <ITGuyAssistant />
     </PageContainer>
   );
 }
