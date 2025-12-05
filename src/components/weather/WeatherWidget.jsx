@@ -84,39 +84,39 @@ export default function WeatherWidget({ isAdmin = false }) {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Get current weather for ${location} from AccuWeather.
+        prompt: `Search for the CURRENT weather conditions in ${location} right now.
 
-IMPORTANT: You MUST retrieve and provide the WIND GUST speed. AccuWeather always reports wind gusts - look for "Wind Gusts" or "Gusts" in the weather data. Do NOT return 0 for wind gusts unless AccuWeather explicitly shows no gusts.
+Go to AccuWeather.com or Weather.gov and get the REAL-TIME current conditions for ${location}.
 
-Provide:
-- Current temperature (Fahrenheit)
-- Feels like temperature (Fahrenheit)  
-- Current conditions (one word: Sunny, Cloudy, Partly Cloudy, Rainy, Snowy, Clear, Overcast, Foggy)
-- Humidity percentage
-- Wind speed in mph (sustained wind)
-- Wind gusts in mph (REQUIRED - AccuWeather always shows this, look for "Gusts" value)
+I need the ACTUAL current readings, not forecasted values:
+- Current temperature in Fahrenheit (the actual current temp right now)
+- Real feel / feels like temperature in Fahrenheit
+- Current weather conditions (Sunny, Cloudy, Partly Cloudy, Rainy, Snowy, Clear, Overcast, Foggy, etc.)
+- Current humidity percentage
+- Current sustained wind speed in mph (the actual wind speed showing right now)
+- Current wind gusts in mph (if gusts are reported, otherwise 0)
 - Wind direction (N, NE, NW, S, SE, SW, E, W)
 - Visibility in miles
-- Today's high temperature
-- Today's low temperature
-- Brief forecast for today
+- Today's forecasted high temperature
+- Today's forecasted low temperature
+- Brief forecast summary for today
 
-Use ONLY AccuWeather data. Make sure to get the actual wind gust value from AccuWeather.`,
+CRITICAL: Return the ACTUAL CURRENT wind speed being reported, not an average or estimated value. Look for "Wind" or "Wind Speed" in the current conditions.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: "object",
           properties: {
-            temperature: { type: "number", description: "Current temperature in Fahrenheit" },
+            temperature: { type: "number", description: "Current temperature in Fahrenheit right now" },
             feels_like: { type: "number", description: "Feels like temperature in Fahrenheit" },
-            conditions: { type: "string", description: "Current conditions in one word" },
-            humidity: { type: "number", description: "Humidity percentage" },
-            wind_speed: { type: "number", description: "Current wind speed in mph" },
-            wind_gust: { type: "number", description: "Wind gust speed in mph, 0 if none" },
+            conditions: { type: "string", description: "Current conditions" },
+            humidity: { type: "number", description: "Current humidity percentage" },
+            wind_speed: { type: "number", description: "Current sustained wind speed in mph" },
+            wind_gust: { type: "number", description: "Current wind gust speed in mph, 0 if none reported" },
             wind_direction: { type: "string", description: "Wind direction abbreviation" },
             visibility: { type: "number", description: "Visibility in miles" },
-            high: { type: "number", description: "Today's high temperature" },
-            low: { type: "number", description: "Today's low temperature" },
-            forecast: { type: "string", description: "Brief forecast" }
+            high: { type: "number", description: "Today's high temperature in Fahrenheit" },
+            low: { type: "number", description: "Today's low temperature in Fahrenheit" },
+            forecast: { type: "string", description: "Brief forecast for today" }
           }
         }
       });
