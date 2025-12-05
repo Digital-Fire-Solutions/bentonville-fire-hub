@@ -16,14 +16,28 @@ export default function SectionCard({ section, type, index, isFavorite, onToggle
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
+      whileHover={{ scale: 1.02, y: -4 }}
+      whileTap={{ scale: 0.98 }}
     >
       <Link to={url}>
-        <div className="group relative overflow-hidden rounded-xl bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-all duration-300 hover:shadow-xl hover:shadow-slate-900/50">
-          <div className={`absolute inset-0 bg-gradient-to-br ${section.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}></div>
+        <div className="group relative overflow-hidden rounded-2xl h-full">
+          {/* Gradient border */}
+          <div className={`absolute inset-0 bg-gradient-to-br ${section.color} opacity-80 group-hover:opacity-100 transition-opacity duration-500`} />
+          <div className="absolute inset-[2px] bg-slate-900/95 backdrop-blur-xl rounded-2xl" />
+          
+          {/* Glow effect */}
+          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+            <div className={`absolute inset-0 bg-gradient-to-br ${section.color} opacity-20 blur-xl`} />
+          </div>
           
           <div className="relative p-6">
             <div className="flex items-start justify-between mb-4">
-              <div className="text-4xl">{section.icon}</div>
+              <div className="relative">
+                <div className={`absolute inset-0 bg-gradient-to-br ${section.color} rounded-xl blur-lg opacity-40`} />
+                <div className="relative w-14 h-14 rounded-xl bg-slate-800/50 border border-white/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                  <span className="text-3xl">{section.icon}</span>
+                </div>
+              </div>
               <div className="flex items-center gap-2">
                 {onToggleFavorite && (
                   <FavoriteButton
@@ -40,7 +54,7 @@ export default function SectionCard({ section, type, index, isFavorite, onToggle
               {section.name}
             </h3>
             
-            <p className="text-slate-400 text-sm">
+            <p className="text-slate-400 text-sm font-medium">
               View protocols and documents
             </p>
           </div>
