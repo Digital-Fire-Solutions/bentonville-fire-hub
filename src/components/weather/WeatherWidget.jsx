@@ -149,17 +149,24 @@ Use ONLY AccuWeather data. Make sure to get the actual wind gust value from Accu
 
   if (loading && !weather) {
     return (
-      <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-8 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-slate-400 animate-spin" />
+      <div className="bg-gradient-to-br from-slate-900/80 via-slate-800/60 to-slate-900/80 backdrop-blur-xl rounded-2xl border border-white/10 p-12 flex flex-col items-center justify-center shadow-2xl">
+        <div className="relative">
+          <div className="absolute inset-0 bg-sky-500/20 rounded-full blur-xl animate-pulse" />
+          <Loader2 className="w-12 h-12 text-sky-400 animate-spin relative" />
+        </div>
+        <p className="text-slate-400 mt-4 text-sm">Loading weather data...</p>
       </div>
     );
   }
 
   if (!weather) {
     return (
-      <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-8 text-center">
-        <Cloud className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-        <p className="text-slate-400">Unable to load weather data</p>
+      <div className="bg-gradient-to-br from-slate-900/80 via-slate-800/60 to-slate-900/80 backdrop-blur-xl rounded-2xl border border-white/10 p-12 text-center shadow-2xl">
+        <Cloud className="w-20 h-20 text-slate-600 mx-auto mb-4" />
+        <p className="text-slate-400 text-lg">Unable to load weather data</p>
+        <button onClick={fetchWeather} className="mt-4 text-sky-400 hover:text-sky-300 text-sm flex items-center gap-2 mx-auto">
+          <RefreshCw className="w-4 h-4" /> Try Again
+        </button>
       </div>
     );
   }
