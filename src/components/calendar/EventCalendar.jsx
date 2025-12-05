@@ -18,12 +18,12 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
   const filteredEvents = events.filter(e => e.type === eventType);
 
   const renderHeader = () => (
-    <div className="flex items-center justify-between mb-4">
-      <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="p-2 hover:bg-slate-700 rounded-lg">
+    <div className="flex items-center justify-between mb-6">
+      <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="p-2.5 hover:bg-white/5 rounded-xl border border-transparent hover:border-white/10 transition-all">
         <ChevronLeft className="w-5 h-5 text-slate-400" />
       </button>
-      <h2 className="text-xl font-bold text-white">{format(currentMonth, 'MMMM yyyy')}</h2>
-      <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="p-2 hover:bg-slate-700 rounded-lg">
+      <h2 className="text-xl font-bold text-white bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">{format(currentMonth, 'MMMM yyyy')}</h2>
+      <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="p-2.5 hover:bg-white/5 rounded-xl border border-transparent hover:border-white/10 transition-all">
         <ChevronRight className="w-5 h-5 text-slate-400" />
       </button>
     </div>
@@ -131,29 +131,29 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
   }) : [];
 
   return (
-    <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-4 md:p-6">
+    <div className="bg-slate-900/40 backdrop-blur-xl rounded-2xl border border-white/10 p-4 md:p-6 shadow-xl">
       {renderHeader()}
       {renderDays()}
       {renderCells()}
 
       <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
-        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md shadow-2xl">
           <DialogHeader>
-            <DialogTitle>{selectedDate && format(selectedDate, 'MMMM d, yyyy')}</DialogTitle>
+            <DialogTitle className="text-xl">{selectedDate && format(selectedDate, 'MMMM d, yyyy')}</DialogTitle>
           </DialogHeader>
           
           {dayEvents.length > 0 && (
             <div className="space-y-2 mb-4">
               <h4 className="text-sm font-medium text-slate-400">Events on this day:</h4>
               {dayEvents.map((event) => (
-                <div key={event.id} className="flex items-center justify-between bg-slate-700/50 rounded-lg p-3">
+                <div key={event.id} className="flex items-center justify-between bg-slate-800/50 backdrop-blur-sm rounded-xl p-3 border border-white/5">
                   <div>
                     <p className="font-medium">{event.title}</p>
                     {event.time && <p className="text-sm text-slate-400 flex items-center gap-1"><Clock className="w-3 h-3" />{event.time}</p>}
                     {event.location && <p className="text-sm text-slate-400 flex items-center gap-1"><MapPin className="w-3 h-3" />{event.location}</p>}
                   </div>
                   {isAdmin && (
-                    <Button size="icon" variant="ghost" onClick={() => onDeleteEvent(event.id)} className="text-red-400 hover:text-red-300">
+                    <Button size="icon" variant="ghost" onClick={() => onDeleteEvent(event.id)} className="text-red-400 hover:text-red-300 hover:bg-red-500/10">
                       <Trash2 className="w-4 h-4" />
                     </Button>
                   )}
@@ -169,27 +169,27 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
                 placeholder="Event title"
                 value={newEvent.title}
                 onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
-                className="bg-slate-700 border-slate-600"
+                className="bg-slate-800/50 border-white/10 focus:border-amber-500/50"
               />
               <Input
                 placeholder="Time (e.g., 9:00 AM)"
                 value={newEvent.time}
                 onChange={(e) => setNewEvent({ ...newEvent, time: e.target.value })}
-                className="bg-slate-700 border-slate-600"
+                className="bg-slate-800/50 border-white/10 focus:border-amber-500/50"
               />
               <Input
                 placeholder="Location"
                 value={newEvent.location}
                 onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
-                className="bg-slate-700 border-slate-600"
+                className="bg-slate-800/50 border-white/10 focus:border-amber-500/50"
               />
               <Textarea
                 placeholder="Description"
                 value={newEvent.description}
                 onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
-                className="bg-slate-700 border-slate-600"
+                className="bg-slate-800/50 border-white/10 focus:border-amber-500/50"
               />
-              <Button onClick={handleAddEvent} className="w-full bg-red-600 hover:bg-red-700">
+              <Button onClick={handleAddEvent} className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 shadow-lg shadow-amber-500/25">
                 <Plus className="w-4 h-4 mr-2" /> Add Event
               </Button>
             </div>
@@ -199,30 +199,30 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
 
       {/* View Events Modal for non-admins */}
       <Dialog open={showViewModal} onOpenChange={setShowViewModal}>
-        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md shadow-2xl">
           <DialogHeader>
-            <DialogTitle>{selectedDate && format(selectedDate, 'MMMM d, yyyy')}</DialogTitle>
+            <DialogTitle className="text-xl">{selectedDate && format(selectedDate, 'MMMM d, yyyy')}</DialogTitle>
           </DialogHeader>
           
           {dayEvents.length > 0 ? (
             <div className="space-y-3">
               {dayEvents.map((event) => (
-                <div key={event.id} className="bg-slate-700/50 rounded-lg p-4 space-y-2">
+                <div key={event.id} className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-4 space-y-2 border border-white/5">
                   <h3 className="font-semibold text-lg">{event.title}</h3>
                   {event.time && (
                     <p className="text-sm text-slate-300 flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-red-400" />
+                      <Clock className="w-4 h-4 text-amber-400" />
                       {event.time}
                     </p>
                   )}
                   {event.location && (
                     <p className="text-sm text-slate-300 flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-red-400" />
+                      <MapPin className="w-4 h-4 text-amber-400" />
                       {event.location}
                     </p>
                   )}
                   {event.description && (
-                    <p className="text-sm text-slate-400 mt-2 pt-2 border-t border-slate-600">
+                    <p className="text-sm text-slate-400 mt-2 pt-2 border-t border-white/5">
                       {event.description}
                     </p>
                   )}
