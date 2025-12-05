@@ -9,6 +9,7 @@ import { motion } from 'framer-motion';
 import BulletinBoard from '../components/bulletin/BulletinBoard';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import QuickLinksMenu from '../components/home/QuickLinksMenu';
+import { useTheme, THEME_DECORATIONS } from '../components/theme/ThemeDecorations';
 
 const DEFAULT_WIDGETS = [
   { id: 'bulletin', name: 'Bulletin Board', enabled: true, size: 'full', order: 0, design: 'default' },
@@ -34,6 +35,7 @@ export default function Home() {
   const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const { themeId, decorations, isHoliday } = useTheme();
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -129,7 +131,7 @@ Use ONLY AccuWeather data.`,
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="relative z-10 bg-slate-950/60 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20"
+        className={`relative z-10 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
       >
         <div className="max-w-7xl mx-auto px-6 py-5">
           <div className="flex items-center justify-between">
@@ -344,22 +346,23 @@ Use ONLY AccuWeather data.`,
                         whileTap={{ scale: 0.98 }}
                         className={`group relative overflow-hidden rounded-2xl h-full ${heightClasses[emsWidget.size]}`}
                       >
-                        <div className="absolute inset-0 bg-gradient-to-br from-blue-400 via-blue-500 to-indigo-600 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
-                        <div className="absolute inset-[2px] bg-slate-900/95 backdrop-blur-xl rounded-2xl" />
+                        <div className={`absolute inset-0 bg-gradient-to-br ${isHoliday ? decorations.primaryColor : 'from-blue-400 via-blue-500 to-indigo-600'} opacity-80 group-hover:opacity-100 transition-opacity duration-500`} />
+                        <div className={`absolute inset-[2px] backdrop-blur-xl rounded-2xl ${isHoliday ? `bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/95'}`} />
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                          <div className="absolute inset-0 bg-blue-500/20 blur-xl" />
+                          <div className={`absolute inset-0 bg-${decorations.glowColor || 'blue-500'}/20 blur-xl`} />
                         </div>
+                        {isHoliday && <span className="absolute top-3 right-3 text-xl opacity-70 z-20">{decorations.particles?.[0]}</span>}
                         <div className={`relative p-5 md:p-10 h-full flex items-center justify-center ${heightClasses[emsWidget.size]}`}>
-                          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-500/10 via-transparent to-transparent rounded-2xl" />
+                          <div className={`absolute top-0 left-0 w-full h-full bg-gradient-to-br ${isHoliday ? 'from-white/5' : 'from-blue-500/10'} via-transparent to-transparent rounded-2xl`} />
                           <div className="relative z-10 flex flex-col items-center text-center">
                             <div className={`relative ${emsWidget.size === 'small' ? 'w-12 h-12 md:w-14 md:h-14' : 'w-16 h-16 md:w-20 md:h-20'} mb-4 md:mb-5`}>
-                              <div className="absolute inset-0 bg-blue-500/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500" />
-                              <div className="relative w-full h-full rounded-2xl bg-gradient-to-br from-blue-500/30 to-blue-600/20 border border-blue-400/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
-                                <Activity className={`${emsWidget.size === 'small' ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-10 md:h-10'} text-blue-400`} />
+                              <div className={`absolute inset-0 bg-${decorations.glowColor || 'blue-500'}/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500`} />
+                              <div className={`relative w-full h-full rounded-2xl bg-gradient-to-br ${isHoliday ? decorations.primaryColor : 'from-blue-500/30 to-blue-600/20'} border border-white/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 ${decorations.buttonGlow || ''}`}>
+                                <Activity className={`${emsWidget.size === 'small' ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-10 md:h-10'} ${isHoliday ? 'text-white' : 'text-blue-400'}`} />
                               </div>
                             </div>
                             <h3 className={`${emsWidget.size === 'small' ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'} font-bold text-white mb-1 tracking-tight`}>EMS</h3>
-                            <p className="text-blue-300/70 text-sm md:text-base font-medium">Protocols</p>
+                            <p className={`${isHoliday ? 'text-white/70' : 'text-blue-300/70'} text-sm md:text-base font-medium`}>Protocols</p>
                           </div>
                         </div>
                       </motion.div>
@@ -373,22 +376,23 @@ Use ONLY AccuWeather data.`,
                         whileTap={{ scale: 0.98 }}
                         className={`group relative overflow-hidden rounded-2xl h-full ${heightClasses[fireWidget.size]}`}
                       >
-                        <div className="absolute inset-0 bg-gradient-to-br from-orange-400 via-orange-500 to-red-600 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
-                        <div className="absolute inset-[2px] bg-slate-900/95 backdrop-blur-xl rounded-2xl" />
+                        <div className={`absolute inset-0 bg-gradient-to-br ${isHoliday ? decorations.secondaryColor : 'from-orange-400 via-orange-500 to-red-600'} opacity-80 group-hover:opacity-100 transition-opacity duration-500`} />
+                        <div className={`absolute inset-[2px] backdrop-blur-xl rounded-2xl ${isHoliday ? `bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/95'}`} />
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                          <div className="absolute inset-0 bg-orange-500/20 blur-xl" />
+                          <div className={`absolute inset-0 bg-${decorations.glowColor || 'orange-500'}/20 blur-xl`} />
                         </div>
+                        {isHoliday && <span className="absolute top-3 right-3 text-xl opacity-70 z-20">{decorations.particles?.[1]}</span>}
                         <div className={`relative p-5 md:p-10 h-full flex items-center justify-center ${heightClasses[fireWidget.size]}`}>
-                          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-orange-500/10 via-transparent to-transparent rounded-2xl" />
+                          <div className={`absolute top-0 left-0 w-full h-full bg-gradient-to-br ${isHoliday ? 'from-white/5' : 'from-orange-500/10'} via-transparent to-transparent rounded-2xl`} />
                           <div className="relative z-10 flex flex-col items-center text-center">
                             <div className={`relative ${fireWidget.size === 'small' ? 'w-12 h-12 md:w-14 md:h-14' : 'w-16 h-16 md:w-20 md:h-20'} mb-4 md:mb-5`}>
-                              <div className="absolute inset-0 bg-orange-500/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500" />
-                              <div className="relative w-full h-full rounded-2xl bg-gradient-to-br from-orange-500/30 to-red-600/20 border border-orange-400/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
-                                <Flame className={`${fireWidget.size === 'small' ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-10 md:h-10'} text-orange-400`} />
+                              <div className={`absolute inset-0 bg-${decorations.glowColor || 'orange-500'}/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500`} />
+                              <div className={`relative w-full h-full rounded-2xl bg-gradient-to-br ${isHoliday ? decorations.secondaryColor : 'from-orange-500/30 to-red-600/20'} border border-white/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 ${decorations.buttonGlow || ''}`}>
+                                <Flame className={`${fireWidget.size === 'small' ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-10 md:h-10'} ${isHoliday ? 'text-white' : 'text-orange-400'}`} />
                               </div>
                             </div>
                             <h3 className={`${fireWidget.size === 'small' ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'} font-bold text-white mb-1 tracking-tight`}>Fire</h3>
-                            <p className="text-orange-300/70 text-sm md:text-base font-medium">SOGs</p>
+                            <p className={`${isHoliday ? 'text-white/70' : 'text-orange-300/70'} text-sm md:text-base font-medium`}>SOGs</p>
                           </div>
                         </div>
                       </motion.div>
@@ -445,23 +449,24 @@ Use ONLY AccuWeather data.`,
                       whileTap={{ scale: 0.99 }}
                       className="group relative overflow-hidden rounded-2xl"
                     >
-                      <div className="absolute inset-0 bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-600 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
-                      <div className="absolute inset-[2px] bg-slate-900/95 backdrop-blur-xl rounded-2xl" />
+                      <div className={`absolute inset-0 bg-gradient-to-r ${isHoliday ? decorations.accentColor : 'from-emerald-400 via-emerald-500 to-teal-600'} opacity-80 group-hover:opacity-100 transition-opacity duration-500`} />
+                      <div className={`absolute inset-[2px] backdrop-blur-xl rounded-2xl ${isHoliday ? `bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/95'}`} />
                       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                        <div className="absolute inset-0 bg-emerald-500/20 blur-xl" />
+                        <div className={`absolute inset-0 bg-${decorations.glowColor || 'emerald-500'}/20 blur-xl`} />
                       </div>
+                      {isHoliday && <span className="absolute top-3 right-3 text-xl opacity-70 z-20">{decorations.particles?.[2]}</span>}
                       <div className={`relative ${widget.size === 'small' ? 'p-3 md:p-4' : 'p-5 md:p-6'}`}>
-                        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent rounded-2xl" />
+                        <div className={`absolute top-0 left-0 w-full h-full bg-gradient-to-br ${isHoliday ? 'from-white/5' : 'from-emerald-500/10'} via-transparent to-transparent rounded-2xl`} />
                         <div className="relative z-10 flex items-center justify-center gap-4">
                           <div className={`relative ${widget.size === 'small' ? 'w-10 h-10 md:w-12 md:h-12' : 'w-12 h-12 md:w-14 md:h-14'}`}>
-                            <div className="absolute inset-0 bg-emerald-500/30 rounded-xl blur-lg group-hover:blur-xl transition-all duration-500" />
-                            <div className="relative w-full h-full rounded-xl bg-gradient-to-br from-emerald-500/30 to-teal-600/20 border border-emerald-400/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                              <BookOpen className={`${widget.size === 'small' ? 'w-5 h-5 md:w-6 md:h-6' : 'w-6 h-6 md:w-7 md:h-7'} text-emerald-400`} />
+                            <div className={`absolute inset-0 bg-${decorations.glowColor || 'emerald-500'}/30 rounded-xl blur-lg group-hover:blur-xl transition-all duration-500`} />
+                            <div className={`relative w-full h-full rounded-xl bg-gradient-to-br ${isHoliday ? decorations.accentColor : 'from-emerald-500/30 to-teal-600/20'} border border-white/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 ${decorations.buttonGlow || ''}`}>
+                              <BookOpen className={`${widget.size === 'small' ? 'w-5 h-5 md:w-6 md:h-6' : 'w-6 h-6 md:w-7 md:h-7'} ${isHoliday ? 'text-white' : 'text-emerald-400'}`} />
                             </div>
                           </div>
                           <div>
                             <h3 className={`${widget.size === 'small' ? 'text-lg md:text-xl' : 'text-xl md:text-2xl'} font-bold text-white tracking-tight`}>Training</h3>
-                            <p className="text-emerald-300/70 text-sm font-medium">Resources & Schedule</p>
+                            <p className={`${isHoliday ? 'text-white/70' : 'text-emerald-300/70'} text-sm font-medium`}>Resources & Schedule</p>
                           </div>
                         </div>
                       </div>
