@@ -136,13 +136,16 @@ Use ONLY AccuWeather data. Make sure to get the actual wind gust value from Accu
     }
   }, [location, refreshInterval]);
 
-  const getWeatherIcon = (conditions) => {
+  const getWeatherIcon = (conditions, size = 'large') => {
     const c = conditions?.toLowerCase() || '';
-    if (c.includes('rain') || c.includes('shower')) return <CloudRain className="w-16 h-16 text-blue-400" />;
-    if (c.includes('snow')) return <CloudSnow className="w-16 h-16 text-slate-200" />;
-    if (c.includes('cloud') || c.includes('overcast')) return <Cloud className="w-16 h-16 text-slate-400" />;
-    return <Sun className="w-16 h-16 text-yellow-400" />;
+    const sizeClass = size === 'large' ? 'w-20 h-20' : 'w-16 h-16';
+    if (c.includes('rain') || c.includes('shower')) return <CloudRain className={`${sizeClass} text-blue-400 drop-shadow-lg`} />;
+    if (c.includes('snow')) return <CloudSnow className={`${sizeClass} text-slate-200 drop-shadow-lg`} />;
+    if (c.includes('cloud') || c.includes('overcast')) return <Cloud className={`${sizeClass} text-slate-400 drop-shadow-lg`} />;
+    return <Sun className={`${sizeClass} text-yellow-400 drop-shadow-lg`} />;
   };
+
+  const radarUrl = "https://radar.weather.gov/?settings=v1_eyJhZ2VuZGEiOnsiaWQiOiJsb2NhbCIsImNlbnRlciI6Wy05NC4yMDksNjMuNDAyXSwibG9jYXRpb24iOlstOTQuMjA5LDM2LjM3M10sInpvb20iOjgsImxheWVyIjoiYnJlZl9xY2QifSwiYW5pbWF0aW5nIjpmYWxzZSwiYmFzZSI6InN0YW5kYXJkIiwiYXJ0Y2MiOmZhbHNlLCJjb3VudHkiOmZhbHNlLCJjd2EiOmZhbHNlLCJyZmMiOmZhbHNlLCJzdGF0ZSI6ZmFsc2UsIm1lbnUiOnRydWUsInNob3J0RnVzZWRPbmx5IjpmYWxzZSwib3BhY2l0eSI6eyJhbGVydHMiOjAuOCwibG9jYWwiOjAuNiwibG9jYWxTdGF0aW9ucyI6MC44LCJuYXRpb25hbCI6MC42fX0%3D";
 
   if (loading && !weather) {
     return (
