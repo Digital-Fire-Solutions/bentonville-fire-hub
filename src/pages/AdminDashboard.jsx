@@ -541,7 +541,7 @@ export default function AdminDashboard() {
           transition={{ delay: 0.2 }}
           className="mt-6"
         >
-          <UserManagement currentUserEmail={currentUser?.email} />
+          <UserManagement currentUserEmail={currentUser?.email} defaultCollapsed={true} />
         </motion.div>
 
         {/* Section Management */}

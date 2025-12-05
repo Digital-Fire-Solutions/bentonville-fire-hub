@@ -148,6 +148,7 @@ Remember: Be patient, use simple language, avoid technical jargon, and guide use
 
 export default function ITGuyAssistant() {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasBeenOpened, setHasBeenOpened] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState([
     {
@@ -213,7 +214,7 @@ Respond as The IT Guy with your British personality. Be helpful, friendly, and g
             exit={{ scale: 0, opacity: 0 }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => setIsOpen(true)}
+            onClick={() => { setIsOpen(true); setHasBeenOpened(true); }}
             className="fixed bottom-6 right-6 z-50 group"
           >
             <div className="relative">
@@ -225,9 +226,11 @@ Respond as The IT Guy with your British personality. Be helpful, friendly, and g
                   className="w-full h-full rounded-full object-cover"
                 />
               </div>
-              <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-slate-900 flex items-center justify-center">
-                <span className="text-[8px] text-white font-bold">?</span>
-              </div>
+              {!hasBeenOpened && (
+                <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-slate-900 flex items-center justify-center">
+                  <span className="text-[8px] text-white font-bold">?</span>
+                </div>
+              )}
             </div>
           </motion.button>
         )}

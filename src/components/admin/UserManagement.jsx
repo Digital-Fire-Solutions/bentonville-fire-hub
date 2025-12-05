@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Shield, UserCheck, UserX, Search, MoreVertical, Check } from 'lucide-react';
+import { Users, Shield, UserCheck, UserX, Search, MoreVertical, Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -98,7 +98,8 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange }) {
   );
 }
 
-export default function UserManagement({ currentUserEmail }) {
+export default function UserManagement({ currentUserEmail, defaultCollapsed = false }) {
+  const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [confirmDialog, setConfirmDialog] = useState({ open: false, user: null, action: null });
@@ -163,19 +164,25 @@ export default function UserManagement({ currentUserEmail }) {
 
   return (
     <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
-      <div className="p-5 border-b border-slate-700/50">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
-              <Users className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h3 className="text-white font-semibold">User Management</h3>
-              <p className="text-slate-400 text-sm">{users.length} users • {adminCount} admins • {activeCount} active</p>
-            </div>
+      <button 
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        className="w-full p-5 flex items-center justify-between hover:bg-slate-700/30 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+            <Users className="w-5 h-5 text-white" />
+          </div>
+          <div className="text-left">
+            <h3 className="text-white font-semibold">User Management</h3>
+            <p className="text-slate-400 text-sm">{users.length} users • {adminCount} admins • {activeCount} active</p>
           </div>
         </div>
+        {isCollapsed ? <ChevronRight className="w-5 h-5 text-slate-400" /> : <ChevronDown className="w-5 h-5 text-slate-400" />}
+      </button>
 
+      {!isCollapsed && (
+        <>
+        <div className="px-5 pb-5 border-b border-slate-700/50">
         <div className="flex gap-3 flex-wrap">
           <div className="relative flex-1 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
@@ -218,6 +225,8 @@ export default function UserManagement({ currentUserEmail }) {
           </AnimatePresence>
         )}
       </div>
+      </>
+      )}
 
       <Dialog open={confirmDialog.open} onOpenChange={(open) => setConfirmDialog({ ...confirmDialog, open })}>
         <DialogContent className="bg-slate-900 border-slate-700 text-white">
