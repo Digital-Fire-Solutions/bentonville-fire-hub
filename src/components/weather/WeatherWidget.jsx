@@ -273,68 +273,116 @@ Use ONLY AccuWeather data. Make sure to get the actual wind gust value from Accu
       </div>
 
       {/* Weather Details Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6">
-        <div className="bg-slate-700/30 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-slate-400 mb-1">
-            <Wind className="w-4 h-4" />
-            <span className="text-sm">Wind</span>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-6">
+        <motion.div 
+          whileHover={{ scale: 1.02, y: -2 }}
+          className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 backdrop-blur-sm rounded-xl p-4 border border-white/5 shadow-lg"
+        >
+          <div className="flex items-center gap-2 text-slate-400 mb-2">
+            <Wind className="w-4 h-4 text-sky-400" />
+            <span className="text-sm font-medium">Wind</span>
           </div>
-          <p className="text-xl font-bold text-white">
-            {speedUnit === 'kph' ? Math.round(weather.wind_speed * 1.60934) : weather.wind_speed} {speedUnit}
+          <p className="text-2xl font-bold text-white">
+            {speedUnit === 'kph' ? Math.round(weather.wind_speed * 1.60934) : weather.wind_speed}
+            <span className="text-sm font-normal text-slate-400 ml-1">{speedUnit}</span>
           </p>
-          <p className="text-sm text-slate-400">{weather.wind_direction}</p>
-        </div>
+          <p className="text-sm text-slate-400 mt-1">{weather.wind_direction}</p>
+        </motion.div>
 
-        <div className="bg-slate-700/30 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-slate-400 mb-1">
-            <Wind className="w-4 h-4" />
-            <span className="text-sm">Wind Gusts</span>
+        <motion.div 
+          whileHover={{ scale: 1.02, y: -2 }}
+          className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 backdrop-blur-sm rounded-xl p-4 border border-white/5 shadow-lg"
+        >
+          <div className="flex items-center gap-2 text-slate-400 mb-2">
+            <Wind className="w-4 h-4 text-amber-400" />
+            <span className="text-sm font-medium">Gusts</span>
           </div>
-          <p className="text-xl font-bold text-white">
-            {weather.wind_gust > 0 ? (speedUnit === 'kph' ? Math.round(weather.wind_gust * 1.60934) : weather.wind_gust) : 0} {speedUnit}
+          <p className="text-2xl font-bold text-white">
+            {weather.wind_gust > 0 ? (speedUnit === 'kph' ? Math.round(weather.wind_gust * 1.60934) : weather.wind_gust) : 0}
+            <span className="text-sm font-normal text-slate-400 ml-1">{speedUnit}</span>
           </p>
-        </div>
+        </motion.div>
 
-        <div className="bg-slate-700/30 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-slate-400 mb-1">
-            <Droplets className="w-4 h-4" />
-            <span className="text-sm">Humidity</span>
+        <motion.div 
+          whileHover={{ scale: 1.02, y: -2 }}
+          className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 backdrop-blur-sm rounded-xl p-4 border border-white/5 shadow-lg"
+        >
+          <div className="flex items-center gap-2 text-slate-400 mb-2">
+            <Droplets className="w-4 h-4 text-blue-400" />
+            <span className="text-sm font-medium">Humidity</span>
           </div>
-          <p className="text-xl font-bold text-white">{weather.humidity}%</p>
-        </div>
-
-        <div className="bg-slate-700/30 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-slate-400 mb-1">
-            <Thermometer className="w-4 h-4" />
-            <span className="text-sm">Feels Like</span>
-          </div>
-          <p className="text-xl font-bold text-white">
-            {tempUnit === 'celsius' ? Math.round((weather.feels_like - 32) * 5/9) : Math.round(weather.feels_like)}°{tempUnit === 'celsius' ? 'C' : 'F'}
+          <p className="text-2xl font-bold text-white">
+            {weather.humidity}
+            <span className="text-sm font-normal text-slate-400 ml-1">%</span>
           </p>
-        </div>
+        </motion.div>
+
+        <motion.div 
+          whileHover={{ scale: 1.02, y: -2 }}
+          className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 backdrop-blur-sm rounded-xl p-4 border border-white/5 shadow-lg"
+        >
+          <div className="flex items-center gap-2 text-slate-400 mb-2">
+            <Eye className="w-4 h-4 text-purple-400" />
+            <span className="text-sm font-medium">Visibility</span>
+          </div>
+          <p className="text-2xl font-bold text-white">
+            {weather.visibility || 10}
+            <span className="text-sm font-normal text-slate-400 ml-1">mi</span>
+          </p>
+        </motion.div>
       </div>
 
       {/* Forecast */}
-      <div className="px-6 pb-6">
-        <div className="bg-slate-700/30 rounded-lg p-4">
-          <h3 className="text-sm font-medium text-slate-400 mb-2">Today's Forecast</h3>
-          <p className="text-white">{weather.forecast}</p>
+      <div className="px-6 pb-4">
+        <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 backdrop-blur-sm rounded-xl p-4 border border-white/5">
+          <h3 className="text-sm font-medium text-slate-400 mb-2 flex items-center gap-2">
+            <Cloud className="w-4 h-4 text-sky-400" />
+            Today's Forecast
+          </h3>
+          <p className="text-white/90 leading-relaxed">{weather.forecast}</p>
         </div>
       </div>
 
+      {/* Live Radar Link */}
+      <div className="px-6 pb-4">
+        <motion.a
+          href={radarUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          whileHover={{ scale: 1.01 }}
+          whileTap={{ scale: 0.99 }}
+          className="flex items-center justify-between bg-gradient-to-r from-emerald-600/20 via-teal-600/15 to-cyan-600/20 hover:from-emerald-600/30 hover:via-teal-600/25 hover:to-cyan-600/30 border border-emerald-500/30 hover:border-emerald-500/50 rounded-xl p-4 transition-all duration-300 group"
+        >
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <div className="absolute inset-0 bg-emerald-500/30 rounded-lg blur-md group-hover:blur-lg transition-all" />
+              <div className="relative w-10 h-10 bg-gradient-to-br from-emerald-500/30 to-teal-600/20 border border-emerald-400/30 rounded-lg flex items-center justify-center">
+                <Radar className="w-5 h-5 text-emerald-400" />
+              </div>
+            </div>
+            <div>
+              <p className="text-white font-semibold">Live Radar</p>
+              <p className="text-emerald-300/70 text-sm">NOAA Weather Radar - NWA</p>
+            </div>
+          </div>
+          <ExternalLink className="w-5 h-5 text-emerald-400 group-hover:translate-x-1 transition-transform" />
+        </motion.a>
+      </div>
+
       {/* Last Updated */}
-      <div className="px-6 pb-4 flex items-center justify-between">
+      <div className="px-6 pb-5 flex items-center justify-between border-t border-white/5 pt-4 mt-2">
         <p className="text-xs text-slate-500">
           Last updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : 'N/A'}
         </p>
         <button 
           onClick={fetchWeather} 
           disabled={loading}
-          className="text-xs text-sky-400 hover:text-sky-300 disabled:opacity-50"
+          className="flex items-center gap-1.5 text-xs text-sky-400 hover:text-sky-300 disabled:opacity-50 transition-colors"
         >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           {loading ? 'Updating...' : 'Refresh'}
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 }
