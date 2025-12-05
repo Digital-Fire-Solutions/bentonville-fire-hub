@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Thermometer, Loader2, AlertTriangle, X, Plus } from 'lucide-react';
+import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Thermometer, Loader2, AlertTriangle, X, Plus, ExternalLink, Radar, Eye, RefreshCw } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { addHours, isPast } from 'date-fns';
+import { motion } from 'framer-motion';
 import NotificationService from '../notifications/NotificationService';
 
 export default function WeatherWidget({ isAdmin = false }) {
