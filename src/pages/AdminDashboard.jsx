@@ -9,6 +9,7 @@ import {
   CheckCircle, Eye, Database, RefreshCw, Loader2, Flag, Layers, ArrowRight, Minimize2
 } from 'lucide-react';
 import SectionManager from '../components/admin/SectionManager';
+import UserManagement from '../components/admin/UserManagement';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { format, subDays, isAfter } from 'date-fns';
@@ -532,11 +533,21 @@ export default function AdminDashboard() {
           </motion.div>
         </div>
 
-        {/* Section Management */}
+        {/* User Management */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
+          className="mt-6"
+        >
+          <UserManagement currentUserEmail={currentUser?.email} />
+        </motion.div>
+
+        {/* Section Management */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
           className="mt-6 bg-slate-800/50 border border-slate-700/50 rounded-xl p-5"
         >
           <div className="flex items-center gap-2 mb-6">

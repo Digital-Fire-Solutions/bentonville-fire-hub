@@ -1,0 +1,256 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Users, Shield, UserCheck, UserX, Search, MoreVertical, Check } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { motion, AnimatePresence } from 'framer-motion';
+import { format } from 'date-fns';
+
+const ROLES = [
+  { value: 'admin', label: 'Admin', color: 'bg-purple-500', description: 'Full access to all features' },
+  { value: 'user', label: 'User', color: 'bg-blue-500', description: 'Standard access' }
+];
+
+function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange }) {
+  const isCurrentUser = user.email === currentUserEmail;
+  const isActive = user.is_active !== false;
+  
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={`flex items-center justify-between p-4 border-b border-slate-700/50 last:border-0 hover:bg-slate-700/30 transition-colors ${!isActive ? 'opacity-50' : ''}`}
+    >
+      <div className="flex items-center gap-3 flex-1 min-w-0">
+        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-medium ${user.role === 'admin' ? 'bg-purple-600' : 'bg-blue-600'}`}>
+          {user.full_name?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase() || '?'}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <p className="text-white font-medium truncate">{user.full_name || 'No name'}</p>
+            {isCurrentUser && (
+              <span className="text-xs bg-slate-600 text-slate-300 px-2 py-0.5 rounded">You</span>
+            )}
+            {!isActive && (
+              <span className="text-xs bg-red-600/30 text-red-400 px-2 py-0.5 rounded">Inactive</span>
+            )}
+          </div>
+          <p className="text-slate-400 text-sm truncate">{user.email}</p>
+        </div>
+      </div>
+      
+      <div className="flex items-center gap-3">
+        <div className="hidden sm:block text-slate-500 text-xs">
+          Joined {format(new Date(user.created_date), 'MMM d, yyyy')}
+        </div>
+        
+        <Select
+          value={user.role || 'user'}
+          onValueChange={(value) => onRoleChange(user, value)}
+          disabled={isCurrentUser}
+        >
+          <SelectTrigger className={`w-28 h-8 text-xs ${user.role === 'admin' ? 'border-purple-500/50 text-purple-300' : 'border-blue-500/50 text-blue-300'} bg-transparent`}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="bg-slate-800 border-slate-700">
+            {ROLES.map(role => (
+              <SelectItem key={role.value} value={role.value} className="text-white">
+                <div className="flex items-center gap-2">
+                  <div className={`w-2 h-2 rounded-full ${role.color}`} />
+                  {role.label}
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild disabled={isCurrentUser}>
+            <button className="p-2 hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+              <MoreVertical className="w-4 h-4 text-slate-400" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="bg-slate-800 border-slate-700">
+            <DropdownMenuItem 
+              onClick={() => onStatusChange(user, !isActive)}
+              className="text-white hover:bg-slate-700 cursor-pointer"
+            >
+              {isActive ? (
+                <>
+                  <UserX className="w-4 h-4 mr-2 text-red-400" />
+                  Deactivate Account
+                </>
+              ) : (
+                <>
+                  <UserCheck className="w-4 h-4 mr-2 text-green-400" />
+                  Activate Account
+                </>
+              )}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </motion.div>
+  );
+}
+
+export default function UserManagement({ currentUserEmail }) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [confirmDialog, setConfirmDialog] = useState({ open: false, user: null, action: null });
+  const queryClient = useQueryClient();
+
+  const { data: users = [], isLoading } = useQuery({
+    queryKey: ['all-users-management'],
+    queryFn: () => base44.entities.User.list()
+  });
+
+  const updateUserMutation = useMutation({
+    mutationFn: ({ userId, data }) => base44.entities.User.update(userId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['all-users-management']);
+      queryClient.invalidateQueries(['all-users']);
+      setConfirmDialog({ open: false, user: null, action: null });
+    }
+  });
+
+  const handleRoleChange = (user, newRole) => {
+    setConfirmDialog({
+      open: true,
+      user,
+      action: 'role',
+      newValue: newRole
+    });
+  };
+
+  const handleStatusChange = (user, activate) => {
+    setConfirmDialog({
+      open: true,
+      user,
+      action: 'status',
+      newValue: activate
+    });
+  };
+
+  const confirmAction = () => {
+    if (confirmDialog.action === 'role') {
+      updateUserMutation.mutate({
+        userId: confirmDialog.user.id,
+        data: { role: confirmDialog.newValue }
+      });
+    } else if (confirmDialog.action === 'status') {
+      updateUserMutation.mutate({
+        userId: confirmDialog.user.id,
+        data: { is_active: confirmDialog.newValue }
+      });
+    }
+  };
+
+  const filteredUsers = users.filter(user => {
+    const matchesSearch = 
+      user.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.email?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+    return matchesSearch && matchesRole;
+  });
+
+  const adminCount = users.filter(u => u.role === 'admin').length;
+  const activeCount = users.filter(u => u.is_active !== false).length;
+
+  return (
+    <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+      <div className="p-5 border-b border-slate-700/50">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <Users className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h3 className="text-white font-semibold">User Management</h3>
+              <p className="text-slate-400 text-sm">{users.length} users • {adminCount} admins • {activeCount} active</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-3 flex-wrap">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+            <Input
+              placeholder="Search users..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-slate-700/50 border-slate-600/50 text-white"
+            />
+          </div>
+          <Select value={roleFilter} onValueChange={setRoleFilter}>
+            <SelectTrigger className="w-32 bg-slate-700/50 border-slate-600/50 text-white">
+              <SelectValue placeholder="Filter role" />
+            </SelectTrigger>
+            <SelectContent className="bg-slate-800 border-slate-700">
+              <SelectItem value="all" className="text-white">All Roles</SelectItem>
+              <SelectItem value="admin" className="text-white">Admins</SelectItem>
+              <SelectItem value="user" className="text-white">Users</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="max-h-[400px] overflow-y-auto">
+        {isLoading ? (
+          <div className="p-8 text-center text-slate-400">Loading users...</div>
+        ) : filteredUsers.length === 0 ? (
+          <div className="p-8 text-center text-slate-400">No users found</div>
+        ) : (
+          <AnimatePresence>
+            {filteredUsers.map(user => (
+              <UserRow
+                key={user.id}
+                user={user}
+                currentUserEmail={currentUserEmail}
+                onRoleChange={handleRoleChange}
+                onStatusChange={handleStatusChange}
+              />
+            ))}
+          </AnimatePresence>
+        )}
+      </div>
+
+      <Dialog open={confirmDialog.open} onOpenChange={(open) => setConfirmDialog({ ...confirmDialog, open })}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white">
+          <DialogHeader>
+            <DialogTitle>
+              {confirmDialog.action === 'role' ? 'Change User Role' : 'Change Account Status'}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            {confirmDialog.action === 'role' ? (
+              <p className="text-slate-300">
+                Are you sure you want to change <span className="text-white font-medium">{confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s role to <span className="text-white font-medium">{confirmDialog.newValue}</span>?
+              </p>
+            ) : (
+              <p className="text-slate-300">
+                Are you sure you want to {confirmDialog.newValue ? 'activate' : 'deactivate'} <span className="text-white font-medium">{confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s account?
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDialog({ open: false, user: null, action: null })} className="border-slate-600 text-slate-300 hover:bg-slate-800">
+              Cancel
+            </Button>
+            <Button 
+              onClick={confirmAction}
+              disabled={updateUserMutation.isPending}
+              className={confirmDialog.action === 'status' && !confirmDialog.newValue ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700'}
+            >
+              {updateUserMutation.isPending ? 'Updating...' : 'Confirm'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
