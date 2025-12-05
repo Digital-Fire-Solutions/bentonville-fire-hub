@@ -11,6 +11,7 @@ import {
 import SectionManager from '../components/admin/SectionManager';
 import UserManagement from '../components/admin/UserManagement';
 import ITGuyAssistant from '../components/admin/ITGuyAssistant';
+import HomeLayoutEditor from '../components/admin/HomeLayoutEditor';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { format, subDays, isAfter } from 'date-fns';
@@ -534,6 +535,16 @@ export default function AdminDashboard() {
             </div>
           </motion.div>
         </div>
+
+        {/* Home Layout Editor */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="mt-6"
+        >
+          <HomeLayoutEditor defaultCollapsed={true} />
+        </motion.div>
 
         {/* User Management */}
         <motion.div
