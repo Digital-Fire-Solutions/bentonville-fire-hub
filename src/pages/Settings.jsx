@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Settings as SettingsIcon, MapPin, Thermometer, Wind, Flame, Save, Loader2, Bell, Home as HomeIcon, Palette, Clock, RefreshCw, Users } from 'lucide-react';
+import { Settings as SettingsIcon, MapPin, Thermometer, Flame, Save, Loader2, Bell, Home as HomeIcon, Palette, Clock, RefreshCw, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
+import { motion } from 'framer-motion';
+import PageHeader from '../components/layout/PageHeader';
+import PageContainer from '../components/layout/PageContainer';
+import ContentContainer from '../components/layout/ContentContainer';
+import GlassCard from '../components/ui/GlassCard';
 
 export default function Settings() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -100,31 +103,16 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1">
-                  <Link to={createPageUrl('Home')}>
-                    <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                      <HomeIcon className="w-6 h-6 text-slate-400 hover:text-white" />
-                    </button>
-                  </Link>
-                </div>
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-slate-600 rounded-lg flex items-center justify-center">
-                <SettingsIcon className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">Settings</h1>
-                <p className="text-slate-400 text-sm">Customize your preferences</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title="Settings"
+        subtitle="Customize your preferences"
+        icon={SettingsIcon}
+        iconColor="bg-gradient-to-br from-slate-500 to-slate-700"
+        iconGlow="bg-slate-500/40"
+      />
 
-      <div className="max-w-2xl mx-auto px-6 py-8">
+      <ContentContainer maxWidth="2xl">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 text-slate-400 animate-spin" />
@@ -132,9 +120,11 @@ export default function Settings() {
         ) : (
           <div className="space-y-6">
             {/* Shift Assignment */}
-            <div className="bg-slate-800/50 rounded-xl border border-blue-700/50 p-6">
+            <GlassCard className="border-blue-500/20">
               <div className="flex items-center gap-3 mb-4">
-                <Users className="w-5 h-5 text-blue-400" />
+                <div className="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
+                  <Users className="w-5 h-5 text-blue-400" />
+                </div>
                 <h2 className="text-lg font-semibold text-white">Shift Assignment</h2>
               </div>
               <div className="space-y-2">
@@ -143,10 +133,10 @@ export default function Settings() {
                   value={formData.shift}
                   onValueChange={(value) => setFormData({ ...formData, shift: value })}
                 >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white w-32">
+                  <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-32">
                     <SelectValue placeholder="Select shift" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-slate-800 border-slate-700">
                     <SelectItem value="A">A-Shift</SelectItem>
                     <SelectItem value="B">B-Shift</SelectItem>
                     <SelectItem value="C">C-Shift</SelectItem>
@@ -154,22 +144,24 @@ export default function Settings() {
                 </Select>
                 <p className="text-slate-500 text-sm">Select your shift to access shift-specific chat groups</p>
               </div>
-              <div className="space-y-2 mt-4 pt-4 border-t border-slate-700">
+              <div className="space-y-2 mt-4 pt-4 border-t border-white/5">
                 <Label className="text-slate-300">Chat Display Name</Label>
                 <Input
                   value={formData.chat_display_name}
                   onChange={(e) => setFormData({ ...formData, chat_display_name: e.target.value })}
                   placeholder={currentUser?.full_name || "Your name"}
-                  className="bg-slate-700 border-slate-600 text-white"
+                  className="bg-slate-800/50 border-white/10 text-white focus:border-blue-500/50"
                 />
                 <p className="text-slate-500 text-sm">Name shown when you send messages (defaults to your account name)</p>
               </div>
-            </div>
+            </GlassCard>
 
             {/* Location */}
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+            <GlassCard>
               <div className="flex items-center gap-3 mb-4">
-                <MapPin className="w-5 h-5 text-sky-400" />
+                <div className="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center">
+                  <MapPin className="w-5 h-5 text-sky-400" />
+                </div>
                 <h2 className="text-lg font-semibold text-white">Location</h2>
               </div>
               <div className="space-y-2">
@@ -178,11 +170,11 @@ export default function Settings() {
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                   placeholder="City, State"
-                  className="bg-slate-700 border-slate-600 text-white"
+                  className="bg-slate-800/50 border-white/10 text-white focus:border-sky-500/50"
                 />
                 <p className="text-slate-500 text-sm">Enter your city and state for weather data</p>
               </div>
-            </div>
+            </GlassCard>
 
             {/* Units */}
             <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
@@ -447,21 +439,23 @@ export default function Settings() {
             )}
 
             {/* Save Button */}
-            <Button
-              onClick={handleSave}
-              disabled={saveMutation.isPending}
-              className="w-full bg-emerald-600 hover:bg-emerald-700"
-            >
-              {saveMutation.isPending ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              ) : (
-                <Save className="w-4 h-4 mr-2" />
-              )}
-              Save Preferences
-            </Button>
+            <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+              <Button
+                onClick={handleSave}
+                disabled={saveMutation.isPending}
+                className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-lg shadow-emerald-500/25"
+              >
+                {saveMutation.isPending ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4 mr-2" />
+                )}
+                Save Preferences
+              </Button>
+            </motion.div>
           </div>
         )}
-      </div>
-    </div>
+      </ContentContainer>
+    </PageContainer>
   );
 }
