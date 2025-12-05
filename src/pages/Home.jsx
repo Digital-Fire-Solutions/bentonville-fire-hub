@@ -9,7 +9,7 @@ import { motion } from 'framer-motion';
 import BulletinBoard from '../components/bulletin/BulletinBoard';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import QuickLinksMenu from '../components/home/QuickLinksMenu';
-import { useTheme, THEME_DECORATIONS } from '../components/theme/ThemeDecorations';
+import { useTheme } from '../components/theme/ThemeDecorations';
 
 const DEFAULT_WIDGETS = [
   { id: 'bulletin', name: 'Bulletin Board', enabled: true, size: 'full', order: 0, design: 'default' },
