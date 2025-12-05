@@ -32,6 +32,12 @@ export default function ChatBubble() {
     enabled: !!currentUser?.email
   });
 
+  const { data: allPreferences = [] } = useQuery({
+    queryKey: ['all-user-preferences'],
+    queryFn: () => base44.entities.UserPreferences.list(),
+    enabled: !!currentUser?.email
+  });
+
   const { data: chatStatuses = [] } = useQuery({
     queryKey: ['chat-statuses', currentUser?.email],
     queryFn: () => base44.entities.UserChatStatus.filter({ user_email: currentUser?.email }),
@@ -101,6 +107,7 @@ export default function ChatBubble() {
                 group={selectedGroup}
                 currentUser={currentUser}
                 preferences={preferences}
+                allPreferences={allPreferences}
                 onBack={() => {
                   setSelectedGroup(null);
                 }}
