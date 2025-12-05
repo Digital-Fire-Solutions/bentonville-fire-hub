@@ -216,7 +216,7 @@ Use ONLY AccuWeather data.`,
       </div>
 
       {/* Main Content */}
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-4 flex-1 flex flex-col justify-center overflow-hidden">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 md:pt-16 pb-4 flex-1 flex flex-col justify-center overflow-hidden">
                 {/* Date - Desktop Only */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
