@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Home, Smartphone } from 'lucide-react';
+import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,7 +12,12 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import { motion } from 'framer-motion';
 import PushNotificationManager from '../components/notifications/PushNotificationManager';
+import PageHeader from '../components/layout/PageHeader';
+import PageContainer from '../components/layout/PageContainer';
+import ContentContainer from '../components/layout/ContentContainer';
+import GlassCard from '../components/ui/GlassCard';
 
 export default function Profile() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -95,52 +100,41 @@ export default function Profile() {
 
   if (isLoading || !currentUser) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
+      <PageContainer className="flex items-center justify-center">
         <Loader2 className="w-8 h-8 text-slate-400 animate-spin" />
-      </div>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      {/* Header */}
-      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50">
-        <div className="max-w-4xl mx-auto px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1">
-                <Link to={createPageUrl('Home')}>
-                  <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                    <Home className="w-6 h-6 text-slate-400 hover:text-white" />
-                  </button>
-                </Link>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
-                  <User className="w-7 h-7 text-white" />
-                </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-white tracking-tight">My Profile</h1>
-                  <p className="text-slate-400 text-sm">{currentUser.email}</p>
-                </div>
-              </div>
-            </div>
-            <Link to={createPageUrl('Settings')}>
-              <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-700">
+    <PageContainer>
+      <PageHeader
+        title="My Profile"
+        subtitle={currentUser.email}
+        icon={User}
+        iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
+        iconGlow="bg-blue-500/40"
+        rightContent={
+          <Link to={createPageUrl('Settings')}>
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button variant="outline" className="border-white/10 text-slate-300 hover:bg-white/5 hover:border-white/20">
                 <Settings className="w-4 h-4 mr-2" />
                 All Settings
               </Button>
-            </Link>
-          </div>
-        </div>
-      </div>
+            </motion.div>
+          </Link>
+        }
+      />
 
-      <div className="max-w-4xl mx-auto px-6 py-8">
+      <ContentContainer maxWidth="4xl">
         {/* User Info Card */}
-        <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6 mb-6">
+        <GlassCard className="mb-6">
           <div className="flex items-start gap-4">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center text-3xl font-bold text-white">
-              {(currentUser.full_name || currentUser.email)[0].toUpperCase()}
+            <div className="relative">
+              <div className="absolute inset-0 bg-blue-500/30 rounded-full blur-lg" />
+              <div className="relative w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-3xl font-bold text-white border border-white/20 shadow-xl">
+                {(currentUser.full_name || currentUser.email)[0].toUpperCase()}
+              </div>
             </div>
             <div className="flex-1">
               <h2 className="text-xl font-bold text-white">{currentUser.full_name || 'User'}</h2>
@@ -168,18 +162,18 @@ export default function Profile() {
               )}
             </div>
           </div>
-        </div>
+        </GlassCard>
 
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="bg-slate-800/50 border border-slate-700/50">
-            <TabsTrigger value="profile" className="data-[state=active]:bg-slate-700">Profile</TabsTrigger>
-            <TabsTrigger value="notifications" className="data-[state=active]:bg-slate-700">Notifications</TabsTrigger>
-            <TabsTrigger value="favorites" className="data-[state=active]:bg-slate-700">Favorites</TabsTrigger>
+          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1">
+            <TabsTrigger value="profile" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Profile</TabsTrigger>
+            <TabsTrigger value="notifications" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Notifications</TabsTrigger>
+            <TabsTrigger value="favorites" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Favorites</TabsTrigger>
           </TabsList>
 
           {/* Profile Tab */}
           <TabsContent value="profile" className="space-y-6">
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+            <GlassCard>
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <User className="w-5 h-5 text-blue-400" />
                 Personal Information
@@ -191,14 +185,14 @@ export default function Profile() {
                     value={formData.chat_display_name}
                     onChange={(e) => setFormData({ ...formData, chat_display_name: e.target.value })}
                     placeholder={currentUser.full_name || "Your name"}
-                    className="bg-slate-700 border-slate-600 text-white"
+                    className="bg-slate-800/50 border-white/10 text-white focus:border-blue-500/50"
                   />
                   <p className="text-slate-500 text-sm">This name appears when you send messages</p>
                 </div>
               </div>
-            </div>
+            </GlassCard>
 
-            <div className="bg-slate-800/50 rounded-xl border border-blue-700/50 p-6">
+            <GlassCard className="border-blue-500/20">
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <Users className="w-5 h-5 text-blue-400" />
                 Shift Assignment
@@ -209,10 +203,10 @@ export default function Profile() {
                   value={formData.shift}
                   onValueChange={(value) => setFormData({ ...formData, shift: value })}
                 >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white w-40">
+                  <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
                     <SelectValue placeholder="Select shift" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-slate-800 border-slate-700">
                     <SelectItem value="A">A-Shift</SelectItem>
                     <SelectItem value="B">B-Shift</SelectItem>
                     <SelectItem value="C">C-Shift</SelectItem>
@@ -220,12 +214,14 @@ export default function Profile() {
                 </Select>
                 <p className="text-slate-500 text-sm">Required for accessing shift chat groups</p>
               </div>
-            </div>
+            </GlassCard>
 
-            <Button onClick={handleSave} disabled={saveMutation.isPending} className="w-full bg-blue-600 hover:bg-blue-700">
-              {saveMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-              Save Changes
-            </Button>
+            <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+              <Button onClick={handleSave} disabled={saveMutation.isPending} className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 shadow-lg shadow-blue-500/25">
+                {saveMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                Save Changes
+              </Button>
+            </motion.div>
           </TabsContent>
 
           {/* Notifications Tab */}
@@ -388,7 +384,7 @@ export default function Profile() {
             </div>
           </TabsContent>
         </Tabs>
-      </div>
-    </div>
+      </ContentContainer>
+    </PageContainer>
   );
 }
