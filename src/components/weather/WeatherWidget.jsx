@@ -85,20 +85,22 @@ export default function WeatherWidget({ isAdmin = false }) {
       const result = await base44.integrations.Core.InvokeLLM({
         prompt: `Get current weather for ${location} from AccuWeather.
 
+IMPORTANT: You MUST retrieve and provide the WIND GUST speed. AccuWeather always reports wind gusts - look for "Wind Gusts" or "Gusts" in the weather data. Do NOT return 0 for wind gusts unless AccuWeather explicitly shows no gusts.
+
 Provide:
 - Current temperature (Fahrenheit)
 - Feels like temperature (Fahrenheit)  
 - Current conditions (one word: Sunny, Cloudy, Partly Cloudy, Rainy, Snowy, Clear, Overcast, Foggy)
 - Humidity percentage
-- Wind speed in mph
-- Wind gusts in mph (0 if no gusts reported)
+- Wind speed in mph (sustained wind)
+- Wind gusts in mph (REQUIRED - AccuWeather always shows this, look for "Gusts" value)
 - Wind direction (N, NE, NW, S, SE, SW, E, W)
 - Visibility in miles
 - Today's high temperature
 - Today's low temperature
 - Brief forecast for today
 
-Use ONLY AccuWeather data.`,
+Use ONLY AccuWeather data. Make sure to get the actual wind gust value from AccuWeather.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: "object",
