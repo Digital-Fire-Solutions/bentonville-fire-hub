@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import ChatBubble from './components/chat/ChatBubble';
+import { ThemeParticles, ThemeBanner } from './components/theme/ThemeDecorations';
 
 // Auto-register Service Worker for offline support
 const registerServiceWorker = async () => {
@@ -60,10 +61,22 @@ export default function Layout({ children }) {
     enabled: !!currentUser?.email
   });
 
+  const { data: appTheme } = useQuery({
+    queryKey: ['app-theme'],
+    queryFn: async () => {
+      const configs = await base44.entities.AppTheme.filter({ is_active: true });
+      return configs[0] || null;
+    },
+    staleTime: 60000
+  });
+
   const theme = preferences?.theme || 'dark';
+  const activeTheme = appTheme?.active_theme || 'original';
 
   return (
-    <div className={`min-h-screen ${theme === 'light' ? 'light-theme' : ''}`}>
+    <div className={`min-h-screen ${theme === 'light' ? 'light-theme' : ''}`} data-theme={activeTheme}>
+      <ThemeParticles />
+      <ThemeBanner />
       <style>{`
         .light-theme {
           --bg-card: rgba(255, 255, 255, 0.85);
