@@ -3,12 +3,16 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, BookOpen, FileText, Plus, Trash2, Download, FolderOpen, Home } from 'lucide-react';
+import { BookOpen, FileText, Plus, Trash2, Download, FolderOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import EventCalendar from '../components/calendar/EventCalendar';
 import ResourceUploadModal from '../components/training/ResourceUploadModal';
 import { format } from 'date-fns';
+import PageHeader from '../components/layout/PageHeader';
+import PageContainer from '../components/layout/PageContainer';
+import ContentContainer from '../components/layout/ContentContainer';
+import GlassCard from '../components/ui/GlassCard';
 
 export default function Training() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -75,54 +79,43 @@ export default function Training() {
   }, {});
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1">
-              <Link to={createPageUrl('Home')}>
-                <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                  <Home className="w-6 h-6 text-slate-400 hover:text-white" />
-                </button>
-              </Link>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-emerald-600 rounded-lg flex items-center justify-center">
-                <BookOpen className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">Training</h1>
-                <p className="text-slate-400 text-sm">Resources & Schedule</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title="Training"
+        subtitle="Resources & Schedule"
+        icon={BookOpen}
+        iconColor="bg-gradient-to-br from-emerald-500 to-teal-600"
+        iconGlow="bg-emerald-500/40"
+      />
 
-      <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
+      <ContentContainer className="space-y-8">
         {/* Training Calendar */}
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => setActiveCalendar('bfd')}
-              className={`px-4 py-2 rounded-lg font-medium transition-all ${
+              className={`px-4 py-2.5 rounded-xl font-medium transition-all shadow-lg ${
                 activeCalendar === 'bfd'
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-emerald-500/25'
+                  : 'bg-slate-900/40 backdrop-blur-sm border border-white/10 text-slate-300 hover:border-white/20'
               }`}
             >
               BFD Training Schedule
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => setActiveCalendar('afa')}
-              className={`px-4 py-2 rounded-lg font-medium transition-all ${
+              className={`px-4 py-2.5 rounded-xl font-medium transition-all shadow-lg ${
                 activeCalendar === 'afa'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-blue-500/25'
+                  : 'bg-slate-900/40 backdrop-blur-sm border border-white/10 text-slate-300 hover:border-white/20'
               }`}
             >
               AFA/IFSTA Classes
-            </button>
+            </motion.button>
           </div>
           {!isAdmin && (
             <p className="text-slate-400 text-sm mb-4">Only administrators can add or remove training events.</p>
@@ -151,23 +144,25 @@ export default function Training() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-white">Training Resources</h2>
             {isAdmin && (
-              <Button onClick={() => setShowUploadModal(true)} className="bg-emerald-600 hover:bg-emerald-700">
-                <Plus className="w-4 h-4 mr-2" /> Add Resource
-              </Button>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button onClick={() => setShowUploadModal(true)} className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-lg shadow-emerald-500/25">
+                  <Plus className="w-4 h-4 mr-2" /> Add Resource
+                </Button>
+              </motion.div>
             )}
           </div>
 
           {resources.length === 0 ? (
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-8 text-center">
+            <GlassCard className="text-center py-12">
               <FolderOpen className="w-16 h-16 text-slate-600 mx-auto mb-4" />
               <h3 className="text-xl font-semibold text-white mb-2">No resources yet</h3>
               <p className="text-slate-400 mb-4">Training resources will appear here</p>
               {isAdmin && (
-                <Button onClick={() => setShowUploadModal(true)} className="bg-emerald-600 hover:bg-emerald-700">
+                <Button onClick={() => setShowUploadModal(true)} className="bg-gradient-to-r from-emerald-500 to-teal-600">
                   <Plus className="w-4 h-4 mr-2" /> Upload First Resource
                 </Button>
               )}
-            </div>
+            </GlassCard>
           ) : (
             <div className="space-y-6">
               {Object.entries(groupedResources).map(([category, categoryResources]) => (
@@ -175,15 +170,9 @@ export default function Training() {
                   <h3 className="text-lg font-semibold text-slate-300 mb-3">{category}</h3>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {categoryResources.map((resource, index) => (
-                      <motion.div
-                        key={resource.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.05 }}
-                        className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-4 hover:border-slate-600 transition-colors"
-                      >
+                      <GlassCard key={resource.id} delay={index * 0.03} padding="p-4">
                         <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-emerald-600/20 flex items-center justify-center flex-shrink-0">
+                          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center flex-shrink-0">
                             <FileText className="w-5 h-5 text-emerald-400" />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -196,12 +185,12 @@ export default function Training() {
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-slate-700/50">
+                        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-white/5">
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => window.open(resource.file_url, '_blank')}
-                            className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-700"
+                            className="flex-1 border-white/10 text-slate-300 hover:bg-white/5 hover:border-white/20"
                           >
                             <Download className="w-4 h-4 mr-1" /> Download
                           </Button>
@@ -210,13 +199,13 @@ export default function Training() {
                               size="sm"
                               variant="outline"
                               onClick={() => deleteResourceMutation.mutate(resource.id)}
-                              className="border-red-600/50 text-red-400 hover:bg-red-600/20"
+                              className="border-red-500/30 text-red-400 hover:bg-red-500/10"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
                           )}
                         </div>
-                      </motion.div>
+                      </GlassCard>
                     ))}
                   </div>
                 </div>
@@ -224,9 +213,9 @@ export default function Training() {
             </div>
           )}
         </div>
-      </div>
+      </ContentContainer>
 
       <ResourceUploadModal isOpen={showUploadModal} onClose={() => setShowUploadModal(false)} />
-    </div>
+    </PageContainer>
   );
 }
