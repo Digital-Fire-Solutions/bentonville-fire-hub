@@ -1,0 +1,77 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { Home, ArrowLeft } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+export default function PageHeader({ 
+  title, 
+  subtitle, 
+  icon: Icon, 
+  iconColor = 'bg-blue-600',
+  iconGlow = 'bg-blue-500/30',
+  showBack = false,
+  backUrl,
+  rightContent,
+  children 
+}) {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+      className="bg-slate-950/60 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 sticky top-0 z-10"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-1">
+              <Link to={createPageUrl('Home')}>
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
+                >
+                  <Home className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
+                </motion.button>
+              </Link>
+              {showBack && backUrl && (
+                <Link to={backUrl}>
+                  <motion.button 
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
+                  >
+                    <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
+                  </motion.button>
+                </Link>
+              )}
+            </div>
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="relative">
+                <div className={`absolute inset-0 ${iconGlow} rounded-xl blur-lg opacity-60`} />
+                <div className={`relative w-11 h-11 sm:w-14 sm:h-14 ${iconColor} rounded-xl flex items-center justify-center shadow-lg border border-white/10`}>
+                  {Icon && <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />}
+                </div>
+              </div>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+                  {title}
+                </h1>
+                {subtitle && (
+                  <p className="text-slate-400 text-xs sm:text-sm font-medium">{subtitle}</p>
+                )}
+              </div>
+            </div>
+          </div>
+          {rightContent && (
+            <div className="flex items-center gap-2">
+              {rightContent}
+            </div>
+          )}
+        </div>
+        {children}
+      </div>
+    </motion.div>
+  );
+}
