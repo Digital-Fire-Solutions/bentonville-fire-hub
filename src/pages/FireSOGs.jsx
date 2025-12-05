@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Flame, Star, Home, Search, HardDrive, WifiOff } from 'lucide-react';
+import { Flame, Star, Search, HardDrive } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SectionCard from '../components/protocols/SectionCard';
+import PageHeader from '../components/layout/PageHeader';
+import PageContainer from '../components/layout/PageContainer';
+import ContentContainer from '../components/layout/ContentContainer';
 
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
@@ -146,63 +149,52 @@ export default function FireSOGs() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1">
-                <Link to={createPageUrl('Home')}>
-                  <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                    <Home className="w-6 h-6 text-slate-400 hover:text-white" />
-                  </button>
-                </Link>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-orange-600 rounded-lg flex items-center justify-center">
-                  <Flame className="w-7 h-7 text-white" />
-                </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-white tracking-tight">Fire SOGs</h1>
-                  <p className="text-slate-400 text-sm">Standard Operating Guidelines</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title="Fire SOGs"
+        subtitle="Standard Operating Guidelines"
+        icon={Flame}
+        iconColor="bg-gradient-to-br from-orange-500 to-red-600"
+        iconGlow="bg-orange-500/40"
+      />
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        
+      <ContentContainer>
         {/* Search bar and favorites filter */}
-                      <div className="mb-6 flex items-center gap-3">
-                        <button
-                          onClick={() => setShowSearchModal(true)}
-                          className="flex-1 flex items-center gap-3 px-4 py-3 bg-slate-800/50 border border-slate-600 rounded-xl text-slate-400 hover:border-slate-500 hover:bg-slate-700/50 transition-all cursor-pointer"
-                        >
-                          <Search className="w-5 h-5" />
-                          <span>Search SOGs, keywords, content...</span>
-                        </button>
-                        <button
-                          onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-                          className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all ${
-                            showFavoritesOnly 
-                              ? 'bg-amber-500/20 border-amber-500 text-amber-400' 
-                              : 'bg-slate-800/50 border-slate-600 text-slate-400 hover:border-slate-500'
-                          }`}
-                        >
-                          <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
-                          <span className="hidden sm:inline">Favorites</span>
-                          {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
-                        </button>
-                        <button
-                          onClick={() => setShowOfflineManager(true)}
-                          className="flex items-center gap-2 px-4 py-3 rounded-xl border bg-slate-800/50 border-slate-600 text-slate-400 hover:border-slate-500 transition-all relative"
-                        >
-                          <HardDrive className={`w-4 h-4 ${isOnline ? 'text-green-400' : 'text-red-400'}`} />
-                          <span className="hidden sm:inline">Offline</span>
-                        </button>
-                      </div>
+        <div className="mb-6 flex flex-wrap items-center gap-2 sm:gap-3">
+          <motion.button
+            whileHover={{ scale: 1.01 }}
+            whileTap={{ scale: 0.99 }}
+            onClick={() => setShowSearchModal(true)}
+            className="flex-1 min-w-[200px] flex items-center gap-3 px-4 py-3 bg-slate-900/40 backdrop-blur-sm border border-white/10 rounded-xl text-slate-400 hover:border-white/20 hover:bg-slate-800/50 transition-all cursor-pointer shadow-lg"
+          >
+            <Search className="w-5 h-5" />
+            <span className="hidden sm:inline">Search SOGs, keywords, content...</span>
+            <span className="sm:hidden">Search...</span>
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+            className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all shadow-lg ${
+              showFavoritesOnly 
+                ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 shadow-amber-500/10' 
+                : 'bg-slate-900/40 backdrop-blur-sm border-white/10 text-slate-400 hover:border-white/20'
+            }`}
+          >
+            <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
+            <span className="hidden sm:inline">Favorites</span>
+            {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setShowOfflineManager(true)}
+            className="flex items-center gap-2 px-4 py-3 rounded-xl border bg-slate-900/40 backdrop-blur-sm border-white/10 text-slate-400 hover:border-white/20 transition-all shadow-lg"
+          >
+            <HardDrive className={`w-4 h-4 ${isOnline ? 'text-emerald-400' : 'text-red-400'}`} />
+            <span className="hidden sm:inline">Offline</span>
+          </motion.button>
+        </div>
 
 
 
@@ -224,7 +216,7 @@ export default function FireSOGs() {
         )}
 
         {filteredSections.length === 0 && sortedProtocols.length === 0 && (searchQuery || showFavoritesOnly) && (
-          <div className="text-center py-16">
+          <div className="text-center py-16 bg-slate-900/40 backdrop-blur-xl rounded-2xl border border-white/10">
             <Star className="w-16 h-16 text-slate-600 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-white mb-2">
               {showFavoritesOnly ? 'No favorites yet' : 'No results found'}
@@ -234,7 +226,7 @@ export default function FireSOGs() {
             </p>
           </div>
         )}
-      </div>
+      </ContentContainer>
 
       <AdvancedSearchModal
         isOpen={showSearchModal}
@@ -249,6 +241,6 @@ export default function FireSOGs() {
       />
 
       <OfflineJarvis protocolType="Fire" />
-    </div>
+    </PageContainer>
   );
 }
