@@ -104,6 +104,32 @@ export default function Layout({ children }) {
           color: var(--text-primary) !important;
           border-color: #cbd5e1 !important;
         }
+        
+        /* Smooth transitions optimization */
+        * {
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* GPU acceleration for animated elements */
+        [class*="animate-"], 
+        .transition-all,
+        .transition-transform,
+        .transition-opacity {
+          will-change: transform, opacity;
+          transform: translateZ(0);
+          backface-visibility: hidden;
+        }
+        
+        /* Smoother page transitions */
+        .min-h-screen {
+          will-change: contents;
+        }
+        
+        /* Optimize motion elements */
+        [style*="transform"] {
+          will-change: transform;
+        }
       `}</style>
       {children}
       <ChatBubble />
