@@ -10,8 +10,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import NotificationService from '../notifications/NotificationService';
+import { useTheme } from '../theme/ThemeDecorations';
 
 export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) {
+  const { decorations, isHoliday } = useTheme();
   const [showAddModal, setShowAddModal] = useState(false);
   const [newBulletin, setNewBulletin] = useState({ title: '', message: '', priority: 'normal' });
   const queryClient = useQueryClient();
@@ -71,9 +73,15 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
   };
 
   return (
-    <div className="relative overflow-hidden bg-slate-900/40 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl shadow-black/20" style={{ zIndex: 1 }}>
+    <div className={`relative overflow-hidden backdrop-blur-xl rounded-2xl border shadow-2xl shadow-black/20 ${isHoliday ? `${decorations.borderAccent} bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/40 border-white/10'}`} style={{ zIndex: 1 }}>
       {/* Subtle gradient accent */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500/50 via-orange-500/50 to-amber-500/50" />
+      <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${isHoliday ? decorations.primaryColor : 'from-amber-500/50 via-orange-500/50 to-amber-500/50'}`} />
+      {isHoliday && (
+        <>
+          <span className="absolute top-2 right-2 text-lg opacity-50">{decorations.particles?.[0]}</span>
+          <span className="absolute bottom-2 left-2 text-lg opacity-50">{decorations.particles?.[1]}</span>
+        </>
+      )}
       
       <div className="p-4 md:p-5">
         <div className="flex items-center justify-between mb-4">
@@ -94,7 +102,7 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setShowAddModal(true)} 
-              className="h-9 w-9 flex items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 shadow-lg shadow-amber-500/25 transition-all duration-300"
+              className={`h-9 w-9 flex items-center justify-center rounded-xl bg-gradient-to-br ${isHoliday ? decorations.primaryColor : 'from-amber-500 to-orange-600'} hover:opacity-90 shadow-lg ${decorations.buttonGlow || 'shadow-amber-500/25'} transition-all duration-300`}
             >
               <Plus className="w-4 h-4 text-white" />
             </motion.button>

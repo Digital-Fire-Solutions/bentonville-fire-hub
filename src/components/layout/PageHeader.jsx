@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Home, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useTheme } from '../theme/ThemeDecorations';
 
 export default function PageHeader({ 
   title, 
@@ -15,12 +16,14 @@ export default function PageHeader({
   rightContent,
   children 
 }) {
+  const { decorations, isHoliday } = useTheme();
+  
   return (
     <motion.div 
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
-      className="bg-slate-950/60 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 sticky top-0 z-10"
+      className={`backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 sticky top-0 z-10 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
         <div className="flex items-center justify-between">
@@ -49,9 +52,10 @@ export default function PageHeader({
             </div>
             <div className="flex items-center gap-3 sm:gap-4">
               <div className="relative">
-                <div className={`absolute inset-0 ${iconGlow} rounded-xl blur-lg opacity-60`} />
-                <div className={`relative w-11 h-11 sm:w-14 sm:h-14 ${iconColor} rounded-xl flex items-center justify-center shadow-lg border border-white/10`}>
+                <div className={`absolute inset-0 ${isHoliday ? `bg-${decorations.glowColor}/30` : iconGlow} rounded-xl blur-lg opacity-60`} />
+                <div className={`relative w-11 h-11 sm:w-14 sm:h-14 ${isHoliday ? `bg-gradient-to-br ${decorations.primaryColor}` : iconColor} rounded-xl flex items-center justify-center shadow-lg border border-white/20 ${decorations.buttonGlow || ''}`}>
                   {Icon && <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />}
+                  {isHoliday && <span className="absolute -top-1 -right-1 text-sm">{decorations.particles?.[0]}</span>}
                 </div>
               </div>
               <div>
