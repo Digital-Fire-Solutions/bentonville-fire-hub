@@ -4,21 +4,26 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { 
-  ArrowLeft, Shield, FileText, Users, Lightbulb, MessageCircle, 
-  Bell, Calendar, TrendingUp, Clock, Activity, AlertTriangle,
-  CheckCircle, XCircle, Eye, Database, RefreshCw, Loader2, Flag, Layers
+  Shield, FileText, Users, Lightbulb, MessageCircle, 
+  Bell, Calendar, TrendingUp, Activity, AlertTriangle,
+  CheckCircle, Eye, Database, RefreshCw, Loader2, Flag, Layers, ArrowRight
 } from 'lucide-react';
 import SectionManager from '../components/admin/SectionManager';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { format, subDays, isAfter } from 'date-fns';
+import PageHeader from '../components/layout/PageHeader';
+import PageContainer from '../components/layout/PageContainer';
+import ContentContainer from '../components/layout/ContentContainer';
+import GlassCard from '../components/ui/GlassCard';
 
 function StatCard({ icon: Icon, label, value, subValue, color, link }) {
   const content = (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`bg-slate-800/50 border border-slate-700/50 rounded-xl p-5 hover:border-slate-600 transition-all ${link ? 'cursor-pointer' : ''}`}
+      whileHover={{ scale: 1.02, y: -2 }}
+      className={`relative overflow-hidden bg-slate-900/40 backdrop-blur-xl border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-all shadow-xl ${link ? 'cursor-pointer' : ''}`}
     >
       <div className="flex items-start justify-between">
         <div>
@@ -26,8 +31,11 @@ function StatCard({ icon: Icon, label, value, subValue, color, link }) {
           <p className="text-3xl font-bold text-white">{value}</p>
           {subValue && <p className="text-slate-500 text-xs mt-1">{subValue}</p>}
         </div>
-        <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center`}>
-          <Icon className="w-6 h-6 text-white" />
+        <div className="relative">
+          <div className={`absolute inset-0 ${color} rounded-xl blur-lg opacity-40`} />
+          <div className={`relative w-12 h-12 rounded-xl ${color} flex items-center justify-center shadow-lg border border-white/10`}>
+            <Icon className="w-6 h-6 text-white" />
+          </div>
         </div>
       </div>
     </motion.div>
@@ -189,46 +197,36 @@ export default function AdminDashboard() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
+      <PageContainer className="flex items-center justify-center">
+        <GlassCard className="text-center max-w-md mx-4">
           <Shield className="w-16 h-16 text-slate-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-white mb-2">Admin Access Required</h1>
           <p className="text-slate-400 mb-4">You need admin privileges to view this page.</p>
           <Link to={createPageUrl('Home')}>
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <motion.button 
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="px-6 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl shadow-lg shadow-blue-500/25"
+            >
               Return Home
-            </button>
+            </motion.button>
           </Link>
-        </div>
-      </div>
+        </GlassCard>
+      </PageContainer>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      {/* Header */}
-      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center gap-4">
-            <Link to={createPageUrl('Home')}>
-              <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                <ArrowLeft className="w-6 h-6 text-slate-400 hover:text-white" />
-              </button>
-            </Link>
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center">
-                <Shield className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">Admin Dashboard</h1>
-                <p className="text-slate-400 text-sm">System overview and management</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title="Admin Dashboard"
+        subtitle="System overview and management"
+        icon={Shield}
+        iconColor="bg-gradient-to-br from-purple-500 to-indigo-600"
+        iconGlow="bg-purple-500/40"
+      />
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <ContentContainer>
         {/* Key Metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <StatCard
@@ -298,15 +296,19 @@ export default function AdminDashboard() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`rounded-xl p-4 mb-8 border cursor-pointer transition-colors ${
+              whileHover={{ scale: 1.01 }}
+              className={`rounded-2xl p-5 mb-8 border backdrop-blur-xl cursor-pointer transition-all shadow-xl ${
                 criticalFeedback.length > 0 
-                  ? 'bg-red-600/20 border-red-500/50 hover:bg-red-600/30' 
-                  : 'bg-indigo-600/20 border-indigo-500/50 hover:bg-indigo-600/30'
+                  ? 'bg-red-500/10 border-red-500/30 hover:border-red-500/50 shadow-red-500/10' 
+                  : 'bg-indigo-500/10 border-indigo-500/30 hover:border-indigo-500/50 shadow-indigo-500/10'
               }`}
             >
               <div className="flex items-center gap-4">
-                <div className={`w-12 h-12 rounded-xl ${criticalFeedback.length > 0 ? 'bg-red-600' : 'bg-indigo-600'} flex items-center justify-center`}>
-                  <Flag className="w-6 h-6 text-white" />
+                <div className="relative">
+                  <div className={`absolute inset-0 ${criticalFeedback.length > 0 ? 'bg-red-500' : 'bg-indigo-500'} rounded-xl blur-lg opacity-40`} />
+                  <div className={`relative w-12 h-12 rounded-xl ${criticalFeedback.length > 0 ? 'bg-gradient-to-br from-red-500 to-red-600' : 'bg-gradient-to-br from-indigo-500 to-indigo-600'} flex items-center justify-center shadow-lg border border-white/10`}>
+                    <Flag className="w-6 h-6 text-white" />
+                  </div>
                 </div>
                 <div className="flex-1">
                   <h3 className="text-white font-semibold">
@@ -315,7 +317,7 @@ export default function AdminDashboard() {
                   </h3>
                   <p className="text-slate-400 text-sm">Click to review and respond to user feedback</p>
                 </div>
-                <ArrowLeft className="w-5 h-5 text-slate-400 rotate-180" />
+                <ArrowRight className="w-5 h-5 text-slate-400" />
               </div>
             </motion.div>
           </Link>
@@ -495,7 +497,7 @@ export default function AdminDashboard() {
             </Link>
           </div>
         </motion.div>
-      </div>
-    </div>
+      </ContentContainer>
+    </PageContainer>
   );
 }
