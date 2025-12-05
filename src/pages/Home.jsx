@@ -98,7 +98,7 @@ Use ONLY AccuWeather data.`,
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat relative" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div className="h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat relative" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay gradient for better readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/90 pointer-events-none" />
       
@@ -216,7 +216,7 @@ Use ONLY AccuWeather data.`,
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 pt-4 md:pt-10 pb-4 min-h-[calc(100vh-88px)] flex flex-col justify-center">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-4 flex-1 flex flex-col justify-center overflow-hidden">
                 {/* Date - Desktop Only */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -224,7 +224,7 @@ Use ONLY AccuWeather data.`,
                   transition={{ duration: 0.6, ease: "easeOut" }}
                   className="hidden md:block text-center mb-4 md:mb-10"
                 >
-                  <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20">
+                  <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20" style={{ position: 'relative', zIndex: 9999 }}>
                     <div className="text-left">
                       <p className="text-slate-400 text-sm font-medium uppercase tracking-widest mb-1">{format(new Date(), 'EEEE')}</p>
                       <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent tracking-tight">
@@ -232,7 +232,9 @@ Use ONLY AccuWeather data.`,
                       </h2>
                     </div>
                     <div className="w-px h-12 bg-gradient-to-b from-transparent via-white/20 to-transparent" />
-                    <QuickLinksMenu />
+                    <div style={{ position: 'relative', zIndex: 9999 }}>
+                      <QuickLinksMenu />
+                    </div>
                   </div>
                 </motion.div>
 

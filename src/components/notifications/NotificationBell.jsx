@@ -58,8 +58,8 @@ export default function NotificationBell({ userEmail }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button className="relative p-2 sm:px-4 sm:py-3 bg-slate-800/70 hover:bg-slate-700/70 rounded-lg transition-colors border border-slate-600/50">
-          <Bell className="w-5 h-5 text-slate-400 hover:text-white" />
+        <button className="relative p-2 sm:p-2.5 bg-slate-800/50 hover:bg-slate-700/50 rounded-xl transition-all duration-300 border border-white/10 shadow-lg">
+          <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 hover:text-white" />
           {unreadCount > 0 && (
             <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
               {unreadCount > 9 ? '9+' : unreadCount}

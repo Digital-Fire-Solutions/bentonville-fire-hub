@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 const DEFAULT_COLORS = [
   'from-blue-600 to-blue-700',
@@ -29,6 +30,7 @@ export default function SectionManager({ type = 'EMS' }) {
   const [editingSection, setEditingSection] = useState(null);
   const [isAdding, setIsAdding] = useState(false);
   const [expandedSection, setExpandedSection] = useState(null);
+  const [deleteConfirm, setDeleteConfirm] = useState({ open: false, id: null, name: '' });
   const [newSection, setNewSection] = useState({
     name: '',
     icon: '📋',
@@ -65,7 +67,10 @@ export default function SectionManager({ type = 'EMS' }) {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Section.delete(id),
-    onSuccess: () => queryClient.invalidateQueries(['sections', type])
+    onSuccess: () => {
+      queryClient.invalidateQueries(['sections', type]);
+      setDeleteConfirm({ open: false, id: null, name: '' });
+    }
   });
 
   const handleSaveNew = () => {
@@ -113,8 +118,8 @@ export default function SectionManager({ type = 'EMS' }) {
   const typeColor = type === 'EMS' ? 'blue' : 'orange';
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-4 overflow-x-hidden">
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
         <h3 className="text-lg font-semibold text-white">{type} Sections</h3>
         <Button
           onClick={() => setIsAdding(true)}
@@ -291,7 +296,7 @@ export default function SectionManager({ type = 'EMS' }) {
                                   <Pencil className="w-4 h-4" />
                                 </button>
                                 <button
-                                  onClick={() => deleteMutation.mutate(section.id)}
+                                  onClick={() => setDeleteConfirm({ open: true, id: section.id, name: section.name })}
                                   className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-600/20 rounded-lg"
                                 >
                                   <Trash2 className="w-4 h-4" />
@@ -330,6 +335,27 @@ export default function SectionManager({ type = 'EMS' }) {
           </Droppable>
         </DragDropContext>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteConfirm.open} onOpenChange={(open) => setDeleteConfirm({ ...deleteConfirm, open })}>
+        <AlertDialogContent className="bg-slate-900 border-slate-700">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Delete Section</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              Are you sure you want to delete "{deleteConfirm.name}"? This action cannot be undone and will remove the section along with its subcategories.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-slate-800 border-slate-700 text-white hover:bg-slate-700">Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => deleteMutation.mutate(deleteConfirm.id)}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -338,6 +364,7 @@ function SubcategoryManager({ section, onAdd, onRemove }) {
   const [newSub, setNewSub] = useState('');
   const [dragOverSub, setDragOverSub] = useState(null);
   const [uploading, setUploading] = useState(null);
+  const [deleteSubConfirm, setDeleteSubConfirm] = useState({ open: false, index: null, name: '' });
   const queryClient = useQueryClient();
 
   const handleDrop = async (e, subcategory) => {
@@ -430,7 +457,7 @@ function SubcategoryManager({ section, onAdd, onRemove }) {
             ) : (
               <>
                 {sub}
-                <button onClick={() => onRemove(index)} className="text-slate-400 hover:text-red-400 ml-1">
+                <button onClick={() => setDeleteSubConfirm({ open: true, index, name: sub })} className="text-slate-400 hover:text-red-400 ml-1">
                   <X className="w-3 h-3" />
                 </button>
               </>
@@ -438,6 +465,30 @@ function SubcategoryManager({ section, onAdd, onRemove }) {
           </div>
         ))}
       </div>
+
+      {/* Delete Subcategory Confirmation Dialog */}
+      <AlertDialog open={deleteSubConfirm.open} onOpenChange={(open) => setDeleteSubConfirm({ ...deleteSubConfirm, open })}>
+        <AlertDialogContent className="bg-slate-900 border-slate-700">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Delete Subcategory</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              Are you sure you want to delete "{deleteSubConfirm.name}"? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-slate-800 border-slate-700 text-white hover:bg-slate-700">Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={() => {
+                onRemove(deleteSubConfirm.index);
+                setDeleteSubConfirm({ open: false, index: null, name: '' });
+              }}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
