@@ -239,11 +239,11 @@ Use ONLY AccuWeather data.`,
                 </motion.div>
 
         <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
-        >
+                        variants={containerVariants}
+                        initial="hidden"
+                        animate="visible"
+                        className="flex flex-col gap-4 md:gap-6 w-full"
+                      >
           {/* Bulletin Board */}
           <motion.div variants={itemVariants}>
             <BulletinBoard isAdmin={isAdmin} notificationsEnabled={bulletinNotificationsEnabled} />
