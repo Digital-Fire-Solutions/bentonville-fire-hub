@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { 
   Shield, FileText, Users, Lightbulb, MessageCircle, 
   Bell, Calendar, TrendingUp, Activity, AlertTriangle,
-  CheckCircle, Eye, Database, RefreshCw, Loader2, Flag, Layers, ArrowRight, Minimize2
+  CheckCircle, Eye, Database, RefreshCw, Loader2, Flag, Layers, ArrowRight, Minimize2, ChevronDown, ChevronRight
 } from 'lucide-react';
 import SectionManager from '../components/admin/SectionManager';
 import UserManagement from '../components/admin/UserManagement';
@@ -83,6 +83,7 @@ export default function AdminDashboard() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [indexingStatus, setIndexingStatus] = useState({ isIndexing: false, progress: 0, total: 0, current: '' });
   const [compressStatus, setCompressStatus] = useState({ isCompressing: false, type: '', results: null });
+  const [sectionMgmtCollapsed, setSectionMgmtCollapsed] = useState(true);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -549,16 +550,29 @@ export default function AdminDashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="mt-6 bg-slate-800/50 border border-slate-700/50 rounded-xl p-5"
+          className="mt-6 bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden"
         >
-          <div className="flex items-center gap-2 mb-6">
-            <Layers className="w-5 h-5 text-purple-400" />
-            <h2 className="text-lg font-semibold text-white">Section Management</h2>
-          </div>
-          <div className="grid md:grid-cols-2 gap-6">
-            <SectionManager type="EMS" />
-            <SectionManager type="Fire" />
-          </div>
+          <button
+            onClick={() => setSectionMgmtCollapsed(!sectionMgmtCollapsed)}
+            className="w-full p-5 flex items-center justify-between hover:bg-slate-700/30 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center">
+                <Layers className="w-5 h-5 text-white" />
+              </div>
+              <div className="text-left">
+                <h3 className="text-white font-semibold">Section Management</h3>
+                <p className="text-slate-400 text-sm">Manage EMS and Fire sections</p>
+              </div>
+            </div>
+            {sectionMgmtCollapsed ? <ChevronRight className="w-5 h-5 text-slate-400" /> : <ChevronDown className="w-5 h-5 text-slate-400" />}
+          </button>
+          {!sectionMgmtCollapsed && (
+            <div className="p-5 pt-0 grid md:grid-cols-2 gap-6">
+              <SectionManager type="EMS" />
+              <SectionManager type="Fire" />
+            </div>
+          )}
         </motion.div>
 
         {/* Quick Actions */}
