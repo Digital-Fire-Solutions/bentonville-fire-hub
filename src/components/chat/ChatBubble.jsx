@@ -44,6 +44,8 @@ export default function ChatBubble() {
     enabled: !!currentUser?.email
   });
 
+  const shift = preferences?.shift;
+
   // Fetch all messages for unread badge calculation
   const { data: allMessages = [] } = useQuery({
     queryKey: ['all-messages-for-badge', shift],
@@ -63,8 +65,6 @@ export default function ChatBubble() {
     enabled: !!shift,
     refetchInterval: 5000
   });
-
-  const shift = preferences?.shift;
   const hiddenGroups = preferences?.hidden_chat_groups || [];
 
   const getGroupsForShift = (shift) => {
