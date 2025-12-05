@@ -11,6 +11,85 @@ import { format } from 'date-fns';
 const OFFLINE_STORAGE_KEY = 'bfd_offline_protocols';
 const OFFLINE_INDEX_KEY = 'bfd_offline_index';
 const OFFLINE_SYNC_KEY = 'bfd_offline_last_sync';
+const DB_NAME = 'bfd_offline_db';
+const DB_VERSION = 1;
+const STORE_NAME = 'protocols';
+
+// IndexedDB helper functions for larger file storage
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+  });
+}
+
+async function saveToIndexedDB(id, data) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.put({ id, data });
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve();
+  });
+}
+
+async function getFromIndexedDB(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, 'readonly');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.get(id);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result?.data);
+  });
+}
+
+async function deleteFromIndexedDB(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.delete(id);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve();
+  });
+}
+
+async function clearIndexedDB() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.clear();
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve();
+  });
+}
+
+async function getIndexedDBSize() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, 'readonly');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.getAll();
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      let totalSize = 0;
+      request.result.forEach(item => {
+        totalSize += new Blob([JSON.stringify(item)]).size;
+      });
+      resolve(totalSize);
+    };
+  });
+}
 
 export function useOfflineProtocols() {
   const [offlineProtocols, setOfflineProtocols] = useState({});
@@ -19,12 +98,10 @@ export function useOfflineProtocols() {
   const [lastSync, setLastSync] = useState(null);
 
   useEffect(() => {
-    // Load from localStorage
-    const stored = localStorage.getItem(OFFLINE_STORAGE_KEY);
+    // Load index from localStorage (metadata only)
     const storedIndex = localStorage.getItem(OFFLINE_INDEX_KEY);
     const storedSync = localStorage.getItem(OFFLINE_SYNC_KEY);
     
-    if (stored) setOfflineProtocols(JSON.parse(stored));
     if (storedIndex) setOfflineIndex(JSON.parse(storedIndex));
     if (storedSync) setLastSync(new Date(storedSync));
 
@@ -56,11 +133,13 @@ export function useOfflineProtocols() {
         indexData: indexData
       };
 
+      // Save to IndexedDB for larger storage capacity
+      await saveToIndexedDB(protocol.id, offlineData);
+      
       const updated = { ...offlineProtocols, [protocol.id]: offlineData };
       setOfflineProtocols(updated);
-      localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(updated));
 
-      // Update index
+      // Update index in localStorage (small metadata only)
       const newIndex = [...offlineIndex.filter(p => p.id !== protocol.id), {
         id: protocol.id,
         title: protocol.title,
@@ -79,11 +158,13 @@ export function useOfflineProtocols() {
     }
   };
 
-  const removeProtocolOffline = (protocolId) => {
+  const removeProtocolOffline = async (protocolId) => {
+    // Remove from IndexedDB
+    await deleteFromIndexedDB(protocolId);
+    
     const updated = { ...offlineProtocols };
     delete updated[protocolId];
     setOfflineProtocols(updated);
-    localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(updated));
 
     const newIndex = offlineIndex.filter(p => p.id !== protocolId);
     setOfflineIndex(newIndex);
@@ -94,8 +175,12 @@ export function useOfflineProtocols() {
     return !!offlineProtocols[protocolId];
   };
 
-  const getOfflineProtocol = (protocolId) => {
-    return offlineProtocols[protocolId];
+  const getOfflineProtocol = async (protocolId) => {
+    // Try memory first, then IndexedDB
+    if (offlineProtocols[protocolId]) {
+      return offlineProtocols[protocolId];
+    }
+    return await getFromIndexedDB(protocolId);
   };
 
   const syncOfflineProtocols = async () => {
@@ -140,16 +225,28 @@ export function useOfflineProtocols() {
     return { updated, failed };
   };
 
+  const [storageSize, setStorageSize] = useState('0 Bytes');
+  
+  useEffect(() => {
+    const updateSize = async () => {
+      try {
+        const size = await getIndexedDBSize();
+        setStorageSize(formatBytes(size));
+      } catch (e) {
+        setStorageSize('Unknown');
+      }
+    };
+    updateSize();
+  }, [offlineIndex]);
+
   const getOfflineStorageSize = () => {
-    const data = localStorage.getItem(OFFLINE_STORAGE_KEY) || '';
-    const bytes = new Blob([data]).size;
-    return formatBytes(bytes);
+    return storageSize;
   };
 
-  const clearAllOffline = () => {
+  const clearAllOffline = async () => {
+    await clearIndexedDB();
     setOfflineProtocols({});
     setOfflineIndex([]);
-    localStorage.removeItem(OFFLINE_STORAGE_KEY);
     localStorage.removeItem(OFFLINE_INDEX_KEY);
   };
 
@@ -211,8 +308,8 @@ export function useOfflineProtocols() {
           downloadedAt: offlineData.downloadedAt
         });
         
-        // Save to localStorage after each successful download
-        localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(currentOffline));
+        // Save to IndexedDB for larger storage
+        await saveToIndexedDB(protocol.id, offlineData);
         localStorage.setItem(OFFLINE_INDEX_KEY, JSON.stringify(currentIndex));
         
         downloaded++;

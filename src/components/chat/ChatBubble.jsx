@@ -44,6 +44,26 @@ export default function ChatBubble() {
     enabled: !!currentUser?.email
   });
 
+  // Fetch all messages for unread badge calculation
+  const { data: allMessages = [] } = useQuery({
+    queryKey: ['all-messages-for-badge', shift],
+    queryFn: async () => {
+      if (!shift) return [];
+      const groups = getGroupsForShift(shift);
+      const groupIds = groups.map(g => g.id);
+      const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
+      
+      // Fetch messages for all groups
+      const allMsgs = await base44.entities.Message.filter({}, '-created_date', 500);
+      return allMsgs.filter(m => 
+        groupIds.includes(m.group_id) && 
+        new Date(m.created_date) > fortyEightHoursAgo
+      );
+    },
+    enabled: !!shift,
+    refetchInterval: 5000
+  });
+
   const shift = preferences?.shift;
   const hiddenGroups = preferences?.hidden_chat_groups || [];
 
@@ -66,7 +86,24 @@ export default function ChatBubble() {
   const groups = getGroupsForShift(shift);
   const visibleGroups = groups.filter(g => !hiddenGroups.includes(g.id));
 
+  // Calculate total unread count
+  const getTotalUnreadCount = () => {
+    if (!shift || !currentUser) return 0;
+    let count = 0;
+    for (const group of visibleGroups) {
+      const status = chatStatuses.find(s => s.group_id === group.id);
+      const lastRead = status?.last_read_date ? new Date(status.last_read_date) : new Date(0);
+      const unreadMessages = allMessages.filter(m => 
+        m.group_id === group.id && 
+        new Date(m.created_date) > lastRead &&
+        m.sender_email !== currentUser.email
+      );
+      count += unreadMessages.length;
+    }
+    return count;
+  };
 
+  const totalUnread = getTotalUnreadCount();
 
   if (!currentUser) return null;
 
@@ -84,7 +121,11 @@ export default function ChatBubble() {
         ) : (
           <MessageCircle className="w-6 h-6 text-white" />
         )}
-
+        {!isOpen && totalUnread > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center px-1">
+            {totalUnread > 99 ? '99+' : totalUnread}
+          </span>
+        )}
       </motion.button>
 
       {/* Chat Panel */}
@@ -118,7 +159,7 @@ export default function ChatBubble() {
                 hiddenGroups={hiddenGroups}
                 preferences={preferences}
                 currentUser={currentUser}
-                messages={[]}
+                messages={allMessages}
                 chatStatuses={chatStatuses}
                 onSelectGroup={(group) => {
                   setSelectedGroup(group);
