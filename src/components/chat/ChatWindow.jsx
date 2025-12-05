@@ -5,7 +5,7 @@ import { ArrowLeft, Send, Loader2 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { motion } from 'framer-motion';
 
-export default function ChatWindow({ group, currentUser, preferences, onBack }) {
+export default function ChatWindow({ group, currentUser, preferences, allPreferences = [], onBack }) {
   const [message, setMessage] = useState('');
   const messagesEndRef = useRef(null);
   const queryClient = useQueryClient();
@@ -134,29 +134,47 @@ export default function ChatWindow({ group, currentUser, preferences, onBack }) 
           messages.map((msg, index) => {
             const isOwn = msg.sender_email === currentUser.email;
             const showSender = !isOwn && (index === 0 || messages[index - 1]?.sender_email !== msg.sender_email);
+            const senderPrefs = allPreferences.find(p => p.created_by === msg.sender_email);
+            const senderPicture = senderPrefs?.profile_picture;
             
             return (
               <motion.div
                 key={msg.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}
+                className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
               >
-                {showSender && (
-                  <span className="text-xs text-slate-400 mb-1 px-1">{msg.sender_name}</span>
-                )}
-                <div
-                  className={`max-w-[80%] px-3 py-2 rounded-2xl ${
-                    isOwn
-                      ? 'bg-blue-600 text-white rounded-br-md'
-                      : 'bg-slate-700 text-white rounded-bl-md'
-                  }`}
-                >
-                  <p className="text-sm break-words">{msg.content}</p>
+                <div className={`flex gap-2 max-w-[85%] ${isOwn ? 'flex-row-reverse' : 'flex-row'}`}>
+                  {!isOwn && showSender && (
+                    <div className="flex-shrink-0 mt-4">
+                      {senderPicture ? (
+                        <img src={senderPicture} alt="" className="w-8 h-8 rounded-full object-cover" />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-slate-500 to-slate-600 flex items-center justify-center text-xs font-bold text-white">
+                          {msg.sender_name?.[0]?.toUpperCase() || '?'}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {!isOwn && !showSender && <div className="w-8 flex-shrink-0" />}
+                  <div className={`flex flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
+                    {showSender && (
+                      <span className="text-xs text-slate-400 mb-1 px-1">{msg.sender_name}</span>
+                    )}
+                    <div
+                      className={`px-3 py-2 rounded-2xl ${
+                        isOwn
+                          ? 'bg-blue-600 text-white rounded-br-md'
+                          : 'bg-slate-700 text-white rounded-bl-md'
+                      }`}
+                    >
+                      <p className="text-sm break-words">{msg.content}</p>
+                    </div>
+                    <span className="text-xs text-slate-500 mt-1 px-1">
+                      {formatMessageTime(msg.created_date)}
+                    </span>
+                  </div>
                 </div>
-                <span className="text-xs text-slate-500 mt-1 px-1">
-                  {formatMessageTime(msg.created_date)}
-                </span>
               </motion.div>
             );
           })

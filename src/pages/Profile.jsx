@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone } from 'lucide-react';
+import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -49,6 +49,7 @@ export default function Profile() {
   const [formData, setFormData] = useState({
     chat_display_name: '',
     shift: '',
+    profile_picture: '',
     weather_alerts_enabled: true,
     bulletin_notifications_enabled: true,
     training_notifications_enabled: true,
@@ -57,12 +58,14 @@ export default function Profile() {
     ems_notifications_enabled: true,
     fire_notifications_enabled: true
   });
+  const [uploadingPicture, setUploadingPicture] = useState(false);
 
   useEffect(() => {
     if (preferences) {
       setFormData({
         chat_display_name: preferences.chat_display_name || '',
         shift: preferences.shift || '',
+        profile_picture: preferences.profile_picture || '',
         weather_alerts_enabled: preferences.weather_alerts_enabled ?? true,
         bulletin_notifications_enabled: preferences.bulletin_notifications_enabled ?? true,
         training_notifications_enabled: preferences.training_notifications_enabled ?? true,
@@ -73,6 +76,22 @@ export default function Profile() {
       });
     }
   }, [preferences]);
+
+  const handlePictureUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setUploadingPicture(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      setFormData({ ...formData, profile_picture: file_url });
+      toast.success('Picture uploaded! Click Save to apply.');
+    } catch (error) {
+      toast.error('Failed to upload picture');
+    } finally {
+      setUploadingPicture(false);
+    }
+  };
 
   const saveMutation = useMutation({
     mutationFn: async (data) => {
@@ -130,11 +149,33 @@ export default function Profile() {
         {/* User Info Card */}
         <GlassCard className="mb-6">
           <div className="flex items-start gap-4">
-            <div className="relative">
+            <div className="relative group">
               <div className="absolute inset-0 bg-blue-500/30 rounded-full blur-lg" />
-              <div className="relative w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-3xl font-bold text-white border border-white/20 shadow-xl">
-                {(currentUser.full_name || currentUser.email)[0].toUpperCase()}
-              </div>
+              {formData.profile_picture ? (
+                <img 
+                  src={formData.profile_picture} 
+                  alt="Profile" 
+                  className="relative w-20 h-20 rounded-full object-cover border-2 border-white/20 shadow-xl"
+                />
+              ) : (
+                <div className="relative w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center text-3xl font-bold text-white border border-white/20 shadow-xl">
+                  {(currentUser.full_name || currentUser.email)[0].toUpperCase()}
+                </div>
+              )}
+              <label className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                {uploadingPicture ? (
+                  <Loader2 className="w-6 h-6 text-white animate-spin" />
+                ) : (
+                  <Camera className="w-6 h-6 text-white" />
+                )}
+                <input 
+                  type="file" 
+                  accept="image/*" 
+                  onChange={handlePictureUpload}
+                  className="hidden"
+                  disabled={uploadingPicture}
+                />
+              </label>
             </div>
             <div className="flex-1">
               <h2 className="text-xl font-bold text-white">{currentUser.full_name || 'User'}</h2>
