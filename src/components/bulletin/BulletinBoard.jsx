@@ -71,88 +71,116 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
   };
 
   return (
-    <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700/50 p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <MessageSquare className="w-5 h-5 text-amber-400" />
-          <h3 className="text-white font-semibold">Bulletin Board</h3>
+    <div className="relative overflow-hidden bg-slate-900/40 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl shadow-black/20">
+      {/* Subtle gradient accent */}
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500/50 via-orange-500/50 to-amber-500/50" />
+      
+      <div className="p-4 md:p-5">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <div className="absolute inset-0 bg-amber-500/30 rounded-lg blur-md" />
+              <div className="relative w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500/30 to-orange-500/20 border border-amber-500/30 flex items-center justify-center">
+                <MessageSquare className="w-4.5 h-4.5 text-amber-400" />
+              </div>
+            </div>
+            <div>
+              <h3 className="text-white font-semibold tracking-tight">Bulletin Board</h3>
+              <p className="text-slate-500 text-xs">{bulletins.length} announcement{bulletins.length !== 1 ? 's' : ''}</p>
+            </div>
+          </div>
+          {isAdmin && (
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setShowAddModal(true)} 
+              className="h-9 w-9 flex items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 shadow-lg shadow-amber-500/25 transition-all duration-300"
+            >
+              <Plus className="w-4 h-4 text-white" />
+            </motion.button>
+          )}
         </div>
-        {isAdmin && (
-          <Button size="sm" onClick={() => setShowAddModal(true)} className="bg-amber-600 hover:bg-amber-700 h-8">
-            <Plus className="w-4 h-4" />
-          </Button>
+
+        {bulletins.length === 0 ? (
+          <div className="text-center py-8">
+            <div className="w-12 h-12 mx-auto mb-3 rounded-xl bg-slate-800/50 border border-slate-700/50 flex items-center justify-center">
+              <MessageSquare className="w-6 h-6 text-slate-600" />
+            </div>
+            <p className="text-slate-500 text-sm">No announcements</p>
+          </div>
+        ) : (
+          <div className="space-y-2.5 max-h-[200px] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent pr-1">
+            <AnimatePresence>
+              {bulletins.map((bulletin, index) => {
+                const styles = getPriorityStyles(bulletin.priority);
+                const Icon = styles.icon;
+                return (
+                  <motion.div
+                    key={bulletin.id}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ delay: index * 0.05 }}
+                    className={`relative overflow-hidden ${styles.bg} border rounded-xl p-3.5 group hover:border-opacity-70 transition-all duration-300`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={`w-8 h-8 rounded-lg ${bulletin.priority === 'urgent' ? 'bg-red-500/20' : bulletin.priority === 'important' ? 'bg-amber-500/20' : 'bg-blue-500/20'} flex items-center justify-center flex-shrink-0`}>
+                        <Icon className={`w-4 h-4 ${styles.iconColor}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="text-white font-medium text-sm leading-tight">{bulletin.title}</h4>
+                          {isAdmin && (
+                            <motion.button
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              onClick={() => deleteMutation.mutate(bulletin.id)}
+                              className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-red-400 transition-all duration-200"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </motion.button>
+                          )}
+                        </div>
+                        <p className="text-slate-400 text-sm mt-1.5 leading-relaxed">{bulletin.message}</p>
+                        <p className="text-slate-600 text-xs mt-2 font-medium">
+                          {format(new Date(bulletin.created_date), 'MMM d, h:mm a')}
+                        </p>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
         )}
       </div>
 
-      {bulletins.length === 0 ? (
-        <p className="text-slate-400 text-sm text-center py-4">No announcements</p>
-      ) : (
-        <div className="space-y-2 max-h-[200px] overflow-y-auto">
-          <AnimatePresence>
-            {bulletins.map((bulletin) => {
-              const styles = getPriorityStyles(bulletin.priority);
-              const Icon = styles.icon;
-              return (
-                <motion.div
-                  key={bulletin.id}
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className={`${styles.bg} border rounded-lg p-3`}
-                >
-                  <div className="flex items-start gap-2">
-                    <Icon className={`w-4 h-4 ${styles.iconColor} mt-0.5 flex-shrink-0`} />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-white font-medium text-sm">{bulletin.title}</h4>
-                        {isAdmin && (
-                          <button
-                            onClick={() => deleteMutation.mutate(bulletin.id)}
-                            className="text-slate-400 hover:text-red-400 transition-colors"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                      <p className="text-slate-300 text-sm mt-1">{bulletin.message}</p>
-                      <p className="text-slate-500 text-xs mt-1">
-                        {format(new Date(bulletin.created_date), 'MMM d, h:mm a')}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </div>
-      )}
-
       <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
-        <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md shadow-2xl">
           <DialogHeader>
-            <DialogTitle>Add Announcement</DialogTitle>
+            <DialogTitle className="text-xl font-bold">Add Announcement</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="space-y-4 pt-2">
             <Input
               placeholder="Title"
               value={newBulletin.title}
               onChange={(e) => setNewBulletin({ ...newBulletin, title: e.target.value })}
-              className="bg-slate-700 border-slate-600"
+              className="bg-slate-800/50 border-slate-700/50 focus:border-amber-500/50 focus:ring-amber-500/20 transition-all"
             />
             <Textarea
               placeholder="Message"
               value={newBulletin.message}
               onChange={(e) => setNewBulletin({ ...newBulletin, message: e.target.value })}
-              className="bg-slate-700 border-slate-600"
+              className="bg-slate-800/50 border-slate-700/50 focus:border-amber-500/50 focus:ring-amber-500/20 transition-all min-h-[100px]"
             />
             <Select
               value={newBulletin.priority}
               onValueChange={(value) => setNewBulletin({ ...newBulletin, priority: value })}
             >
-              <SelectTrigger className="bg-slate-700 border-slate-600">
+              <SelectTrigger className="bg-slate-800/50 border-slate-700/50">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-slate-800 border-slate-700">
                 <SelectItem value="normal">Normal</SelectItem>
                 <SelectItem value="important">Important</SelectItem>
                 <SelectItem value="urgent">Urgent</SelectItem>
@@ -161,7 +189,7 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
             <Button
               onClick={() => addMutation.mutate(newBulletin)}
               disabled={!newBulletin.title || !newBulletin.message}
-              className="w-full bg-amber-600 hover:bg-amber-700"
+              className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 shadow-lg shadow-amber-500/25 font-semibold transition-all duration-300"
             >
               Post Announcement
             </Button>
