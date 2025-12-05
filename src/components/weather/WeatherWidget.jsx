@@ -84,39 +84,37 @@ export default function WeatherWidget({ isAdmin = false }) {
     setLoading(true);
     try {
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Search for the CURRENT weather conditions in ${location} right now.
+        prompt: `Get the current weather data from this specific AccuWeather page: https://www.accuweather.com/en/us/bentonville/72712/weather-forecast/331850
 
-Go to AccuWeather.com or Weather.gov and get the REAL-TIME current conditions for ${location}.
+Extract the EXACT values shown on that page for Bentonville, AR 72712:
+- Current temperature (the big temperature number shown)
+- RealFeel temperature
+- Current conditions/weather description
+- Humidity %
+- Wind speed in mph (exactly as shown, e.g. "SSW 12 mph" means 12 mph from SSW)
+- Wind gusts in mph (if shown, otherwise 0)
+- Wind direction
+- Visibility
+- Today's High temperature
+- Today's Low temperature
+- Today's forecast description
 
-I need the ACTUAL current readings, not forecasted values:
-- Current temperature in Fahrenheit (the actual current temp right now)
-- Real feel / feels like temperature in Fahrenheit
-- Current weather conditions (Sunny, Cloudy, Partly Cloudy, Rainy, Snowy, Clear, Overcast, Foggy, etc.)
-- Current humidity percentage
-- Current sustained wind speed in mph (the actual wind speed showing right now)
-- Current wind gusts in mph (if gusts are reported, otherwise 0)
-- Wind direction (N, NE, NW, S, SE, SW, E, W)
-- Visibility in miles
-- Today's forecasted high temperature
-- Today's forecasted low temperature
-- Brief forecast summary for today
-
-CRITICAL: Return the ACTUAL CURRENT wind speed being reported, not an average or estimated value. Look for "Wind" or "Wind Speed" in the current conditions.`,
+Return the EXACT numbers from AccuWeather, do not estimate or average.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: "object",
           properties: {
-            temperature: { type: "number", description: "Current temperature in Fahrenheit right now" },
-            feels_like: { type: "number", description: "Feels like temperature in Fahrenheit" },
-            conditions: { type: "string", description: "Current conditions" },
-            humidity: { type: "number", description: "Current humidity percentage" },
-            wind_speed: { type: "number", description: "Current sustained wind speed in mph" },
-            wind_gust: { type: "number", description: "Current wind gust speed in mph, 0 if none reported" },
-            wind_direction: { type: "string", description: "Wind direction abbreviation" },
+            temperature: { type: "number", description: "Current temperature in Fahrenheit" },
+            feels_like: { type: "number", description: "RealFeel temperature in Fahrenheit" },
+            conditions: { type: "string", description: "Current weather conditions" },
+            humidity: { type: "number", description: "Humidity percentage" },
+            wind_speed: { type: "number", description: "Wind speed in mph" },
+            wind_gust: { type: "number", description: "Wind gust in mph, 0 if not shown" },
+            wind_direction: { type: "string", description: "Wind direction (N, NE, E, SE, S, SW, W, NW, etc.)" },
             visibility: { type: "number", description: "Visibility in miles" },
-            high: { type: "number", description: "Today's high temperature in Fahrenheit" },
-            low: { type: "number", description: "Today's low temperature in Fahrenheit" },
-            forecast: { type: "string", description: "Brief forecast for today" }
+            high: { type: "number", description: "Today's high in Fahrenheit" },
+            low: { type: "number", description: "Today's low in Fahrenheit" },
+            forecast: { type: "string", description: "Today's forecast description" }
           }
         }
       });
