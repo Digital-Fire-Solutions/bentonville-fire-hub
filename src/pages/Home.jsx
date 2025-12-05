@@ -138,7 +138,7 @@ Use ONLY AccuWeather data.`,
                 <p className="text-slate-400 text-sm font-medium">Fire & EMS Operations Center</p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1 sm:gap-2 flex-wrap justify-end">
               {/* Burn Status Box */}
               <motion.a 
                 whileHover={{ scale: 1.02 }}
@@ -146,14 +146,14 @@ Use ONLY AccuWeather data.`,
                 href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border transition-all duration-300 cursor-pointer shadow-lg ${
+                className={`flex items-center gap-1 px-2 sm:px-4 py-2 sm:py-2.5 rounded-xl border transition-all duration-300 cursor-pointer shadow-lg ${
                   burnStatus.canBurn === null ? 'bg-slate-800/60 border-slate-600/50' :
                   burnStatus.canBurn ? 'bg-emerald-500/10 border-emerald-500/30 shadow-emerald-500/10' :
                   'bg-red-500/10 border-red-500/30 shadow-red-500/10'
                 }`}
               >
                 <Flame className={`w-4 h-4 ${burnStatus.canBurn ? 'text-emerald-400' : burnStatus.canBurn === false ? 'text-red-400' : 'text-slate-400'}`} />
-                <span className="text-slate-300 text-xs sm:text-sm font-medium">Burn</span>
+                <span className="hidden sm:inline text-slate-300 text-xs sm:text-sm font-medium">Burn</span>
                 {burnStatus.loading ? (
                   <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />
                 ) : burnStatus.canBurn === null ? (
@@ -173,9 +173,9 @@ Use ONLY AccuWeather data.`,
                   <motion.button 
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className={`relative p-2.5 sm:px-4 sm:py-2.5 bg-slate-800/50 ${hoverBg} rounded-xl transition-all duration-300 border border-white/10 shadow-lg`}
+                    className={`relative p-2 sm:p-2.5 bg-slate-800/50 ${hoverBg} rounded-xl transition-all duration-300 border border-white/10 shadow-lg`}
                   >
-                    <Icon className={`w-5 h-5 ${color}`} />
+                    <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${color}`} />
                     {alert && (
                       <span className="absolute -top-1 -right-1 flex h-3 w-3">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
@@ -194,9 +194,9 @@ Use ONLY AccuWeather data.`,
                 <motion.button 
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="p-2.5 sm:px-4 sm:py-2.5 bg-slate-800/50 hover:bg-slate-700/50 rounded-xl transition-all duration-300 border border-white/10 shadow-lg"
+                  className="p-2 sm:p-2.5 bg-slate-800/50 hover:bg-slate-700/50 rounded-xl transition-all duration-300 border border-white/10 shadow-lg"
                 >
-                  <Settings className="w-5 h-5 text-slate-400" />
+                  <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400" />
                 </motion.button>
               </Link>
             </div>
