@@ -3,16 +3,19 @@ import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Upload, Search, FileText, Download, Trash2, Plus, Home, MoreVertical } from 'lucide-react';
+import { Upload, FileText, MoreVertical, Activity, Flame } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import UploadProtocolModal from '../components/protocols/UploadProtocolModal';
 import ProtocolCard from '../components/protocols/ProtocolCard';
 import PDFViewer from '../components/protocols/PDFViewer';
 import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
 import FavoriteButton from '../components/protocols/FavoriteButton';
+import PageHeader from '../components/layout/PageHeader';
+import PageContainer from '../components/layout/PageContainer';
+import ContentContainer from '../components/layout/ContentContainer';
+import GlassCard from '../components/ui/GlassCard';
 
 export default function ProtocolSection() {
   const location = useLocation();
@@ -124,57 +127,42 @@ export default function ProtocolSection() {
   const typeColor = type === 'EMS' ? 'red' : 'orange';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      {/* Header */}
-      <div className="bg-slate-950/50 backdrop-blur-sm border-b border-slate-700/50 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1">
-                <Link to={createPageUrl('Home')}>
-                  <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                    <Home className="w-6 h-6 text-slate-400 hover:text-white" />
-                  </button>
-                </Link>
-                <Link to={backUrl}>
-                  <button className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-                    <ArrowLeft className="w-6 h-6 text-slate-400 hover:text-white" />
-                  </button>
-                </Link>
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight">{subcategory || section}</h1>
-                <p className="text-slate-400 text-sm">{subcategory ? `${section} • ${type}` : `${type} Protocols`}</p>
-              </div>
-            </div>
-            {isAdmin && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-9 w-9 p-0 hover:bg-slate-700"
-                  >
-                    <MoreVertical className="w-4 h-4 text-slate-400" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700">
-                  <DropdownMenuItem 
-                    onClick={() => setShowUploadModal(true)}
-                    className="text-white hover:bg-slate-700 cursor-pointer"
-                  >
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload Protocol
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </div>
-        </div>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title={subcategory || section}
+        subtitle={subcategory ? `${section} • ${type}` : `${type} Protocols`}
+        icon={type === 'EMS' ? Activity : Flame}
+        iconColor={type === 'EMS' ? 'bg-gradient-to-br from-blue-500 to-blue-700' : 'bg-gradient-to-br from-orange-500 to-red-600'}
+        iconGlow={type === 'EMS' ? 'bg-blue-500/40' : 'bg-orange-500/40'}
+        showBack={true}
+        backUrl={backUrl}
+        rightContent={
+          isAdmin && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-800/50 hover:bg-white/5 border border-white/10 hover:border-white/20 transition-all"
+                >
+                  <MoreVertical className="w-4 h-4 text-slate-400" />
+                </motion.button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700">
+                <DropdownMenuItem 
+                  onClick={() => setShowUploadModal(true)}
+                  className="text-white hover:bg-slate-700 cursor-pointer"
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  Upload Protocol
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )
+        }
+      />
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <ContentContainer>
         {protocols.length > 1 && (
           <ProtocolSearchFilter
             searchQuery={searchQuery}
@@ -205,29 +193,27 @@ export default function ProtocolSection() {
             onDelete={() => deleteProtocolMutation.mutate(sortedProtocols[0].id)}
             isAdmin={isAdmin}
           />
-        ) : sortedProtocols.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-center py-16"
-          >
+          ) : sortedProtocols.length === 0 ? (
+          <GlassCard className="text-center py-16">
             <FileText className="w-16 h-16 text-slate-600 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-white mb-2">No protocols found</h3>
             <p className="text-slate-400 mb-6">
               {searchQuery ? 'Try a different search term' : 'Upload your first protocol to get started'}
             </p>
             {!searchQuery && isAdmin && (
-              <Button
-                onClick={() => setShowUploadModal(true)}
-                size="sm"
-                className="bg-red-600 hover:bg-red-700"
-              >
-                <Upload className="w-4 h-4 mr-2" />
-                Upload
-              </Button>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  onClick={() => setShowUploadModal(true)}
+                  size="sm"
+                  className="bg-gradient-to-r from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/25"
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  Upload
+                </Button>
+              </motion.div>
             )}
-          </motion.div>
-        ) : (
+          </GlassCard>
+          ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             <AnimatePresence>
               {sortedProtocols.map((protocol, index) => (
