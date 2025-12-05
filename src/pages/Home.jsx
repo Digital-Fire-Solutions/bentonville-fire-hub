@@ -98,7 +98,7 @@ Use ONLY AccuWeather data.`,
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
   return (
-    <div className="h-screen md:min-h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative flex flex-col" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div className="min-h-screen md:overflow-auto overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay gradient for better readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/90 pointer-events-none" />
       
@@ -216,7 +216,7 @@ Use ONLY AccuWeather data.`,
       </div>
 
       {/* Main Content */}
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 md:pt-6 pb-4 flex-1 flex flex-col justify-center overflow-hidden">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-4 flex-1 flex flex-col justify-center overflow-hidden">
                 {/* Date - Desktop Only */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
@@ -239,11 +239,11 @@ Use ONLY AccuWeather data.`,
                 </motion.div>
 
         <motion.div 
-                        variants={containerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        className="flex flex-col gap-4 md:gap-6 w-full"
-                      >
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
+        >
           {/* Bulletin Board */}
           <motion.div variants={itemVariants}>
             <BulletinBoard isAdmin={isAdmin} notificationsEnabled={bulletinNotificationsEnabled} />
