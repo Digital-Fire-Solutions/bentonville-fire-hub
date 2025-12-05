@@ -205,7 +205,7 @@ Use ONLY AccuWeather data.`,
       </motion.div>
 
       {/* Date - Mobile Only (under header) */}
-      <div className="relative z-10 md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between">
+      <div className="relative md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between" style={{ zIndex: 9999 }}>
         <div>
           <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
           <h2 className="text-lg font-bold text-white tracking-wide">
