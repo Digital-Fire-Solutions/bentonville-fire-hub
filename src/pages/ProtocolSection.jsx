@@ -229,7 +229,7 @@ export default function ProtocolSection() {
             </AnimatePresence>
           </div>
         )}
-      </div>
+      </ContentContainer>
 
       {/* Upload Modal */}
       <UploadProtocolModal
@@ -240,6 +240,6 @@ export default function ProtocolSection() {
         subcategory={subcategory}
         typeColor={typeColor}
       />
-    </div>
+    </PageContainer>
   );
 }
