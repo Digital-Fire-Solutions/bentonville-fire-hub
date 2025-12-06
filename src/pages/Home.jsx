@@ -244,16 +244,16 @@ Use ONLY AccuWeather data.`,
 
       {/* Date - Mobile Only (under header) */}
       {showDateWidget && (
-      <div className="relative md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between" style={{ zIndex: 50 }}>
-        <div>
-          <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
-          <h2 className="text-lg font-bold text-white tracking-wide">
-            {format(new Date(), 'MMMM d, yyyy')}
-          </h2>
+        <div className="relative md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between" style={{ zIndex: 50 }}>
+          <div>
+            <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
+            <h2 className="text-lg font-bold text-white tracking-wide">
+              {format(new Date(), 'MMMM d, yyyy')}
+            </h2>
+          </div>
+          <QuickLinksMenu />
         </div>
-        <QuickLinksMenu />
-        </div>
-        )}
+      )}
 
       {/* Main Content */}
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-4 flex-1 flex flex-col justify-center overflow-hidden">
@@ -276,16 +276,12 @@ Use ONLY AccuWeather data.`,
                     <div style={{ position: 'relative', zIndex: 9999 }}>
                       <QuickLinksMenu />
                     </div>
-                  </div>
-                </motion.div>
-                )}
-
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
-        >
+                <motion.div 
+                  variants={containerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
+                >
           {widgets.filter(w => w.enabled).map((widget) => {
             const sizeClasses = {
               small: 'col-span-1',
@@ -496,9 +492,8 @@ Use ONLY AccuWeather data.`,
 
             return null;
           })}
-
-        </motion.div>
-      </div>
-    </div>
-  );
-}
+                </motion.div>
+              </div>
+            </div>
+          );
+        }
