@@ -278,6 +278,7 @@ Use ONLY AccuWeather data.`,
                     </div>
                   </div>
                 </motion.div>
+                )}
 
         <motion.div 
           variants={containerVariants}
