@@ -121,7 +121,7 @@ export default function ChatBubble() {
         ) : (
           <MessageCircle className="w-6 h-6 text-white" />
         )}
-        {!isOpen && totalUnread > 0 && (
+        {totalUnread > 0 && (
           <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center px-1">
             {totalUnread > 99 ? '99+' : totalUnread}
           </span>
