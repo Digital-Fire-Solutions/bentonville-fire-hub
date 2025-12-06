@@ -5,7 +5,7 @@ import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { 
   Layout, GripVertical, Eye, EyeOff, Save, RotateCcw, 
   Maximize2, Minimize2, Square, RectangleHorizontal,
-  Palette, ChevronDown, ChevronRight, Loader2, Check, Upload
+  Palette, ChevronDown, ChevronRight, Loader2, Check, Upload, X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -174,6 +174,7 @@ export default function HomeLayoutEditor({ defaultCollapsed = true }) {
     show_date_widget: true
   });
   const [hasChanges, setHasChanges] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: layoutConfig, isLoading } = useQuery({
@@ -270,6 +271,22 @@ export default function HomeLayoutEditor({ defaultCollapsed = true }) {
     setHasChanges(true);
   };
 
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingLogo(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      handleCustomizationChange('logo_url', file_url);
+      toast.success('Logo uploaded successfully');
+    } catch (error) {
+      console.error('Failed to upload logo:', error);
+      toast.error('Failed to upload logo');
+    }
+    setUploadingLogo(false);
+  };
+
   return (
     <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
       <button
@@ -347,13 +364,35 @@ export default function HomeLayoutEditor({ defaultCollapsed = true }) {
                       </div>
                       
                       <div>
-                        <label className="text-sm text-slate-400 mb-2 block">Logo URL</label>
-                        <Input
-                          value={customization.logo_url}
-                          onChange={(e) => handleCustomizationChange('logo_url', e.target.value)}
-                          className="bg-slate-700 border-slate-600"
-                          placeholder="https://..."
-                        />
+                        <label className="text-sm text-slate-400 mb-2 block">Logo Image</label>
+                        <div className="space-y-3">
+                          {customization.logo_url && (
+                            <div className="relative w-20 h-20 rounded-lg border-2 border-slate-600 bg-slate-700 flex items-center justify-center overflow-hidden">
+                              <img src={customization.logo_url} alt="Logo" className="w-full h-full object-contain" />
+                              <button
+                                onClick={() => handleCustomizationChange('logo_url', '')}
+                                className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center hover:bg-red-600 transition-colors"
+                              >
+                                <X className="w-3 h-3 text-white" />
+                              </button>
+                            </div>
+                          )}
+                          <label className="flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer transition-colors w-full">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleLogoUpload}
+                              disabled={uploadingLogo}
+                              className="hidden"
+                            />
+                            {uploadingLogo ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Upload className="w-4 h-4" />
+                            )}
+                            {uploadingLogo ? 'Uploading...' : 'Upload Logo'}
+                          </label>
+                        </div>
                       </div>
                       
                       <div>
