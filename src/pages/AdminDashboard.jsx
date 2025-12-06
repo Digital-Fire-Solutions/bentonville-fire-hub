@@ -86,6 +86,7 @@ export default function AdminDashboard() {
   const [indexingStatus, setIndexingStatus] = useState({ isIndexing: false, progress: 0, total: 0, current: '' });
   const [compressStatus, setCompressStatus] = useState({ isCompressing: false, type: '', results: null });
   const [sectionMgmtCollapsed, setSectionMgmtCollapsed] = useState(true);
+  const [cleaningCache, setCleaningCache] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -179,6 +180,35 @@ export default function AdminDashboard() {
     queryKey: ['all-feedback'],
     queryFn: () => base44.entities.ProtocolFeedback.list('-created_date')
   });
+
+  const { data: sections = [] } = useQuery({
+    queryKey: ['all-sections'],
+    queryFn: () => base44.entities.Section.list()
+  });
+
+  const cleanOldSections = async () => {
+    setCleaningCache(true);
+    try {
+      // Get all protocols to find which sections are actually in use
+      const allProtocols = [...emsProtocols, ...fireProtocols];
+      const usedSections = new Set(allProtocols.map(p => p.section).filter(Boolean));
+      
+      // Find sections that are not in use
+      const unusedSections = sections.filter(s => !usedSections.has(s.name));
+      
+      // Delete unused sections
+      for (const section of unusedSections) {
+        await base44.entities.Section.delete(section.id);
+      }
+      
+      queryClient.invalidateQueries(['all-sections']);
+      toast.success(`Cleaned up ${unusedSections.length} unused sections`);
+    } catch (error) {
+      console.error('Failed to clean sections:', error);
+      toast.error('Failed to clean old sections');
+    }
+    setCleaningCache(false);
+  };
 
   // Calculate metrics
   const totalProtocols = emsProtocols.length + fireProtocols.length;
@@ -341,6 +371,44 @@ export default function AdminDashboard() {
             </motion.div>
           </Link>
         )}
+
+        {/* Clean Old Sections */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5 mb-8"
+        >
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center">
+                <Database className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="text-white font-medium">Clean Old Section Data</h3>
+                <p className="text-slate-400 text-sm">
+                  Remove unused section entries while keeping all protocol PDFs
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={cleanOldSections}
+              disabled={cleaningCache}
+              className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-600 text-white rounded-lg transition-colors"
+            >
+              {cleaningCache ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Cleaning...
+                </>
+              ) : (
+                <>
+                  <Database className="w-4 h-4" />
+                  Clean Sections
+                </>
+              )}
+            </button>
+          </div>
+        </motion.div>
 
         {/* PDF Compression */}
         <motion.div
