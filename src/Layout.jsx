@@ -10,12 +10,17 @@ const registerServiceWorker = async () => {
   if (!('serviceWorker' in navigator)) return;
   
   try {
-    // Always update the service worker to get latest version
+    // Unregister existing service workers to force fresh registration
     const existingReg = await navigator.serviceWorker.getRegistration();
     if (existingReg) {
-      existingReg.update();
-      return;
+      await existingReg.unregister();
+      console.log('Unregistered old service worker');
     }
+    
+    // Clear all caches
+    const cacheNames = await caches.keys();
+    await Promise.all(cacheNames.map(name => caches.delete(name)));
+    console.log('Cleared all caches');
     
     const response = await base44.functions.invoke('sw');
     const swScript = response.data.script;

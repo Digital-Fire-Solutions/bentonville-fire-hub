@@ -2,8 +2,8 @@
 
 Deno.serve(async (req) => {
   const swScript = `
-const CACHE_NAME = 'bfd-cache-v3';
-const STATIC_CACHE = 'bfd-static-v3';
+const CACHE_NAME = 'bfd-cache-v${Date.now()}';
+const STATIC_CACHE = 'bfd-static-v${Date.now()}';
 
 self.addEventListener('install', function(event) {
   console.log('Service Worker installing...');
@@ -48,79 +48,66 @@ self.addEventListener('fetch', function(event) {
     return;
   }
 
-  // For navigation requests (page loads) - network first, fall back to cache
+  // For navigation requests (page loads) - network first for latest version
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).then(function(response) {
         if (response && response.ok) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then(function(cache) {
-            cache.put(event.request.url, clone);
             cache.put('/', clone);
           });
         }
         return response;
       }).catch(function() {
-        // Offline - return cached app shell
+        // Fallback to cache only when offline
         return caches.match('/').then(function(cachedResponse) {
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          return caches.match(event.request);
+          return cachedResponse || new Response('Offline', { status: 503 });
         });
       })
     );
     return;
   }
 
-  // For static assets (JS, CSS, images) - cache first, then network
+  // For static assets (JS, CSS, images) - network first for development
   event.respondWith(
-    caches.match(event.request).then(function(cachedResponse) {
-      if (cachedResponse) {
-        // Return cached, update in background
-        fetch(event.request).then(function(response) {
-          if (response && response.ok) {
-            caches.open(STATIC_CACHE).then(function(cache) {
-              cache.put(event.request, response);
-            });
-          }
-        }).catch(function() {});
-        return cachedResponse;
+    fetch(event.request).then(function(response) {
+      if (!response || !response.ok) {
+        // Fallback to cache on network error
+        return caches.match(event.request).then(function(cachedResponse) {
+          return cachedResponse || response;
+        });
       }
 
-      return fetch(event.request).then(function(response) {
-        if (!response || !response.ok) {
-          return response;
-        }
+      // Cache static assets
+      const contentType = response.headers.get('content-type') || '';
+      const shouldCache = 
+        url.pathname.endsWith('.js') ||
+        url.pathname.endsWith('.css') ||
+        url.pathname.endsWith('.woff2') ||
+        url.pathname.endsWith('.woff') ||
+        url.pathname.endsWith('.png') ||
+        url.pathname.endsWith('.jpg') ||
+        url.pathname.endsWith('.svg') ||
+        url.pathname.endsWith('.ico') ||
+        contentType.includes('javascript') ||
+        contentType.includes('css') ||
+        contentType.includes('font') ||
+        contentType.includes('image') ||
+        url.href.includes('supabase.co/storage');
 
-        // Cache static assets
-        const contentType = response.headers.get('content-type') || '';
-        const shouldCache = 
-          url.pathname.endsWith('.js') ||
-          url.pathname.endsWith('.css') ||
-          url.pathname.endsWith('.woff2') ||
-          url.pathname.endsWith('.woff') ||
-          url.pathname.endsWith('.png') ||
-          url.pathname.endsWith('.jpg') ||
-          url.pathname.endsWith('.svg') ||
-          url.pathname.endsWith('.ico') ||
-          contentType.includes('javascript') ||
-          contentType.includes('css') ||
-          contentType.includes('font') ||
-          contentType.includes('image') ||
-          url.href.includes('supabase.co/storage');
+      if (shouldCache) {
+        const clone = response.clone();
+        caches.open(STATIC_CACHE).then(function(cache) {
+          cache.put(event.request, clone);
+        });
+      }
 
-        if (shouldCache) {
-          const clone = response.clone();
-          caches.open(STATIC_CACHE).then(function(cache) {
-            cache.put(event.request, clone);
-          });
-        }
-
-        return response;
-      }).catch(function(error) {
-        console.log('Fetch failed, returning offline fallback:', error);
-        // For images, return a placeholder or nothing
+      return response;
+    }).catch(function(error) {
+      console.log('Fetch failed, checking cache:', error);
+      return caches.match(event.request).then(function(cachedResponse) {
+        if (cachedResponse) return cachedResponse;
         if (event.request.destination === 'image') {
           return new Response('', { status: 200 });
         }
