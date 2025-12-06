@@ -86,6 +86,24 @@ export default function Training() {
         icon={BookOpen}
         iconColor="bg-gradient-to-br from-emerald-500 to-teal-600"
         iconGlow="bg-emerald-500/40"
+        rightContent={
+          <a
+            href="https://www.nwatoa.site/training-calendar/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl transition-all shadow-lg font-medium"
+            >
+              <CalendarIcon className="w-4 h-4" />
+              <span className="hidden sm:inline">NWA TOA Calendar</span>
+              <span className="sm:hidden">Calendar</span>
+              <ExternalLink className="w-4 h-4" />
+            </motion.button>
+          </a>
+        }
       />
 
       <ContentContainer className="space-y-8">

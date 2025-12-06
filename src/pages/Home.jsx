@@ -81,6 +81,14 @@ export default function Home() {
     }
   });
 
+  const { data: appCustomization } = useQuery({
+    queryKey: ['app-customization'],
+    queryFn: async () => {
+      const configs = await base44.entities.AppCustomization.filter({ is_active: true });
+      return configs[0] || null;
+    }
+  });
+
   const widgets = useMemo(() => {
     const config = layoutConfig?.widgets || DEFAULT_WIDGETS;
     return config.sort((a, b) => a.order - b.order);
@@ -121,8 +129,14 @@ Use ONLY AccuWeather data.`,
 
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
+  const headerText = appCustomization?.header_text || 'Bentonville Fire Hub';
+  const headerSubtitle = appCustomization?.header_subtitle || 'Fire & EMS Operations Center';
+  const logoUrl = appCustomization?.logo_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/155d70d43_CroptheBentonville.png';
+  const backgroundUrl = appCustomization?.background_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg';
+  const showDateWidget = appCustomization?.show_date_widget !== false;
+
   return (
-    <div className="min-h-screen md:overflow-auto overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div className="min-h-screen md:overflow-auto overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay gradient for better readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/90 pointer-events-none" />
       
@@ -140,8 +154,8 @@ Use ONLY AccuWeather data.`,
                 <div className="relative">
                   <div className="absolute inset-0 bg-gradient-to-br from-amber-500/30 to-orange-500/30 rounded-xl blur-lg" />
                   <img 
-                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/155d70d43_CroptheBentonville.png" 
-                    alt="BFD Logo"
+                    src={logoUrl}
+                    alt="Logo"
                     className="relative w-14 h-14 rounded-xl object-contain border border-white/10 shadow-lg"
                   />
                 </div>
@@ -158,8 +172,8 @@ Use ONLY AccuWeather data.`,
                 )}
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-white tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">Bentonville Fire Hub</h1>
-                <p className="text-slate-400 text-sm font-medium">Fire & EMS Operations Center</p>
+                <h1 className="text-2xl font-bold text-white tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">{headerText}</h1>
+                <p className="text-slate-400 text-sm font-medium">{headerSubtitle}</p>
               </div>
             </div>
             <div className="flex items-center gap-1 sm:gap-2 flex-wrap justify-end">
@@ -229,7 +243,8 @@ Use ONLY AccuWeather data.`,
       </motion.div>
 
       {/* Date - Mobile Only (under header) */}
-      <div className="relative md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between" style={{ zIndex: 9999 }}>
+      {showDateWidget && (
+      <div className="relative md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between" style={{ zIndex: 50 }}>
         <div>
           <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
           <h2 className="text-lg font-bold text-white tracking-wide">
@@ -237,18 +252,20 @@ Use ONLY AccuWeather data.`,
           </h2>
         </div>
         <QuickLinksMenu />
-      </div>
+        </div>
+        )}
 
       {/* Main Content */}
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-4 flex-1 flex flex-col justify-center overflow-hidden">
                 {/* Date - Desktop Only */}
+                {showDateWidget && (
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, ease: "easeOut" }}
                   className="hidden md:block text-center mb-4 md:mb-10"
                 >
-                  <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20" style={{ position: 'relative', zIndex: 9999 }}>
+                  <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20" style={{ position: 'relative', zIndex: 10 }}>
                     <div className="text-left">
                       <p className="text-slate-400 text-sm font-medium uppercase tracking-widest mb-1">{format(new Date(), 'EEEE')}</p>
                       <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent tracking-tight">

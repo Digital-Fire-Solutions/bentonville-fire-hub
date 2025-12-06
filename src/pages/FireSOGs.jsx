@@ -63,7 +63,9 @@ export default function FireSOGs() {
     queryFn: async () => {
       const sections = await base44.entities.Section.filter({ type: 'Fire' });
       return sections.sort((a, b) => (a.order || 0) - (b.order || 0));
-    }
+    },
+    staleTime: 0,
+    refetchOnMount: 'always'
   });
 
   // Use custom sections if available, otherwise fall back to defaults

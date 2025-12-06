@@ -123,25 +123,22 @@ export default function Layout({ children }) {
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
         }
-        
+
         /* GPU acceleration for animated elements */
         [class*="animate-"], 
         .transition-all,
         .transition-transform,
         .transition-opacity {
-          will-change: transform, opacity;
           transform: translateZ(0);
           backface-visibility: hidden;
         }
-        
-        /* Smoother page transitions */
-        .min-h-screen {
-          will-change: contents;
-        }
-        
-        /* Optimize motion elements */
-        [style*="transform"] {
-          will-change: transform;
+
+        /* Optimize page transitions for mobile */
+        @media (max-width: 768px) {
+          [class*="animate-"],
+          .transition-all {
+            transition-duration: 0.2s !important;
+          }
         }
       `}</style>
       {children}

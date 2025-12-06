@@ -5,10 +5,12 @@ import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { 
   Layout, GripVertical, Eye, EyeOff, Save, RotateCcw, 
   Maximize2, Minimize2, Square, RectangleHorizontal,
-  Palette, ChevronDown, ChevronRight, Loader2, Check
+  Palette, ChevronDown, ChevronRight, Loader2, Check, Upload
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
@@ -164,6 +166,13 @@ function WidgetItem({ widget, index, onUpdate }) {
 export default function HomeLayoutEditor({ defaultCollapsed = true }) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [widgets, setWidgets] = useState(DEFAULT_WIDGETS);
+  const [customization, setCustomization] = useState({
+    header_text: 'Bentonville Fire Hub',
+    header_subtitle: 'Fire & EMS Operations Center',
+    logo_url: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/155d70d43_CroptheBentonville.png',
+    background_url: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg',
+    show_date_widget: true
+  });
   const [hasChanges, setHasChanges] = useState(false);
   const queryClient = useQueryClient();
 
@@ -175,24 +184,57 @@ export default function HomeLayoutEditor({ defaultCollapsed = true }) {
     }
   });
 
+  const { data: appCustomization } = useQuery({
+    queryKey: ['app-customization'],
+    queryFn: async () => {
+      const configs = await base44.entities.AppCustomization.filter({ is_active: true });
+      return configs[0] || null;
+    }
+  });
+
   useEffect(() => {
     if (layoutConfig?.widgets) {
       setWidgets(layoutConfig.widgets);
     }
   }, [layoutConfig]);
 
+  useEffect(() => {
+    if (appCustomization) {
+      setCustomization({
+        header_text: appCustomization.header_text || 'Bentonville Fire Hub',
+        header_subtitle: appCustomization.header_subtitle || 'Fire & EMS Operations Center',
+        logo_url: appCustomization.logo_url,
+        background_url: appCustomization.background_url,
+        show_date_widget: appCustomization.show_date_widget !== false
+      });
+    }
+  }, [appCustomization]);
+
   const saveMutation = useMutation({
-    mutationFn: async (newWidgets) => {
+    mutationFn: async ({ widgets: newWidgets, customization: newCustomization }) => {
+      const promises = [];
+      
+      // Save widgets
       if (layoutConfig) {
-        return base44.entities.HomeLayoutConfig.update(layoutConfig.id, { widgets: newWidgets });
+        promises.push(base44.entities.HomeLayoutConfig.update(layoutConfig.id, { widgets: newWidgets }));
       } else {
-        return base44.entities.HomeLayoutConfig.create({ widgets: newWidgets, is_active: true });
+        promises.push(base44.entities.HomeLayoutConfig.create({ widgets: newWidgets, is_active: true }));
       }
+      
+      // Save customization
+      if (appCustomization) {
+        promises.push(base44.entities.AppCustomization.update(appCustomization.id, newCustomization));
+      } else {
+        promises.push(base44.entities.AppCustomization.create({ ...newCustomization, is_active: true }));
+      }
+      
+      return Promise.all(promises);
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['home-layout-config']);
+      queryClient.invalidateQueries(['app-customization']);
       setHasChanges(false);
-      toast.success('Layout saved successfully');
+      toast.success('Layout and customization saved successfully');
     }
   });
 
@@ -220,7 +262,12 @@ export default function HomeLayoutEditor({ defaultCollapsed = true }) {
   };
 
   const handleSave = () => {
-    saveMutation.mutate(widgets);
+    saveMutation.mutate({ widgets, customization });
+  };
+
+  const handleCustomizationChange = (field, value) => {
+    setCustomization(prev => ({ ...prev, [field]: value }));
+    setHasChanges(true);
   };
 
   return (
@@ -273,6 +320,61 @@ export default function HomeLayoutEditor({ defaultCollapsed = true }) {
                       )}
                     </Droppable>
                   </DragDropContext>
+
+                  {/* App Customization Section */}
+                  <div className="pt-6 mt-6 border-t border-slate-700/50 space-y-4">
+                    <h4 className="text-white font-semibold mb-4">App Customization</h4>
+                    
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-sm text-slate-400 mb-2 block">Header Text</label>
+                        <Input
+                          value={customization.header_text}
+                          onChange={(e) => handleCustomizationChange('header_text', e.target.value)}
+                          className="bg-slate-700 border-slate-600"
+                          placeholder="Bentonville Fire Hub"
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm text-slate-400 mb-2 block">Header Subtitle</label>
+                        <Input
+                          value={customization.header_subtitle}
+                          onChange={(e) => handleCustomizationChange('header_subtitle', e.target.value)}
+                          className="bg-slate-700 border-slate-600"
+                          placeholder="Fire & EMS Operations Center"
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm text-slate-400 mb-2 block">Logo URL</label>
+                        <Input
+                          value={customization.logo_url}
+                          onChange={(e) => handleCustomizationChange('logo_url', e.target.value)}
+                          className="bg-slate-700 border-slate-600"
+                          placeholder="https://..."
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm text-slate-400 mb-2 block">Background Image URL</label>
+                        <Input
+                          value={customization.background_url}
+                          onChange={(e) => handleCustomizationChange('background_url', e.target.value)}
+                          className="bg-slate-700 border-slate-600"
+                          placeholder="https://..."
+                        />
+                      </div>
+                      
+                      <div className="flex items-center justify-between px-3 py-2 bg-slate-700/50 rounded-lg">
+                        <label className="text-sm text-white">Show Date Widget</label>
+                        <Switch
+                          checked={customization.show_date_widget}
+                          onCheckedChange={(checked) => handleCustomizationChange('show_date_widget', checked)}
+                        />
+                      </div>
+                    </div>
+                  </div>
 
                   <div className="flex items-center justify-between pt-4 border-t border-slate-700/50">
                     <Button
