@@ -99,6 +99,19 @@ export default function Home() {
   useEffect(() => {
     const fetchBurnStatus = async () => {
       try {
+        // Check if we have today's data in localStorage
+        const storedData = localStorage.getItem('burnStatus');
+        if (storedData) {
+          const { date, canBurn } = JSON.parse(storedData);
+          const today = format(new Date(), 'yyyy-MM-dd');
+          if (date === today) {
+            // Use cached data from today
+            setBurnStatus({ canBurn, loading: false });
+            return;
+          }
+        }
+
+        // Fetch new data
         const result = await base44.integrations.Core.InvokeLLM({
           prompt: `Get the wind forecast for ${location} from AccuWeather.
 
@@ -117,7 +130,15 @@ Use ONLY AccuWeather data.`,
           }
         });
         const maxWind = Math.max(result.max_wind_speed || 0, result.max_gust_speed || 0);
-        setBurnStatus({ canBurn: maxWind < burnThreshold, loading: false });
+        const canBurn = maxWind < burnThreshold;
+        
+        // Store result with today's date
+        localStorage.setItem('burnStatus', JSON.stringify({
+          date: format(new Date(), 'yyyy-MM-dd'),
+          canBurn
+        }));
+        
+        setBurnStatus({ canBurn, loading: false });
       } catch (error) {
         setBurnStatus({ canBurn: null, loading: false });
       }
