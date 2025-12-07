@@ -188,14 +188,22 @@ export default function AdminDashboard() {
   });
 
   const cleanOldSections = async () => {
+    console.log('Clean Sections button clicked!');
     setCleaningCache(true);
     try {
+      console.log('Attempting to clean old sections...');
+      console.log('Fetched EMS Protocols:', emsProtocols);
+      console.log('Fetched Fire Protocols:', fireProtocols);
+      console.log('Fetched all Sections:', sections);
+
       // Get all protocols to find which sections are actually in use
       const allProtocols = [...emsProtocols, ...fireProtocols];
       const usedSections = new Set(allProtocols.map(p => p.section).filter(Boolean));
+      console.log('Used Sections (names from protocols):', Array.from(usedSections));
       
       // Find sections that are not in use
       const unusedSections = sections.filter(s => !usedSections.has(s.name));
+      console.log('Unused Sections to delete:', unusedSections);
       
       if (unusedSections.length === 0) {
         toast.info('No unused sections found to clean');
