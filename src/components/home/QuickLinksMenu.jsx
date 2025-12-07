@@ -11,9 +11,8 @@ const DEFAULT_QUICK_LINKS = [
   { name: 'PS Trax', url: 'https://app1.pstrax.com/', color: 'from-emerald-400 to-emerald-600', iconBg: 'bg-emerald-500/20', enabled: true },
   { name: 'Vector', url: 'https://www.crewsense.com/Application/login/', color: 'from-purple-400 to-purple-600', iconBg: 'bg-purple-500/20', enabled: true },
   { name: 'I Drive', url: 'https://www.idrivearkansas.com/', color: 'from-orange-400 to-orange-600', iconBg: 'bg-orange-500/20', enabled: true },
-  { name: 'Executime', url: 'https://executime.com/', color: 'from-indigo-400 to-indigo-600', iconBg: 'bg-indigo-500/20', enabled: true },
-  { name: 'Munis', url: 'https://www.tylertech.com/products/munis', color: 'from-rose-400 to-rose-600', iconBg: 'bg-rose-500/20', enabled: true },
-  { name: 'Cordico', url: 'https://cordico.com/', color: 'from-teal-400 to-teal-600', iconBg: 'bg-teal-500/20', enabled: true }
+  { name: 'Executime', url: 'https://executimetemp.bentonvillear.com:7120/ExecuTime/Login_mobile.action?bmark=Index_mobile_employee.action', color: 'from-indigo-400 to-indigo-600', iconBg: 'bg-indigo-500/20', enabled: true },
+  { name: 'Munis', url: 'https://selfservice.bentonvillear.com/ess/login.aspx', color: 'from-rose-400 to-rose-600', iconBg: 'bg-rose-500/20', enabled: true }
 ];
 
 export default function QuickLinksMenu() {
