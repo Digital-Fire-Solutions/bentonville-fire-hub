@@ -197,16 +197,28 @@ export default function AdminDashboard() {
       // Find sections that are not in use
       const unusedSections = sections.filter(s => !usedSections.has(s.name));
       
-      // Delete unused sections
-      for (const section of unusedSections) {
+      if (unusedSections.length === 0) {
+        toast.info('No unused sections found to clean');
+        setCleaningCache(false);
+        return;
+      }
+      
+      // Delete unused sections with delay to avoid rate limiting
+      for (let i = 0; i < unusedSections.length; i++) {
+        const section = unusedSections[i];
         await base44.entities.Section.delete(section.id);
+        
+        // Add delay between deletes to avoid rate limiting
+        if (i < unusedSections.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 300));
+        }
       }
       
       queryClient.invalidateQueries(['all-sections']);
       toast.success(`Cleaned up ${unusedSections.length} unused sections`);
     } catch (error) {
       console.error('Failed to clean sections:', error);
-      toast.error('Failed to clean old sections');
+      toast.error(`Failed to clean old sections: ${error.message}`);
     }
     setCleaningCache(false);
   };

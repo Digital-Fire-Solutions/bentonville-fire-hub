@@ -56,14 +56,14 @@ export default function ChatBubble() {
       const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
       
       // Fetch messages for all groups
-      const allMsgs = await base44.entities.Message.filter({}, '-created_date', 500);
+      const allMsgs = await base44.entities.Message.filter({}, '-created_date', 200);
       return allMsgs.filter(m => 
         groupIds.includes(m.group_id) && 
         new Date(m.created_date) > fortyEightHoursAgo
       );
     },
-    enabled: !!shift,
-    refetchInterval: 5000
+    enabled: !!shift && isOpen,
+    refetchInterval: isOpen ? 30000 : false
   });
   const hiddenGroups = preferences?.hidden_chat_groups || [];
 
