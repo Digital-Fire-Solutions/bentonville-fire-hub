@@ -206,7 +206,10 @@ export default function AdminDashboard() {
       console.log('Unused Sections to delete:', unusedSections);
       
       if (unusedSections.length === 0) {
-        toast.info('No unused sections found to clean');
+        console.log('✅ No unused sections found - all sections are in use!');
+        toast.success('All sections are in use - nothing to clean!', {
+          description: `${sections.length} sections checked, all are being used by protocols.`
+        });
         setCleaningCache(false);
         return;
       }
