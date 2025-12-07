@@ -58,7 +58,7 @@ export default function FireSOGs() {
     queryFn: () => base44.entities.Protocol.filter({ type: 'Fire' })
   });
 
-  const { data: customSections = [] } = useQuery({
+  const { data: customSections = [], isLoading: isLoadingSections } = useQuery({
     queryKey: ['sections', 'Fire'],
     queryFn: async () => {
       const sections = await base44.entities.Section.filter({ type: 'Fire' });
@@ -69,7 +69,7 @@ export default function FireSOGs() {
   });
 
   // Use custom sections if available, otherwise fall back to defaults
-  const FIRE_SECTIONS = customSections.length > 0 ? customSections : DEFAULT_FIRE_SECTIONS;
+  const FIRE_SECTIONS = isLoadingSections ? [] : (customSections.length > 0 ? customSections : DEFAULT_FIRE_SECTIONS);
 
   const favoriteProtocols = preferences?.favorite_protocols || [];
   const favoriteSections = preferences?.favorite_sections || [];
