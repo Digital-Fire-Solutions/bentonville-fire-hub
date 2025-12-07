@@ -50,9 +50,13 @@ export default function QuickLinksMenu() {
     onSuccess: () => queryClient.invalidateQueries(['user-preferences-quicklinks'])
   });
 
-  const quickLinks = preferences?.quick_links?.length > 0 
-    ? preferences.quick_links 
-    : DEFAULT_QUICK_LINKS;
+  const quickLinks = DEFAULT_QUICK_LINKS.map(defaultLink => {
+    const userPreference = preferences?.quick_links?.find(pref => pref.name === defaultLink.name);
+    return {
+      ...defaultLink,
+      enabled: userPreference ? userPreference.enabled : defaultLink.enabled,
+    };
+  });
 
   const visibleLinks = quickLinks.filter(link => link.enabled);
 
