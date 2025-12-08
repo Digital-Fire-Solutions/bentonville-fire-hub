@@ -12,6 +12,8 @@ import NotificationCenter from './pages/NotificationCenter';
 import Profile from './pages/Profile';
 import PediatricReference from './pages/PediatricReference';
 import FeedbackDashboard from './pages/FeedbackDashboard';
+import DepartmentChecks from './pages/DepartmentChecks';
+import EmployeeScheduler from './pages/EmployeeScheduler';
 import __Layout from './Layout.jsx';
 
 
@@ -30,6 +32,8 @@ export const PAGES = {
     "Profile": Profile,
     "PediatricReference": PediatricReference,
     "FeedbackDashboard": FeedbackDashboard,
+    "DepartmentChecks": DepartmentChecks,
+    "EmployeeScheduler": EmployeeScheduler,
 }
 
 export const pagesConfig = {
