@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Shield, UserCheck, UserX, Search, MoreVertical, Check, ChevronDown, ChevronRight } from 'lucide-react';
+import { Users, Shield, UserCheck, UserX, Search, MoreVertical, Check, ChevronDown, ChevronRight, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -15,7 +15,7 @@ const ROLES = [
   { value: 'user', label: 'User', color: 'bg-blue-500', description: 'Standard access' }
 ];
 
-function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange }) {
+function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelete }) {
   const isCurrentUser = user.email === currentUserEmail;
   const isActive = user.is_active !== false;
   
@@ -91,6 +91,13 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange }) {
                 </>
               )}
             </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={() => onDelete(user)}
+              className="text-red-400 hover:bg-slate-700 cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete User
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -119,6 +126,15 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
     }
   });
 
+  const deleteUserMutation = useMutation({
+    mutationFn: (userId) => base44.entities.User.delete(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['all-users-management']);
+      queryClient.invalidateQueries(['all-users']);
+      setConfirmDialog({ open: false, user: null, action: null });
+    }
+  });
+
   const handleRoleChange = (user, newRole) => {
     setConfirmDialog({
       open: true,
@@ -137,6 +153,14 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
     });
   };
 
+  const handleDelete = (user) => {
+    setConfirmDialog({
+      open: true,
+      user,
+      action: 'delete'
+    });
+  };
+
   const confirmAction = () => {
     if (confirmDialog.action === 'role') {
       updateUserMutation.mutate({
@@ -148,6 +172,8 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
         userId: confirmDialog.user.id,
         data: { is_active: confirmDialog.newValue }
       });
+    } else if (confirmDialog.action === 'delete') {
+      deleteUserMutation.mutate(confirmDialog.user.id);
     }
   };
 
@@ -220,6 +246,7 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
                 currentUserEmail={currentUserEmail}
                 onRoleChange={handleRoleChange}
                 onStatusChange={handleStatusChange}
+                onDelete={handleDelete}
               />
             ))}
           </AnimatePresence>
@@ -232,7 +259,7 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
         <DialogContent className="bg-slate-900 border-slate-700 text-white">
           <DialogHeader>
             <DialogTitle>
-              {confirmDialog.action === 'role' ? 'Change User Role' : 'Change Account Status'}
+              {confirmDialog.action === 'role' ? 'Change User Role' : confirmDialog.action === 'delete' ? 'Delete User' : 'Change Account Status'}
             </DialogTitle>
           </DialogHeader>
           <div className="py-4">
@@ -240,6 +267,13 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
               <p className="text-slate-300">
                 Are you sure you want to change <span className="text-white font-medium">{confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s role to <span className="text-white font-medium">{confirmDialog.newValue}</span>?
               </p>
+            ) : confirmDialog.action === 'delete' ? (
+              <div>
+                <p className="text-red-400 font-medium mb-2">⚠️ This action cannot be undone!</p>
+                <p className="text-slate-300">
+                  This will permanently delete <span className="text-white font-medium">{confirmDialog.user?.full_name || confirmDialog.user?.email}</span> and all their data from the system.
+                </p>
+              </div>
             ) : (
               <p className="text-slate-300">
                 Are you sure you want to {confirmDialog.newValue ? 'activate' : 'deactivate'} <span className="text-white font-medium">{confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s account?
@@ -252,10 +286,10 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
             </Button>
             <Button 
               onClick={confirmAction}
-              disabled={updateUserMutation.isPending}
-              className={confirmDialog.action === 'status' && !confirmDialog.newValue ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700'}
+              disabled={updateUserMutation.isPending || deleteUserMutation.isPending}
+              className={confirmDialog.action === 'delete' || (confirmDialog.action === 'status' && !confirmDialog.newValue) ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700'}
             >
-              {updateUserMutation.isPending ? 'Updating...' : 'Confirm'}
+              {updateUserMutation.isPending || deleteUserMutation.isPending ? 'Processing...' : confirmDialog.action === 'delete' ? 'Delete User' : 'Confirm'}
             </Button>
           </DialogFooter>
         </DialogContent>
