@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, FileText, Plus, Trash2, Download, FolderOpen } from 'lucide-react';
+import { BookOpen, FileText, Plus, Trash2, Download, FolderOpen, Calendar as CalendarIcon, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import EventCalendar from '../components/calendar/EventCalendar';
