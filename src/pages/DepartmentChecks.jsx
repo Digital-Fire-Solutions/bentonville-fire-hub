@@ -74,7 +74,7 @@ export default function DepartmentChecks() {
       />
 
       <ContentContainer maxWidth="4xl">
-        <div className="grid gap-6">
+        <div className="grid gap-6 relative z-20">
           {categories.map(category => {
             const config = CATEGORY_CONFIG[category];
             const Icon = config.icon;
