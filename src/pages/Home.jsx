@@ -39,9 +39,13 @@ export default function Home() {
 
   useEffect(() => {
     const checkAdmin = async () => {
-      const user = await base44.auth.me();
-      setIsAdmin(user?.role === 'admin');
-      setCurrentUser(user);
+      try {
+        const user = await base44.auth.me();
+        setIsAdmin(user?.role === 'admin');
+        setCurrentUser(user);
+      } catch (error) {
+        console.error('Failed to fetch user:', error);
+      }
     };
     checkAdmin();
   }, []);
