@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Flame, Star, Search, HardDrive } from 'lucide-react';
+import { Flame, Star, Search, HardDrive, BadgeCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
 import SectionCard from '../components/protocols/SectionCard';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
@@ -158,6 +159,14 @@ export default function FireSOGs() {
         icon={Flame}
         iconColor="bg-gradient-to-br from-orange-500 to-red-600"
         iconGlow="bg-orange-500/40"
+        rightContent={
+          <Link to={createPageUrl('Alerts')}>
+            <Button className="bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500">
+              <BadgeCheck className="w-4 h-4 mr-2" />
+              Inspectors
+            </Button>
+          </Link>
+        }
       />
 
       <ContentContainer>
