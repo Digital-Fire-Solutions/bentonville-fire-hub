@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import ChatBubble from './components/chat/ChatBubble';
-import { ThemeParticles, ThemeBanner } from './components/theme/ThemeDecorations';
+
 
 // Auto-register Service Worker for offline support (only once)
 let swRegistered = false;
@@ -85,9 +85,7 @@ export default function Layout({ children }) {
   const activeTheme = appTheme?.active_theme || 'original';
 
   return (
-    <div className={`min-h-screen ${theme === 'light' ? 'light-theme' : ''}`} data-theme={activeTheme}>
-      <ThemeParticles />
-      <ThemeBanner />
+    <div className={`min-h-screen ${theme === 'light' ? 'light-theme' : ''}`}>
       <style>{`
         .light-theme {
           --bg-card: rgba(255, 255, 255, 0.85);
