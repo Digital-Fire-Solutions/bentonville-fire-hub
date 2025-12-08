@@ -81,7 +81,7 @@ export default function DepartmentChecks() {
             const categorySections = sections.filter(s => s.category === category);
             
             return (
-              <GlassCard key={category} className="cursor-pointer hover:border-white/20 transition-all" onClick={() => setSelectedCategory(category)}>
+              <GlassCard key={category} className="cursor-pointer hover:border-white/20 transition-all relative z-10" onClick={() => setSelectedCategory(category)}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="relative">
