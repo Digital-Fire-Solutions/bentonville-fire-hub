@@ -214,7 +214,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                             {log.status.toUpperCase()}
                           </span>
                           <span className="text-sm text-slate-400">
-                            {format(new Date(log.created_date), 'MMM d, yyyy h:mm a')}
+                            {log.created_date ? format(new Date(log.created_date), 'MMM d, yyyy h:mm a') : 'N/A'}
                           </span>
                         </div>
                         <p className="text-slate-300 text-sm">Checked by: {log.checked_by_name}</p>
@@ -254,7 +254,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                             {alert.resolution_status.replace('_', ' ').toUpperCase()}
                           </span>
                           <span className="text-sm text-slate-400">
-                            {format(new Date(alert.created_date), 'MMM d, yyyy')}
+                            {alert.created_date ? format(new Date(alert.created_date), 'MMM d, yyyy') : 'N/A'}
                           </span>
                         </div>
                         <p className="text-slate-300 text-sm">Reported by: {alert.checked_by_name}</p>
@@ -522,16 +522,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
     completeMutation.mutate({ runId: currentRunId, signature });
   };
 
-  const { data: currentRun } = useQuery({
-    queryKey: ['current-run', currentRunId],
-    queryFn: () => currentRunId ? base44.entities.ChecklistRun.filter({ id: currentRunId }) : null,
-    enabled: !!currentRunId
-  });
 
-  const allSectionsCompleted = sections.every(section => {
-    const sectionItems = items.filter(i => i.section_id === section.id);
-    return sectionItems.every(item => checkStates[item.id]);
-  });
 
   return (
     <PageContainer>
