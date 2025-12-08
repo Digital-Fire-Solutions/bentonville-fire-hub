@@ -34,9 +34,22 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         });
         logs.push(log);
 
-        // Send alert if not passing
+        // Create alert and send notification if not passing
         if (status !== 'pass') {
           const item = items.find(i => i.id === itemId);
+          await base44.entities.ChecklistAlert.create({
+            log_id: log.id,
+            section_id: data.section_id,
+            section_name: selectedSection?.name || category,
+            item_id: itemId,
+            item_name: item?.name || '',
+            checked_by_email: currentUser.email,
+            checked_by_name: currentUser.full_name,
+            status,
+            notes: data.notes[itemId] || '',
+            shift: userShift || 'Unknown'
+          });
+          
           await base44.functions.invoke('sendEmailNotifications', {
             type: 'system',
             title: `Checklist Alert: ${category}`,
