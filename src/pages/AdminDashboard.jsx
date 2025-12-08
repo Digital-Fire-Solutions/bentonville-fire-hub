@@ -14,6 +14,7 @@ import UserManagement from '../components/admin/UserManagement';
 import ITGuyAssistant from '../components/admin/ITGuyAssistant';
 import HomeLayoutEditor from '../components/admin/HomeLayoutEditor';
 import ThemeManager from '../components/admin/ThemeManager';
+import ChecklistManager from '../components/admin/ChecklistManager';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { format, subDays, isAfter } from 'date-fns';
@@ -647,6 +648,16 @@ export default function AdminDashboard() {
           className="mt-6"
         >
           <ThemeManager defaultCollapsed={true} />
+        </motion.div>
+
+        {/* Checklist Manager */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.19 }}
+          className="mt-6"
+        >
+          <ChecklistManager collapsed={true} onToggle={() => {}} />
         </motion.div>
 
         {/* User Management */}
