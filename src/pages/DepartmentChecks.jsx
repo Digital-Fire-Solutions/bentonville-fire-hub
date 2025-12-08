@@ -365,12 +365,12 @@ export default function DepartmentChecks() {
                             {log.status.replace('_', ' ').toUpperCase()}
                           </span>
                           <span className="text-xs text-slate-500 whitespace-nowrap">
-                            {format(new Date(log.created_date), 'h:mm a')}
+                            {log.created_date ? format(new Date(log.created_date), 'h:mm a') : 'N/A'}
                           </span>
                         </div>
                         <p className="text-xs sm:text-sm text-white font-medium truncate">{item?.name || 'Unknown Item'}</p>
                         <p className="text-xs text-slate-400 mt-0.5 truncate">{section?.name}</p>
-                        <p className="text-xs text-slate-500 mt-1">by {log.checked_by_name.split(' ')[0]}</p>
+                        <p className="text-xs text-slate-500 mt-1">by {log.checked_by_name?.split(' ')[0] || 'Unknown'}</p>
                       </motion.div>
                     );
                   })

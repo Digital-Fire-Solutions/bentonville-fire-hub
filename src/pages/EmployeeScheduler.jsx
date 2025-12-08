@@ -316,9 +316,11 @@ export default function EmployeeScheduler() {
                         <div className="flex items-center justify-between">
                           <div>
                             <span className="font-semibold">{shift.employee_name}</span> - {shift.shift_type}
-                            <div className="text-xs opacity-80 mt-1">
-                              {format(parseISO(shift.start_date), 'MMM d')} - {format(parseISO(shift.end_date), 'MMM d')}
-                            </div>
+                            {shift.start_date && shift.end_date && (
+                              <div className="text-xs opacity-80 mt-1">
+                                {format(parseISO(shift.start_date), 'MMM d')} - {format(parseISO(shift.end_date), 'MMM d')}
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
