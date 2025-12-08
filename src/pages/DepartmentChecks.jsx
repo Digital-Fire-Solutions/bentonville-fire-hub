@@ -5,6 +5,8 @@ import { CheckSquare, AlertTriangle, FileText, ChevronRight, Building2, Truck, W
 import { Button } from '@/components/ui/button';
 import { format, startOfDay } from 'date-fns';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
@@ -130,6 +132,14 @@ export default function DepartmentChecks() {
         icon={CheckSquare}
         iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
         iconGlow="bg-blue-500/40"
+        rightContent={
+          <Link to={createPageUrl('Reports')}>
+            <Button className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500">
+              <FileText className="w-4 h-4 mr-2" />
+              Reports
+            </Button>
+          </Link>
+        }
       />
 
       <ContentContainer maxWidth="7xl">

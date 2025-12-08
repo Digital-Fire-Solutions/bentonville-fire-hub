@@ -12,6 +12,7 @@ import PageHeader from '../layout/PageHeader';
 import PageContainer from '../layout/PageContainer';
 import ContentContainer from '../layout/ContentContainer';
 import GlassCard from '../ui/GlassCard';
+import { createPageUrl } from '@/utils';
 
 export default function ChecklistCategory({ category, sections, items, currentUser, userShift, onBack }) {
   const [selectedSection, setSelectedSection] = useState(null);
@@ -165,11 +166,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
             iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
             iconGlow="bg-blue-500/40"
             showBack={true}
-            rightContent={
-              <Button onClick={() => setSelectedItemForHistory(null)} variant="outline" className="border-white/10">
-                Back to Checklist
-              </Button>
-            }
+            backUrl={createPageUrl('DepartmentChecks')}
           />
 
           <ContentContainer maxWidth="4xl">
@@ -264,6 +261,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
           iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
           iconGlow="bg-blue-500/40"
           showBack={true}
+          backUrl={createPageUrl('DepartmentChecks')}
         />
 
         <ContentContainer maxWidth="3xl">
@@ -465,6 +463,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
         iconGlow="bg-blue-500/40"
         showBack={true}
+        backUrl={createPageUrl('DepartmentChecks')}
       />
 
       <ContentContainer maxWidth="4xl">
