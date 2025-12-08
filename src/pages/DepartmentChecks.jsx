@@ -1,17 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckSquare, AlertTriangle, FileText, ChevronRight, Building2, Truck, Wrench, TrendingUp, Clock, CheckCircle } from 'lucide-react';
+import { CheckSquare, AlertTriangle, FileText, ChevronRight, Building2, Truck, Wrench, TrendingUp, Clock, CheckCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, startOfDay } from 'date-fns';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { toast } from 'sonner';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import ChecklistCategory from '../components/checklist/ChecklistCategory';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 
 const CATEGORY_CONFIG = {
   Station: { icon: Building2, color: 'from-blue-500 to-blue-700', iconColor: 'text-blue-400' },
@@ -22,6 +25,7 @@ const CATEGORY_CONFIG = {
 export default function DepartmentChecks() {
   const [currentUser, setCurrentUser] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [showAlertsModal, setShowAlertsModal] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -103,6 +107,23 @@ export default function DepartmentChecks() {
   });
 
   const categories = ['Station', 'Apparatus', 'Equipment'];
+  
+  const isAdmin = currentUser?.role === 'admin';
+
+  const resolveAlertMutation = useMutation({
+    mutationFn: async ({ alertId, resolutionNotes }) => {
+      await base44.entities.ChecklistAlert.update(alertId, {
+        resolution_status: 'resolved',
+        resolved_by: currentUser.full_name,
+        resolved_date: new Date().toISOString(),
+        resolution_notes: resolutionNotes
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['checklist-alerts']);
+      toast.success('Alert resolved');
+    }
+  });
   
   // Calculate daily completion stats
   const totalItems = items.length;
@@ -191,13 +212,15 @@ export default function DepartmentChecks() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
+            className={isAdmin && alerts.length > 0 ? 'cursor-pointer' : ''}
+            onClick={() => isAdmin && alerts.length > 0 && setShowAlertsModal(true)}
           >
-            <GlassCard className="p-4 sm:p-6">
+            <GlassCard className={`p-4 sm:p-6 ${isAdmin && alerts.length > 0 ? 'hover:border-amber-500/30 transition-all' : ''}`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-slate-400 text-xs sm:text-sm font-medium">Active Alerts</p>
                   <p className="text-2xl sm:text-3xl font-bold text-white mt-1 sm:mt-2">{alerts.length}</p>
-                  <p className="text-slate-500 text-xs mt-1">Requiring attention</p>
+                  <p className="text-slate-500 text-xs mt-1">{isAdmin && alerts.length > 0 ? 'Click to view' : 'Requiring attention'}</p>
                 </div>
                 <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center ${alerts.length > 0 ? 'bg-gradient-to-br from-amber-500 to-red-600 animate-pulse' : 'bg-slate-700'}`}>
                   <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
