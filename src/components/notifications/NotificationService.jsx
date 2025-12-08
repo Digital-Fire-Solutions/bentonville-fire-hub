@@ -15,6 +15,20 @@ export const NotificationService = {
     
     if (notifications.length > 0) {
       await base44.entities.Notification.bulkCreate(notifications);
+      
+      // Send push notifications
+      for (const email of userEmails) {
+        try {
+          await base44.functions.invoke('sendPushNotification', {
+            user_email: email,
+            title: notification.title,
+            body: notification.message,
+            url: notification.link || '/'
+          });
+        } catch (error) {
+          console.error('Failed to send push notification:', error);
+        }
+      }
     }
   },
 
@@ -36,6 +50,20 @@ export const NotificationService = {
         }));
         
         await base44.entities.Notification.bulkCreate(notifications);
+        
+        // Send push notifications to eligible users
+        for (const pref of eligibleUsers) {
+          try {
+            await base44.functions.invoke('sendPushNotification', {
+              user_email: pref.created_by,
+              title: notification.title,
+              body: notification.message,
+              url: notification.link || '/'
+            });
+          } catch (error) {
+            console.error('Failed to send push notification:', error);
+          }
+        }
       }
     } catch (error) {
       console.error('Error sending notifications:', error);
