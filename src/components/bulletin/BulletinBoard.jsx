@@ -28,23 +28,21 @@ const BulletinBoard = React.memo(function BulletinBoard({ isAdmin, notifications
   const addMutation = useMutation({
     mutationFn: async (data) => {
       const bulletin = await base44.entities.Bulletin.create(data);
-      // Send notification to subscribed users
-      await NotificationService.sendBulletinNotification(
+      
+      // Send notifications in background (non-blocking)
+      NotificationService.sendBulletinNotification(
         data.title,
         data.message,
         data.priority === 'urgent' ? 'urgent' : data.priority === 'important' ? 'high' : 'normal'
-      );
-      // Send email notifications
-      try {
-        await base44.functions.invoke('sendEmailNotifications', {
-          type: 'bulletin',
-          title: data.title,
-          message: data.message,
-          priority: data.priority
-        });
-      } catch (err) {
-        console.error('Failed to send email notifications:', err);
-      }
+      ).catch(err => console.error('Failed to send notifications:', err));
+      
+      base44.functions.invoke('sendEmailNotifications', {
+        type: 'bulletin',
+        title: data.title,
+        message: data.message,
+        priority: data.priority
+      }).catch(err => console.error('Failed to send email notifications:', err));
+      
       return bulletin;
     },
     onSuccess: () => {
