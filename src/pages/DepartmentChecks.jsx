@@ -403,6 +403,76 @@ export default function DepartmentChecks() {
           </div>
         </div>
       </ContentContainer>
+
+      {/* Alerts Management Modal */}
+      <Dialog open={showAlertsModal} onOpenChange={setShowAlertsModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-400" />
+              Active Alerts ({alerts.length})
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            {alerts.length === 0 ? (
+              <p className="text-slate-400 text-center py-8">No active alerts</p>
+            ) : (
+              alerts.map(alert => {
+                const section = sections.find(s => s.id === alert.section_id);
+                const item = items.find(i => i.id === alert.item_id);
+                return (
+                  <div key={alert.id} className={`p-4 rounded-lg border ${
+                    alert.status === 'fail' 
+                      ? 'bg-red-500/10 border-red-500/30' 
+                      : 'bg-amber-500/10 border-amber-500/30'
+                  }`}>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className={`px-2 py-1 rounded text-xs font-medium ${
+                            alert.status === 'fail' 
+                              ? 'bg-red-500/20 text-red-400' 
+                              : 'bg-amber-500/20 text-amber-400'
+                          }`}>
+                            {alert.status.replace('_', ' ').toUpperCase()}
+                          </span>
+                          <span className="text-slate-500 text-xs">
+                            {alert.created_date ? format(new Date(alert.created_date), 'MMM d, h:mm a') : 'N/A'}
+                          </span>
+                        </div>
+                        <h4 className="text-white font-semibold mb-1">{item?.name || alert.item_name}</h4>
+                        <p className="text-slate-400 text-sm">{section?.name || alert.section_name}</p>
+                        {alert.notes && (
+                          <p className="text-slate-300 text-sm mt-2 bg-slate-800/50 p-2 rounded">{alert.notes}</p>
+                        )}
+                        <div className="flex items-center gap-4 mt-2 text-xs text-slate-500">
+                          <span>Reported by: {alert.checked_by_name}</span>
+                          <span>Shift: {alert.shift}</span>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-green-500/50 text-green-400 hover:bg-green-500/10"
+                        onClick={() => {
+                          const notes = prompt('Resolution notes (optional):');
+                          resolveAlertMutation.mutate({ 
+                            alertId: alert.id, 
+                            resolutionNotes: notes || '' 
+                          });
+                        }}
+                      >
+                        <CheckCircle className="w-4 h-4 mr-1" />
+                        Resolve
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </PageContainer>
   );
 }
