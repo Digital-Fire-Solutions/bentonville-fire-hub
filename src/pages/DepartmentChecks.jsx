@@ -34,12 +34,18 @@ export default function DepartmentChecks() {
 
   const { data: sections = [] } = useQuery({
     queryKey: ['checklist-sections'],
-    queryFn: () => base44.entities.ChecklistSection.filter({ is_active: true }, 'order')
+    queryFn: () => base44.entities.ChecklistSection.filter({ is_active: true }, 'order'),
+    staleTime: 10 * 60 * 1000,
+    cacheTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: items = [] } = useQuery({
     queryKey: ['checklist-items'],
-    queryFn: () => base44.entities.ChecklistItem.filter({ is_active: true }, 'order')
+    queryFn: () => base44.entities.ChecklistItem.filter({ is_active: true }, 'order'),
+    staleTime: 10 * 60 * 1000,
+    cacheTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: preferences } = useQuery({
@@ -49,12 +55,18 @@ export default function DepartmentChecks() {
       const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
       return prefs[0] || null;
     },
-    enabled: !!currentUser?.email
+    enabled: !!currentUser?.email,
+    staleTime: 15 * 60 * 1000,
+    cacheTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: recentLogs = [] } = useQuery({
     queryKey: ['recent-checklist-logs'],
-    queryFn: () => base44.entities.ChecklistLog.list('-created_date', 10)
+    queryFn: () => base44.entities.ChecklistLog.list('-created_date', 10),
+    staleTime: 2 * 60 * 1000,
+    cacheTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: todayLogs = [] } = useQuery({
@@ -71,12 +83,18 @@ export default function DepartmentChecks() {
       
       return logs.filter(log => new Date(log.created_date) >= cutoffTime);
     },
-    refetchInterval: 60000 // Refetch every minute
+    refetchInterval: 120000, // Refetch every 2 minutes instead of 1
+    staleTime: 90 * 1000,
+    cacheTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['checklist-alerts'],
-    queryFn: () => base44.entities.ChecklistAlert.filter({ resolution_status: 'pending' })
+    queryFn: () => base44.entities.ChecklistAlert.filter({ resolution_status: 'pending' }),
+    staleTime: 3 * 60 * 1000,
+    cacheTime: 15 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const categories = ['Station', 'Apparatus', 'Equipment'];
