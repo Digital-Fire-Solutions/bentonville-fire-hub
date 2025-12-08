@@ -144,21 +144,21 @@ export default function DepartmentChecks() {
 
       <ContentContainer maxWidth="7xl">
         {/* Stats Dashboard */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
           >
-            <GlassCard className="p-6">
+            <GlassCard className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-400 text-sm font-medium">Today's Inspections</p>
-                  <p className="text-3xl font-bold text-white mt-2">{todayStats.total}</p>
+                  <p className="text-slate-400 text-xs sm:text-sm font-medium">Today's Inspections</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-white mt-1 sm:mt-2">{todayStats.total}</p>
                   <p className="text-slate-500 text-xs mt-1">{todayStats.passed} passed • {todayStats.issues} flagged</p>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
-                  <CheckCircle className="w-6 h-6 text-white" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                  <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
               </div>
             </GlassCard>
@@ -169,15 +169,15 @@ export default function DepartmentChecks() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <GlassCard className="p-6">
+            <GlassCard className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-400 text-sm font-medium">Active Alerts</p>
-                  <p className="text-3xl font-bold text-white mt-2">{alerts.length}</p>
+                  <p className="text-slate-400 text-xs sm:text-sm font-medium">Active Alerts</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-white mt-1 sm:mt-2">{alerts.length}</p>
                   <p className="text-slate-500 text-xs mt-1">Requiring attention</p>
                 </div>
-                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${alerts.length > 0 ? 'bg-gradient-to-br from-amber-500 to-red-600 animate-pulse' : 'bg-slate-700'}`}>
-                  <AlertTriangle className="w-6 h-6 text-white" />
+                <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center ${alerts.length > 0 ? 'bg-gradient-to-br from-amber-500 to-red-600 animate-pulse' : 'bg-slate-700'}`}>
+                  <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
               </div>
             </GlassCard>
@@ -195,30 +195,30 @@ export default function DepartmentChecks() {
               }
             }}
           >
-            <GlassCard className="p-6 hover:border-emerald-500/30 transition-all group">
+            <GlassCard className="p-4 sm:p-6 hover:border-emerald-500/30 transition-all group sm:col-span-2 lg:col-span-1">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-400 text-sm font-medium group-hover:text-emerald-400 transition-colors">Daily Completion</p>
-                  <p className="text-3xl font-bold text-white mt-2">
+                  <p className="text-slate-400 text-xs sm:text-sm font-medium group-hover:text-emerald-400 transition-colors">Daily Completion</p>
+                  <p className="text-2xl sm:text-3xl font-bold text-white mt-1 sm:mt-2">
                     {todayStats.completionRate}%
                   </p>
                   <p className="text-slate-500 text-xs mt-1">
                     {todayStats.submitted} of {todayStats.totalItems} items • Resets 07:00
                   </p>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <TrendingUp className="w-6 h-6 text-white" />
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
               </div>
             </GlassCard>
           </motion.div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Main Category Cards */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-              <div className="w-1 h-6 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-full" />
+          <div className="lg:col-span-2 space-y-3 sm:space-y-4">
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-3 sm:mb-4 flex items-center gap-2">
+              <div className="w-1 h-5 sm:h-6 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-full" />
               Inspection Categories
             </h3>
             {categories.map((category, idx) => {
@@ -249,25 +249,25 @@ export default function DepartmentChecks() {
                   className="cursor-pointer relative z-50"
                   onClick={() => setSelectedCategory(category)}
                 >
-                  <GlassCard className="hover:border-white/30 transition-all pointer-events-auto group hover:scale-[1.02]">
-                    <div className="flex items-center justify-between p-6">
-                      <div className="flex items-center gap-5 flex-1">
-                        <div className="relative">
-                          <div className={`absolute inset-0 bg-gradient-to-br ${config.color} opacity-20 rounded-2xl blur-xl group-hover:opacity-40 transition-opacity`} />
-                          <div className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br ${config.color} flex items-center justify-center border border-white/20 shadow-xl`}>
-                            <Icon className="w-10 h-10 text-white" />
+                  <GlassCard className="hover:border-white/30 transition-all pointer-events-auto group hover:scale-[1.01] sm:hover:scale-[1.02]">
+                    <div className="flex items-center justify-between p-4 sm:p-6">
+                      <div className="flex items-center gap-3 sm:gap-5 flex-1">
+                        <div className="relative flex-shrink-0">
+                          <div className={`absolute inset-0 bg-gradient-to-br ${config.color} opacity-20 rounded-xl sm:rounded-2xl blur-lg sm:blur-xl group-hover:opacity-40 transition-opacity`} />
+                          <div className={`relative w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl bg-gradient-to-br ${config.color} flex items-center justify-center border border-white/20 shadow-xl`}>
+                            <Icon className="w-7 h-7 sm:w-10 sm:h-10 text-white" />
                           </div>
                         </div>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-1">
-                            <h3 className="text-2xl font-bold text-white group-hover:text-blue-300 transition-colors">{category}</h3>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 sm:gap-3 mb-1 flex-wrap">
+                            <h3 className="text-lg sm:text-2xl font-bold text-white group-hover:text-blue-300 transition-colors">{category}</h3>
                             {latestLog && (
-                              <span className="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">
+                              <span className="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-0.5 sm:py-1 rounded border border-emerald-500/20 whitespace-nowrap">
                                 Last: {format(new Date(latestLog.created_date), 'h:mm a')}
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-4 text-sm">
+                          <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm flex-wrap">
                             <span className="text-slate-400">
                               <span className="font-semibold text-slate-300">{categorySections.length}</span> sections
                             </span>
@@ -276,7 +276,7 @@ export default function DepartmentChecks() {
                               <span className="font-semibold text-slate-300">{categoryItemCount}</span> items
                             </span>
                           </div>
-                          <div className="mt-2 flex items-center gap-2">
+                          <div className="mt-2 flex items-center gap-2 hidden sm:flex">
                             <div className="flex -space-x-1">
                               {categorySections.slice(0, 3).map((section, i) => (
                                 <div key={i} className="w-6 h-6 rounded-full bg-slate-700 border-2 border-slate-800 flex items-center justify-center text-xs text-slate-400">
@@ -290,9 +290,9 @@ export default function DepartmentChecks() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex flex-col items-end gap-3">
-                        <ChevronRight className="w-6 h-6 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all" />
-                        <div className="px-3 py-1 rounded-full bg-slate-700/50 text-slate-300 text-xs font-medium">
+                      <div className="flex flex-col items-end gap-2 sm:gap-3 flex-shrink-0">
+                        <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                        <div className="px-2 sm:px-3 py-1 rounded-full bg-slate-700/50 text-slate-300 text-xs font-medium hidden sm:block">
                           Start Inspection
                         </div>
                       </div>
@@ -305,12 +305,12 @@ export default function DepartmentChecks() {
 
           {/* Recent Activity Sidebar */}
           <div className="lg:col-span-1">
-            <GlassCard className="p-6 sticky top-6">
-              <div className="flex items-center gap-2 mb-4">
-                <Clock className="w-5 h-5 text-blue-400" />
-                <h3 className="text-lg font-bold text-white">Recent Activity</h3>
+            <GlassCard className="p-4 sm:p-6 lg:sticky lg:top-6">
+              <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" />
+                <h3 className="text-base sm:text-lg font-bold text-white">Recent Activity</h3>
               </div>
-              <div className="space-y-3 max-h-[600px] overflow-y-auto">
+              <div className="space-y-2 sm:space-y-3 max-h-[400px] sm:max-h-[600px] overflow-y-auto">
                 {recentLogs.length === 0 ? (
                   <p className="text-slate-500 text-sm text-center py-8">No recent activity</p>
                 ) : (
@@ -323,7 +323,7 @@ export default function DepartmentChecks() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.05 * idx }}
-                        className={`p-3 rounded-lg border ${
+                        className={`p-2.5 sm:p-3 rounded-lg border ${
                           log.status === 'pass' 
                             ? 'bg-green-500/5 border-green-500/20' 
                             : log.status === 'fail'
@@ -332,7 +332,7 @@ export default function DepartmentChecks() {
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2 mb-1">
-                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                          <span className={`px-1.5 sm:px-2 py-0.5 rounded text-xs font-medium ${
                             log.status === 'pass' 
                               ? 'bg-green-500/20 text-green-400' 
                               : log.status === 'fail'
@@ -341,12 +341,12 @@ export default function DepartmentChecks() {
                           }`}>
                             {log.status.replace('_', ' ').toUpperCase()}
                           </span>
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-slate-500 whitespace-nowrap">
                             {format(new Date(log.created_date), 'h:mm a')}
                           </span>
                         </div>
-                        <p className="text-sm text-white font-medium">{item?.name || 'Unknown Item'}</p>
-                        <p className="text-xs text-slate-400 mt-0.5">{section?.name}</p>
+                        <p className="text-xs sm:text-sm text-white font-medium truncate">{item?.name || 'Unknown Item'}</p>
+                        <p className="text-xs text-slate-400 mt-0.5 truncate">{section?.name}</p>
                         <p className="text-xs text-slate-500 mt-1">by {log.checked_by_name.split(' ')[0]}</p>
                       </motion.div>
                     );

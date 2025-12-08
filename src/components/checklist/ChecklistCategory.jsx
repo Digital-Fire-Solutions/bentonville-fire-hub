@@ -270,14 +270,14 @@ export default function ChecklistCategory({ category, sections, items, currentUs
               const status = checkStates[item.id];
               return (
                 <GlassCard key={item.id}>
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4">
                     <div className="flex-1">
-                      <h4 className="text-white font-medium">{item.name}</h4>
+                      <h4 className="text-white font-medium text-sm sm:text-base">{item.name}</h4>
                       {item.description && (
-                        <p className="text-slate-400 text-sm mt-1">{item.description}</p>
+                        <p className="text-slate-400 text-xs sm:text-sm mt-1">{item.description}</p>
                       )}
                       {notes[item.id] && (
-                        <div className="text-amber-400 text-sm mt-2 bg-amber-500/10 rounded p-2 border border-amber-500/20">
+                        <div className="text-amber-400 text-xs sm:text-sm mt-2 bg-amber-500/10 rounded p-2 border border-amber-500/20">
                           <strong>Note:</strong> {notes[item.id]}
                         </div>
                       )}
@@ -286,10 +286,10 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                           {attachments[item.id].map((url, idx) => (
                             <div key={idx} className="relative group">
                               {url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                                <img src={url} alt="attachment" className="w-16 h-16 object-cover rounded border border-white/10" />
+                                <img src={url} alt="attachment" className="w-12 h-12 sm:w-16 sm:h-16 object-cover rounded border border-white/10" />
                               ) : (
-                                <div className="w-16 h-16 bg-slate-700 rounded border border-white/10 flex items-center justify-center">
-                                  <FileText className="w-6 h-6 text-slate-400" />
+                                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-slate-700 rounded border border-white/10 flex items-center justify-center">
+                                  <FileText className="w-4 h-4 sm:w-6 sm:h-6 text-slate-400" />
                                 </div>
                               )}
                               <button
@@ -297,7 +297,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                                   e.stopPropagation();
                                   removeAttachment(item.id, url);
                                 }}
-                                className="absolute -top-2 -right-2 bg-red-500 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                                className="absolute -top-1 -right-1 bg-red-500 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
                               >
                                 <X className="w-3 h-3 text-white" />
                               </button>
@@ -306,31 +306,31 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                         </div>
                       )}
                     </div>
-                    <div className="flex flex-col gap-2">
-                      <div className="flex gap-2">
+                    <div className="flex sm:flex-col gap-2 w-full sm:w-auto">
+                      <div className="flex gap-1.5 sm:gap-2 flex-1 sm:flex-none">
                         <Button
                           size="sm"
                           onClick={() => handleStatusChange(item.id, 'pass')}
-                          className={status === 'pass' ? 'bg-green-600 hover:bg-green-700' : 'bg-slate-700 hover:bg-slate-600'}
+                          className={`flex-1 sm:flex-none ${status === 'pass' ? 'bg-green-600 hover:bg-green-700' : 'bg-slate-700 hover:bg-slate-600'}`}
                         >
-                          <CheckCircle2 className="w-4 h-4" />
+                          <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </Button>
                         <Button
                           size="sm"
                           onClick={() => handleStatusChange(item.id, 'needs_attention')}
-                          className={status === 'needs_attention' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-slate-700 hover:bg-slate-600'}
+                          className={`flex-1 sm:flex-none ${status === 'needs_attention' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-slate-700 hover:bg-slate-600'}`}
                         >
-                          <AlertTriangle className="w-4 h-4" />
+                          <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </Button>
                         <Button
                           size="sm"
                           onClick={() => handleStatusChange(item.id, 'fail')}
-                          className={status === 'fail' ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-700 hover:bg-slate-600'}
+                          className={`flex-1 sm:flex-none ${status === 'fail' ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-700 hover:bg-slate-600'}`}
                         >
-                          <XCircle className="w-4 h-4" />
+                          <XCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </Button>
                       </div>
-                      <label className="relative cursor-pointer">
+                      <label className="relative cursor-pointer flex-1 sm:flex-none">
                         <Input
                           type="file"
                           multiple
@@ -342,16 +342,16 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                         <Button
                           size="sm"
                           variant="outline"
-                          className="w-full border-white/10"
+                          className="w-full border-white/10 text-xs"
                           disabled={uploadingFiles[item.id]}
                           type="button"
                         >
                           {uploadingFiles[item.id] ? (
-                            <>Uploading...</>
+                            <span className="text-xs">Uploading...</span>
                           ) : (
                             <>
-                              <Upload className="w-4 h-4 mr-1" />
-                              Attach
+                              <Upload className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />
+                              <span className="hidden sm:inline">Attach</span>
                             </>
                           )}
                         </Button>
@@ -359,11 +359,11 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                       <Button
                         size="sm"
                         variant="outline"
-                        className="w-full border-blue-500/30"
+                        className="w-full sm:w-auto border-blue-500/30 text-xs"
                         onClick={() => setSelectedItemForHistory(item)}
                       >
-                        <History className="w-4 h-4 mr-1" />
-                        History
+                        <History className="w-3.5 h-3.5 sm:w-4 sm:h-4 sm:mr-1" />
+                        <span className="hidden sm:inline">History</span>
                       </Button>
                     </div>
                   </div>
