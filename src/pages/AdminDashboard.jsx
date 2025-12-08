@@ -657,7 +657,10 @@ export default function AdminDashboard() {
           transition={{ delay: 0.19 }}
           className="mt-6"
         >
-          <ChecklistManager collapsed={true} onToggle={() => {}} />
+          <ChecklistManager 
+            collapsed={collapsedSections.checklist} 
+            onToggle={() => setCollapsedSections(prev => ({ ...prev, checklist: !prev.checklist }))} 
+          />
         </motion.div>
 
         {/* User Management */}
