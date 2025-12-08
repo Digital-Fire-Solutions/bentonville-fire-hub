@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera, Cloud, MessageSquare, BookOpen, FileText, CalendarDays, Activity, Flame } from 'lucide-react';
+import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera, Cloud, MessageSquare, BookOpen, FileText, CalendarDays, Activity, Flame, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -263,6 +263,24 @@ export default function Profile() {
                 Save Changes
               </Button>
             </motion.div>
+
+            <GlassCard className="border-red-500/20 bg-red-500/5">
+              <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+                <LogOut className="w-5 h-5 text-red-400" />
+                Account
+              </h3>
+              <p className="text-slate-400 text-sm mb-4">Sign out of your account</p>
+              <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+                <Button 
+                  onClick={() => base44.auth.logout()} 
+                  variant="outline" 
+                  className="w-full border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/50"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Log Out
+                </Button>
+              </motion.div>
+            </GlassCard>
           </TabsContent>
 
           {/* Notifications Tab */}
