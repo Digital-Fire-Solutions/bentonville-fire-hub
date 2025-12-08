@@ -26,7 +26,8 @@ export default function NotificationBell({ userEmail }) {
     queryKey: ['notifications', userEmail],
     queryFn: () => base44.entities.Notification.filter({ user_email: userEmail }, '-created_date'),
     enabled: !!userEmail,
-    refetchInterval: 30000
+    refetchInterval: 60000,
+    staleTime: 30000
   });
 
   const markReadMutation = useMutation({

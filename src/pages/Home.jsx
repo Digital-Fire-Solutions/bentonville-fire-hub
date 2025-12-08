@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -57,7 +57,9 @@ export default function Home() {
       const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
       return prefs[0] || null;
     },
-    enabled: !!currentUser?.email
+    enabled: !!currentUser?.email,
+    staleTime: 5 * 60 * 1000,
+    cacheTime: 10 * 60 * 1000
   });
 
   const location = preferences?.location || 'Bentonville, Arkansas';
@@ -74,7 +76,8 @@ export default function Home() {
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
     queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true }),
-    refetchInterval: 60000
+    refetchInterval: 5 * 60 * 1000,
+    staleTime: 2 * 60 * 1000
   });
 
   const { data: layoutConfig } = useQuery({
@@ -82,7 +85,9 @@ export default function Home() {
     queryFn: async () => {
       const configs = await base44.entities.HomeLayoutConfig.filter({ is_active: true });
       return configs[0] || null;
-    }
+    },
+    staleTime: 10 * 60 * 1000,
+    cacheTime: 30 * 60 * 1000
   });
 
   const { data: appCustomization } = useQuery({
@@ -90,7 +95,9 @@ export default function Home() {
     queryFn: async () => {
       const configs = await base44.entities.AppCustomization.filter({ is_active: true });
       return configs[0] || null;
-    }
+    },
+    staleTime: 10 * 60 * 1000,
+    cacheTime: 30 * 60 * 1000
   });
 
   const widgets = useMemo(() => {
@@ -100,57 +107,58 @@ export default function Home() {
 
   const getWidget = (id) => widgets.find(w => w.id === id) || DEFAULT_WIDGETS.find(w => w.id === id);
 
-  useEffect(() => {
-    const fetchBurnStatus = async () => {
-      try {
-        // Check if we have today's data in localStorage
-        const storedData = localStorage.getItem('burnStatus');
-        if (storedData) {
-          const { date, canBurn } = JSON.parse(storedData);
-          const today = format(new Date(), 'yyyy-MM-dd');
-          if (date === today) {
-            // Use cached data from today
-            setBurnStatus({ canBurn, loading: false });
-            return;
-          }
+  const fetchBurnStatus = useCallback(async () => {
+    try {
+      // Check if we have today's data in localStorage
+      const storedData = localStorage.getItem('burnStatus');
+      if (storedData) {
+        const { date, canBurn } = JSON.parse(storedData);
+        const today = format(new Date(), 'yyyy-MM-dd');
+        if (date === today) {
+          // Use cached data from today
+          setBurnStatus({ canBurn, loading: false });
+          return;
         }
+      }
 
-        // Fetch new data
-        const result = await base44.integrations.Core.InvokeLLM({
-          prompt: `Get the wind forecast for ${location} from AccuWeather.
+      // Fetch new data
+      const result = await base44.integrations.Core.InvokeLLM({
+        prompt: `Get the wind forecast for ${location} from AccuWeather.
 
 What is the MAXIMUM wind speed and MAXIMUM wind gust speed forecasted for the ENTIRE day today (from now until midnight)?
 
 Look at the hourly forecast and find the highest sustained wind speed and highest gust speed expected at any point today.
 
 Use ONLY AccuWeather data.`,
-          add_context_from_internet: true,
-          response_json_schema: {
-            type: "object",
-            properties: {
-              max_wind_speed: { type: "number", description: "Highest forecasted sustained wind speed in mph for today" },
-              max_gust_speed: { type: "number", description: "Highest forecasted wind gust in mph for today, 0 if no gusts expected" }
-            }
+        add_context_from_internet: true,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            max_wind_speed: { type: "number", description: "Highest forecasted sustained wind speed in mph for today" },
+            max_gust_speed: { type: "number", description: "Highest forecasted wind gust in mph for today, 0 if no gusts expected" }
           }
-        });
-        const maxWind = Math.max(result.max_wind_speed || 0, result.max_gust_speed || 0);
-        const canBurn = maxWind < burnThreshold;
-        
-        // Store result with today's date
-        localStorage.setItem('burnStatus', JSON.stringify({
-          date: format(new Date(), 'yyyy-MM-dd'),
-          canBurn
-        }));
-        
-        setBurnStatus({ canBurn, loading: false });
-      } catch (error) {
-        setBurnStatus({ canBurn: null, loading: false });
-      }
-    };
+        }
+      });
+      const maxWind = Math.max(result.max_wind_speed || 0, result.max_gust_speed || 0);
+      const canBurn = maxWind < burnThreshold;
+      
+      // Store result with today's date
+      localStorage.setItem('burnStatus', JSON.stringify({
+        date: format(new Date(), 'yyyy-MM-dd'),
+        canBurn
+      }));
+      
+      setBurnStatus({ canBurn, loading: false });
+    } catch (error) {
+      setBurnStatus({ canBurn: null, loading: false });
+    }
+  }, [location, burnThreshold]);
+
+  useEffect(() => {
     if (location) {
       fetchBurnStatus();
     }
-  }, [location, burnThreshold]);
+  }, [location, fetchBurnStatus]);
 
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 

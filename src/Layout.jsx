@@ -5,11 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import ChatBubble from './components/chat/ChatBubble';
 import { ThemeParticles, ThemeBanner } from './components/theme/ThemeDecorations';
 
-// Auto-register Service Worker for offline support
+// Auto-register Service Worker for offline support (only once)
+let swRegistered = false;
 const registerServiceWorker = async () => {
-  if (!('serviceWorker' in navigator)) return;
+  if (!('serviceWorker' in navigator) || swRegistered) return;
   
   try {
+    swRegistered = true;
     // Unregister existing service workers to force fresh registration
     const existingReg = await navigator.serviceWorker.getRegistration();
     if (existingReg) {
@@ -30,6 +32,7 @@ const registerServiceWorker = async () => {
     console.log('Service Worker registered for offline support');
   } catch (error) {
     console.error('Service Worker registration failed:', error);
+    swRegistered = false;
   }
 };
 
@@ -63,7 +66,9 @@ export default function Layout({ children }) {
       const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
       return prefs[0] || null;
     },
-    enabled: !!currentUser?.email
+    enabled: !!currentUser?.email,
+    staleTime: 5 * 60 * 1000,
+    cacheTime: 10 * 60 * 1000
   });
 
   const { data: appTheme } = useQuery({
@@ -72,7 +77,8 @@ export default function Layout({ children }) {
       const configs = await base44.entities.AppTheme.filter({ is_active: true });
       return configs[0] || null;
     },
-    staleTime: 60000
+    staleTime: 10 * 60 * 1000,
+    cacheTime: 30 * 60 * 1000
   });
 
   const theme = preferences?.theme || 'dark';

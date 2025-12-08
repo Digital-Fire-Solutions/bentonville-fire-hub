@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ExternalLink, Link2, Zap, Eye, EyeOff, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
@@ -40,7 +40,9 @@ export default function QuickLinksMenu() {
       const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
       return prefs[0] || null;
     },
-    enabled: !!currentUser?.email
+    enabled: !!currentUser?.email,
+    staleTime: 5 * 60 * 1000,
+    cacheTime: 10 * 60 * 1000
   });
 
   const updateMutation = useMutation({
@@ -54,21 +56,23 @@ export default function QuickLinksMenu() {
     onSuccess: () => queryClient.invalidateQueries(['user-preferences-quicklinks'])
   });
 
-  const quickLinks = DEFAULT_QUICK_LINKS.map(defaultLink => {
-    const userPreference = preferences?.quick_links?.find(pref => pref.name === defaultLink.name);
-    return {
-      ...defaultLink,
-      enabled: userPreference ? userPreference.enabled : defaultLink.enabled,
-    };
-  });
+  const quickLinks = useMemo(() => {
+    return DEFAULT_QUICK_LINKS.map(defaultLink => {
+      const userPreference = preferences?.quick_links?.find(pref => pref.name === defaultLink.name);
+      return {
+        ...defaultLink,
+        enabled: userPreference ? userPreference.enabled : defaultLink.enabled,
+      };
+    });
+  }, [preferences?.quick_links]);
 
-  const visibleLinks = quickLinks.filter(link => link.enabled);
+  const visibleLinks = useMemo(() => quickLinks.filter(link => link.enabled), [quickLinks]);
 
-  const toggleLink = (index) => {
+  const toggleLink = useCallback((index) => {
     const updated = [...quickLinks];
     updated[index].enabled = !updated[index].enabled;
     updateMutation.mutate(updated);
-  };
+  }, [quickLinks, updateMutation]);
 
   return (
     <div className="relative" style={{ zIndex: 9999 }}>

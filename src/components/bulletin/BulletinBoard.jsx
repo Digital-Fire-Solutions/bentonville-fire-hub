@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MessageSquare, Plus, Trash2, AlertCircle, AlertTriangle, Info } from 'lucide-react';
@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import NotificationService from '../notifications/NotificationService';
 import { useTheme } from '../theme/ThemeDecorations';
 
-export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) {
+const BulletinBoard = React.memo(function BulletinBoard({ isAdmin, notificationsEnabled = true }) {
   const { decorations, isHoliday } = useTheme();
   const [showAddModal, setShowAddModal] = useState(false);
   const [newBulletin, setNewBulletin] = useState({ title: '', message: '', priority: 'normal' });
@@ -20,7 +20,9 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
 
   const { data: bulletins = [] } = useQuery({
     queryKey: ['bulletins'],
-    queryFn: () => base44.entities.Bulletin.filter({ is_active: true }, '-created_date')
+    queryFn: () => base44.entities.Bulletin.filter({ is_active: true }, '-created_date'),
+    staleTime: 2 * 60 * 1000,
+    cacheTime: 5 * 60 * 1000
   });
 
   const addMutation = useMutation({
@@ -57,11 +59,7 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
     onSuccess: () => queryClient.invalidateQueries(['bulletins'])
   });
 
-  if (!notificationsEnabled) {
-    return null;
-  }
-
-  const getPriorityStyles = (priority) => {
+  const getPriorityStyles = useCallback((priority) => {
     switch (priority) {
       case 'urgent':
         return { bg: 'bg-red-500/20 border-red-500/50', icon: AlertCircle, iconColor: 'text-red-400' };
@@ -70,7 +68,11 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
       default:
         return { bg: 'bg-slate-700/50 border-slate-600/50', icon: Info, iconColor: 'text-blue-400' };
     }
-  };
+  }, []);
+
+  if (!notificationsEnabled) {
+    return null;
+  }
 
   return (
     <div className={`relative overflow-hidden backdrop-blur-xl rounded-2xl border shadow-2xl shadow-black/20 ${isHoliday ? `${decorations.borderAccent} bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/40 border-white/10'}`} style={{ zIndex: 1 }}>
@@ -206,4 +208,6 @@ export default function BulletinBoard({ isAdmin, notificationsEnabled = true }) 
       </Dialog>
     </div>
   );
-}
+});
+
+export default BulletinBoard;

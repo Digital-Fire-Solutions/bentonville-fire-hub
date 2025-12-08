@@ -36,17 +36,20 @@ export default function Training() {
 
   const { data: events = [] } = useQuery({
     queryKey: ['training-events'],
-    queryFn: () => base44.entities.Event.filter({ type: 'training' })
+    queryFn: () => base44.entities.Event.filter({ type: 'training' }),
+    staleTime: 5 * 60 * 1000
   });
 
   const { data: afaEvents = [] } = useQuery({
     queryKey: ['afa-events'],
-    queryFn: () => base44.entities.Event.filter({ type: 'afa' })
+    queryFn: () => base44.entities.Event.filter({ type: 'afa' }),
+    staleTime: 5 * 60 * 1000
   });
 
   const { data: resources = [] } = useQuery({
     queryKey: ['training-resources'],
-    queryFn: () => base44.entities.TrainingResource.list('-created_date')
+    queryFn: () => base44.entities.TrainingResource.list('-created_date'),
+    staleTime: 5 * 60 * 1000
   });
 
   const addEventMutation = useMutation({
