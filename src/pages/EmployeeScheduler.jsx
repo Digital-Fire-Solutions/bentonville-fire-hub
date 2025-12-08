@@ -3,6 +3,9 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Calendar, Clock, Plus, Check, X, Trash2, ChevronLeft, ChevronRight, List } from 'lucide-react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isWithinInterval, parseISO } from 'date-fns';
+import { useNavigate } from 'react-router-dom';
+import { useSwipeable } from 'react-swipeable';
+import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,6 +27,14 @@ export default function EmployeeScheduler() {
   const [showTimeOffModal, setShowTimeOffModal] = useState(false);
   const [editingShift, setEditingShift] = useState(null);
   const [viewMode, setViewMode] = useState('calendar');
+  const navigate = useNavigate();
+
+  const swipeHandlers = useSwipeable({
+    onSwipedRight: () => navigate(createPageUrl('Home')),
+    preventScrollOnSwipe: true,
+    trackMouse: false
+  });
+
   const [shiftForm, setShiftForm] = useState({
     employee_email: '',
     employee_name: '',

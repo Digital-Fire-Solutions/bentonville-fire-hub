@@ -5,7 +5,8 @@ import { CheckSquare, AlertTriangle, FileText, ChevronRight, Building2, Truck, W
 import { Button } from '@/components/ui/button';
 import { format, startOfDay } from 'date-fns';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
 import { toast } from 'sonner';
 import PageHeader from '../components/layout/PageHeader';
@@ -27,6 +28,13 @@ export default function DepartmentChecks() {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [showAlertsModal, setShowAlertsModal] = useState(false);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
+  const swipeHandlers = useSwipeable({
+    onSwipedLeft: () => navigate(createPageUrl('Home')),
+    preventScrollOnSwipe: true,
+    trackMouse: false
+  });
 
   useEffect(() => {
     const fetchUser = async () => {
