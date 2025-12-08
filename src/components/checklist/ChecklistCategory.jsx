@@ -21,7 +21,29 @@ export default function ChecklistCategory({ category, sections, items, currentUs
   const [attachments, setAttachments] = useState({});
   const [uploadingFiles, setUploadingFiles] = useState({});
   const [showNotesDialog, setShowNotesDialog] = useState(null);
+  const [viewMode, setViewMode] = useState('inspection');
+  const [selectedItemForHistory, setSelectedItemForHistory] = useState(null);
   const queryClient = useQueryClient();
+
+  const { data: itemHistory = [] } = useQuery({
+    queryKey: ['item-history', selectedItemForHistory?.id],
+    queryFn: async () => {
+      if (!selectedItemForHistory) return [];
+      const logs = await base44.entities.ChecklistLog.filter({ item_id: selectedItemForHistory.id }, '-created_date', 100);
+      return logs;
+    },
+    enabled: !!selectedItemForHistory
+  });
+
+  const { data: itemAlerts = [] } = useQuery({
+    queryKey: ['item-alerts', selectedItemForHistory?.id],
+    queryFn: async () => {
+      if (!selectedItemForHistory) return [];
+      const alerts = await base44.entities.ChecklistAlert.filter({ item_id: selectedItemForHistory.id }, '-created_date', 50);
+      return alerts;
+    },
+    enabled: !!selectedItemForHistory
+  });
 
   const submitMutation = useMutation({
     mutationFn: async (data) => {
@@ -133,28 +155,6 @@ export default function ChecklistCategory({ category, sections, items, currentUs
 
   if (selectedSection) {
     const sectionItems = items.filter(i => i.section_id === selectedSection.id);
-    const [viewMode, setViewMode] = useState('inspection'); // 'inspection' or 'history'
-    const [selectedItemForHistory, setSelectedItemForHistory] = useState(null);
-
-    const { data: itemHistory = [] } = useQuery({
-      queryKey: ['item-history', selectedItemForHistory?.id],
-      queryFn: async () => {
-        if (!selectedItemForHistory) return [];
-        const logs = await base44.entities.ChecklistLog.filter({ item_id: selectedItemForHistory.id }, '-created_date', 100);
-        return logs;
-      },
-      enabled: !!selectedItemForHistory
-    });
-
-    const { data: itemAlerts = [] } = useQuery({
-      queryKey: ['item-alerts', selectedItemForHistory?.id],
-      queryFn: async () => {
-        if (!selectedItemForHistory) return [];
-        const alerts = await base44.entities.ChecklistAlert.filter({ item_id: selectedItemForHistory.id }, '-created_date', 50);
-        return alerts;
-      },
-      enabled: !!selectedItemForHistory
-    });
 
     if (selectedItemForHistory) {
       return (
