@@ -1,16 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Calendar as CalendarIcon, Clock, Users, Plus, Edit, Trash2, Check, X, Loader2 } from 'lucide-react';
+import { Calendar, Clock, Plus, Check, X, Trash2, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isWithinInterval, parseISO } from 'date-fns';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, addMonths, subMonths, startOfWeek, endOfWeek } from 'date-fns';
-import { motion } from 'framer-motion';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
@@ -20,11 +19,11 @@ import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
-  const [isAdmin, setIsAdmin] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [showShiftModal, setShowShiftModal] = useState(false);
   const [showTimeOffModal, setShowTimeOffModal] = useState(false);
   const [editingShift, setEditingShift] = useState(null);
+  const [viewMode, setViewMode] = useState('calendar');
   const [shiftForm, setShiftForm] = useState({
     employee_email: '',
     employee_name: '',
@@ -48,45 +47,38 @@ export default function EmployeeScheduler() {
     const fetchUser = async () => {
       const user = await base44.auth.me();
       setCurrentUser(user);
-      setIsAdmin(user?.role === 'admin');
     };
     fetchUser();
   }, []);
 
+  const isAdmin = currentUser?.role === 'admin';
+
   const { data: shifts = [] } = useQuery({
     queryKey: ['employee-shifts'],
-    queryFn: () => base44.entities.EmployeeShift.list('-start_date'),
-    enabled: !!currentUser,
-    staleTime: 5 * 60 * 1000,
-    cacheTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false
+    queryFn: () => base44.entities.EmployeeShift.list('-start_date', 500),
+    staleTime: 60000
   });
 
   const { data: timeOffRequests = [] } = useQuery({
     queryKey: ['time-off-requests'],
-    queryFn: () => base44.entities.TimeOffRequest.list('-created_date'),
-    enabled: !!currentUser,
-    staleTime: 5 * 60 * 1000,
-    cacheTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false
+    queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200),
+    staleTime: 60000
   });
 
   const { data: users = [] } = useQuery({
-    queryKey: ['all-users'],
+    queryKey: ['users-list'],
     queryFn: () => base44.entities.User.list(),
-    enabled: isAdmin && !!currentUser,
-    staleTime: 15 * 60 * 1000,
-    cacheTime: 60 * 60 * 1000,
-    refetchOnWindowFocus: false
+    enabled: isAdmin,
+    staleTime: 300000
   });
 
   const createShiftMutation = useMutation({
-    mutationFn: (data) => base44.entities.EmployeeShift.create(data),
+    mutationFn: (shiftData) => base44.entities.EmployeeShift.create(shiftData),
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
+      toast.success('Shift created');
       setShowShiftModal(false);
       setEditingShift(null);
-      toast.success('Shift created');
     }
   });
 
@@ -94,9 +86,9 @@ export default function EmployeeScheduler() {
     mutationFn: ({ id, data }) => base44.entities.EmployeeShift.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
+      toast.success('Shift updated');
       setShowShiftModal(false);
       setEditingShift(null);
-      toast.success('Shift updated');
     }
   });
 
@@ -116,27 +108,41 @@ export default function EmployeeScheduler() {
     }),
     onSuccess: () => {
       queryClient.invalidateQueries(['time-off-requests']);
+      toast.success('Time off request submitted');
       setShowTimeOffModal(false);
       setTimeOffForm({ start_date: '', end_date: '', reason: '' });
-      toast.success('Time off request submitted');
     }
   });
 
-  const updateTimeOffMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.TimeOffRequest.update(id, data),
+  const approveTimeOffMutation = useMutation({
+    mutationFn: (request) => base44.entities.TimeOffRequest.update(request.id, {
+      status: 'approved',
+      reviewed_by: currentUser.full_name,
+      reviewed_date: new Date().toISOString()
+    }),
     onSuccess: () => {
       queryClient.invalidateQueries(['time-off-requests']);
-      toast.success('Request updated');
+      toast.success('Request approved');
     }
   });
 
-  const handleSubmitShift = () => {
-    if (editingShift) {
-      updateShiftMutation.mutate({ id: editingShift.id, data: shiftForm });
-    } else {
-      createShiftMutation.mutate(shiftForm);
+  const denyTimeOffMutation = useMutation({
+    mutationFn: (request) => base44.entities.TimeOffRequest.update(request.id, {
+      status: 'denied',
+      reviewed_by: currentUser.full_name,
+      reviewed_date: new Date().toISOString()
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['time-off-requests']);
+      toast.success('Request denied');
     }
-  };
+  });
+
+  const myShifts = shifts.filter(s => s.employee_email === currentUser?.email && new Date(s.end_date) >= new Date()).sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
+
+  const myTimeOffRequests = timeOffRequests.filter(r => r.employee_email === currentUser?.email).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+
+  const pendingRequests = timeOffRequests.filter(r => r.status === 'pending').sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
 
   const handleEditShift = (shift) => {
     setEditingShift(shift);
@@ -154,81 +160,55 @@ export default function EmployeeScheduler() {
     setShowShiftModal(true);
   };
 
+  const handleSubmitShift = () => {
+    if (editingShift) {
+      updateShiftMutation.mutate({ id: editingShift.id, data: shiftForm });
+    } else {
+      createShiftMutation.mutate(shiftForm);
+    }
+  };
+
   const handleApproveTimeOff = (request) => {
-    updateTimeOffMutation.mutate({
-      id: request.id,
-      data: {
-        status: 'approved',
-        reviewed_by: currentUser.email,
-        reviewed_date: new Date().toISOString()
-      }
-    });
+    approveTimeOffMutation.mutate(request);
   };
 
   const handleDenyTimeOff = (request) => {
-    updateTimeOffMutation.mutate({
-      id: request.id,
-      data: {
-        status: 'denied',
-        reviewed_by: currentUser.email,
-        reviewed_date: new Date().toISOString()
-      }
-    });
+    denyTimeOffMutation.mutate(request);
   };
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
-  const calendarStart = startOfWeek(monthStart);
-  const calendarEnd = endOfWeek(monthEnd);
+  const calendarStart = new Date(monthStart);
+  calendarStart.setDate(calendarStart.getDate() - monthStart.getDay());
+  const calendarEnd = new Date(monthEnd);
+  calendarEnd.setDate(calendarEnd.getDate() + (6 - monthEnd.getDay()));
   const calendarDays = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
 
   const getShiftsForDay = (day) => {
     return shifts.filter(shift => {
-      const shiftStart = new Date(shift.start_date);
-      const shiftEnd = new Date(shift.end_date);
-      return day >= shiftStart && day <= shiftEnd;
+      const shiftStart = parseISO(shift.start_date);
+      const shiftEnd = parseISO(shift.end_date);
+      return isWithinInterval(day, { start: shiftStart, end: shiftEnd });
     });
   };
 
-  // Show loading state until user is loaded
-  if (!currentUser) {
-    return (
-      <PageContainer>
-        <PageHeader
-          title="Employee Scheduler"
-          subtitle="Loading..."
-          icon={CalendarIcon}
-          iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
-          iconGlow="bg-indigo-500/40"
-        />
-        <ContentContainer maxWidth="7xl">
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-indigo-400 animate-spin" />
-          </div>
-        </ContentContainer>
-      </PageContainer>
-    );
-  }
-
-  const myShifts = shifts.filter(s => s.employee_email === currentUser?.email);
-  const myTimeOffRequests = timeOffRequests.filter(r => r.employee_email === currentUser?.email);
-  const pendingRequests = timeOffRequests.filter(r => r.status === 'pending');
-
   const shiftColors = {
-    'A': 'bg-blue-500/20 border-blue-500/50 text-blue-300',
-    'B': 'bg-green-500/20 border-green-500/50 text-green-300',
-    'C': 'bg-purple-500/20 border-purple-500/50 text-purple-300',
-    'Kelly Day': 'bg-amber-500/20 border-amber-500/50 text-amber-300',
-    'Training': 'bg-cyan-500/20 border-cyan-500/50 text-cyan-300',
-    'Other': 'bg-slate-500/20 border-slate-500/50 text-slate-300'
+    'A': 'bg-blue-500/20 border-blue-500/40 text-blue-300',
+    'B': 'bg-red-500/20 border-red-500/40 text-red-300',
+    'C': 'bg-green-500/20 border-green-500/40 text-green-300',
+    'Kelly Day': 'bg-purple-500/20 border-purple-500/40 text-purple-300',
+    'Training': 'bg-amber-500/20 border-amber-500/40 text-amber-300',
+    'Other': 'bg-slate-500/20 border-slate-500/40 text-slate-300'
   };
+
+  if (!currentUser) return null;
 
   return (
     <PageContainer>
       <PageHeader
-        title="Employee Scheduler"
-        subtitle="Manage shifts and time off"
-        icon={CalendarIcon}
+        title="Staff Scheduler"
+        subtitle="Manage shifts, time-off requests, and coverage"
+        icon={Calendar}
         iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
         iconGlow="bg-indigo-500/40"
         rightContent={isAdmin && <CoverageAlertButton />}
@@ -243,18 +223,27 @@ export default function EmployeeScheduler() {
             {isAdmin && <TabsTrigger value="requests" className="flex-1 min-w-[80px] text-xs sm:text-sm">Requests ({pendingRequests.length})</TabsTrigger>}
           </TabsList>
 
-          {/* Calendar View */}
           {isAdmin && (
             <TabsContent value="calendar" className="space-y-4 sm:space-y-6">
               <GlassCard className="p-3 sm:p-6">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
-                  <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-4">
-                    <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="text-xs sm:text-sm px-2 sm:px-4">
-                      Prev
+                <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setViewMode(viewMode === 'calendar' ? 'list' : 'calendar')}
+                      className="text-xs sm:text-sm"
+                    >
+                      {viewMode === 'calendar' ? <List className="w-4 h-4" /> : <Calendar className="w-4 h-4" />}
                     </Button>
-                    <h3 className="text-base sm:text-xl font-bold text-white whitespace-nowrap">{format(currentMonth, 'MMMM yyyy')}</h3>
-                    <Button size="sm" variant="outline" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="text-xs sm:text-sm px-2 sm:px-4">
-                      Next
+                  </div>
+                  <div className="flex items-center gap-1 sm:gap-2 flex-1 justify-center">
+                    <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="px-2 sm:px-4">
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+                    <h3 className="text-sm sm:text-lg font-bold text-white whitespace-nowrap px-2">{format(currentMonth, 'MMMM yyyy')}</h3>
+                    <Button size="sm" variant="outline" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="px-2 sm:px-4">
+                      <ChevronRight className="w-4 h-4" />
                     </Button>
                   </div>
                   <Button size="sm" onClick={() => {
@@ -271,57 +260,75 @@ export default function EmployeeScheduler() {
                       station: ''
                     });
                     setShowShiftModal(true);
-                  }} className="bg-gradient-to-r from-indigo-500 to-purple-600 w-full sm:w-auto">
-                    <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
-                    Add Shift
+                  }} className="bg-gradient-to-r from-indigo-500 to-purple-600 whitespace-nowrap">
+                    <Plus className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
+                    <span className="hidden sm:inline">Add Shift</span>
                   </Button>
                 </div>
 
-                {/* Calendar Grid */}
-                <div className="grid grid-cols-7 gap-1 sm:gap-2">
-                  {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, idx) => (
-                    <div key={day} className="text-center text-slate-400 text-xs sm:text-sm font-medium p-1 sm:p-2">
-                      <span className="hidden sm:inline">{day}</span>
-                      <span className="sm:hidden">{day.charAt(0)}</span>
-                    </div>
-                  ))}
-                  {calendarDays.map((day, idx) => {
-                    const dayShifts = getShiftsForDay(day);
-                    const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
-                    return (
-                      <div
-                        key={idx}
-                        className={`min-h-16 sm:min-h-24 p-1 sm:p-2 border border-slate-700/50 rounded-lg ${
-                          isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
-                        } ${isSameDay(day, new Date()) ? 'ring-1 sm:ring-2 ring-blue-500/50' : ''}`}
-                      >
-                        <div className={`text-xs sm:text-sm mb-1 ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
-                          {format(day, 'd')}
+                {viewMode === 'calendar' ? (
+                  <div className="grid grid-cols-7 gap-1 sm:gap-2">
+                    {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
+                      <div key={idx} className="text-center text-slate-400 text-xs sm:text-sm font-medium p-1 sm:p-2">
+                        <span className="hidden sm:inline">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][idx]}</span>
+                        <span className="sm:hidden">{day}</span>
+                      </div>
+                    ))}
+                    {calendarDays.map((day, idx) => {
+                      const dayShifts = getShiftsForDay(day);
+                      const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
+                      return (
+                        <div
+                          key={idx}
+                          className={`min-h-16 sm:min-h-24 p-1 sm:p-2 border border-slate-700/50 rounded-lg ${
+                            isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
+                          } ${isSameDay(day, new Date()) ? 'ring-1 sm:ring-2 ring-blue-500/50' : ''}`}
+                        >
+                          <div className={`text-xs sm:text-sm mb-1 ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
+                            {format(day, 'd')}
+                          </div>
+                          <div className="space-y-0.5 sm:space-y-1">
+                            {dayShifts.slice(0, 3).map(shift => (
+                              <div
+                                key={shift.id}
+                                className={`text-[10px] sm:text-xs p-0.5 sm:p-1 rounded border ${shiftColors[shift.shift_type]} truncate cursor-pointer hover:opacity-80 transition-opacity`}
+                                onClick={() => handleEditShift(shift)}
+                              >
+                                <span className="hidden sm:inline">{shift.employee_name.split(' ')[0]} - {shift.shift_type}</span>
+                                <span className="sm:hidden">{shift.shift_type}</span>
+                              </div>
+                            ))}
+                            {dayShifts.length > 3 && (
+                              <div className="text-[9px] sm:text-xs text-slate-500 text-center">+{dayShifts.length - 3}</div>
+                            )}
+                          </div>
                         </div>
-                        <div className="space-y-0.5 sm:space-y-1">
-                          {dayShifts.slice(0, 3).map(shift => (
-                            <div
-                              key={shift.id}
-                              className={`text-[10px] sm:text-xs p-0.5 sm:p-1 rounded border ${shiftColors[shift.shift_type]} truncate cursor-pointer hover:opacity-80 transition-opacity`}
-                              onClick={() => handleEditShift(shift)}
-                            >
-                              <span className="hidden sm:inline">{shift.employee_name.split(' ')[0]} - {shift.shift_type}</span>
-                              <span className="sm:hidden">{shift.shift_type}</span>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {shifts.filter(s => {
+                      const shiftStart = parseISO(s.start_date);
+                      return shiftStart.getMonth() === currentMonth.getMonth() && shiftStart.getFullYear() === currentMonth.getFullYear();
+                    }).map(shift => (
+                      <div key={shift.id} className={`p-3 border rounded-lg ${shiftColors[shift.shift_type]} cursor-pointer`} onClick={() => handleEditShift(shift)}>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="font-semibold">{shift.employee_name}</span> - {shift.shift_type}
+                            <div className="text-xs opacity-80 mt-1">
+                              {format(parseISO(shift.start_date), 'MMM d')} - {format(parseISO(shift.end_date), 'MMM d')}
                             </div>
-                          ))}
-                          {dayShifts.length > 3 && (
-                            <div className="text-[9px] sm:text-xs text-slate-500 text-center">+{dayShifts.length - 3}</div>
-                          )}
+                          </div>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
+                    ))}
+                  </div>
+                )}
               </GlassCard>
             </TabsContent>
           )}
 
-          {/* My Schedule */}
           <TabsContent value="my-schedule" className="space-y-4">
             <GlassCard className="p-4 sm:p-6">
               <h3 className="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">My Upcoming Shifts</h3>
@@ -353,7 +360,6 @@ export default function EmployeeScheduler() {
             </GlassCard>
           </TabsContent>
 
-          {/* Time Off */}
           <TabsContent value="time-off" className="space-y-4">
             <GlassCard className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -392,7 +398,6 @@ export default function EmployeeScheduler() {
             </GlassCard>
           </TabsContent>
 
-          {/* Admin: Pending Requests */}
           {isAdmin && (
             <TabsContent value="requests" className="space-y-4">
               <GlassCard className="p-4 sm:p-6">

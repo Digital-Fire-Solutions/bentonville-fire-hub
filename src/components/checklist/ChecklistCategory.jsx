@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, AlertTriangle, CheckCircle2, XCircle, FileText, Download, Upload, X, Image as ImageIcon, CheckSquare, History, Clock } from 'lucide-react';
+import { ChevronLeft, AlertTriangle, CheckCircle2, XCircle, FileText, Download, Upload, X, Image as ImageIcon, CheckSquare, History, Clock, CheckCheck, PenTool } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,6 +13,7 @@ import PageContainer from '../layout/PageContainer';
 import ContentContainer from '../layout/ContentContainer';
 import GlassCard from '../ui/GlassCard';
 import { createPageUrl } from '@/utils';
+import SignatureModal from './SignatureModal';
 
 export default function ChecklistCategory({ category, sections, items, currentUser, userShift, onBack }) {
   const [selectedSection, setSelectedSection] = useState(null);
@@ -23,6 +24,9 @@ export default function ChecklistCategory({ category, sections, items, currentUs
   const [showNotesDialog, setShowNotesDialog] = useState(null);
   const [viewMode, setViewMode] = useState('inspection');
   const [selectedItemForHistory, setSelectedItemForHistory] = useState(null);
+  const [currentRunId, setCurrentRunId] = useState(null);
+  const [showCompleteDialog, setShowCompleteDialog] = useState(false);
+  const [runNotes, setRunNotes] = useState('');
   const queryClient = useQueryClient();
 
   const { data: itemHistory = [] } = useQuery({
@@ -47,6 +51,25 @@ export default function ChecklistCategory({ category, sections, items, currentUs
 
   const submitMutation = useMutation({
     mutationFn: async (data) => {
+      // Create or get current run
+      let runId = currentRunId;
+      if (!runId) {
+        const run = await base44.entities.ChecklistRun.create({
+          category,
+          shift: userShift || 'Unknown',
+          started_by_email: currentUser.email,
+          started_by_name: currentUser.full_name,
+          started_date: new Date().toISOString(),
+          status: 'in_progress',
+          total_items: items.filter(i => sections.some(s => s.id === i.section_id)).length,
+          passed_items: 0,
+          failed_items: 0,
+          needs_attention_items: 0
+        });
+        runId = run.id;
+        setCurrentRunId(runId);
+      }
+
       const logs = [];
       for (const [itemId, status] of Object.entries(data.checks)) {
         const log = await base44.entities.ChecklistLog.create({
@@ -58,7 +81,8 @@ export default function ChecklistCategory({ category, sections, items, currentUs
           notes: data.notes[itemId] || '',
           alert_sent: status !== 'pass',
           shift: userShift || 'Unknown',
-          file_urls: data.attachments[itemId] || []
+          file_urls: data.attachments[itemId] || [],
+          run_id: runId
         });
         logs.push(log);
 
@@ -75,7 +99,8 @@ export default function ChecklistCategory({ category, sections, items, currentUs
             checked_by_name: currentUser.full_name,
             status,
             notes: data.notes[itemId] || '',
-            shift: userShift || 'Unknown'
+            shift: userShift || 'Unknown',
+            run_id: runId
           });
           
           await base44.functions.invoke('sendEmailNotifications', {
@@ -86,11 +111,12 @@ export default function ChecklistCategory({ category, sections, items, currentUs
           });
         }
       }
-      return logs;
+      return { logs, runId };
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['checklist-logs']);
-      toast.success('Checklist submitted successfully');
+      queryClient.invalidateQueries(['checklist-runs']);
+      toast.success('Section submitted successfully');
       setCheckStates({});
       setNotes({});
       setAttachments({});
@@ -454,6 +480,59 @@ export default function ChecklistCategory({ category, sections, items, currentUs
     );
   }
 
+  const completeMutation = useMutation({
+    mutationFn: async ({ runId, signature }) => {
+      const allLogs = await base44.entities.ChecklistLog.filter({ run_id: runId });
+      const stats = {
+        passed: allLogs.filter(l => l.status === 'pass').length,
+        failed: allLogs.filter(l => l.status === 'fail').length,
+        needs_attention: allLogs.filter(l => l.status === 'needs_attention').length
+      };
+
+      await base44.entities.ChecklistRun.update(runId, {
+        status: 'completed',
+        completed_date: new Date().toISOString(),
+        approved_by_email: currentUser.email,
+        approved_by_name: currentUser.full_name,
+        approved_date: new Date().toISOString(),
+        signature_data: signature,
+        passed_items: stats.passed,
+        failed_items: stats.failed,
+        needs_attention_items: stats.needs_attention,
+        notes: runNotes
+      });
+
+      return runId;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['checklist-runs']);
+      toast.success('Inspection run completed and approved!');
+      setCurrentRunId(null);
+      setShowCompleteDialog(false);
+      setRunNotes('');
+      onBack();
+    }
+  });
+
+  const handleCompleteRun = (signature) => {
+    if (!currentRunId) {
+      toast.error('No active inspection run');
+      return;
+    }
+    completeMutation.mutate({ runId: currentRunId, signature });
+  };
+
+  const { data: currentRun } = useQuery({
+    queryKey: ['current-run', currentRunId],
+    queryFn: () => currentRunId ? base44.entities.ChecklistRun.filter({ id: currentRunId }) : null,
+    enabled: !!currentRunId
+  });
+
+  const allSectionsCompleted = sections.every(section => {
+    const sectionItems = items.filter(i => i.section_id === section.id);
+    return sectionItems.every(item => checkStates[item.id]);
+  });
+
   return (
     <PageContainer>
       <PageHeader
@@ -464,25 +543,58 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         iconGlow="bg-blue-500/40"
         showBack={true}
         onBackClick={onBack}
+        rightContent={
+          currentRunId && (
+            <Button
+              onClick={() => setShowCompleteDialog(true)}
+              className="bg-gradient-to-r from-green-500 to-emerald-600"
+              size="sm"
+            >
+              <CheckCheck className="w-4 h-4 mr-2" />
+              Complete & Approve
+            </Button>
+          )
+        }
       />
 
       <ContentContainer maxWidth="4xl">
+        {currentRunId && (
+          <GlassCard className="mb-6 p-4 border-blue-500/30">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-blue-400" />
+              </div>
+              <div>
+                <p className="text-white font-semibold">Inspection Run In Progress</p>
+                <p className="text-slate-400 text-sm">Complete all sections, then approve to finalize</p>
+              </div>
+            </div>
+          </GlassCard>
+        )}
+
         <div className="grid md:grid-cols-2 gap-5">
           {sections.map((section, idx) => {
             const sectionItems = items.filter(i => i.section_id === section.id);
+            const sectionCompleted = sectionItems.every(item => checkStates[item.id]);
+            
             return (
               <div
                 key={section.id}
                 className="cursor-pointer group"
                 onClick={() => setSelectedSection(section)}
               >
-                <GlassCard className="hover:border-white/30 transition-all h-full hover:scale-[1.02]">
+                <GlassCard className={`hover:border-white/30 transition-all h-full hover:scale-[1.02] ${sectionCompleted ? 'border-green-500/30' : ''}`}>
                   <div className="p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex-1">
-                        <h3 className="text-xl font-bold text-white mb-2 group-hover:text-blue-300 transition-colors">
-                          {section.name}
-                        </h3>
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="text-xl font-bold text-white group-hover:text-blue-300 transition-colors">
+                            {section.name}
+                          </h3>
+                          {sectionCompleted && (
+                            <CheckCircle2 className="w-5 h-5 text-green-400" />
+                          )}
+                        </div>
                         <div className="flex items-center gap-3 text-sm">
                           <span className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
                             {sectionItems.length} items
@@ -492,7 +604,6 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                       <ChevronLeft className="w-5 h-5 text-slate-400 rotate-180 group-hover:text-white group-hover:translate-x-1 transition-all" />
                     </div>
                     
-                    {/* Preview first 3 items */}
                     <div className="space-y-2 mt-4 pt-4 border-t border-slate-700/50">
                       {sectionItems.slice(0, 3).map((item) => (
                         <div key={item.id} className="flex items-center gap-2 text-sm text-slate-400">
@@ -507,7 +618,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                     
                     <div className="mt-4 pt-4 border-t border-slate-700/50">
                       <div className="text-xs text-slate-500 uppercase tracking-wider font-medium">
-                        Click to start inspection
+                        {sectionCompleted ? 'Click to review' : 'Click to start inspection'}
                       </div>
                     </div>
                   </div>
@@ -517,6 +628,44 @@ export default function ChecklistCategory({ category, sections, items, currentUs
           })}
         </div>
       </ContentContainer>
+
+      <Dialog open={showCompleteDialog} onOpenChange={setShowCompleteDialog}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-md">
+          <DialogHeader>
+            <DialogTitle>Complete Inspection Run</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm text-slate-400 mb-2 block">Overall Notes (Optional)</label>
+              <Textarea
+                value={runNotes}
+                onChange={(e) => setRunNotes(e.target.value)}
+                placeholder="Add any final notes for this inspection run..."
+                className="bg-slate-800 border-slate-700"
+              />
+            </div>
+            <Button
+              onClick={() => {
+                setShowCompleteDialog(false);
+                // Show signature modal
+                const modal = document.createElement('div');
+                document.body.appendChild(modal);
+              }}
+              className="w-full bg-gradient-to-r from-green-500 to-emerald-600"
+            >
+              <PenTool className="w-4 h-4 mr-2" />
+              Sign & Approve
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <SignatureModal
+        open={showCompleteDialog && runNotes !== null}
+        onClose={() => setShowCompleteDialog(false)}
+        onSubmit={handleCompleteRun}
+        approverName={currentUser?.full_name || ''}
+      />
     </PageContainer>
   );
 }
