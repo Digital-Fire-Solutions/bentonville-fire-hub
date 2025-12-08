@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, AlertTriangle, CheckCircle2, XCircle, FileText, Download, Upload, X, Image as ImageIcon } from 'lucide-react';
+import { ChevronLeft, AlertTriangle, CheckCircle2, XCircle, FileText, Download, Upload, X, Image as ImageIcon, CheckSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
@@ -137,16 +137,10 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         <PageHeader
           title={selectedSection.name}
           subtitle={`${category} Checklist`}
-          icon={ChevronLeft}
-          iconColor="bg-gradient-to-br from-slate-500 to-slate-700"
-          iconGlow="bg-slate-500/40"
-          onIconClick={onBack}
-          rightContent={
-            <Button onClick={() => setSelectedSection(null)} variant="outline" className="border-white/10">
-              <ChevronLeft className="w-4 h-4 mr-2" />
-              Back to Sections
-            </Button>
-          }
+          icon={CheckSquare}
+          iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
+          iconGlow="bg-blue-500/40"
+          showBack={true}
         />
 
         <ContentContainer maxWidth="3xl">
@@ -335,16 +329,10 @@ export default function ChecklistCategory({ category, sections, items, currentUs
       <PageHeader
         title={category}
         subtitle="Select a section to begin inspection"
-        icon={ChevronLeft}
-        iconColor="bg-gradient-to-br from-slate-500 to-slate-700"
-        iconGlow="bg-slate-500/40"
-        onIconClick={onBack}
-        rightContent={
-          <Button onClick={onBack} variant="outline" className="border-white/10">
-            <ChevronLeft className="w-4 h-4 mr-2" />
-            Back
-          </Button>
-        }
+        icon={CheckSquare}
+        iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
+        iconGlow="bg-blue-500/40"
+        showBack={true}
       />
 
       <ContentContainer maxWidth="4xl">
