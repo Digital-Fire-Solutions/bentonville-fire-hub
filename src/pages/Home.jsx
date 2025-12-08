@@ -279,7 +279,7 @@ Use ONLY AccuWeather data.`,
 
       {/* Date - Mobile Only (under header) */}
       {showDateWidget && (
-        <div className="relative md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between" style={{ zIndex: 50 }}>
+        <div className="relative md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between" style={{ zIndex: 1 }}>
           <div>
             <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
             <h2 className="text-lg font-bold text-white tracking-wide">
@@ -300,7 +300,7 @@ Use ONLY AccuWeather data.`,
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="hidden md:block text-center mb-4 md:mb-10"
           >
-            <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20" style={{ position: 'relative', zIndex: 10 }}>
+            <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20" style={{ position: 'relative', zIndex: 1 }}>
               <div className="text-left">
                 <p className="text-slate-400 text-sm font-medium uppercase tracking-widest mb-1">{format(new Date(), 'EEEE')}</p>
                 <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent tracking-tight">
