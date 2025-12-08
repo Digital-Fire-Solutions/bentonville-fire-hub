@@ -74,14 +74,19 @@ export default function DepartmentChecks() {
       />
 
       <ContentContainer maxWidth="4xl">
-        <div className="grid gap-6">
+        <div className="grid gap-6 relative z-50">
           {categories.map(category => {
             const config = CATEGORY_CONFIG[category];
             const Icon = config.icon;
             const categorySections = sections.filter(s => s.category === category);
             
             return (
-              <GlassCard key={category} className="cursor-pointer hover:border-white/20 transition-all" onClick={() => setSelectedCategory(category)}>
+              <div 
+                key={category} 
+                className="cursor-pointer relative z-50"
+                onClick={() => setSelectedCategory(category)}
+              >
+                <GlassCard className="hover:border-white/20 transition-all pointer-events-auto">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="relative">
@@ -100,6 +105,7 @@ export default function DepartmentChecks() {
                   <ChevronRight className="w-6 h-6 text-slate-400" />
                 </div>
               </GlassCard>
+              </div>
             );
           })}
         </div>
