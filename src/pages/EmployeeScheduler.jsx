@@ -446,7 +446,7 @@ export default function EmployeeScheduler() {
 
       {/* Add/Edit Shift Modal */}
       <Dialog open={showShiftModal} onOpenChange={setShowShiftModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-base sm:text-lg">{editingShift ? 'Edit Shift' : 'Add Shift'}</DialogTitle>
           </DialogHeader>
@@ -533,7 +533,7 @@ export default function EmployeeScheduler() {
 
       {/* Time Off Request Modal */}
       <Dialog open={showTimeOffModal} onOpenChange={setShowTimeOffModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-base sm:text-lg">Request Time Off</DialogTitle>
           </DialogHeader>
