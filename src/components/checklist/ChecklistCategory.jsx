@@ -347,26 +347,53 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         }
       />
 
-      <ContentContainer maxWidth="3xl">
-        <div className="grid gap-4">
-          {sections.map(section => {
+      <ContentContainer maxWidth="4xl">
+        <div className="grid md:grid-cols-2 gap-5">
+          {sections.map((section, idx) => {
             const sectionItems = items.filter(i => i.section_id === section.id);
             return (
-              <GlassCard
+              <div
                 key={section.id}
-                className="cursor-pointer hover:border-white/20 transition-all"
+                className="cursor-pointer group"
                 onClick={() => setSelectedSection(section)}
               >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-xl font-semibold text-white">{section.name}</h3>
-                    <p className="text-slate-400 text-sm mt-1">
-                      {sectionItems.length} item{sectionItems.length !== 1 ? 's' : ''} to check
-                    </p>
+                <GlassCard className="hover:border-white/30 transition-all h-full hover:scale-[1.02]">
+                  <div className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1">
+                        <h3 className="text-xl font-bold text-white mb-2 group-hover:text-blue-300 transition-colors">
+                          {section.name}
+                        </h3>
+                        <div className="flex items-center gap-3 text-sm">
+                          <span className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                            {sectionItems.length} items
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronLeft className="w-5 h-5 text-slate-400 rotate-180 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                    </div>
+                    
+                    {/* Preview first 3 items */}
+                    <div className="space-y-2 mt-4 pt-4 border-t border-slate-700/50">
+                      {sectionItems.slice(0, 3).map((item) => (
+                        <div key={item.id} className="flex items-center gap-2 text-sm text-slate-400">
+                          <div className="w-1.5 h-1.5 rounded-full bg-slate-600" />
+                          <span className="truncate">{item.name}</span>
+                        </div>
+                      ))}
+                      {sectionItems.length > 3 && (
+                        <p className="text-xs text-slate-500 mt-2">+{sectionItems.length - 3} more items</p>
+                      )}
+                    </div>
+                    
+                    <div className="mt-4 pt-4 border-t border-slate-700/50">
+                      <div className="text-xs text-slate-500 uppercase tracking-wider font-medium">
+                        Click to start inspection
+                      </div>
+                    </div>
                   </div>
-                  <ChevronLeft className="w-5 h-5 text-slate-400 rotate-180" />
-                </div>
-              </GlassCard>
+                </GlassCard>
+              </div>
             );
           })}
         </div>

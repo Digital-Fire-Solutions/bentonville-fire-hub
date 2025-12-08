@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckSquare, AlertTriangle, FileText, ChevronRight, Building2, Truck, Wrench } from 'lucide-react';
+import { CheckSquare, AlertTriangle, FileText, ChevronRight, Building2, Truck, Wrench, TrendingUp, Clock, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { format, startOfDay } from 'date-fns';
+import { motion } from 'framer-motion';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
@@ -48,7 +50,32 @@ export default function DepartmentChecks() {
     enabled: !!currentUser?.email
   });
 
+  const { data: recentLogs = [] } = useQuery({
+    queryKey: ['recent-checklist-logs'],
+    queryFn: () => base44.entities.ChecklistLog.list('-created_date', 10)
+  });
+
+  const { data: todayLogs = [] } = useQuery({
+    queryKey: ['today-checklist-logs'],
+    queryFn: async () => {
+      const logs = await base44.entities.ChecklistLog.list('-created_date', 100);
+      const today = startOfDay(new Date());
+      return logs.filter(log => startOfDay(new Date(log.created_date)) >= today);
+    }
+  });
+
+  const { data: alerts = [] } = useQuery({
+    queryKey: ['checklist-alerts'],
+    queryFn: () => base44.entities.ChecklistAlert.filter({ resolution_status: 'pending' })
+  });
+
   const categories = ['Station', 'Apparatus', 'Equipment'];
+  
+  const todayStats = {
+    total: todayLogs.length,
+    passed: todayLogs.filter(l => l.status === 'pass').length,
+    issues: todayLogs.filter(l => l.status !== 'pass').length
+  };
 
   if (selectedCategory) {
     return (
@@ -67,47 +94,198 @@ export default function DepartmentChecks() {
     <PageContainer>
       <PageHeader
         title="Department Checks"
-        subtitle="Daily inspection and maintenance checklists"
+        subtitle="Equipment inspection & maintenance documentation system"
         icon={CheckSquare}
         iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
         iconGlow="bg-blue-500/40"
       />
 
-      <ContentContainer maxWidth="4xl">
-        <div className="grid gap-6 relative z-50">
-          {categories.map(category => {
-            const config = CATEGORY_CONFIG[category];
-            const Icon = config.icon;
-            const categorySections = sections.filter(s => s.category === category);
-            
-            return (
-              <div 
-                key={category} 
-                className="cursor-pointer relative z-50"
-                onClick={() => setSelectedCategory(category)}
-              >
-                <GlassCard className="hover:border-white/20 transition-all pointer-events-auto">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="relative">
-                      <div className={`absolute inset-0 bg-gradient-to-br ${config.color} opacity-30 rounded-xl blur-lg`} />
-                      <div className={`relative w-16 h-16 rounded-xl bg-gradient-to-br ${config.color} flex items-center justify-center border border-white/20`}>
-                        <Icon className="w-8 h-8 text-white" />
+      <ContentContainer maxWidth="7xl">
+        {/* Stats Dashboard */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <GlassCard className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-slate-400 text-sm font-medium">Today's Inspections</p>
+                  <p className="text-3xl font-bold text-white mt-2">{todayStats.total}</p>
+                  <p className="text-slate-500 text-xs mt-1">{todayStats.passed} passed • {todayStats.issues} flagged</p>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                  <CheckCircle className="w-6 h-6 text-white" />
+                </div>
+              </div>
+            </GlassCard>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <GlassCard className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-slate-400 text-sm font-medium">Active Alerts</p>
+                  <p className="text-3xl font-bold text-white mt-2">{alerts.length}</p>
+                  <p className="text-slate-500 text-xs mt-1">Requiring attention</p>
+                </div>
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${alerts.length > 0 ? 'bg-gradient-to-br from-amber-500 to-red-600 animate-pulse' : 'bg-slate-700'}`}>
+                  <AlertTriangle className="w-6 h-6 text-white" />
+                </div>
+              </div>
+            </GlassCard>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+          >
+            <GlassCard className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-slate-400 text-sm font-medium">Completion Rate</p>
+                  <p className="text-3xl font-bold text-white mt-2">
+                    {todayStats.total > 0 ? Math.round((todayStats.passed / todayStats.total) * 100) : 0}%
+                  </p>
+                  <p className="text-slate-500 text-xs mt-1">Items passed inspection</p>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6 text-white" />
+                </div>
+              </div>
+            </GlassCard>
+          </motion.div>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Main Category Cards */}
+          <div className="lg:col-span-2 space-y-4">
+            <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+              <div className="w-1 h-6 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-full" />
+              Inspection Categories
+            </h3>
+            {categories.map((category, idx) => {
+              const config = CATEGORY_CONFIG[category];
+              const Icon = config.icon;
+              const categorySections = sections.filter(s => s.category === category);
+              const totalItems = categorySections.reduce((acc, section) => 
+                acc + items.filter(i => i.section_id === section.id).length, 0
+              );
+              
+              return (
+                <motion.div
+                  key={category}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.1 * idx }}
+                  className="cursor-pointer relative z-50"
+                  onClick={() => setSelectedCategory(category)}
+                >
+                  <GlassCard className="hover:border-white/30 transition-all pointer-events-auto group hover:scale-[1.02]">
+                    <div className="flex items-center justify-between p-6">
+                      <div className="flex items-center gap-5 flex-1">
+                        <div className="relative">
+                          <div className={`absolute inset-0 bg-gradient-to-br ${config.color} opacity-20 rounded-2xl blur-xl group-hover:opacity-40 transition-opacity`} />
+                          <div className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br ${config.color} flex items-center justify-center border border-white/20 shadow-xl`}>
+                            <Icon className="w-10 h-10 text-white" />
+                          </div>
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="text-2xl font-bold text-white mb-1 group-hover:text-blue-300 transition-colors">{category}</h3>
+                          <div className="flex items-center gap-4 text-sm">
+                            <span className="text-slate-400">
+                              <span className="font-semibold text-slate-300">{categorySections.length}</span> sections
+                            </span>
+                            <span className="text-slate-600">•</span>
+                            <span className="text-slate-400">
+                              <span className="font-semibold text-slate-300">{totalItems}</span> items
+                            </span>
+                          </div>
+                          <div className="mt-2 flex items-center gap-2">
+                            <div className="flex -space-x-1">
+                              {categorySections.slice(0, 3).map((section, i) => (
+                                <div key={i} className="w-6 h-6 rounded-full bg-slate-700 border-2 border-slate-800 flex items-center justify-center text-xs text-slate-400">
+                                  {section.name.charAt(0)}
+                                </div>
+                              ))}
+                            </div>
+                            {categorySections.length > 3 && (
+                              <span className="text-xs text-slate-500">+{categorySections.length - 3} more</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-3">
+                        <ChevronRight className="w-6 h-6 text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                        <div className="px-3 py-1 rounded-full bg-slate-700/50 text-slate-300 text-xs font-medium">
+                          Start Inspection
+                        </div>
                       </div>
                     </div>
-                    <div>
-                      <h3 className="text-2xl font-bold text-white">{category}</h3>
-                      <p className="text-slate-400 text-sm mt-1">
-                        {categorySections.length} section{categorySections.length !== 1 ? 's' : ''}
-                      </p>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-6 h-6 text-slate-400" />
-                </div>
-              </GlassCard>
+                  </GlassCard>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Recent Activity Sidebar */}
+          <div className="lg:col-span-1">
+            <GlassCard className="p-6 sticky top-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Clock className="w-5 h-5 text-blue-400" />
+                <h3 className="text-lg font-bold text-white">Recent Activity</h3>
               </div>
-            );
-          })}
+              <div className="space-y-3 max-h-[600px] overflow-y-auto">
+                {recentLogs.length === 0 ? (
+                  <p className="text-slate-500 text-sm text-center py-8">No recent activity</p>
+                ) : (
+                  recentLogs.map((log, idx) => {
+                    const section = sections.find(s => s.id === log.section_id);
+                    const item = items.find(i => i.id === log.item_id);
+                    return (
+                      <motion.div
+                        key={log.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.05 * idx }}
+                        className={`p-3 rounded-lg border ${
+                          log.status === 'pass' 
+                            ? 'bg-green-500/5 border-green-500/20' 
+                            : log.status === 'fail'
+                            ? 'bg-red-500/5 border-red-500/20'
+                            : 'bg-amber-500/5 border-amber-500/20'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                            log.status === 'pass' 
+                              ? 'bg-green-500/20 text-green-400' 
+                              : log.status === 'fail'
+                              ? 'bg-red-500/20 text-red-400'
+                              : 'bg-amber-500/20 text-amber-400'
+                          }`}>
+                            {log.status.replace('_', ' ').toUpperCase()}
+                          </span>
+                          <span className="text-xs text-slate-500">
+                            {format(new Date(log.created_date), 'h:mm a')}
+                          </span>
+                        </div>
+                        <p className="text-sm text-white font-medium">{item?.name || 'Unknown Item'}</p>
+                        <p className="text-xs text-slate-400 mt-0.5">{section?.name}</p>
+                        <p className="text-xs text-slate-500 mt-1">by {log.checked_by_name.split(' ')[0]}</p>
+                      </motion.div>
+                    );
+                  })
+                )}
+              </div>
+            </GlassCard>
+          </div>
         </div>
       </ContentContainer>
     </PageContainer>
