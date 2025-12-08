@@ -16,6 +16,7 @@ import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
+import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -199,6 +200,7 @@ export default function EmployeeScheduler() {
         icon={CalendarIcon}
         iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
         iconGlow="bg-indigo-500/40"
+        rightContent={isAdmin && <CoverageAlertButton />}
       />
 
       <ContentContainer maxWidth="7xl">

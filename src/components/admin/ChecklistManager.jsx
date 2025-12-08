@@ -175,18 +175,21 @@ export default function ChecklistManager({ collapsed, onToggle }) {
                                 className="h-8 w-8 p-0"
                               >
                                 <Plus className="w-4 h-4" />
-                              </Button>
-                              <Button
+                                </Button>
+                                <Button
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => deleteSectionMutation.mutate(section.id)}
                                 className="h-8 w-8 p-0 text-red-400"
-                              >
+                                >
                                 <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </div>
-                          {sectionItems.length > 0 && (
+                                </Button>
+                                </div>
+                                </div>
+                                {sectionItems.length === 0 && (
+                                <p className="text-slate-500 text-sm ml-4 mb-2">No items yet - click + to add</p>
+                                )}
+                                {sectionItems.length > 0 && (
                             <div className="space-y-1 ml-4">
                               {sectionItems.map(item => (
                                 <div key={item.id} className="flex items-center justify-between text-sm py-1">
