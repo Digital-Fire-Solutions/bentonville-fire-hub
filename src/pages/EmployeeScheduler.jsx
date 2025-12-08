@@ -181,6 +181,26 @@ export default function EmployeeScheduler() {
     });
   };
 
+  // Show loading state until user is loaded
+  if (!currentUser) {
+    return (
+      <PageContainer>
+        <PageHeader
+          title="Employee Scheduler"
+          subtitle="Loading..."
+          icon={CalendarIcon}
+          iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
+          iconGlow="bg-indigo-500/40"
+        />
+        <ContentContainer maxWidth="7xl">
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="w-8 h-8 text-indigo-400 animate-spin" />
+          </div>
+        </ContentContainer>
+      </PageContainer>
+    );
+  }
+
   const myShifts = shifts.filter(s => s.employee_email === currentUser?.email);
   const myTimeOffRequests = timeOffRequests.filter(r => r.employee_email === currentUser?.email);
   const pendingRequests = timeOffRequests.filter(r => r.status === 'pending');
