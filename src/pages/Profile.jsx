@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
-import PushNotificationManager from '../components/notifications/PushNotificationManager';
+import NotificationVectorManager from '../components/notifications/NotificationVectorManager';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
@@ -50,6 +50,10 @@ export default function Profile() {
     chat_display_name: '',
     shift: '',
     profile_picture: '',
+    phone_number: '',
+    sms_notifications_enabled: false,
+    email_notifications_enabled: true,
+    push_notifications_enabled: true,
     weather_alerts_enabled: true,
     bulletin_notifications_enabled: true,
     training_notifications_enabled: true,
@@ -66,6 +70,10 @@ export default function Profile() {
         chat_display_name: preferences.chat_display_name || '',
         shift: preferences.shift || '',
         profile_picture: preferences.profile_picture || '',
+        phone_number: preferences.phone_number || '',
+        sms_notifications_enabled: preferences.sms_notifications_enabled || false,
+        email_notifications_enabled: preferences.email_notifications_enabled ?? true,
+        push_notifications_enabled: preferences.push_notifications_enabled ?? true,
         weather_alerts_enabled: preferences.weather_alerts_enabled ?? true,
         bulletin_notifications_enabled: preferences.bulletin_notifications_enabled ?? true,
         training_notifications_enabled: preferences.training_notifications_enabled ?? true,
@@ -285,13 +293,17 @@ export default function Profile() {
 
           {/* Notifications Tab */}
           <TabsContent value="notifications" className="space-y-6">
-            {/* Push Notifications */}
+            {/* Notification Vectors */}
             <GlassCard>
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <Smartphone className="w-5 h-5 text-blue-400" />
-                Device Notifications
+                Notification Methods
               </h3>
-              <PushNotificationManager userEmail={currentUser.email} />
+              <NotificationVectorManager 
+                userEmail={currentUser.email} 
+                preferences={preferences}
+                onUpdate={(data) => saveMutation.mutate(data)}
+              />
             </GlassCard>
 
             <GlassCard>

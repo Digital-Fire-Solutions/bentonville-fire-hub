@@ -16,17 +16,37 @@ export const NotificationService = {
     if (notifications.length > 0) {
       await base44.entities.Notification.bulkCreate(notifications);
       
-      // Send push notifications
+      // Get user preferences for notification vectors
+      const allPrefs = await base44.entities.UserPreferences.list();
+      
+      // Send to each user based on their preferences
       for (const email of userEmails) {
-        try {
-          await base44.functions.invoke('sendPushNotification', {
-            user_email: email,
-            title: notification.title,
-            body: notification.message,
-            url: notification.link || '/'
-          });
-        } catch (error) {
-          console.error('Failed to send push notification:', error);
+        const userPref = allPrefs.find(p => p.created_by === email);
+        
+        // Push notifications
+        if (userPref?.push_notifications_enabled !== false) {
+          try {
+            await base44.functions.invoke('sendPushNotification', {
+              user_email: email,
+              title: notification.title,
+              body: notification.message,
+              url: notification.link || '/'
+            });
+          } catch (error) {
+            console.error('Failed to send push notification:', error);
+          }
+        }
+        
+        // SMS notifications
+        if (userPref?.sms_notifications_enabled && userPref?.phone_number) {
+          try {
+            await base44.functions.invoke('sendSMS', {
+              to: userPref.phone_number,
+              message: `${notification.title}: ${notification.message}`
+            });
+          } catch (error) {
+            console.error('Failed to send SMS:', error);
+          }
         }
       }
     }
@@ -51,17 +71,32 @@ export const NotificationService = {
         
         await base44.entities.Notification.bulkCreate(notifications);
         
-        // Send push notifications to eligible users
+        // Send to each user based on their notification vector preferences
         for (const pref of eligibleUsers) {
-          try {
-            await base44.functions.invoke('sendPushNotification', {
-              user_email: pref.created_by,
-              title: notification.title,
-              body: notification.message,
-              url: notification.link || '/'
-            });
-          } catch (error) {
-            console.error('Failed to send push notification:', error);
+          // Push notifications
+          if (pref.push_notifications_enabled !== false) {
+            try {
+              await base44.functions.invoke('sendPushNotification', {
+                user_email: pref.created_by,
+                title: notification.title,
+                body: notification.message,
+                url: notification.link || '/'
+              });
+            } catch (error) {
+              console.error('Failed to send push notification:', error);
+            }
+          }
+          
+          // SMS notifications
+          if (pref.sms_notifications_enabled && pref.phone_number) {
+            try {
+              await base44.functions.invoke('sendSMS', {
+                to: pref.phone_number,
+                message: `${notification.title}: ${notification.message}`
+              });
+            } catch (error) {
+              console.error('Failed to send SMS:', error);
+            }
           }
         }
       }
