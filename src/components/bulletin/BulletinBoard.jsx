@@ -21,8 +21,8 @@ const BulletinBoard = React.memo(function BulletinBoard({ isAdmin, notifications
   const { data: bulletins = [] } = useQuery({
     queryKey: ['bulletins'],
     queryFn: () => base44.entities.Bulletin.filter({ is_active: true }, '-created_date'),
-    staleTime: 2 * 60 * 1000,
-    cacheTime: 5 * 60 * 1000
+    staleTime: 5 * 60 * 1000,
+    cacheTime: 15 * 60 * 1000
   });
 
   const addMutation = useMutation({

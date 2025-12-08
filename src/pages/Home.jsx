@@ -58,8 +58,8 @@ export default function Home() {
       return prefs[0] || null;
     },
     enabled: !!currentUser?.email,
-    staleTime: 5 * 60 * 1000,
-    cacheTime: 10 * 60 * 1000
+    staleTime: 30 * 60 * 1000,
+    cacheTime: 60 * 60 * 1000
   });
 
   const location = preferences?.location || 'Bentonville, Arkansas';
@@ -76,8 +76,9 @@ export default function Home() {
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
     queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true }),
-    refetchInterval: 5 * 60 * 1000,
-    staleTime: 2 * 60 * 1000
+    refetchInterval: 10 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    cacheTime: 15 * 60 * 1000
   });
 
   const { data: layoutConfig } = useQuery({
@@ -101,7 +102,8 @@ export default function Home() {
   });
 
   const widgets = useMemo(() => {
-    const config = layoutConfig?.widgets || DEFAULT_WIDGETS;
+    if (!layoutConfig) return DEFAULT_WIDGETS;
+    const config = layoutConfig.widgets || DEFAULT_WIDGETS;
     return config.sort((a, b) => a.order - b.order);
   }, [layoutConfig]);
 

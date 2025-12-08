@@ -67,8 +67,8 @@ export default function Layout({ children }) {
       return prefs[0] || null;
     },
     enabled: !!currentUser?.email,
-    staleTime: 5 * 60 * 1000,
-    cacheTime: 10 * 60 * 1000
+    staleTime: 30 * 60 * 1000,
+    cacheTime: 60 * 60 * 1000
   });
 
   const { data: appTheme } = useQuery({
