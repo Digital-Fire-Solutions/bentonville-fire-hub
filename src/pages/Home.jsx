@@ -86,9 +86,10 @@ export default function Home() {
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
     queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true }),
-    refetchInterval: 10 * 60 * 1000,
-    staleTime: 5 * 60 * 1000,
-    cacheTime: 15 * 60 * 1000
+    refetchInterval: 15 * 60 * 1000,
+    staleTime: 10 * 60 * 1000,
+    cacheTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: layoutConfig } = useQuery({
@@ -97,8 +98,9 @@ export default function Home() {
       const configs = await base44.entities.HomeLayoutConfig.filter({ is_active: true });
       return configs[0] || null;
     },
-    staleTime: 10 * 60 * 1000,
-    cacheTime: 30 * 60 * 1000
+    staleTime: 60 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: appCustomization } = useQuery({
@@ -107,8 +109,9 @@ export default function Home() {
       const configs = await base44.entities.AppCustomization.filter({ is_active: true });
       return configs[0] || null;
     },
-    staleTime: 10 * 60 * 1000,
-    cacheTime: 30 * 60 * 1000
+    staleTime: 60 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const widgets = useMemo(() => {
@@ -201,6 +204,7 @@ Use ONLY AccuWeather data.`,
                   <img 
                     src={logoUrl}
                     alt="Logo"
+                    loading="eager"
                     className="relative w-14 h-14 rounded-xl object-contain border border-white/10 shadow-lg"
                   />
                 </div>

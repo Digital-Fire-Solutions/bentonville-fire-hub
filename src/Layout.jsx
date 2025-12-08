@@ -33,8 +33,9 @@ export default function Layout({ children }) {
       return prefs[0] || null;
     },
     enabled: !!currentUser?.email,
-    staleTime: 30 * 60 * 1000,
-    cacheTime: 60 * 60 * 1000
+    staleTime: 60 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: appTheme } = useQuery({
@@ -43,8 +44,9 @@ export default function Layout({ children }) {
       const configs = await base44.entities.AppTheme.filter({ is_active: true });
       return configs[0] || null;
     },
-    staleTime: 10 * 60 * 1000,
-    cacheTime: 30 * 60 * 1000
+    staleTime: 60 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const theme = preferences?.theme || 'dark';

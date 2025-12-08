@@ -56,19 +56,28 @@ export default function EmployeeScheduler() {
   const { data: shifts = [] } = useQuery({
     queryKey: ['employee-shifts'],
     queryFn: () => base44.entities.EmployeeShift.list('-start_date'),
-    enabled: !!currentUser
+    enabled: !!currentUser,
+    staleTime: 5 * 60 * 1000,
+    cacheTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: timeOffRequests = [] } = useQuery({
     queryKey: ['time-off-requests'],
     queryFn: () => base44.entities.TimeOffRequest.list('-created_date'),
-    enabled: !!currentUser
+    enabled: !!currentUser,
+    staleTime: 5 * 60 * 1000,
+    cacheTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const { data: users = [] } = useQuery({
     queryKey: ['all-users'],
     queryFn: () => base44.entities.User.list(),
-    enabled: isAdmin && !!currentUser
+    enabled: isAdmin && !!currentUser,
+    staleTime: 15 * 60 * 1000,
+    cacheTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const createShiftMutation = useMutation({
