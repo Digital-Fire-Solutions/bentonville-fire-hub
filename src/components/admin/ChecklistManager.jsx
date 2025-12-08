@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, Plus, Trash2, Download, Eye, Building2, Truck, Wrench } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, Trash2, Download, Eye, Building2, Truck, Wrench, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -332,8 +332,33 @@ export default function ChecklistManager({ collapsed, onToggle }) {
                       {log.notes && (
                         <p className="text-slate-300 text-sm mt-2">{log.notes}</p>
                       )}
+                      {log.file_urls && log.file_urls.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {log.file_urls.map((url, idx) => (
+                            <a
+                              key={idx}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="group relative"
+                            >
+                              {url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                                <img src={url} alt="attachment" className="w-16 h-16 object-cover rounded border border-white/10 hover:border-white/30 transition-colors" />
+                              ) : (
+                                <div className="w-16 h-16 bg-slate-700 rounded border border-white/10 hover:border-white/30 transition-colors flex flex-col items-center justify-center">
+                                  <FileText className="w-5 h-5 text-slate-400" />
+                                  <span className="text-xs text-slate-500 mt-0.5">PDF</span>
+                                </div>
+                              )}
+                              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity rounded flex items-center justify-center">
+                                <Download className="w-5 h-5 text-white" />
+                              </div>
+                            </a>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <span className="text-slate-500 text-xs">
+                    <span className="text-slate-500 text-xs whitespace-nowrap">
                       {format(new Date(log.created_date), 'MMM d, yyyy h:mm a')}
                     </span>
                   </div>
