@@ -229,7 +229,7 @@ export default function ChecklistManager({ collapsed, onToggle }) {
 
       {/* Add Section Dialog */}
       <Dialog open={showSectionDialog} onOpenChange={setShowSectionDialog}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white fixed left-8 top-20">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           <DialogHeader>
             <DialogTitle>Add New Section</DialogTitle>
           </DialogHeader>
@@ -265,7 +265,7 @@ export default function ChecklistManager({ collapsed, onToggle }) {
 
       {/* Add Item Dialog */}
       <Dialog open={showItemDialog} onOpenChange={setShowItemDialog}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white fixed left-8 top-20">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           <DialogHeader>
             <DialogTitle>Add Item to {selectedSection?.name}</DialogTitle>
           </DialogHeader>
@@ -297,7 +297,7 @@ export default function ChecklistManager({ collapsed, onToggle }) {
 
       {/* Logs Dialog */}
       <Dialog open={showLogsDialog !== null} onOpenChange={() => setShowLogsDialog(null)}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-4xl max-h-[80vh] fixed left-8 top-20">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-4xl max-h-[80vh] fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between">
               <span>
