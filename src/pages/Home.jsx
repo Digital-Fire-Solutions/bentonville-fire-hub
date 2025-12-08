@@ -89,7 +89,9 @@ export default function Home() {
     refetchInterval: 15 * 60 * 1000,
     staleTime: 10 * 60 * 1000,
     cacheTime: 60 * 60 * 1000,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    retry: 1,
+    enabled: !!currentUser
   });
 
   const { data: layoutConfig } = useQuery({
@@ -100,7 +102,9 @@ export default function Home() {
     },
     staleTime: 60 * 60 * 1000,
     cacheTime: 120 * 60 * 1000,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    retry: 2,
+    enabled: !!currentUser
   });
 
   const { data: appCustomization } = useQuery({
@@ -111,7 +115,9 @@ export default function Home() {
     },
     staleTime: 60 * 60 * 1000,
     cacheTime: 120 * 60 * 1000,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    retry: 2,
+    enabled: !!currentUser
   });
 
   const widgets = useMemo(() => {

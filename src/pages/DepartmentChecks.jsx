@@ -37,7 +37,9 @@ export default function DepartmentChecks() {
     queryFn: () => base44.entities.ChecklistSection.filter({ is_active: true }, 'order'),
     staleTime: 10 * 60 * 1000,
     cacheTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    retry: 2,
+    enabled: !!currentUser
   });
 
   const { data: items = [] } = useQuery({
@@ -45,7 +47,9 @@ export default function DepartmentChecks() {
     queryFn: () => base44.entities.ChecklistItem.filter({ is_active: true }, 'order'),
     staleTime: 10 * 60 * 1000,
     cacheTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    retry: 2,
+    enabled: !!currentUser
   });
 
   const { data: preferences } = useQuery({
@@ -66,7 +70,9 @@ export default function DepartmentChecks() {
     queryFn: () => base44.entities.ChecklistLog.list('-created_date', 10),
     staleTime: 2 * 60 * 1000,
     cacheTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    retry: 1,
+    enabled: !!currentUser
   });
 
   const { data: todayLogs = [] } = useQuery({
@@ -83,10 +89,12 @@ export default function DepartmentChecks() {
       
       return logs.filter(log => new Date(log.created_date) >= cutoffTime);
     },
-    refetchInterval: 120000, // Refetch every 2 minutes instead of 1
+    refetchInterval: 120000,
     staleTime: 90 * 1000,
     cacheTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    retry: 1,
+    enabled: !!currentUser
   });
 
   const { data: alerts = [] } = useQuery({
@@ -94,7 +102,9 @@ export default function DepartmentChecks() {
     queryFn: () => base44.entities.ChecklistAlert.filter({ resolution_status: 'pending' }),
     staleTime: 3 * 60 * 1000,
     cacheTime: 15 * 60 * 1000,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    retry: 1,
+    enabled: !!currentUser
   });
 
   const categories = ['Station', 'Apparatus', 'Equipment'];
