@@ -89,6 +89,9 @@ export default function AdminDashboard() {
   const [compressStatus, setCompressStatus] = useState({ isCompressing: false, type: '', results: null });
   const [sectionMgmtCollapsed, setSectionMgmtCollapsed] = useState(true);
   const [cleaningCache, setCleaningCache] = useState(false);
+  const [collapsedSections, setCollapsedSections] = useState({
+    checklist: true
+  });
   const queryClient = useQueryClient();
 
   useEffect(() => {
