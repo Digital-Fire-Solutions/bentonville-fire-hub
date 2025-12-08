@@ -472,7 +472,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         </ContentContainer>
 
         <Dialog open={showNotesDialog !== null} onOpenChange={() => setShowNotesDialog(null)}>
-          <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-[95vw] sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Add Notes & Documentation</DialogTitle>
             </DialogHeader>
