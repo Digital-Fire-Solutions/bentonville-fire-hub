@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, AlertTriangle, CheckCircle2, XCircle, FileText, Download } from 'lucide-react';
+import { ChevronLeft, AlertTriangle, CheckCircle2, XCircle, FileText, Download, Upload, X, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import PageHeader from '../layout/PageHeader';
@@ -15,6 +16,8 @@ export default function ChecklistCategory({ category, sections, items, currentUs
   const [selectedSection, setSelectedSection] = useState(null);
   const [checkStates, setCheckStates] = useState({});
   const [notes, setNotes] = useState({});
+  const [attachments, setAttachments] = useState({});
+  const [uploadingFiles, setUploadingFiles] = useState({});
   const [showNotesDialog, setShowNotesDialog] = useState(null);
   const queryClient = useQueryClient();
 
@@ -30,7 +33,8 @@ export default function ChecklistCategory({ category, sections, items, currentUs
           status,
           notes: data.notes[itemId] || '',
           alert_sent: status !== 'pass',
-          shift: userShift || 'Unknown'
+          shift: userShift || 'Unknown',
+          file_urls: data.attachments[itemId] || []
         });
         logs.push(log);
 
@@ -65,6 +69,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
       toast.success('Checklist submitted successfully');
       setCheckStates({});
       setNotes({});
+      setAttachments({});
       setSelectedSection(null);
     }
   });
@@ -74,6 +79,37 @@ export default function ChecklistCategory({ category, sections, items, currentUs
     if (status !== 'pass') {
       setShowNotesDialog(itemId);
     }
+  };
+
+  const handleFileUpload = async (itemId, files) => {
+    if (!files || files.length === 0) return;
+    
+    setUploadingFiles(prev => ({ ...prev, [itemId]: true }));
+    const uploadedUrls = [];
+    
+    try {
+      for (const file of Array.from(files)) {
+        const { file_url } = await base44.integrations.Core.UploadFile({ file });
+        uploadedUrls.push(file_url);
+      }
+      
+      setAttachments(prev => ({
+        ...prev,
+        [itemId]: [...(prev[itemId] || []), ...uploadedUrls]
+      }));
+      toast.success(`${files.length} file(s) uploaded`);
+    } catch (error) {
+      toast.error('Failed to upload files');
+    } finally {
+      setUploadingFiles(prev => ({ ...prev, [itemId]: false }));
+    }
+  };
+
+  const removeAttachment = (itemId, urlToRemove) => {
+    setAttachments(prev => ({
+      ...prev,
+      [itemId]: (prev[itemId] || []).filter(url => url !== urlToRemove)
+    }));
   };
 
   const handleSubmit = () => {
@@ -88,7 +124,8 @@ export default function ChecklistCategory({ category, sections, items, currentUs
     submitMutation.mutate({
       section_id: selectedSection.id,
       checks: checkStates,
-      notes
+      notes,
+      attachments
     });
   };
 
@@ -125,31 +162,85 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                         <p className="text-slate-400 text-sm mt-1">{item.description}</p>
                       )}
                       {notes[item.id] && (
-                        <p className="text-amber-400 text-sm mt-2 italic">Note: {notes[item.id]}</p>
+                        <div className="text-amber-400 text-sm mt-2 bg-amber-500/10 rounded p-2 border border-amber-500/20">
+                          <strong>Note:</strong> {notes[item.id]}
+                        </div>
+                      )}
+                      {attachments[item.id] && attachments[item.id].length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {attachments[item.id].map((url, idx) => (
+                            <div key={idx} className="relative group">
+                              {url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                                <img src={url} alt="attachment" className="w-16 h-16 object-cover rounded border border-white/10" />
+                              ) : (
+                                <div className="w-16 h-16 bg-slate-700 rounded border border-white/10 flex items-center justify-center">
+                                  <FileText className="w-6 h-6 text-slate-400" />
+                                </div>
+                              )}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  removeAttachment(item.id, url);
+                                }}
+                                className="absolute -top-2 -right-2 bg-red-500 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                              >
+                                <X className="w-3 h-3 text-white" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
                       )}
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        onClick={() => handleStatusChange(item.id, 'pass')}
-                        className={status === 'pass' ? 'bg-green-600 hover:bg-green-700' : 'bg-slate-700 hover:bg-slate-600'}
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => handleStatusChange(item.id, 'needs_attention')}
-                        className={status === 'needs_attention' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-slate-700 hover:bg-slate-600'}
-                      >
-                        <AlertTriangle className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => handleStatusChange(item.id, 'fail')}
-                        className={status === 'fail' ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-700 hover:bg-slate-600'}
-                      >
-                        <XCircle className="w-4 h-4" />
-                      </Button>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => handleStatusChange(item.id, 'pass')}
+                          className={status === 'pass' ? 'bg-green-600 hover:bg-green-700' : 'bg-slate-700 hover:bg-slate-600'}
+                        >
+                          <CheckCircle2 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => handleStatusChange(item.id, 'needs_attention')}
+                          className={status === 'needs_attention' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-slate-700 hover:bg-slate-600'}
+                        >
+                          <AlertTriangle className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => handleStatusChange(item.id, 'fail')}
+                          className={status === 'fail' ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-700 hover:bg-slate-600'}
+                        >
+                          <XCircle className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      <label className="relative cursor-pointer">
+                        <Input
+                          type="file"
+                          multiple
+                          accept="image/*,.pdf"
+                          onChange={(e) => handleFileUpload(item.id, e.target.files)}
+                          className="hidden"
+                          disabled={uploadingFiles[item.id]}
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full border-white/10"
+                          disabled={uploadingFiles[item.id]}
+                          type="button"
+                        >
+                          {uploadingFiles[item.id] ? (
+                            <>Uploading...</>
+                          ) : (
+                            <>
+                              <Upload className="w-4 h-4 mr-1" />
+                              Attach
+                            </>
+                          )}
+                        </Button>
+                      </label>
                     </div>
                   </div>
                 </GlassCard>
@@ -169,17 +260,70 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         </ContentContainer>
 
         <Dialog open={showNotesDialog !== null} onOpenChange={() => setShowNotesDialog(null)}>
-          <DialogContent className="bg-slate-900 border-slate-700 text-white">
+          <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
             <DialogHeader>
-              <DialogTitle>Add Notes</DialogTitle>
+              <DialogTitle>Add Notes & Documentation</DialogTitle>
             </DialogHeader>
-            <Textarea
-              value={notes[showNotesDialog] || ''}
-              onChange={(e) => setNotes(prev => ({ ...prev, [showNotesDialog]: e.target.value }))}
-              placeholder="Describe the issue..."
-              className="bg-slate-800 border-slate-700 min-h-[100px]"
-            />
-            <Button onClick={() => setShowNotesDialog(null)}>Done</Button>
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm text-slate-400 mb-2 block">Describe the issue</label>
+                <Textarea
+                  value={notes[showNotesDialog] || ''}
+                  onChange={(e) => setNotes(prev => ({ ...prev, [showNotesDialog]: e.target.value }))}
+                  placeholder="Provide detailed notes about what was found..."
+                  className="bg-slate-800 border-slate-700 min-h-[120px]"
+                />
+              </div>
+              <div>
+                <label className="text-sm text-slate-400 mb-2 block">Attachments (optional)</label>
+                <label className="relative cursor-pointer block">
+                  <Input
+                    type="file"
+                    multiple
+                    accept="image/*,.pdf"
+                    onChange={(e) => handleFileUpload(showNotesDialog, e.target.files)}
+                    className="hidden"
+                    disabled={uploadingFiles[showNotesDialog]}
+                  />
+                  <div className="border-2 border-dashed border-slate-700 rounded-lg p-6 text-center hover:border-slate-600 transition-colors">
+                    {uploadingFiles[showNotesDialog] ? (
+                      <div className="text-slate-400">Uploading files...</div>
+                    ) : (
+                      <>
+                        <Upload className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                        <div className="text-slate-400 text-sm">Click to upload photos or documents</div>
+                        <div className="text-slate-500 text-xs mt-1">Images and PDFs accepted</div>
+                      </>
+                    )}
+                  </div>
+                </label>
+                {attachments[showNotesDialog] && attachments[showNotesDialog].length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {attachments[showNotesDialog].map((url, idx) => (
+                      <div key={idx} className="relative group">
+                        {url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                          <img src={url} alt="attachment" className="w-20 h-20 object-cover rounded border border-white/10" />
+                        ) : (
+                          <div className="w-20 h-20 bg-slate-700 rounded border border-white/10 flex flex-col items-center justify-center">
+                            <FileText className="w-6 h-6 text-slate-400" />
+                            <span className="text-xs text-slate-500 mt-1">PDF</span>
+                          </div>
+                        )}
+                        <button
+                          onClick={() => removeAttachment(showNotesDialog, url)}
+                          className="absolute -top-2 -right-2 bg-red-500 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <X className="w-3 h-3 text-white" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+            <Button onClick={() => setShowNotesDialog(null)} className="w-full bg-gradient-to-r from-blue-500 to-indigo-600">
+              Done
+            </Button>
           </DialogContent>
         </Dialog>
       </PageContainer>
