@@ -64,7 +64,7 @@ export default function SignatureModal({ open, onClose, onSubmit, approverName }
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-[95vw] sm:max-w-lg">
+      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-[95vw] sm:max-w-lg !left-[45%] !top-[45%]">
         <DialogHeader>
           <DialogTitle>Digital Signature</DialogTitle>
         </DialogHeader>
