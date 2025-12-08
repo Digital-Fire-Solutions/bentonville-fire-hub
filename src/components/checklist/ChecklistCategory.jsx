@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, AlertTriangle, CheckCircle2, XCircle, FileText, Download, Upload, X, Image as ImageIcon, CheckSquare } from 'lucide-react';
+import { ChevronLeft, AlertTriangle, CheckCircle2, XCircle, FileText, Download, Upload, X, Image as ImageIcon, CheckSquare, History, Clock } from 'lucide-react';
+import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
@@ -131,6 +132,128 @@ export default function ChecklistCategory({ category, sections, items, currentUs
 
   if (selectedSection) {
     const sectionItems = items.filter(i => i.section_id === selectedSection.id);
+    const [viewMode, setViewMode] = useState('inspection'); // 'inspection' or 'history'
+    const [selectedItemForHistory, setSelectedItemForHistory] = useState(null);
+
+    const { data: itemHistory = [] } = useQuery({
+      queryKey: ['item-history', selectedItemForHistory?.id],
+      queryFn: async () => {
+        if (!selectedItemForHistory) return [];
+        const logs = await base44.entities.ChecklistLog.filter({ item_id: selectedItemForHistory.id }, '-created_date', 100);
+        return logs;
+      },
+      enabled: !!selectedItemForHistory
+    });
+
+    const { data: itemAlerts = [] } = useQuery({
+      queryKey: ['item-alerts', selectedItemForHistory?.id],
+      queryFn: async () => {
+        if (!selectedItemForHistory) return [];
+        const alerts = await base44.entities.ChecklistAlert.filter({ item_id: selectedItemForHistory.id }, '-created_date', 50);
+        return alerts;
+      },
+      enabled: !!selectedItemForHistory
+    });
+
+    if (selectedItemForHistory) {
+      return (
+        <PageContainer>
+          <PageHeader
+            title={selectedItemForHistory.name}
+            subtitle="Inspection History"
+            icon={CheckSquare}
+            iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
+            iconGlow="bg-blue-500/40"
+            showBack={true}
+            rightContent={
+              <Button onClick={() => setSelectedItemForHistory(null)} variant="outline" className="border-white/10">
+                Back to Checklist
+              </Button>
+            }
+          />
+
+          <ContentContainer maxWidth="4xl">
+            <div className="space-y-4">
+              <GlassCard className="p-6">
+                <h3 className="text-lg font-bold text-white mb-4">Inspection Logs</h3>
+                <div className="space-y-3">
+                  {itemHistory.length === 0 ? (
+                    <p className="text-slate-400 text-center py-4">No history available</p>
+                  ) : (
+                    itemHistory.map(log => (
+                      <div key={log.id} className="bg-slate-800/50 rounded-lg p-4 border border-slate-700">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            log.status === 'pass' ? 'bg-green-500/20 text-green-400' :
+                            log.status === 'fail' ? 'bg-red-500/20 text-red-400' :
+                            'bg-amber-500/20 text-amber-400'
+                          }`}>
+                            {log.status.toUpperCase()}
+                          </span>
+                          <span className="text-sm text-slate-400">
+                            {format(new Date(log.created_date), 'MMM d, yyyy h:mm a')}
+                          </span>
+                        </div>
+                        <p className="text-slate-300 text-sm">Checked by: {log.checked_by_name}</p>
+                        {log.shift && <p className="text-slate-400 text-xs">Shift: {log.shift}</p>}
+                        {log.notes && (
+                          <p className="text-slate-300 text-sm mt-2 bg-slate-700/50 rounded p-2">{log.notes}</p>
+                        )}
+                        {log.file_urls && log.file_urls.length > 0 && (
+                          <div className="flex gap-2 mt-2">
+                            {log.file_urls.map((url, idx) => (
+                              <a key={idx} href={url} target="_blank" rel="noopener noreferrer">
+                                <img src={url} alt="attachment" className="w-16 h-16 object-cover rounded border border-white/10" />
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </GlassCard>
+
+              <GlassCard className="p-6">
+                <h3 className="text-lg font-bold text-white mb-4">Associated Alerts</h3>
+                <div className="space-y-3">
+                  {itemAlerts.length === 0 ? (
+                    <p className="text-slate-400 text-center py-4">No alerts for this item</p>
+                  ) : (
+                    itemAlerts.map(alert => (
+                      <div key={alert.id} className="bg-slate-800/50 rounded-lg p-4 border border-slate-700">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            alert.resolution_status === 'pending' ? 'bg-red-500/20 text-red-400' :
+                            alert.resolution_status === 'in_progress' ? 'bg-blue-500/20 text-blue-400' :
+                            'bg-green-500/20 text-green-400'
+                          }`}>
+                            {alert.resolution_status.replace('_', ' ').toUpperCase()}
+                          </span>
+                          <span className="text-sm text-slate-400">
+                            {format(new Date(alert.created_date), 'MMM d, yyyy')}
+                          </span>
+                        </div>
+                        <p className="text-slate-300 text-sm">Reported by: {alert.checked_by_name}</p>
+                        {alert.notes && (
+                          <p className="text-slate-300 text-sm mt-2">{alert.notes}</p>
+                        )}
+                        {alert.resolution_notes && (
+                          <div className="mt-2 pt-2 border-t border-slate-700">
+                            <p className="text-xs text-slate-400 mb-1">Resolution Notes:</p>
+                            <p className="text-slate-300 text-sm">{alert.resolution_notes}</p>
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </GlassCard>
+            </div>
+          </ContentContainer>
+        </PageContainer>
+      );
+    }
 
     return (
       <PageContainer>
@@ -235,6 +358,15 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                           )}
                         </Button>
                       </label>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="w-full border-blue-500/30"
+                        onClick={() => setSelectedItemForHistory(item)}
+                      >
+                        <History className="w-4 h-4 mr-1" />
+                        History
+                      </Button>
                     </div>
                   </div>
                 </GlassCard>
