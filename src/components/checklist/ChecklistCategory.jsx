@@ -166,7 +166,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
             iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
             iconGlow="bg-blue-500/40"
             showBack={true}
-            backUrl={createPageUrl('DepartmentChecks')}
+            onBackClick={() => setSelectedItemForHistory(null)}
             rightContent={
               <Button onClick={() => setSelectedItemForHistory(null)} variant="outline" className="border-white/10">
                 Back to Checklist
@@ -266,7 +266,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
           iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
           iconGlow="bg-blue-500/40"
           showBack={true}
-          backUrl={createPageUrl('DepartmentChecks')}
+          onBackClick={() => setSelectedSection(null)}
           rightContent={
             <Button onClick={() => setSelectedSection(null)} variant="outline" className="border-white/10">
               Back to Sections
@@ -473,7 +473,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
         iconGlow="bg-blue-500/40"
         showBack={true}
-        backUrl={createPageUrl('DepartmentChecks')}
+        onBackClick={onBack}
         rightContent={
           <Button onClick={onBack} variant="outline" className="border-white/10">
             Back to Categories

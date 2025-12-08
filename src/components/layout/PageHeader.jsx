@@ -57,6 +57,7 @@ export default function PageHeader({
   iconGlow = 'bg-blue-500/30',
   showBack = false,
   backUrl,
+  onBackClick,
   rightContent,
   children 
 }) {
@@ -83,16 +84,27 @@ export default function PageHeader({
                   <Home className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
                 </motion.button>
               </Link>
-              {showBack && backUrl && (
-                <Link to={backUrl}>
+              {showBack && (
+                onBackClick ? (
                   <motion.button 
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
+                    onClick={onBackClick}
                     className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
                   >
                     <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
                   </motion.button>
-                </Link>
+                ) : backUrl ? (
+                  <Link to={backUrl}>
+                    <motion.button 
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
+                    >
+                      <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
+                    </motion.button>
+                  </Link>
+                ) : null
               )}
             </div>
             <div className="flex items-center gap-3 sm:gap-4">
