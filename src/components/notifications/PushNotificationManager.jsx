@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Check, Bell, Loader2, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
+import { initializeApp } from 'firebase/app';
+import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 
 export default function PushNotificationManager({ userEmail }) {
   const [pushEnabled, setPushEnabled] = useState(false);
@@ -37,30 +39,46 @@ export default function PushNotificationManager({ userEmail }) {
         return;
       }
 
-      const registration = await navigator.serviceWorker.ready;
       const vapidResponse = await base44.functions.invoke('getFirebaseVapidKey');
+      const vapidKey = vapidResponse.data.vapidKey;
       
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: vapidResponse.data.vapidKey
-      });
-
-      const subscriptionJSON = subscription.toJSON();
+      // Initialize Firebase with minimal config (only messaging is used)
+      const firebaseConfig = {
+        apiKey: "AIzaSyDummy",
+        projectId: "bentonville-fire",
+        messagingSenderId: "123456789",
+        appId: "1:123456789:web:abc123"
+      };
       
-      await base44.entities.PushSubscription.create({
-        user_email: userEmail,
-        endpoint: subscriptionJSON.endpoint,
-        keys_p256dh: subscriptionJSON.keys.p256dh,
-        keys_auth: subscriptionJSON.keys.auth,
-        device_info: navigator.userAgent,
-        is_active: true
-      });
+      const app = initializeApp(firebaseConfig, 'push-notifications-' + Date.now());
+      const messaging = getMessaging(app);
+      
+      // Get FCM token
+      const token = await getToken(messaging, { vapidKey });
+      
+      if (token) {
+        await base44.entities.PushSubscription.create({
+          user_email: userEmail,
+          endpoint: token,
+          keys_p256dh: 'fcm',
+          keys_auth: 'fcm',
+          device_info: navigator.userAgent,
+          is_active: true
+        });
 
-      setPushEnabled(true);
-      toast.success('Push notifications enabled!');
+        // Listen for foreground messages
+        onMessage(messaging, (payload) => {
+          toast.info(payload.notification.title, {
+            description: payload.notification.body
+          });
+        });
+
+        setPushEnabled(true);
+        toast.success('Push notifications enabled!');
+      }
     } catch (error) {
       console.error('Error enabling push:', error);
-      toast.error('Failed to enable push notifications');
+      toast.error('Failed to enable push notifications: ' + error.message);
     } finally {
       setLoading(false);
     }
