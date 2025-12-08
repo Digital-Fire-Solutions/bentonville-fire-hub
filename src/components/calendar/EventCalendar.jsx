@@ -137,7 +137,7 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
       {renderCells()}
 
       <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md sm:max-w-lg shadow-2xl fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[95vw] max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl">{selectedDate && format(selectedDate, 'MMMM d, yyyy')}</DialogTitle>
           </DialogHeader>
@@ -199,7 +199,7 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
 
       {/* View Events Modal for non-admins */}
       <Dialog open={showViewModal} onOpenChange={setShowViewModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md sm:max-w-lg shadow-2xl fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[95vw] max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl">{selectedDate && format(selectedDate, 'MMMM d, yyyy')}</DialogTitle>
           </DialogHeader>
