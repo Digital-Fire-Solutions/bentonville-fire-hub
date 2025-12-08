@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera } from 'lucide-react';
+import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera, Cloud, MessageSquare, BookOpen, FileText, CalendarDays, Activity, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -268,69 +268,144 @@ export default function Profile() {
           {/* Notifications Tab */}
           <TabsContent value="notifications" className="space-y-6">
             {/* Push Notifications */}
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+            <GlassCard>
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <Smartphone className="w-5 h-5 text-blue-400" />
                 Device Notifications
               </h3>
               <PushNotificationManager userEmail={currentUser.email} />
-            </div>
+            </GlassCard>
 
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+            <GlassCard>
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <Bell className="w-5 h-5 text-amber-400" />
                 Notification Preferences
               </h3>
-              <div className="space-y-4">
+              <p className="text-slate-400 text-sm mb-6">Choose which notifications you want to receive</p>
+              
+              <div className="grid gap-4">
                 {[
-                  { key: 'weather_alerts_enabled', label: 'Weather Alerts', desc: 'Severe weather warnings' },
-                  { key: 'bulletin_notifications_enabled', label: 'Bulletins', desc: 'Department announcements' },
-                  { key: 'training_notifications_enabled', label: 'Training', desc: 'New training resources' },
-                  { key: 'protocol_update_notifications_enabled', label: 'Protocol Updates', desc: 'Changes to protocols' },
-                  { key: 'event_notifications_enabled', label: 'Events', desc: 'Upcoming events' }
-                ].map(item => (
-                  <div key={item.key} className="flex items-center justify-between py-2">
-                    <div>
-                      <Label className="text-slate-300">{item.label}</Label>
-                      <p className="text-slate-500 text-sm">{item.desc}</p>
-                    </div>
-                    <Switch
-                      checked={formData[item.key]}
-                      onCheckedChange={(checked) => setFormData({ ...formData, [item.key]: checked })}
-                    />
-                  </div>
-                ))}
+                  { 
+                    key: 'weather_alerts_enabled', 
+                    label: 'Weather Alerts', 
+                    desc: 'Get notified about severe weather warnings and conditions',
+                    icon: Cloud,
+                    color: 'text-sky-400',
+                    bgColor: 'bg-sky-500/10',
+                    borderColor: 'border-sky-500/20'
+                  },
+                  { 
+                    key: 'bulletin_notifications_enabled', 
+                    label: 'Bulletin Board', 
+                    desc: 'Important department announcements and updates',
+                    icon: MessageSquare,
+                    color: 'text-amber-400',
+                    bgColor: 'bg-amber-500/10',
+                    borderColor: 'border-amber-500/20'
+                  },
+                  { 
+                    key: 'training_notifications_enabled', 
+                    label: 'Training Resources', 
+                    desc: 'New training materials and upcoming training sessions',
+                    icon: BookOpen,
+                    color: 'text-emerald-400',
+                    bgColor: 'bg-emerald-500/10',
+                    borderColor: 'border-emerald-500/20'
+                  },
+                  { 
+                    key: 'protocol_update_notifications_enabled', 
+                    label: 'Protocol Updates', 
+                    desc: 'Changes and updates to EMS protocols and Fire SOGs',
+                    icon: FileText,
+                    color: 'text-blue-400',
+                    bgColor: 'bg-blue-500/10',
+                    borderColor: 'border-blue-500/20'
+                  },
+                  { 
+                    key: 'event_notifications_enabled', 
+                    label: 'Events', 
+                    desc: 'Upcoming events, meetings, and important dates',
+                    icon: CalendarDays,
+                    color: 'text-purple-400',
+                    bgColor: 'bg-purple-500/10',
+                    borderColor: 'border-purple-500/20'
+                  }
+                ].map(item => {
+                  const IconComponent = item.icon;
+                  return (
+                    <motion.div 
+                      key={item.key}
+                      whileHover={{ scale: 1.01 }}
+                      className={`flex items-start gap-4 p-4 rounded-xl border ${item.borderColor} ${item.bgColor} transition-all`}
+                    >
+                      <div className={`w-10 h-10 rounded-lg ${item.bgColor} border ${item.borderColor} flex items-center justify-center flex-shrink-0 mt-0.5`}>
+                        <IconComponent className={`w-5 h-5 ${item.color}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <Label className="text-white font-medium">{item.label}</Label>
+                        <p className="text-slate-400 text-sm mt-1 leading-relaxed">{item.desc}</p>
+                      </div>
+                      <Switch
+                        checked={formData[item.key]}
+                        onCheckedChange={(checked) => setFormData({ ...formData, [item.key]: checked })}
+                        className="flex-shrink-0"
+                      />
+                    </motion.div>
+                  );
+                })}
               </div>
 
-              <div className="border-t border-slate-700 mt-4 pt-4">
-                <p className="text-slate-400 text-sm mb-3">Filter by type</p>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <Label className="text-slate-300">EMS Notifications</Label>
+              <div className="border-t border-white/10 mt-6 pt-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-1 h-5 bg-gradient-to-b from-blue-500 to-orange-500 rounded-full" />
+                  <h4 className="text-white font-medium">Department-Specific Notifications</h4>
+                </div>
+                <p className="text-slate-400 text-sm mb-4">Filter notifications by department</p>
+                <div className="grid gap-4">
+                  <motion.div 
+                    whileHover={{ scale: 1.01 }}
+                    className="flex items-start gap-4 p-4 rounded-xl border border-blue-500/20 bg-blue-500/10 transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Activity className="w-5 h-5 text-blue-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <Label className="text-white font-medium">EMS Notifications</Label>
+                      <p className="text-slate-400 text-sm mt-1">Receive EMS-related protocols and updates</p>
                     </div>
                     <Switch
                       checked={formData.ems_notifications_enabled}
                       onCheckedChange={(checked) => setFormData({ ...formData, ems_notifications_enabled: checked })}
+                      className="flex-shrink-0"
                     />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <Label className="text-slate-300">Fire Notifications</Label>
+                  </motion.div>
+                  <motion.div 
+                    whileHover={{ scale: 1.01 }}
+                    className="flex items-start gap-4 p-4 rounded-xl border border-orange-500/20 bg-orange-500/10 transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Flame className="w-5 h-5 text-orange-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <Label className="text-white font-medium">Fire Notifications</Label>
+                      <p className="text-slate-400 text-sm mt-1">Receive Fire-related SOGs and updates</p>
                     </div>
                     <Switch
                       checked={formData.fire_notifications_enabled}
                       onCheckedChange={(checked) => setFormData({ ...formData, fire_notifications_enabled: checked })}
+                      className="flex-shrink-0"
                     />
-                  </div>
+                  </motion.div>
                 </div>
               </div>
-            </div>
+            </GlassCard>
 
-            <Button onClick={handleSave} disabled={saveMutation.isPending} className="w-full bg-blue-600 hover:bg-blue-700">
-              {saveMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-              Save Changes
-            </Button>
+            <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+              <Button onClick={handleSave} disabled={saveMutation.isPending} className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 shadow-lg shadow-blue-500/25">
+                {saveMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                Save Notification Preferences
+              </Button>
+            </motion.div>
           </TabsContent>
 
           {/* Favorites Tab */}
