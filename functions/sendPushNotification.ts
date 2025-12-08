@@ -1,14 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
-import webpush from 'npm:web-push@3.6.7';
 
-const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY");
-const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY");
-
-webpush.setVapidDetails(
-  'mailto:notifications@bentonvillefire.com',
-  VAPID_PUBLIC_KEY,
-  VAPID_PRIVATE_KEY
-);
+const FIREBASE_SERVER_KEY = Deno.env.get("FIREBASE_SERVER_KEY");
 
 Deno.serve(async (req) => {
   try {
@@ -31,34 +23,48 @@ Deno.serve(async (req) => {
       return Response.json({ success: false, message: 'No active subscriptions found' });
     }
 
-    const payload = JSON.stringify({
-      title: title || 'Bentonville Fire Hub',
-      body: body || 'You have a new notification',
-      icon: icon || '/icon-192.png',
-      url: url || '/',
-      tag: tag || 'default'
-    });
-
     const results = [];
 
     for (const sub of subscriptions) {
-      const pushSubscription = {
-        endpoint: sub.endpoint,
-        keys: {
-          p256dh: sub.keys_p256dh,
-          auth: sub.keys_auth
+      const fcmToken = sub.endpoint;
+
+      const message = {
+        to: fcmToken,
+        notification: {
+          title: title || 'Bentonville Fire Hub',
+          body: body || 'You have a new notification',
+          icon: icon || '/icon-192.png',
+          click_action: url || '/',
+          tag: tag || 'default'
+        },
+        data: {
+          url: url || '/'
         }
       };
 
       try {
-        await webpush.sendNotification(pushSubscription, payload);
-        results.push({ endpoint: sub.endpoint, success: true });
-      } catch (error) {
-        // If subscription is no longer valid, mark it as inactive
-        if (error.statusCode === 410 || error.statusCode === 404) {
-          await base44.asServiceRole.entities.PushSubscription.update(sub.id, { is_active: false });
+        const response = await fetch('https://fcm.googleapis.com/fcm/send', {
+          method: 'POST',
+          headers: {
+            'Authorization': `key=${FIREBASE_SERVER_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(message)
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success === 1) {
+          results.push({ token: fcmToken, success: true });
+        } else {
+          // If token is invalid, mark subscription as inactive
+          if (result.results?.[0]?.error === 'NotRegistered' || result.results?.[0]?.error === 'InvalidRegistration') {
+            await base44.asServiceRole.entities.PushSubscription.update(sub.id, { is_active: false });
+          }
+          results.push({ token: fcmToken, success: false, error: result.results?.[0]?.error || 'Unknown error' });
         }
-        results.push({ endpoint: sub.endpoint, success: false, error: error.message });
+      } catch (error) {
+        results.push({ token: fcmToken, success: false, error: error.message });
       }
     }
 
