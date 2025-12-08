@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Check, Bell, Loader2, X } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
-import { initializeApp } from 'firebase/app';
-import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 
 export default function PushNotificationManager({ userEmail }) {
   const [pushEnabled, setPushEnabled] = useState(false);
@@ -39,41 +37,27 @@ export default function PushNotificationManager({ userEmail }) {
         return;
       }
 
-      const vapidKey = await base44.functions.invoke('getFirebaseVapidKey');
+      const registration = await navigator.serviceWorker.ready;
+      const vapidResponse = await base44.functions.invoke('getFirebaseVapidKey');
       
-      // Initialize Firebase
-      const firebaseConfig = {
-        apiKey: "AIzaSyDummy", // Not needed for messaging
-        projectId: "bentonville-fire",
-        messagingSenderId: "123456789",
-        appId: "1:123456789:web:dummy"
-      };
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: vapidResponse.data.vapidKey
+      });
+
+      const subscriptionJSON = subscription.toJSON();
       
-      const app = initializeApp(firebaseConfig, 'messaging-app');
-      const messaging = getMessaging(app);
+      await base44.entities.PushSubscription.create({
+        user_email: userEmail,
+        endpoint: subscriptionJSON.endpoint,
+        keys_p256dh: subscriptionJSON.keys.p256dh,
+        keys_auth: subscriptionJSON.keys.auth,
+        device_info: navigator.userAgent,
+        is_active: true
+      });
 
-      const token = await getToken(messaging, { vapidKey: vapidKey.data.vapidKey });
-      
-      if (token) {
-        await base44.entities.PushSubscription.create({
-          user_email: userEmail,
-          endpoint: token,
-          keys_p256dh: 'firebase',
-          keys_auth: 'firebase',
-          device_info: navigator.userAgent,
-          is_active: true
-        });
-
-        // Listen for foreground messages
-        onMessage(messaging, (payload) => {
-          toast.info(payload.notification.title, {
-            description: payload.notification.body
-          });
-        });
-
-        setPushEnabled(true);
-        toast.success('Push notifications enabled!');
-      }
+      setPushEnabled(true);
+      toast.success('Push notifications enabled!');
     } catch (error) {
       console.error('Error enabling push:', error);
       toast.error('Failed to enable push notifications');
