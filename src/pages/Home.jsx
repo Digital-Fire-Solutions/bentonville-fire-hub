@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Settings, Shield, Sparkles } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Settings, Shield, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import { useSwipeable } from 'react-swipeable';
@@ -302,6 +302,25 @@ Use ONLY AccuWeather data.`,
 
       {/* Main Content */}
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-4 flex-1 flex flex-col justify-center overflow-hidden">
+        {/* Navigation Buttons */}
+        <Link to={createPageUrl('DepartmentChecks')}>
+          <motion.button
+            whileHover={{ scale: 1.1, x: -2 }}
+            whileTap={{ scale: 0.95 }}
+            className="fixed left-2 sm:left-4 top-1/2 -translate-y-1/2 z-50 p-2 sm:p-3 bg-slate-800/80 hover:bg-slate-700/90 backdrop-blur-xl border border-white/20 rounded-full shadow-2xl shadow-black/30 transition-all"
+          >
+            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+          </motion.button>
+        </Link>
+        <Link to={createPageUrl('EmployeeScheduler')}>
+          <motion.button
+            whileHover={{ scale: 1.1, x: 2 }}
+            whileTap={{ scale: 0.95 }}
+            className="fixed right-2 sm:right-4 top-1/2 -translate-y-1/2 z-50 p-2 sm:p-3 bg-slate-800/80 hover:bg-slate-700/90 backdrop-blur-xl border border-white/20 rounded-full shadow-2xl shadow-black/30 transition-all"
+          >
+            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+          </motion.button>
+        </Link>
         {/* Date - Desktop Only */}
         {showDateWidget && (
           <motion.div
