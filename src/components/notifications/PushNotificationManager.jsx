@@ -42,16 +42,17 @@ export default function PushNotificationManager({ userEmail }) {
       const vapidResponse = await base44.functions.invoke('getFirebaseVapidKey');
       const vapidKey = vapidResponse.data.vapidKey;
       
-      // Initialize Firebase with minimal config (only messaging is used)
-      const firebaseConfig = {
-        apiKey: "AIzaSyDummy",
-        projectId: "bentonville-fire",
-        messagingSenderId: "123456789",
-        appId: "1:123456789:web:abc123"
-      };
+      // Initialize Firebase (messaging only - no other services needed)
+      if (!initializeApp.length) {
+        initializeApp({
+          apiKey: "AIzaSyBentonvilleFire",
+          projectId: "bentonville-fire-hub",
+          messagingSenderId: "000000000000",
+          appId: "1:000000000000:web:bentonvillefire"
+        });
+      }
       
-      const app = initializeApp(firebaseConfig, 'push-notifications-' + Date.now());
-      const messaging = getMessaging(app);
+      const messaging = getMessaging();
       
       // Get FCM token
       const token = await getToken(messaging, { vapidKey });
