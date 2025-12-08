@@ -58,10 +58,18 @@ export default function DepartmentChecks() {
   const { data: todayLogs = [] } = useQuery({
     queryKey: ['today-checklist-logs'],
     queryFn: async () => {
-      const logs = await base44.entities.ChecklistLog.list('-created_date', 100);
-      const today = startOfDay(new Date());
-      return logs.filter(log => startOfDay(new Date(log.created_date)) >= today);
-    }
+      const logs = await base44.entities.ChecklistLog.list('-created_date', 500);
+      const now = new Date();
+      const today7AM = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0, 0);
+      
+      // If it's before 7 AM, use yesterday's 7 AM
+      const cutoffTime = now.getHours() < 7 
+        ? new Date(today7AM.getTime() - 24 * 60 * 60 * 1000)
+        : today7AM;
+      
+      return logs.filter(log => new Date(log.created_date) >= cutoffTime);
+    },
+    refetchInterval: 60000 // Refetch every minute
   });
 
   const { data: alerts = [] } = useQuery({
@@ -71,10 +79,34 @@ export default function DepartmentChecks() {
 
   const categories = ['Station', 'Apparatus', 'Equipment'];
   
+  // Calculate daily completion stats
+  const totalItems = items.length;
+  const uniqueSubmittedItemIds = new Set(todayLogs.map(log => log.item_id));
+  const submittedCount = uniqueSubmittedItemIds.size;
+  const dailyCompletionRate = totalItems > 0 ? Math.round((submittedCount / totalItems) * 100) : 0;
+  
   const todayStats = {
     total: todayLogs.length,
     passed: todayLogs.filter(l => l.status === 'pass').length,
-    issues: todayLogs.filter(l => l.status !== 'pass').length
+    issues: todayLogs.filter(l => l.status !== 'pass').length,
+    submitted: submittedCount,
+    totalItems: totalItems,
+    completionRate: dailyCompletionRate
+  };
+
+  // Find first incomplete section
+  const findIncompleteCheck = () => {
+    for (const category of categories) {
+      const categorySections = sections.filter(s => s.category === category);
+      for (const section of categorySections) {
+        const sectionItems = items.filter(i => i.section_id === section.id);
+        const hasIncomplete = sectionItems.some(item => !uniqueSubmittedItemIds.has(item.id));
+        if (hasIncomplete) {
+          return category;
+        }
+      }
+    }
+    return null;
   };
 
   if (selectedCategory) {
@@ -145,17 +177,26 @@ export default function DepartmentChecks() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
+            className="cursor-pointer"
+            onClick={() => {
+              const incomplete = findIncompleteCheck();
+              if (incomplete) {
+                setSelectedCategory(incomplete);
+              }
+            }}
           >
-            <GlassCard className="p-6">
+            <GlassCard className="p-6 hover:border-emerald-500/30 transition-all group">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-400 text-sm font-medium">Completion Rate</p>
+                  <p className="text-slate-400 text-sm font-medium group-hover:text-emerald-400 transition-colors">Daily Completion</p>
                   <p className="text-3xl font-bold text-white mt-2">
-                    {todayStats.total > 0 ? Math.round((todayStats.passed / todayStats.total) * 100) : 0}%
+                    {todayStats.completionRate}%
                   </p>
-                  <p className="text-slate-500 text-xs mt-1">Items passed inspection</p>
+                  <p className="text-slate-500 text-xs mt-1">
+                    {todayStats.submitted} of {todayStats.totalItems} items • Resets 07:00
+                  </p>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <TrendingUp className="w-6 h-6 text-white" />
                 </div>
               </div>
@@ -174,9 +215,20 @@ export default function DepartmentChecks() {
               const config = CATEGORY_CONFIG[category];
               const Icon = config.icon;
               const categorySections = sections.filter(s => s.category === category);
-              const totalItems = categorySections.reduce((acc, section) => 
+              const categoryItemCount = categorySections.reduce((acc, section) => 
                 acc + items.filter(i => i.section_id === section.id).length, 0
               );
+              
+              // Get latest submission timestamp for this category
+              const categoryItemIds = categorySections.flatMap(section => 
+                items.filter(i => i.section_id === section.id).map(i => i.id)
+              );
+              const categoryLogs = todayLogs.filter(log => categoryItemIds.includes(log.item_id));
+              const latestLog = categoryLogs.length > 0 
+                ? categoryLogs.reduce((latest, log) => 
+                    new Date(log.created_date) > new Date(latest.created_date) ? log : latest
+                  )
+                : null;
               
               return (
                 <motion.div
@@ -197,14 +249,21 @@ export default function DepartmentChecks() {
                           </div>
                         </div>
                         <div className="flex-1">
-                          <h3 className="text-2xl font-bold text-white mb-1 group-hover:text-blue-300 transition-colors">{category}</h3>
+                          <div className="flex items-center gap-3 mb-1">
+                            <h3 className="text-2xl font-bold text-white group-hover:text-blue-300 transition-colors">{category}</h3>
+                            {latestLog && (
+                              <span className="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">
+                                Last: {format(new Date(latestLog.created_date), 'h:mm a')}
+                              </span>
+                            )}
+                          </div>
                           <div className="flex items-center gap-4 text-sm">
                             <span className="text-slate-400">
                               <span className="font-semibold text-slate-300">{categorySections.length}</span> sections
                             </span>
                             <span className="text-slate-600">•</span>
                             <span className="text-slate-400">
-                              <span className="font-semibold text-slate-300">{totalItems}</span> items
+                              <span className="font-semibold text-slate-300">{categoryItemCount}</span> items
                             </span>
                           </div>
                           <div className="mt-2 flex items-center gap-2">
