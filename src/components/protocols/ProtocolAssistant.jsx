@@ -131,7 +131,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS' }) {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className={`fixed bottom-6 right-6 z-50 p-4 rounded-full bg-${accentColor}-600 hover:bg-${accentColor}-700 text-white shadow-lg shadow-${accentColor}-500/30 transition-all hover:scale-105`}
+            className={`fixed bottom-6 right-6 z-[9999] p-4 rounded-full bg-${accentColor}-600 hover:bg-${accentColor}-700 text-white shadow-lg shadow-${accentColor}-500/30 transition-all hover:scale-105`}
             style={{ backgroundColor: protocolType === 'EMS' ? '#2563eb' : '#ea580c' }}
           >
             <span className="text-2xl">🎩</span>
@@ -146,7 +146,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS' }) {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={`fixed z-50 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
+            className={`fixed z-[9999] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
               isExpanded 
                 ? 'inset-4 md:inset-8' 
                 : 'bottom-6 right-6 w-[380px] h-[500px] max-h-[80vh]'

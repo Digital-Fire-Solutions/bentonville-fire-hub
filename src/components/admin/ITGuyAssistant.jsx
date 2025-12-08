@@ -215,7 +215,7 @@ Respond as The IT Guy with your British personality. Be helpful, friendly, and g
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => { setIsOpen(true); setHasBeenOpened(true); }}
-            className="fixed bottom-6 right-6 z-50 group"
+            className="fixed bottom-6 right-6 z-[9999] group"
           >
             <div className="relative">
               <div className="absolute inset-0 bg-cyan-500/30 rounded-full blur-xl group-hover:bg-cyan-400/40 transition-all" />
@@ -249,7 +249,7 @@ Respond as The IT Guy with your British personality. Be helpful, friendly, and g
             }}
             exit={{ opacity: 0, y: 100, scale: 0.9 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-6 right-6 z-50 w-[380px] bg-slate-900/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl shadow-black/40 overflow-hidden flex flex-col"
+            className="fixed bottom-6 right-6 z-[9999] w-[380px] bg-slate-900/95 backdrop-blur-xl rounded-2xl border border-white/10 shadow-2xl shadow-black/40 overflow-hidden flex flex-col"
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-cyan-600 to-blue-600 p-4 flex items-center gap-3">
