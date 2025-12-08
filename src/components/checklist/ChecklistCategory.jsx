@@ -167,11 +167,6 @@ export default function ChecklistCategory({ category, sections, items, currentUs
             iconGlow="bg-blue-500/40"
             showBack={true}
             onBackClick={() => setSelectedItemForHistory(null)}
-            rightContent={
-              <Button onClick={() => setSelectedItemForHistory(null)} variant="outline" className="border-white/10">
-                Back to Checklist
-              </Button>
-            }
           />
 
           <ContentContainer maxWidth="4xl">
@@ -267,11 +262,6 @@ export default function ChecklistCategory({ category, sections, items, currentUs
           iconGlow="bg-blue-500/40"
           showBack={true}
           onBackClick={() => setSelectedSection(null)}
-          rightContent={
-            <Button onClick={() => setSelectedSection(null)} variant="outline" className="border-white/10">
-              Back to Sections
-            </Button>
-          }
         />
 
         <ContentContainer maxWidth="3xl">
@@ -474,11 +464,6 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         iconGlow="bg-blue-500/40"
         showBack={true}
         onBackClick={onBack}
-        rightContent={
-          <Button onClick={onBack} variant="outline" className="border-white/10">
-            Back to Categories
-          </Button>
-        }
       />
 
       <ContentContainer maxWidth="4xl">
