@@ -204,7 +204,7 @@ export default function EmployeeScheduler() {
   if (!currentUser) return null;
 
   return (
-    <PageContainer>
+    <PageContainer {...swipeHandlers}>
       <PageHeader
         title="Staff Scheduler"
         subtitle="Manage shifts, time-off requests, and coverage"

@@ -169,7 +169,7 @@ export default function DepartmentChecks() {
   }
 
   return (
-    <PageContainer>
+    <PageContainer {...swipeHandlers}>
       <PageHeader
         title="Department Checks"
         subtitle="Equipment inspection & maintenance documentation system"
