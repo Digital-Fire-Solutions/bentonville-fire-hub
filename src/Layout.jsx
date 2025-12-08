@@ -4,38 +4,6 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import ChatBubble from './components/chat/ChatBubble';
 
-
-// Auto-register Service Worker for offline support (only once)
-let swRegistered = false;
-const registerServiceWorker = async () => {
-  if (!('serviceWorker' in navigator) || swRegistered) return;
-  
-  try {
-    swRegistered = true;
-    // Unregister existing service workers to force fresh registration
-    const existingReg = await navigator.serviceWorker.getRegistration();
-    if (existingReg) {
-      await existingReg.unregister();
-      console.log('Unregistered old service worker');
-    }
-    
-    // Clear all caches
-    const cacheNames = await caches.keys();
-    await Promise.all(cacheNames.map(name => caches.delete(name)));
-    console.log('Cleared all caches');
-    
-    const response = await base44.functions.invoke('sw');
-    const swScript = response.data.script;
-    const blob = new Blob([swScript], { type: 'application/javascript' });
-    const swUrl = URL.createObjectURL(blob);
-    await navigator.serviceWorker.register(swUrl, { scope: '/' });
-    console.log('Service Worker registered for offline support');
-  } catch (error) {
-    console.error('Service Worker registration failed:', error);
-    swRegistered = false;
-  }
-};
-
 export default function Layout({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const location = useLocation();
@@ -46,8 +14,6 @@ export default function Layout({ children }) {
   }, [location.pathname]);
 
   useEffect(() => {
-    registerServiceWorker();
-    
     const fetchUser = async () => {
       try {
         const user = await base44.auth.me();

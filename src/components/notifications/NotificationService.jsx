@@ -23,20 +23,6 @@ export const NotificationService = {
       for (const email of userEmails) {
         const userPref = allPrefs.find(p => p.created_by === email);
         
-        // Push notifications
-        if (userPref?.push_notifications_enabled !== false) {
-          try {
-            await base44.functions.invoke('sendPushNotification', {
-              user_email: email,
-              title: notification.title,
-              body: notification.message,
-              url: notification.link || '/'
-            });
-          } catch (error) {
-            console.error('Failed to send push notification:', error);
-          }
-        }
-        
         // SMS notifications
         if (userPref?.sms_notifications_enabled && userPref?.phone_number) {
           try {
@@ -71,23 +57,8 @@ export const NotificationService = {
         
         await base44.entities.Notification.bulkCreate(notifications);
         
-        // Send to each user based on their notification vector preferences
+        // Send SMS notifications to eligible users
         for (const pref of eligibleUsers) {
-          // Push notifications
-          if (pref.push_notifications_enabled !== false) {
-            try {
-              await base44.functions.invoke('sendPushNotification', {
-                user_email: pref.created_by,
-                title: notification.title,
-                body: notification.message,
-                url: notification.link || '/'
-              });
-            } catch (error) {
-              console.error('Failed to send push notification:', error);
-            }
-          }
-          
-          // SMS notifications
           if (pref.sms_notifications_enabled && pref.phone_number) {
             try {
               await base44.functions.invoke('sendSMS', {
