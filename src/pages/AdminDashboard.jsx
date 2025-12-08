@@ -714,9 +714,19 @@ export default function AdminDashboard() {
             {sectionMgmtCollapsed ? <ChevronRight className="w-5 h-5 text-slate-400" /> : <ChevronDown className="w-5 h-5 text-slate-400" />}
           </button>
           {!sectionMgmtCollapsed && (
-            <div className="p-5 pt-0 grid md:grid-cols-2 gap-6">
-              <SectionManager type="EMS" />
-              <SectionManager type="Fire" />
+            <div className="p-5 pt-0 space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <SectionManager type="EMS" />
+                <SectionManager type="Fire" />
+              </div>
+              <div className="border-t border-slate-700 pt-6">
+                <h4 className="text-white font-medium mb-4">Inspection Checklist Sections</h4>
+                <div className="grid md:grid-cols-3 gap-6">
+                  <SectionManager type="Station" entityType="ChecklistSection" />
+                  <SectionManager type="Apparatus" entityType="ChecklistSection" />
+                  <SectionManager type="Equipment" entityType="ChecklistSection" />
+                </div>
+              </div>
             </div>
           )}
         </motion.div>
