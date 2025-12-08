@@ -15,6 +15,7 @@ import ITGuyAssistant from '../components/admin/ITGuyAssistant';
 import HomeLayoutEditor from '../components/admin/HomeLayoutEditor';
 import ThemeManager from '../components/admin/ThemeManager';
 import ChecklistManager from '../components/admin/ChecklistManager';
+import ChecklistAlertManager from '../components/admin/ChecklistAlertManager';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { format, subDays, isAfter } from 'date-fns';
@@ -90,7 +91,8 @@ export default function AdminDashboard() {
   const [sectionMgmtCollapsed, setSectionMgmtCollapsed] = useState(true);
   const [cleaningCache, setCleaningCache] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState({
-    checklist: true
+    checklist: true,
+    alerts: true
   });
   const queryClient = useQueryClient();
 
@@ -651,6 +653,19 @@ export default function AdminDashboard() {
           className="mt-6"
         >
           <ThemeManager defaultCollapsed={true} />
+        </motion.div>
+
+        {/* Checklist Alerts */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.18 }}
+          className="mt-6"
+        >
+          <ChecklistAlertManager 
+            collapsed={collapsedSections.alerts} 
+            onToggle={() => setCollapsedSections(prev => ({ ...prev, alerts: !prev.alerts }))} 
+          />
         </motion.div>
 
         {/* Checklist Manager */}
