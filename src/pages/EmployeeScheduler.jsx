@@ -337,8 +337,12 @@ export default function EmployeeScheduler() {
                           {shift.station && <span className="text-xs sm:text-sm">• Station {shift.station}</span>}
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-xs sm:text-sm">
-                          <span>📅 {format(new Date(shift.start_date), 'MMM d')} - {format(new Date(shift.end_date), 'MMM d')}</span>
-                          <span>🕐 {shift.start_time} - {shift.end_time}</span>
+                          {shift.start_date && shift.end_date && (
+                            <span>📅 {format(new Date(shift.start_date), 'MMM d')} - {format(new Date(shift.end_date), 'MMM d')}</span>
+                          )}
+                          {shift.start_time && shift.end_time && (
+                            <span>🕐 {shift.start_time} - {shift.end_time}</span>
+                          )}
                         </div>
                         {shift.notes && <p className="text-xs sm:text-sm mt-1 sm:mt-2 opacity-80">{shift.notes}</p>}
                       </div>
@@ -372,7 +376,9 @@ export default function EmployeeScheduler() {
                       <div className="flex flex-col gap-2">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
                           <span className="font-semibold capitalize text-sm sm:text-base">{request.status}</span>
-                          <span className="text-xs sm:text-sm">• {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}</span>
+                          {request.start_date && request.end_date && (
+                            <span className="text-xs sm:text-sm">• {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}</span>
+                          )}
                         </div>
                         <p className="text-xs sm:text-sm opacity-90">{request.reason}</p>
                         {request.admin_notes && (
@@ -401,10 +407,14 @@ export default function EmployeeScheduler() {
                           <div className="flex-1">
                             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
                               <span className="font-semibold text-white text-sm sm:text-base">{request.employee_name}</span>
-                              <span className="text-xs sm:text-sm text-slate-400">• {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}</span>
+                              {request.start_date && request.end_date && (
+                                <span className="text-xs sm:text-sm text-slate-400">• {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}</span>
+                              )}
                             </div>
                             <p className="text-xs sm:text-sm text-slate-300">{request.reason}</p>
-                            <p className="text-[10px] sm:text-xs text-slate-500 mt-1 sm:mt-2">Requested {format(new Date(request.created_date), 'MMM d, yyyy')}</p>
+                            {request.created_date && (
+                              <p className="text-[10px] sm:text-xs text-slate-500 mt-1 sm:mt-2">Requested {format(new Date(request.created_date), 'MMM d, yyyy')}</p>
+                            )}
                           </div>
                           <div className="flex gap-2">
                             <Button size="sm" variant="outline" className="flex-1 sm:flex-none border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs sm:text-sm" onClick={() => handleApproveTimeOff(request)}>
