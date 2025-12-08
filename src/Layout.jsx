@@ -47,8 +47,7 @@ export default function Layout({ children }) {
     staleTime: 60 * 60 * 1000,
     cacheTime: 120 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 2,
-    enabled: !!currentUser
+    retry: 2
   });
 
   const theme = preferences?.theme || 'dark';

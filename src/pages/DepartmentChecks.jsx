@@ -38,8 +38,7 @@ export default function DepartmentChecks() {
     staleTime: 10 * 60 * 1000,
     cacheTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 2,
-    enabled: !!currentUser
+    retry: 2
   });
 
   const { data: items = [] } = useQuery({
@@ -48,8 +47,7 @@ export default function DepartmentChecks() {
     staleTime: 10 * 60 * 1000,
     cacheTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 2,
-    enabled: !!currentUser
+    retry: 2
   });
 
   const { data: preferences } = useQuery({
@@ -71,8 +69,7 @@ export default function DepartmentChecks() {
     staleTime: 2 * 60 * 1000,
     cacheTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 1,
-    enabled: !!currentUser
+    retry: 1
   });
 
   const { data: todayLogs = [] } = useQuery({
@@ -93,8 +90,7 @@ export default function DepartmentChecks() {
     staleTime: 90 * 1000,
     cacheTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 1,
-    enabled: !!currentUser
+    retry: 1
   });
 
   const { data: alerts = [] } = useQuery({
@@ -103,8 +99,7 @@ export default function DepartmentChecks() {
     staleTime: 3 * 60 * 1000,
     cacheTime: 15 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 1,
-    enabled: !!currentUser
+    retry: 1
   });
 
   const categories = ['Station', 'Apparatus', 'Equipment'];
