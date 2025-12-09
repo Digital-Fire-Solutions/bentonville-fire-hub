@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-export default function GlassCard({ 
+const GlassCard = React.memo(function GlassCard({ 
   children, 
   className = '', 
   hover = true,
