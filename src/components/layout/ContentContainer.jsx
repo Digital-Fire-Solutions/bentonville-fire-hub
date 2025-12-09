@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function ContentContainer({ children, className = '', maxWidth = '7xl' }) {
+const ContentContainer = React.memo(function ContentContainer({ children, className = '', maxWidth = '7xl' }) {
   const maxWidthClasses = {
     '2xl': 'max-w-2xl',
     '3xl': 'max-w-3xl',
@@ -15,4 +15,6 @@ export default function ContentContainer({ children, className = '', maxWidth = 
       {children}
     </div>
   );
-}
+});
+
+export default ContentContainer;

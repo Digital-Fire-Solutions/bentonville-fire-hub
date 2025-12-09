@@ -33,8 +33,8 @@ export default function Layout({ children }) {
       return prefs[0] || null;
     },
     enabled: !!currentUser?.email,
-    staleTime: 60 * 60 * 1000,
-    cacheTime: 120 * 60 * 1000,
+    staleTime: 120 * 60 * 1000,
+    gcTime: 240 * 60 * 1000,
     refetchOnWindowFocus: false
   });
 
@@ -44,10 +44,10 @@ export default function Layout({ children }) {
       const configs = await base44.entities.AppTheme.filter({ is_active: true });
       return configs[0] || null;
     },
-    staleTime: 60 * 60 * 1000,
-    cacheTime: 120 * 60 * 1000,
+    staleTime: 120 * 60 * 1000,
+    gcTime: 240 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 2
+    retry: 1
   });
 
   const theme = preferences?.theme || 'dark';

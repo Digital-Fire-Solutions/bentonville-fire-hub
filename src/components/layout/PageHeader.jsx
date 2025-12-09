@@ -5,6 +5,8 @@ import { Home, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../theme/ThemeDecorations';
 
+const PageHeader = React.memo(function PageHeader({
+
 // Theme-specific header decorations using CSS shapes
 const HEADER_THEME_STYLES = {
   christmas: {
@@ -49,7 +51,6 @@ const HEADER_THEME_STYLES = {
   }
 };
 
-export default function PageHeader({ 
   title, 
   subtitle, 
   icon: Icon, 
