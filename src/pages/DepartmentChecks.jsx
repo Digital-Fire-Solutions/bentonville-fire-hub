@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckSquare, AlertTriangle, FileText, ChevronRight, Building2, Truck, Wrench, TrendingUp, Clock, CheckCircle, X, BadgeCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format, startOfDay } from 'date-fns';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
