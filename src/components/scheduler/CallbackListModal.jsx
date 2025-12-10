@@ -8,6 +8,8 @@ import { GripVertical, X, ChevronsDown } from 'lucide-react';
 
 export default function CallbackListModal({ isOpen, onClose, users }) {
   const queryClient = useQueryClient();
+  const [standbyRoleFilter, setStandbyRoleFilter] = useState([]);
+  const [shiftRoleFilter, setShiftRoleFilter] = useState([]);
 
   const { data: callbackLists = [] } = useQuery({
     queryKey: ['callback-lists'],
@@ -108,12 +110,49 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
     updateListMutation.mutate({ id: list.id, data: newList });
   };
 
+  const handleRoleToggle = (listType, role) => {
+    if (listType === 'standby') {
+      setStandbyRoleFilter(prev => 
+        prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
+      );
+    } else {
+      setShiftRoleFilter(prev => 
+        prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
+      );
+    }
+  };
+
   const renderList = (list, listType) => {
-    const visible = list.user_order.filter(u => !u.hidden);
-    const hidden = list.user_order.filter(u => u.hidden);
+    const roleFilter = listType === 'standby' ? standbyRoleFilter : shiftRoleFilter;
+    
+    const filterByRole = (users) => {
+      if (roleFilter.length === 0) return users;
+      return users.filter(u => roleFilter.includes(u.role));
+    };
+
+    const visible = filterByRole(list.user_order.filter(u => !u.hidden));
+    const hidden = filterByRole(list.user_order.filter(u => u.hidden));
 
     return (
-      <div className="space-y-2">
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <label className="text-slate-300 text-sm font-medium">Filter by Role</label>
+          <div className="grid grid-cols-3 gap-2">
+            {['captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
+              <Button
+                key={role}
+                size="sm"
+                onClick={() => handleRoleToggle(listType, role)}
+                className={roleFilter.includes(role) 
+                  ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600' 
+                  : 'bg-slate-700/50 hover:bg-slate-700 text-slate-300 border-slate-600/50'}
+              >
+                {role.charAt(0).toUpperCase() + role.slice(1)}
+              </Button>
+            ))}
+          </div>
+        </div>
+
         <div className="text-xs text-slate-400 mb-2">Active List</div>
         {visible.map((user, idx) => (
           <div key={user.email} className="flex items-center gap-2 p-2 bg-slate-800/50 rounded border border-slate-700">
