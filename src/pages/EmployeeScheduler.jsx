@@ -25,6 +25,7 @@ import LeaveBalanceCard from '../components/scheduler/LeaveBalanceCard';
 import StaffingMatrix from '../components/scheduler/StaffingMatrix';
 import CallbackManager from '../components/scheduler/CallbackManager';
 import ShiftBiddingSystem from '../components/scheduler/ShiftBiddingSystem';
+import DailyStaffingModal from '../components/scheduler/DailyStaffingModal';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -35,6 +36,8 @@ export default function EmployeeScheduler() {
   const [showSwapModal, setShowSwapModal] = useState(false);
   const [editingShift, setEditingShift] = useState(null);
   const [swapView, setSwapView] = useState('mine');
+  const [showStaffingModal, setShowStaffingModal] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(null);
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -435,59 +438,53 @@ export default function EmployeeScheduler() {
                     </div>
                   ))}
                   {calendarDays.map((day, idx) => {
-                    const dayShifts = getShiftsForDay(day);
-                    const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
-                    const expectedShift = getShiftForDate(day);
-                    
-                    // Group by station
-                    const shiftsByStation = {};
-                    dayShifts.forEach(shift => {
-                      const stationId = shift.station || 'unassigned';
-                      if (!shiftsByStation[stationId]) shiftsByStation[stationId] = [];
-                      shiftsByStation[stationId].push(shift);
-                    });
-                    
-                    return (
-                      <div
-                        key={idx}
-                        className={`min-h-16 sm:min-h-28 p-0.5 sm:p-1 border border-slate-700/50 rounded ${
-                          isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
-                        } ${isSameDay(day, new Date()) ? 'ring-1 ring-blue-500/50' : ''}`}
-                      >
-                        <div className="flex items-center justify-between mb-0.5">
-                          <div className={`text-[10px] sm:text-xs ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
-                            {format(day, 'd')}
-                          </div>
-                          <div className={`text-[8px] px-1 rounded ${shiftColors[expectedShift]}`}>
-                            {expectedShift}
-                          </div>
-                        </div>
-                        <div className="space-y-0.5 max-h-20 sm:max-h-24 overflow-y-auto text-[7px] sm:text-[9px]">
-                          {Object.entries(shiftsByStation).map(([stationId, stationShifts]) => {
-                            const station = stations.find(s => s.id === stationId);
-                            return (
-                              <div key={stationId} className="border-l-2 border-slate-600 pl-0.5 mb-1">
-                                <div className="text-slate-400 font-semibold">{station ? `St${station.number}` : 'N/A'}</div>
-                                {stationShifts.map(shift => {
-                                  const user = users.find(u => u.email === shift.employee_email);
-                                  const roles = shift.role?.substring(0, 3).toUpperCase();
-                                  const secondaryRole = user?.assigned_role_secondary?.substring(0, 3).toUpperCase();
-                                  return (
-                                    <div
-                                      key={shift.id}
-                                      className={`${shiftColors[shift.shift_type]} px-0.5 py-0.5 rounded truncate cursor-pointer hover:opacity-80`}
-                                      onClick={() => !shift.is_auto_generated && handleEditShift(shift)}
-                                    >
-                                      {shift.employee_name.split(' ')[0]} ({roles}{secondaryRole ? `/${secondaryRole}` : ''})
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
+                   const dayShifts = getShiftsForDay(day);
+                   const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
+                   const expectedShift = getShiftForDate(day);
+
+                   // Group by station and count
+                   const stationCounts = {};
+                   dayShifts.forEach(shift => {
+                     const stationId = shift.station || 'unassigned';
+                     if (!stationCounts[stationId]) stationCounts[stationId] = 0;
+                     stationCounts[stationId]++;
+                   });
+
+                   return (
+                     <div
+                       key={idx}
+                       className={`min-h-16 sm:min-h-28 p-0.5 sm:p-1 border border-slate-700/50 rounded cursor-pointer hover:bg-slate-700/30 transition-colors ${
+                         isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
+                       } ${isSameDay(day, new Date()) ? 'ring-1 ring-blue-500/50' : ''}`}
+                       onClick={() => {
+                         setSelectedDate(day);
+                         setShowStaffingModal(true);
+                       }}
+                     >
+                       <div className="flex items-center justify-between mb-0.5">
+                         <div className={`text-[10px] sm:text-xs ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
+                           {format(day, 'd')}
+                         </div>
+                         <div className={`text-[8px] px-1 rounded ${shiftColors[expectedShift]}`}>
+                           {expectedShift}
+                         </div>
+                       </div>
+                       <div className="space-y-0.5 text-[10px] sm:text-xs">
+                         {Object.entries(stationCounts).map(([stationId, count]) => {
+                           const station = stations.find(s => s.id === stationId);
+                           return (
+                             <div key={stationId} className="flex items-center justify-between text-slate-300">
+                               <span>{station ? `St${station.number}` : 'N/A'}</span>
+                               <span className="font-semibold">{count}</span>
+                             </div>
+                           );
+                         })}
+                         {dayShifts.length === 0 && (
+                           <div className="text-center text-slate-500 text-[9px] py-2">Click to staff</div>
+                         )}
+                       </div>
+                     </div>
+                   );
                   })}
                 </div>
               </GlassCard>
@@ -846,6 +843,16 @@ export default function EmployeeScheduler() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Daily Staffing Modal */}
+      <DailyStaffingModal 
+        isOpen={showStaffingModal}
+        onClose={() => setShowStaffingModal(false)}
+        date={selectedDate}
+        stations={stations}
+        shifts={shifts}
+        users={users}
+      />
 
       {/* Shift Swap Modal */}
       <Dialog open={showSwapModal} onOpenChange={setShowSwapModal}>
