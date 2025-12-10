@@ -124,61 +124,84 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
           exit={{ height: 0, opacity: 0 }}
           className="px-4 pb-4 border-t border-slate-700/30"
         >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4">
-            <div>
-              <label className="text-xs text-slate-400 block mb-1">Assigned Shift</label>
-              <Select
-                value={user.assigned_shift || 'none'}
-                onValueChange={(value) => onScheduleChange(user, { assigned_shift: value === 'none' ? null : value })}
-              >
-                <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
-                  <SelectValue placeholder="Select shift" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700">
-                  <SelectItem value="none" className="text-slate-400 text-xs">No Shift</SelectItem>
-                  <SelectItem value="A" className="text-white text-xs">A-Shift</SelectItem>
-                  <SelectItem value="B" className="text-white text-xs">B-Shift</SelectItem>
-                  <SelectItem value="C" className="text-white text-xs">C-Shift</SelectItem>
-                </SelectContent>
-              </Select>
+          <div className="space-y-3 pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Assigned Shift</label>
+                <Select
+                  value={user.assigned_shift || 'none'}
+                  onValueChange={(value) => onScheduleChange(user, { assigned_shift: value === 'none' ? null : value })}
+                >
+                  <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
+                    <SelectValue placeholder="Select shift" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="none" className="text-slate-400 text-xs">No Shift</SelectItem>
+                    <SelectItem value="A" className="text-white text-xs">A-Shift</SelectItem>
+                    <SelectItem value="B" className="text-white text-xs">B-Shift</SelectItem>
+                    <SelectItem value="C" className="text-white text-xs">C-Shift</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Home Station</label>
+                <Select
+                  value={user.assigned_station || 'none'}
+                  onValueChange={(value) => onScheduleChange(user, { assigned_station: value === 'none' ? null : value })}
+                >
+                  <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
+                    <SelectValue placeholder="Select station" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="none" className="text-slate-400 text-xs">No Station</SelectItem>
+                    {stations.map(station => (
+                      <SelectItem key={station.id} value={station.id} className="text-white text-xs">
+                        Station {station.number}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-            <div>
-              <label className="text-xs text-slate-400 block mb-1">Home Station</label>
-              <Select
-                value={user.assigned_station || 'none'}
-                onValueChange={(value) => onScheduleChange(user, { assigned_station: value === 'none' ? null : value })}
-              >
-                <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
-                  <SelectValue placeholder="Select station" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700">
-                  <SelectItem value="none" className="text-slate-400 text-xs">No Station</SelectItem>
-                  {stations.map(station => (
-                    <SelectItem key={station.id} value={station.id} className="text-white text-xs">
-                      Station {station.number}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-xs text-slate-400 block mb-1">Role</label>
-              <Select
-                value={user.assigned_role || 'none'}
-                onValueChange={(value) => onScheduleChange(user, { assigned_role: value === 'none' ? null : value })}
-              >
-                <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
-                  <SelectValue placeholder="Select role" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700">
-                  <SelectItem value="none" className="text-slate-400 text-xs">No Role</SelectItem>
-                  <SelectItem value="captain" className="text-white text-xs">Captain</SelectItem>
-                  <SelectItem value="engineer" className="text-white text-xs">Engineer</SelectItem>
-                  <SelectItem value="firefighter" className="text-white text-xs">Firefighter</SelectItem>
-                  <SelectItem value="paramedic" className="text-white text-xs">Paramedic</SelectItem>
-                  <SelectItem value="emt" className="text-white text-xs">EMT</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Primary Role</label>
+                <Select
+                  value={user.assigned_role || 'none'}
+                  onValueChange={(value) => onScheduleChange(user, { assigned_role: value === 'none' ? null : value })}
+                >
+                  <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
+                    <SelectValue placeholder="Select primary role" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="none" className="text-slate-400 text-xs">No Role</SelectItem>
+                    <SelectItem value="captain" className="text-white text-xs">Captain</SelectItem>
+                    <SelectItem value="engineer" className="text-white text-xs">Engineer</SelectItem>
+                    <SelectItem value="firefighter" className="text-white text-xs">Firefighter</SelectItem>
+                    <SelectItem value="paramedic" className="text-white text-xs">Paramedic</SelectItem>
+                    <SelectItem value="emt" className="text-white text-xs">EMT</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Secondary Role (Optional)</label>
+                <Select
+                  value={user.assigned_role_secondary || 'none'}
+                  onValueChange={(value) => onScheduleChange(user, { assigned_role_secondary: value === 'none' ? null : value })}
+                >
+                  <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
+                    <SelectValue placeholder="Select secondary role" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="none" className="text-slate-400 text-xs">No Role</SelectItem>
+                    <SelectItem value="captain" className="text-white text-xs">Captain</SelectItem>
+                    <SelectItem value="engineer" className="text-white text-xs">Engineer</SelectItem>
+                    <SelectItem value="firefighter" className="text-white text-xs">Firefighter</SelectItem>
+                    <SelectItem value="paramedic" className="text-white text-xs">Paramedic</SelectItem>
+                    <SelectItem value="emt" className="text-white text-xs">EMT</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
         </motion.div>

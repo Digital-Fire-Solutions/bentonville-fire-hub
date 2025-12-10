@@ -468,18 +468,20 @@ export default function EmployeeScheduler() {
                             return (
                               <div key={stationId} className="border-l-2 border-slate-600 pl-0.5 mb-1">
                                 <div className="text-slate-400 font-semibold">{station ? `St${station.number}` : 'N/A'}</div>
-                                {stationShifts.map(shift => (
-                                  <div
-                                    key={shift.id}
-                                    className={`${shiftColors[shift.shift_type]} px-0.5 py-0.5 rounded truncate cursor-pointer hover:opacity-80`}
-                                    onClick={() => !shift.is_auto_generated && handleEditShift(shift)}
-                                  >
-                                    {shift.employee_name.split(' ')[0]} ({shift.role?.substring(0, 3).toUpperCase()})
-                                  </div>
-                                ))}
-                              </div>
-                            );
-                          })}
+                                {stationShifts.map(shift => {
+                                  const user = users.find(u => u.email === shift.employee_email);
+                                  const roles = shift.role?.substring(0, 3).toUpperCase();
+                                  const secondaryRole = user?.assigned_role_secondary?.substring(0, 3).toUpperCase();
+                                  return (
+                                    <div
+                                      key={shift.id}
+                                      className={`${shiftColors[shift.shift_type]} px-0.5 py-0.5 rounded truncate cursor-pointer hover:opacity-80`}
+                                      onClick={() => !shift.is_auto_generated && handleEditShift(shift)}
+                                    >
+                                      {shift.employee_name.split(' ')[0]} ({roles}{secondaryRole ? `/${secondaryRole}` : ''})
+                                    </div>
+                                  );
+                                })}
                         </div>
                       </div>
                     );
