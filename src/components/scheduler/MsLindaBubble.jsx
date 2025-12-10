@@ -9,7 +9,7 @@ export default function MsLindaBubble() {
   const [isOpen, setIsOpen] = useState(false);
 
   // Only show on scheduler page
-  const isSchedulerPage = location.pathname === '/EmployeeScheduler' || location.pathname.includes('EmployeeScheduler');
+  const isSchedulerPage = location.pathname.toLowerCase().includes('scheduler');
   
   if (!isSchedulerPage) {
     return null;
