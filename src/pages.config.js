@@ -13,7 +13,6 @@ import Profile from './pages/Profile';
 import PediatricReference from './pages/PediatricReference';
 import FeedbackDashboard from './pages/FeedbackDashboard';
 import DepartmentChecks from './pages/DepartmentChecks';
-import EmployeeScheduler from './pages/EmployeeScheduler';
 import Reports from './pages/Reports';
 import Alerts from './pages/Alerts';
 import Analytics from './pages/Analytics';
@@ -36,7 +35,6 @@ export const PAGES = {
     "PediatricReference": PediatricReference,
     "FeedbackDashboard": FeedbackDashboard,
     "DepartmentChecks": DepartmentChecks,
-    "EmployeeScheduler": EmployeeScheduler,
     "Reports": Reports,
     "Alerts": Alerts,
     "Analytics": Analytics,
