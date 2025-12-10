@@ -448,9 +448,45 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     }
     createStandbyMutation.mutate({
       ...standbyForm,
-      date: dateStr
+      date: dateStr,
+      signups: []
     });
   };
+
+  const handleStandbySignup = (standbyEvent, role) => {
+    if (!currentUser) return;
+    
+    const existingSignup = standbyEvent.signups?.find(s => s.employee_email === currentUser.email);
+    if (existingSignup) {
+      toast.error('You already signed up for this event');
+      return;
+    }
+
+    const roleSignups = standbyEvent.signups?.filter(s => s.role === role) || [];
+    if (roleSignups.length >= 1) {
+      toast.error('This role is already filled');
+      return;
+    }
+
+    const updatedSignups = [...(standbyEvent.signups || []), {
+      employee_email: currentUser.email,
+      employee_name: currentUser.full_name,
+      role: role
+    }];
+
+    updateStandbyMutation.mutate({
+      id: standbyEvent.id,
+      data: { signups: updatedSignups }
+    });
+  };
+
+  const updateStandbyMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.StandbyEvent.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['standby-events']);
+      toast.success('Signed up for standby event');
+    }
+  });
 
 
   const getRoleLabel = (role) => {
@@ -490,8 +526,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             <DialogTitle>Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 py-4">
-            <div className="lg:col-span-2 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 py-4">
+            <div className="space-y-4">
               {/* Add Staff Section */}
               <div className="bg-slate-800/50 rounded-lg border border-slate-700">
                 <button 
@@ -669,50 +705,83 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
             {/* Right Sidebar - Time Off, Swaps & Standby Events */}
             <div className="space-y-4">
-              {isAdmin && (
-                <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-white">Standby Events</h3>
+              <div className="bg-slate-800/50 p-3 sm:p-4 rounded-lg border border-slate-700">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold text-white">Standby Events</h3>
+                  {isAdmin && (
                     <Button size="sm" onClick={() => setShowStandbyDialog(true)} className="bg-amber-600 hover:bg-amber-700 h-7 px-2 text-xs">
                       + Event
                     </Button>
-                  </div>
-                  {dayStandbyEvents.length === 0 ? (
-                    <p className="text-slate-500 text-xs">No standby events</p>
-                  ) : (
-                    <div className="space-y-2">
-                      {dayStandbyEvents.map(event => (
+                  )}
+                </div>
+                {dayStandbyEvents.length === 0 ? (
+                  <p className="text-slate-500 text-xs">No standby events</p>
+                ) : (
+                  <div className="space-y-2">
+                    {dayStandbyEvents.map(event => {
+                      const filledRoles = event.signups?.reduce((acc, s) => {
+                        acc[s.role] = (acc[s.role] || 0) + 1;
+                        return acc;
+                      }, {}) || {};
+                      
+                      return (
                         <div key={event.id} className="bg-amber-500/10 border border-amber-500/30 p-2 rounded">
-                          <div className="flex items-start justify-between">
+                          <div className="flex items-start justify-between mb-2">
                             <div className="flex-1">
                               <div className="text-white text-sm font-medium">{event.event_name}</div>
                               <div className="text-xs text-amber-300 mt-1">
-                                {event.personnel_needed} personnel • {event.start_time}-{event.end_time}
+                                {event.signups?.length || 0}/{event.personnel_needed} filled • {event.start_time}-{event.end_time}
                               </div>
-                              {event.roles_needed?.length > 0 && (
-                                <div className="text-xs text-amber-200/70 mt-1">
-                                  Roles: {event.roles_needed.join(', ')}
-                                </div>
-                              )}
                               {event.location && (
                                 <div className="text-xs text-amber-200/70">📍 {event.location}</div>
                               )}
                             </div>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-6 w-6 p-0 hover:bg-red-500/20"
-                              onClick={() => deleteStandbyMutation.mutate(event)}
-                            >
-                              <X className="w-3 h-3 text-red-400" />
-                            </Button>
+                            {isAdmin && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-6 w-6 p-0 hover:bg-red-500/20"
+                                onClick={() => deleteStandbyMutation.mutate(event)}
+                              >
+                                <X className="w-3 h-3 text-red-400" />
+                              </Button>
+                            )}
                           </div>
+                          
+                          {event.roles_needed?.length > 0 && (
+                            <div className="space-y-1 mt-2">
+                              {event.roles_needed.map(role => {
+                                const filled = filledRoles[role] >= 1;
+                                const signup = event.signups?.find(s => s.role === role);
+                                const isMySignup = signup?.employee_email === currentUser?.email;
+                                
+                                return (
+                                  <div key={role} className="flex items-center justify-between text-xs">
+                                    <span className="capitalize text-amber-200">{getRoleLabel(role)}</span>
+                                    {filled ? (
+                                      <span className={`text-xs ${isMySignup ? 'text-green-400 font-semibold' : 'text-amber-300'}`}>
+                                        ✓ {getDisplayName(signup.employee_email, signup.employee_name)}
+                                      </span>
+                                    ) : (
+                                      <Button
+                                        size="sm"
+                                        onClick={() => handleStandbySignup(event, role)}
+                                        className="h-6 px-2 bg-green-600 hover:bg-green-700 text-[10px]"
+                                      >
+                                        Sign Up
+                                      </Button>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
               <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
                 <h3 className="text-sm font-semibold mb-3 text-white">Time Off / Unavailable</h3>
                 {dayTimeOff.length === 0 && daySwaps.length === 0 ? (
