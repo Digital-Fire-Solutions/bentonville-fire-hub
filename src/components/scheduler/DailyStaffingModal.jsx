@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, GripVertical } from 'lucide-react';
+import { X, GripVertical, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import UserSearchSelect from '../ui/UserSearchSelect';
@@ -44,7 +44,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     mutationFn: (shiftData) => base44.entities.EmployeeShift.create(shiftData),
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
-      toast.success('Staff assigned');
       setSelectedEmployee('');
       setSelectedStation('');
       setSelectedRole('');
@@ -57,7 +56,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     mutationFn: ({ id, data }) => base44.entities.EmployeeShift.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
-      toast.success('Staff moved');
     }
   });
 
@@ -131,6 +129,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       end_time: endTime,
       status: 'scheduled'
     });
+    toast.success('Staff assigned');
   };
 
   const handleDragStart = (e, shift) => {
@@ -159,15 +158,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
     
-    // Immediately move the person to the new station
-    updateShiftMutation.mutate({
-      id: draggedShift.id,
-      data: {
-        ...draggedShift,
-        station: targetStationId
-      }
-    });
-    
     // Store original data and show dialog to adjust times
     setMoveData({
       shift: draggedShift,
@@ -189,7 +179,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     let movedHours = endHour - startHour;
     if (movedHours < 0) movedHours += 24;
     
-    // Update the moved shift with finalized times at new station
+    // Update the shift to move to new station with new times
     updateShiftMutation.mutate({
       id: moveData.shift.id,
       data: {
@@ -200,11 +190,11 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       }
     });
     
-    // If moved hours < 24, create remaining shift at original station
+    // If moved hours < 24, create an UNASSIGNED shift at original station for remaining hours
     if (movedHours > 0 && movedHours < 24) {
       createShiftMutation.mutate({
-        employee_email: moveData.shift.employee_email,
-        employee_name: moveData.shift.employee_name,
+        employee_email: '',
+        employee_name: 'OPEN SHIFT',
         shift_type: moveData.shift.shift_type,
         station: moveData.originalStation,
         role: moveData.shift.role,
@@ -212,10 +202,21 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         end_date: moveData.shift.end_date,
         start_time: endTime,
         end_time: startTime,
-        status: moveData.shift.status
+        status: 'scheduled',
+        notes: `Remaining hours from ${moveData.shift.employee_name}'s move`
       });
+      toast.success('Shift moved, remaining hours left open at original station');
+    } else {
+      toast.success('Shift moved');
     }
     
+    setShowMoveDialog(false);
+    setMoveData(null);
+    setStartTime('07:00');
+    setEndTime('19:00');
+  };
+
+  const handleCancelMove = () => {
     setShowMoveDialog(false);
     setMoveData(null);
     setStartTime('07:00');
@@ -237,6 +238,18 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     if (stationId === 'unassigned') return 'Unassigned';
     const station = stations.find(s => s.id === stationId);
     return station ? `Station ${station.number}` : 'Unknown';
+  };
+
+  const getLeaveTypeColor = (leaveType) => {
+    const colors = {
+      vacation: 'bg-blue-500/20 border-blue-500/50 text-blue-300',
+      sick: 'bg-red-500/20 border-red-500/50 text-red-300',
+      fmla: 'bg-purple-500/20 border-purple-500/50 text-purple-300',
+      personal: 'bg-green-500/20 border-green-500/50 text-green-300',
+      training: 'bg-amber-500/20 border-amber-500/50 text-amber-300',
+      other: 'bg-slate-500/20 border-slate-500/50 text-slate-300'
+    };
+    return colors[leaveType] || colors.other;
   };
 
   return (
@@ -356,12 +369,20 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                               draggable="true"
                               onDragStart={(e) => handleDragStart(e, shift)}
                               onDragEnd={() => setDraggedShift(null)}
-                              className="flex items-center gap-2 bg-slate-700/50 p-2 rounded border border-slate-600/50 cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50"
+                              className={`flex items-center gap-2 p-2 rounded border cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50 ${
+                                shift.employee_name === 'OPEN SHIFT' 
+                                  ? 'bg-amber-500/10 border-amber-500/30' 
+                                  : 'bg-slate-700/50 border-slate-600/50'
+                              }`}
                             >
                               <GripVertical className="w-4 h-4 text-slate-500" />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-white text-sm font-medium truncate">
+                                  <span className={`text-sm font-medium truncate ${
+                                    shift.employee_name === 'OPEN SHIFT' 
+                                      ? 'text-amber-400' 
+                                      : 'text-white'
+                                  }`}>
                                     {shift.employee_name}
                                   </span>
                                   <span className="text-xs text-slate-400 capitalize">
@@ -373,6 +394,11 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                                     {shift.start_time} - {shift.end_time}
                                   </div>
                                 )}
+                                {shift.notes && (
+                                  <div className="text-xs text-slate-500 italic mt-1">
+                                    {shift.notes}
+                                  </div>
+                                )}
                               </div>
                               <Button
                                 size="sm"
@@ -380,7 +406,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                                 className="h-8 w-8 p-0 hover:bg-red-500/20"
                                 onClick={() => deleteShiftMutation.mutate(shift.id)}
                               >
-                                <X className="w-4 h-4 text-red-400" />
+                                <Trash2 className="w-4 h-4 text-red-400" />
                               </Button>
                             </div>
                           ))
@@ -401,23 +427,19 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 ) : (
                   <div className="space-y-2">
                     {dayTimeOff.map(request => (
-                      <div key={request.id} className="bg-slate-700/50 p-2 rounded">
+                      <div key={request.id} className={`p-2 rounded border ${getLeaveTypeColor(request.leave_type)}`}>
                         <div className="text-white text-sm font-medium">{request.employee_name}</div>
-                        <div className="text-xs text-slate-400 capitalize">{request.leave_type}</div>
-                        <div className={`text-xs mt-1 ${
-                          request.status === 'approved' ? 'text-green-400' :
-                          request.status === 'denied' ? 'text-red-400' :
-                          'text-amber-400'
-                        }`}>
-                          Status: {request.status}
-                        </div>
+                        <div className="text-xs capitalize font-semibold mt-1">{request.leave_type.replace('_', ' ')}</div>
+                        {request.hours_requested && (
+                          <div className="text-xs mt-1 opacity-90">{request.hours_requested} hours</div>
+                        )}
                         {request.reason && (
-                          <div className="text-xs text-slate-500 mt-1 italic">"{request.reason}"</div>
+                          <div className="text-xs mt-1 italic opacity-75">"{request.reason}"</div>
                         )}
                       </div>
                     ))}
                     {daySwaps.map(swap => (
-                      <div key={swap.id} className="bg-slate-700/50 p-2 rounded">
+                      <div key={swap.id} className="bg-slate-700/50 p-2 rounded border border-slate-600">
                         <div className="text-white text-sm font-medium">
                           {swap.my_shift_date === dateStr ? swap.requesting_employee_name : swap.target_employee_name}
                         </div>
@@ -440,7 +462,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       </Dialog>
 
       {/* Move Confirmation Dialog */}
-      <Dialog open={showMoveDialog} onOpenChange={setShowMoveDialog}>
+      <Dialog open={showMoveDialog} onOpenChange={handleCancelMove}>
         <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
           <DialogHeader>
             <DialogTitle>Set Hours for Move</DialogTitle>
@@ -473,9 +495,14 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   />
                 </div>
               </div>
-              <Button onClick={handleConfirmMove} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold">
-                Confirm Hours
-              </Button>
+              <div className="flex gap-2">
+                <Button onClick={handleCancelMove} variant="outline" className="flex-1">
+                  Cancel
+                </Button>
+                <Button onClick={handleConfirmMove} className="flex-1 bg-indigo-600 hover:bg-indigo-700 font-semibold">
+                  Confirm Hours
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>
