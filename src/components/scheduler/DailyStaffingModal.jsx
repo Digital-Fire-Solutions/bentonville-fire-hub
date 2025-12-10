@@ -144,10 +144,20 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     updateShiftMutation.mutate({
       id: draggedShift.id,
       data: {
-        station: targetStationId
+        employee_email: draggedShift.employee_email,
+        employee_name: draggedShift.employee_name,
+        shift_type: draggedShift.shift_type,
+        station: targetStationId,
+        role: draggedShift.role,
+        start_date: draggedShift.start_date,
+        end_date: draggedShift.end_date,
+        start_time: draggedShift.start_time,
+        end_time: draggedShift.end_time,
+        status: draggedShift.status
       }
     }, {
       onSuccess: () => {
+        queryClient.invalidateQueries(['employee-shifts']);
         toast.success(`${employeeName} moved to ${targetStationName}`);
       }
     });
@@ -165,11 +175,20 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     updateShiftMutation.mutate({
       id: shift.id,
       data: {
+        employee_email: shift.employee_email,
+        employee_name: shift.employee_name,
+        shift_type: shift.shift_type,
+        station: shift.station,
+        role: shift.role,
+        start_date: shift.start_date,
+        end_date: shift.end_date,
         start_time: editStartTime,
-        end_time: editEndTime
+        end_time: editEndTime,
+        status: shift.status
       }
     }, {
       onSuccess: () => {
+        queryClient.invalidateQueries(['employee-shifts']);
         toast.success('Time updated');
         setEditingTime(null);
       }
