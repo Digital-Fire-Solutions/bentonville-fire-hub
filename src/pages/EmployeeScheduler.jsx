@@ -434,20 +434,16 @@ export default function EmployeeScheduler() {
 
           {isAdmin && (
             <TabsContent value="calendar" className="space-y-4">
-              <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-                <div className="flex gap-2 w-full sm:w-auto">
-                  <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="flex-1 sm:flex-none">
+              <div className="flex justify-center">
+                <div className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
-                  <div className="flex-1 sm:flex-none text-center">
+                  <div className="text-center px-4">
                     <span className="text-sm sm:text-base font-bold text-white">{format(currentMonth, 'MMMM yyyy')}</span>
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="flex-1 sm:flex-none">
+                  <Button size="sm" variant="outline" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}>
                     <ChevronRight className="w-4 h-4" />
-                  </Button>
-                  <Button size="sm" onClick={() => { resetShiftForm(); setShowShiftModal(true); }} className="bg-gradient-to-r from-indigo-500 to-purple-600">
-                    <Plus className="w-4 h-4 sm:mr-2" />
-                    <span className="hidden sm:inline">Add Shift</span>
                   </Button>
                 </div>
               </div>

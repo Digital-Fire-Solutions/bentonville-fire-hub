@@ -151,7 +151,7 @@ export default function CoverageAlertButton() {
             <div className="space-y-2">
               <label className="text-slate-300 text-sm font-medium">Filter by Role (Optional)</label>
               <div className="grid grid-cols-2 gap-2">
-                {['admin', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
+                {['captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
                   <Button
                     key={role}
                     size="sm"

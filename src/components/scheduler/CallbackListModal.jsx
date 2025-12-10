@@ -7,6 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GripVertical, X, ChevronsDown } from 'lucide-react';
 
 export default function CallbackListModal({ isOpen, onClose, users }) {
+  const [standbyRoleFilter, setStandbyRoleFilter] = useState('all');
+  const [shiftRoleFilter, setShiftRoleFilter] = useState('all');
   const queryClient = useQueryClient();
 
   const { data: callbackLists = [] } = useQuery({
@@ -109,38 +111,64 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
   };
 
   const renderList = (list, listType) => {
-    const visible = list.user_order.filter(u => !u.hidden);
+    const roleFilter = listType === 'standby' ? standbyRoleFilter : shiftRoleFilter;
+    const visible = list.user_order.filter(u => {
+      if (u.hidden) return false;
+      if (roleFilter === 'all') return true;
+      const userRecord = users.find(usr => usr.email === u.email);
+      return userRecord?.assigned_role === roleFilter || u.role === roleFilter;
+    });
     const hidden = list.user_order.filter(u => u.hidden);
 
     return (
       <div className="space-y-2">
-        <div className="text-xs text-slate-400 mb-2">Active List</div>
-        {visible.map((user, idx) => (
-          <div key={user.email} className="flex items-center gap-2 p-2 bg-slate-800/50 rounded border border-slate-700">
-            <GripVertical className="w-4 h-4 text-slate-500 flex-shrink-0" />
-            <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-white truncate">{user.name}</div>
-              <div className="text-xs text-slate-400 capitalize">{user.role}</div>
+        <div className="flex items-center justify-between mb-2">
+          <div className="text-xs text-slate-400">Active List</div>
+          <select
+            value={roleFilter}
+            onChange={(e) => listType === 'standby' ? setStandbyRoleFilter(e.target.value) : setShiftRoleFilter(e.target.value)}
+            className="text-xs bg-slate-800 border border-slate-700 rounded px-2 py-1 text-slate-300"
+          >
+            <option value="all">All Roles</option>
+            <option value="captain">Captain</option>
+            <option value="engineer">Engineer</option>
+            <option value="firefighter">Firefighter</option>
+            <option value="paramedic">Paramedic</option>
+            <option value="emt">EMT</option>
+          </select>
+        </div>
+        {visible.map((user, idx) => {
+          const userRecord = users.find(usr => usr.email === user.email);
+          const displayRole = userRecord?.assigned_role || user.role;
+          return (
+            <div key={user.email} className="flex items-center gap-2 p-2 bg-slate-800/50 rounded border border-slate-700">
+              <GripVertical className="w-4 h-4 text-slate-500 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-white truncate">{user.name}</span>
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 capitalize">{displayRole}</span>
+                </div>
+              </div>
+              <div className="text-xs text-slate-500 mr-2">#{idx + 1}</div>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => handleMoveToBottom(listType, user.email)}
+                className="h-7 px-2 hover:bg-blue-500/20"
+              >
+                <ChevronsDown className="w-3 h-3 text-blue-400" />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => handleRemove(listType, user.email)}
+                className="h-7 px-2 hover:bg-red-500/20"
+              >
+                <X className="w-3 h-3 text-red-400" />
+              </Button>
             </div>
-            <div className="text-xs text-slate-500 mr-2">#{idx + 1}</div>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => handleMoveToBottom(listType, user.email)}
-              className="h-7 px-2 hover:bg-blue-500/20"
-            >
-              <ChevronsDown className="w-3 h-3 text-blue-400" />
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => handleRemove(listType, user.email)}
-              className="h-7 px-2 hover:bg-red-500/20"
-            >
-              <X className="w-3 h-3 text-red-400" />
-            </Button>
-          </div>
-        ))}
+          );
+        })}
 
         {hidden.length > 0 && (
           <>
