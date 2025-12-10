@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -14,6 +14,7 @@ import UserSearchSelect from '../ui/UserSearchSelect';
 const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
 export default function DailyStaffingModal({ isOpen, onClose, date, stations, shifts, users }) {
+  const [currentUser, setCurrentUser] = useState(null);
   const [selectedEmployee, setSelectedEmployee] = useState('');
   const [selectedStation, setSelectedStation] = useState('');
   const [selectedRole, setSelectedRole] = useState('');
@@ -30,8 +31,21 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const [manualMoveEndTime, setManualMoveEndTime] = useState('19:00');
   const [moveStartTime, setMoveStartTime] = useState('07:00');
   const [moveEndTime, setMoveEndTime] = useState('19:00');
+  const [showOpenShiftDialog, setShowOpenShiftDialog] = useState(false);
+  const [openShiftStation, setOpenShiftStation] = useState(null);
+  const [openShiftRole, setOpenShiftRole] = useState('');
+  const [openShiftStartTime, setOpenShiftStartTime] = useState('07:00');
+  const [openShiftEndTime, setOpenShiftEndTime] = useState('19:00');
 
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const user = await base44.auth.me();
+      setCurrentUser(user);
+    };
+    fetchUser();
+  }, []);
   
   // Fetch time off requests for this date
   const { data: timeOffRequests = [] } = useQuery({
@@ -656,6 +670,60 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
               </Button>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Open Shift Sign-up Dialog */}
+      <Dialog open={showOpenShiftDialog} onOpenChange={setShowOpenShiftDialog}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
+          <DialogHeader>
+            <DialogTitle>Sign Up for Open Shift</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p className="text-sm text-slate-300">
+              Station: <span className="font-semibold text-white">{getStationName(openShiftStation)}</span>
+            </p>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Your Role</Label>
+                <Select value={openShiftRole} onValueChange={setOpenShiftRole}>
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue placeholder="Select role" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-700 border-slate-600">
+                    <SelectItem value="captain">Captain</SelectItem>
+                    <SelectItem value="engineer">Engineer</SelectItem>
+                    <SelectItem value="firefighter">Firefighter</SelectItem>
+                    <SelectItem value="paramedic">Paramedic</SelectItem>
+                    <SelectItem value="emt">EMT</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Start Time (24h)</Label>
+                <Input 
+                  type="time" 
+                  step="3600"
+                  value={openShiftStartTime} 
+                  onChange={(e) => setOpenShiftStartTime(e.target.value)} 
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">End Time (24h)</Label>
+                <Input 
+                  type="time" 
+                  step="3600"
+                  value={openShiftEndTime} 
+                  onChange={(e) => setOpenShiftEndTime(e.target.value)} 
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+              </div>
+            </div>
+            <Button onClick={handleConfirmOpenShift} className="w-full bg-green-600 hover:bg-green-700 font-semibold">
+              Sign Up
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </>
