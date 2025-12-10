@@ -31,6 +31,7 @@ export default function DepartmentChecks() {
   const [currentUser, setCurrentUser] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [showAlertsModal, setShowAlertsModal] = useState(false);
+  const [managementView, setManagementView] = useState('chores');
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -213,11 +214,9 @@ export default function DepartmentChecks() {
 
       <ContentContainer maxWidth="7xl">
         <Tabs defaultValue="inspections" className="space-y-6">
-          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full grid grid-cols-2 sm:flex sm:flex-wrap gap-1">
+          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full grid grid-cols-2 gap-1">
             <TabsTrigger value="inspections" className="text-xs sm:text-sm">Inspections</TabsTrigger>
-            <TabsTrigger value="chores" className="text-xs sm:text-sm">Chores</TabsTrigger>
-            <TabsTrigger value="equipment" className="text-xs sm:text-sm">Equipment</TabsTrigger>
-            <TabsTrigger value="blood" className="text-xs sm:text-sm">Blood Products</TabsTrigger>
+            <TabsTrigger value="other" className="text-xs sm:text-sm">Management</TabsTrigger>
           </TabsList>
 
           <TabsContent value="inspections" className="space-y-6">
@@ -438,16 +437,23 @@ export default function DepartmentChecks() {
         </div>
           </TabsContent>
 
-          <TabsContent value="chores" className="space-y-4">
-            <ChoreScheduler stations={stations} currentUser={currentUser} />
-          </TabsContent>
+          <TabsContent value="other" className="space-y-4">
+            <div className="mb-4">
+              <Select value={managementView} onValueChange={setManagementView}>
+                <SelectTrigger className="w-52 bg-slate-900/40 border-white/10 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-700">
+                  <SelectItem value="chores">Chore Scheduler</SelectItem>
+                  <SelectItem value="equipment">Equipment Tracker</SelectItem>
+                  <SelectItem value="blood">Blood Products</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-          <TabsContent value="equipment" className="space-y-4">
-            <EquipmentTracker stations={stations} />
-          </TabsContent>
-
-          <TabsContent value="blood" className="space-y-4">
-            <BloodProductTracker stations={stations} currentUser={currentUser} />
+            {managementView === 'chores' && <ChoreScheduler stations={stations} currentUser={currentUser} />}
+            {managementView === 'equipment' && <EquipmentTracker stations={stations} />}
+            {managementView === 'blood' && <BloodProductTracker stations={stations} currentUser={currentUser} />}
           </TabsContent>
         </Tabs>
       </ContentContainer>

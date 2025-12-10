@@ -34,6 +34,7 @@ export default function EmployeeScheduler() {
   const [showTimeOffModal, setShowTimeOffModal] = useState(false);
   const [showSwapModal, setShowSwapModal] = useState(false);
   const [editingShift, setEditingShift] = useState(null);
+  const [swapView, setSwapView] = useState('mine');
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -552,12 +553,43 @@ export default function EmployeeScheduler() {
             </TabsContent>
           )}
 
-          <TabsContent value="callback" className="space-y-4">
-            <CallbackManager stations={stations} currentUser={currentUser} />
-          </TabsContent>
+          <TabsContent value="swaps" className="space-y-4">
+            <div className="mb-4">
+              <Select value={swapView} onValueChange={setSwapView}>
+                <SelectTrigger className="w-48 bg-slate-900/40 border-white/10 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-700">
+                  <SelectItem value="mine">My Swaps</SelectItem>
+                  <SelectItem value="callback">Callbacks</SelectItem>
+                  <SelectItem value="bidding">Shift Bidding</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-          <TabsContent value="bidding" className="space-y-4">
-            <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
+            {swapView === 'mine' && (
+              <>
+                {mySwaps.length === 0 ? (
+                  <GlassCard className="p-8">
+                    <p className="text-slate-400 text-center text-sm">No active swap requests</p>
+                  </GlassCard>
+                ) : (
+                  <div className="space-y-3">
+                    {mySwaps.map(swap => (
+                      <ShiftSwapCard key={swap.id} swap={swap} currentUser={currentUser} isAdmin={isAdmin} />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
+            {swapView === 'callback' && (
+              <CallbackManager stations={stations} currentUser={currentUser} />
+            )}
+
+            {swapView === 'bidding' && (
+              <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
+            )}
           </TabsContent>
 
           {isAdmin && (
