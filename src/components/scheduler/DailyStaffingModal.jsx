@@ -149,26 +149,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
     
-    // Immediately move the person to the new station
-    const updatedData = {
-      employee_email: draggedShift.employee_email,
-      employee_name: draggedShift.employee_name,
-      shift_type: draggedShift.shift_type,
-      station: targetStationId,
-      role: draggedShift.role,
-      start_date: draggedShift.start_date,
-      end_date: draggedShift.end_date,
-      start_time: draggedShift.start_time,
-      end_time: draggedShift.end_time,
-      status: draggedShift.status
-    };
-    
-    updateShiftMutation.mutate({
-      id: draggedShift.id,
-      data: updatedData
-    });
-    
-    // Show dialog to adjust time
+    // Show dialog to adjust time (don't move yet)
     setMoveData({
       shift: draggedShift,
       targetStation: targetStationId,
@@ -183,13 +164,16 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const handleConfirmMove = () => {
     if (!moveData) return;
     
-    // Calculate hours worked
+    const originalStart = moveData.shift.start_time || '07:00';
+    const originalEnd = moveData.shift.end_time || '19:00';
+    
+    // Calculate hours for the moved portion
     const startHour = parseInt(startTime.split(':')[0]);
     const endHour = parseInt(endTime.split(':')[0]);
-    let hoursWorked = endHour - startHour;
-    if (hoursWorked < 0) hoursWorked += 24;
+    let movedHours = endHour - startHour;
+    if (movedHours < 0) movedHours += 24;
     
-    // Update the moved shift with new times
+    // Update the original shift with new station and new times
     updateShiftMutation.mutate({
       id: moveData.shift.id,
       data: {
@@ -206,8 +190,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       }
     });
     
-    // If less than 24 hours, create duplicate at original station with remaining time
-    if (hoursWorked < 24 && hoursWorked > 0) {
+    // If moved hours < 24, create remaining shift at original station
+    if (movedHours > 0 && movedHours < 24) {
       createShiftMutation.mutate({
         employee_email: moveData.shift.employee_email,
         employee_name: moveData.shift.employee_name,
@@ -486,7 +470,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                     setEndTime('19:00');
                   }} 
                   variant="outline" 
-                  className="flex-1"
+                  className="flex-1 border-slate-600"
                 >
                   Cancel
                 </Button>
