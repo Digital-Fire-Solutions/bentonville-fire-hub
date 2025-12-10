@@ -6,25 +6,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, GripVertical, Trash2, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
+import { X } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import UserSearchSelect from '../ui/UserSearchSelect';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import StationStaffingWidget from './widgets/StationStaffingWidget';
+import StandbyEventsWidget from './widgets/StandbyEventsWidget';
+import TimeOffWidget from './widgets/TimeOffWidget';
 
 const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
 export default function DailyStaffingModal({ isOpen, onClose, date, stations, shifts, users }) {
   const [currentUser, setCurrentUser] = useState(null);
-  const [selectedEmployee, setSelectedEmployee] = useState('');
-  const [selectedStation, setSelectedStation] = useState('');
-  const [selectedRole, setSelectedRole] = useState('');
-  const [startTime, setStartTime] = useState('07:00');
-  const [endTime, setEndTime] = useState('19:00');
   const [draggedShift, setDraggedShift] = useState(null);
   const [showMoveDialog, setShowMoveDialog] = useState(false);
   const [moveData, setMoveData] = useState(null);
   const [dragOverStation, setDragOverStation] = useState(null);
-  const [showAddStaff, setShowAddStaff] = useState(false);
   const [manualMoveShift, setManualMoveShift] = useState(null);
   const [manualMoveStation, setManualMoveStation] = useState('');
   const [manualMoveStartTime, setManualMoveStartTime] = useState('07:00');
@@ -46,6 +43,11 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     personnel_needed: 1,
     roles_needed: []
   });
+  const [widgetLayout, setWidgetLayout] = useState([
+    { id: 'stations', order: 0, collapsed: false },
+    { id: 'standby', order: 1, collapsed: false },
+    { id: 'timeoff', order: 2, collapsed: false }
+  ]);
 
   const queryClient = useQueryClient();
 
@@ -79,6 +81,24 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     queryFn: () => base44.entities.UserPreferences.list(),
     staleTime: 30 * 60 * 1000
   });
+
+  // Fetch current user preferences for layout
+  const { data: myPreferences } = useQuery({
+    queryKey: ['my-preferences', currentUser?.email],
+    queryFn: async () => {
+      if (!currentUser?.email) return null;
+      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
+      return prefs[0] || null;
+    },
+    enabled: !!currentUser?.email
+  });
+
+  // Load widget layout from preferences
+  useEffect(() => {
+    if (myPreferences?.staffing_dashboard_layout) {
+      setWidgetLayout(myPreferences.staffing_dashboard_layout);
+    }
+  }, [myPreferences]);
 
   // Fetch standby events for this date
   const { data: standbyEvents = [] } = useQuery({
@@ -173,6 +193,22 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     }
   });
 
+  const updateLayoutMutation = useMutation({
+    mutationFn: (layout) => {
+      if (!myPreferences) {
+        return base44.entities.UserPreferences.create({
+          staffing_dashboard_layout: layout
+        });
+      }
+      return base44.entities.UserPreferences.update(myPreferences.id, {
+        staffing_dashboard_layout: layout
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['my-preferences']);
+    }
+  });
+
   if (!date) return null;
 
   const dateStr = format(date, 'yyyy-MM-dd');
@@ -203,47 +239,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const getDisplayName = (email, fullName) => {
     const prefs = userPreferences.find(p => p.created_by === email);
     return prefs?.chat_display_name || fullName;
-  };
-
-  // Group shifts by station
-  const shiftsByStation = dayShifts.reduce((acc, shift) => {
-    const stationId = shift.station || 'unassigned';
-    if (!acc[stationId]) acc[stationId] = [];
-    acc[stationId].push(shift);
-    return acc;
-  }, {});
-
-  // Sort shifts by role within each station
-  Object.keys(shiftsByStation).forEach(stationId => {
-    shiftsByStation[stationId].sort((a, b) => {
-      const aOrder = ROLE_ORDER.indexOf(a.role);
-      const bOrder = ROLE_ORDER.indexOf(b.role);
-      return aOrder - bOrder;
-    });
-  });
-
-  const assignedEmails = dayShifts.map(s => s.employee_email);
-  const availableUsers = users.filter(u => !assignedEmails.includes(u.email));
-
-  const handleAddStaff = () => {
-    if (!selectedEmployee || !selectedStation || !selectedRole) {
-      toast.error('Please fill all fields');
-      return;
-    }
-    const user = users.find(u => u.email === selectedEmployee);
-    createShiftMutation.mutate({
-      employee_email: user.email,
-      employee_name: user.full_name,
-      shift_type: 'A',
-      station: selectedStation,
-      role: selectedRole,
-      start_date: dateStr,
-      end_date: dateStr,
-      start_time: startTime,
-      end_time: endTime,
-      status: 'scheduled'
-    });
-    toast.success('Staff assigned');
   };
 
   const handleDragStart = (e, shift) => {
@@ -488,315 +483,115 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     });
   };
 
-
-  const getRoleLabel = (role) => {
-    const labels = {
-      captain: 'Captain',
-      engineer: 'Engineer',
-      firefighter: 'Firefighter',
-      paramedic: 'Paramedic',
-      emt: 'EMT'
-    };
-    return labels[role] || role;
+  const handleDragEnd = (result) => {
+    if (!result.destination) return;
+    
+    const items = Array.from(widgetLayout);
+    const [reordered] = items.splice(result.source.index, 1);
+    items.splice(result.destination.index, 0, reordered);
+    
+    const updatedLayout = items.map((item, index) => ({
+      ...item,
+      order: index
+    }));
+    
+    setWidgetLayout(updatedLayout);
+    updateLayoutMutation.mutate(updatedLayout);
   };
 
-  const getStationName = (stationId) => {
-    if (stationId === 'unassigned') return 'Unassigned';
-    const station = stations.find(s => s.id === stationId);
-    return station ? `Station ${station.number}` : 'Unknown';
+  const handleToggleCollapse = (widgetId) => {
+    const updatedLayout = widgetLayout.map(w => 
+      w.id === widgetId ? { ...w, collapsed: !w.collapsed } : w
+    );
+    setWidgetLayout(updatedLayout);
+    updateLayoutMutation.mutate(updatedLayout);
   };
 
-  const getLeaveTypeColor = (leaveType) => {
-    const colors = {
-      vacation: 'bg-blue-500/20 border-blue-500/50 text-blue-300',
-      sick: 'bg-red-500/20 border-red-500/50 text-red-300',
-      fmla: 'bg-purple-500/20 border-purple-500/50 text-purple-300',
-      personal: 'bg-green-500/20 border-green-500/50 text-green-300',
-      training: 'bg-amber-500/20 border-amber-500/50 text-amber-300',
-      other: 'bg-slate-500/20 border-slate-500/50 text-slate-300'
-    };
-    return colors[leaveType] || colors.other;
-  };
+  const sortedWidgets = [...widgetLayout].sort((a, b) => a.order - b.order);
 
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-7xl max-h-[90vh] overflow-y-auto !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-hidden !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
-            <DialogTitle>Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
+            <DialogTitle className="text-sm">Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 py-4">
-            {/* Left Side - Station Staffing */}
-            <div className="space-y-3 max-h-[70vh] overflow-y-auto">
-              {isAdmin && (
-                <div className="bg-slate-800/50 rounded-lg border border-slate-700 sticky top-0 z-10">
-                  <button 
-                    onClick={() => setShowAddStaff(!showAddStaff)}
-                    className="w-full p-2 flex items-center justify-between hover:bg-slate-700/30 transition-colors rounded-lg"
-                  >
-                    <h3 className="text-xs font-semibold">Add Staff</h3>
-                    {showAddStaff ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                  </button>
-                  {showAddStaff && (
-                    <div className="p-3 pt-0">
-                      <div className="grid grid-cols-2 gap-2">
-                        <UserSearchSelect
-                          users={availableUsers}
-                          value={selectedEmployee}
-                          onValueChange={setSelectedEmployee}
-                          placeholder="Employee"
-                          className="bg-slate-700 border-slate-600 text-white w-full text-xs h-8"
-                        />
-                        <Select value={selectedStation} onValueChange={setSelectedStation}>
-                          <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs h-8">
-                            <SelectValue placeholder="Station" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-slate-700 border-slate-600">
-                            {stations.map(station => (
-                              <SelectItem key={station.id} value={station.id} className="text-xs">Station {station.number}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <Select value={selectedRole} onValueChange={setSelectedRole}>
-                          <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs h-8">
-                            <SelectValue placeholder="Role" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-slate-700 border-slate-600">
-                            <SelectItem value="captain" className="text-xs">Captain</SelectItem>
-                            <SelectItem value="engineer" className="text-xs">Engineer</SelectItem>
-                            <SelectItem value="firefighter" className="text-xs">Firefighter</SelectItem>
-                            <SelectItem value="paramedic" className="text-xs">Paramedic</SelectItem>
-                            <SelectItem value="emt" className="text-xs">EMT</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Button onClick={handleAddStaff} className="bg-indigo-600 hover:bg-indigo-700 text-xs h-8">
-                          Assign
-                        </Button>
-                      </div>
-                    </div>
-                  )}
+          <DragDropContext onDragEnd={handleDragEnd}>
+            <Droppable droppableId="widgets">
+              {(provided) => (
+                <div 
+                  {...provided.droppableProps}
+                  ref={provided.innerRef}
+                  className="space-y-2 py-2 overflow-y-auto max-h-[calc(90vh-80px)]"
+                >
+                  {sortedWidgets.map((widget, index) => (
+                    <Draggable key={widget.id} draggableId={widget.id} index={index}>
+                      {(provided) => (
+                        <div
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          {...provided.dragHandleProps}
+                        >
+                          {widget.id === 'stations' && (
+                            <StationStaffingWidget
+                              stations={stations}
+                              shifts={dayShifts}
+                              users={users}
+                              dateStr={dateStr}
+                              isAdmin={isAdmin}
+                              currentUser={currentUser}
+                              onCreateShift={(data) => createShiftMutation.mutate(data)}
+                              onUpdateShift={(id, data) => updateShiftMutation.mutate({ id, data })}
+                              onDeleteShift={(id) => deleteShiftMutation.mutate(id)}
+                              onManualMove={handleManualMove}
+                              onOpenShift={handleOpenShiftSignup}
+                              draggedShift={draggedShift}
+                              setDraggedShift={setDraggedShift}
+                              dragOverStation={dragOverStation}
+                              setDragOverStation={setDragOverStation}
+                              handleDragStart={handleDragStart}
+                              handleDragOver={handleDragOver}
+                              handleDragLeave={handleDragLeave}
+                              handleDrop={handleDrop}
+                              getDisplayName={getDisplayName}
+                              collapsed={widget.collapsed}
+                              onToggleCollapse={() => handleToggleCollapse(widget.id)}
+                            />
+                          )}
+                          {widget.id === 'standby' && (
+                            <StandbyEventsWidget
+                              events={dayStandbyEvents}
+                              isAdmin={isAdmin}
+                              currentUser={currentUser}
+                              onCreateEvent={() => setShowStandbyDialog(true)}
+                              onDeleteEvent={(event) => deleteStandbyMutation.mutate(event)}
+                              onSignup={handleStandbySignup}
+                              getDisplayName={getDisplayName}
+                              collapsed={widget.collapsed}
+                              onToggleCollapse={() => handleToggleCollapse(widget.id)}
+                            />
+                          )}
+                          {widget.id === 'timeoff' && (
+                            <TimeOffWidget
+                              timeOffRequests={dayTimeOff}
+                              shiftSwaps={daySwaps}
+                              dateStr={dateStr}
+                              getDisplayName={getDisplayName}
+                              collapsed={widget.collapsed}
+                              onToggleCollapse={() => handleToggleCollapse(widget.id)}
+                            />
+                          )}
+                        </div>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
                 </div>
               )}
+            </Droppable>
+          </DragDropContext>
 
-              {/* All Stations + Unassigned */}
-              {[...stations, { id: 'unassigned', number: 'N/A' }].map(station => {
-                const stationShifts = shiftsByStation[station.id] || [];
-                const stationData = stations.find(s => s.id === station.id);
-                const minStaffing = stationData?.min_staffing 
-                  ? Object.values(stationData.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
-                  : 0;
-                const currentStaffing = stationShifts.length;
-                const meetsMin = station.id === 'unassigned' || currentStaffing >= minStaffing;
-
-                return (
-                  <div 
-                    key={station.id}
-                    className={`bg-slate-800/50 p-2 rounded-lg border-2 transition-all duration-200 ${
-                      dragOverStation === station.id && draggedShift?.station !== station.id
-                        ? 'border-blue-400 bg-blue-500/20 shadow-lg shadow-blue-500/50 ring-2 ring-blue-400/50' 
-                        : draggedShift && draggedShift.station !== station.id
-                        ? 'border-blue-500/30 bg-slate-800/70' 
-                        : 'border-slate-700'
-                    }`}
-                    onDragOver={(e) => handleDragOver(e, station.id)}
-                    onDragLeave={handleDragLeave}
-                    onDrop={(e) => handleDrop(e, station.id)}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <h4 className="font-semibold text-white text-xs">
-                        {getStationName(station.id)}
-                      </h4>
-                      {station.id !== 'unassigned' && (
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${
-                          meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-                        }`}>
-                          {currentStaffing}/{minStaffing}
-                        </span>
-                      )}
-                    </div>
-                    <div className="space-y-1">
-                      {stationShifts.length === 0 ? (
-                        <p className="text-slate-500 text-[10px] py-1">Drop staff here</p>
-                      ) : (
-                        stationShifts.map(shift => (
-                          <div 
-                            key={shift.id}
-                            draggable="true"
-                            onDragStart={(e) => handleDragStart(e, shift)}
-                            onDragEnd={() => setDraggedShift(null)}
-                            className="flex items-center gap-1 p-1.5 rounded border cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50 bg-slate-700/50 border-slate-600/50"
-                          >
-                            <GripVertical className="w-3 h-3 text-slate-500 flex-shrink-0" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1">
-                                <span className="text-xs font-medium truncate text-white">
-                                  {getDisplayName(shift.employee_email, shift.employee_name)}
-                                </span>
-                                <span className="text-[10px] text-slate-400 capitalize">
-                                  • {getRoleLabel(shift.role)}
-                                </span>
-                              </div>
-                              {shift.start_time && shift.end_time && (
-                                <div className="text-[10px] text-slate-500">
-                                  {shift.start_time}-{shift.end_time}
-                                </div>
-                              )}
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-6 w-6 p-0 hover:bg-blue-500/20 flex-shrink-0"
-                              onClick={() => handleManualMove(shift)}
-                            >
-                              <ArrowRight className="w-3 h-3 text-blue-400" />
-                            </Button>
-                            {isAdmin && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-6 w-6 p-0 hover:bg-red-500/20 flex-shrink-0"
-                                onClick={() => deleteShiftMutation.mutate(shift.id)}
-                              >
-                                <Trash2 className="w-3 h-3 text-red-400" />
-                              </Button>
-                            )}
-                          </div>
-                        ))
-                      )}
-                      {!meetsMin && station.id !== 'unassigned' && (
-                        <Button
-                          size="sm"
-                          onClick={() => handleOpenShiftSignup(station.id)}
-                          className="w-full mt-1 bg-green-600 hover:bg-green-700 text-white text-[10px] h-6"
-                        >
-                          Open Shift
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Right Side - Events & Time Off */}
-            <div className="space-y-3 max-h-[70vh] overflow-y-auto">
-              <div className="bg-slate-800/50 p-3 rounded-lg border border-slate-700">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-xs font-semibold text-white">Standby Events</h3>
-                  {isAdmin && (
-                    <Button size="sm" onClick={() => setShowStandbyDialog(true)} className="bg-amber-600 hover:bg-amber-700 h-6 px-2 text-[10px]">
-                      + Event
-                    </Button>
-                  )}
-                </div>
-                {dayStandbyEvents.length === 0 ? (
-                  <p className="text-slate-500 text-[10px]">No standby events</p>
-                ) : (
-                  <div className="space-y-2">
-                    {dayStandbyEvents.map(event => {
-                      const filledRoles = event.signups?.reduce((acc, s) => {
-                        acc[s.role] = (acc[s.role] || 0) + 1;
-                        return acc;
-                      }, {}) || {};
-                      
-                      return (
-                        <div key={event.id} className="bg-amber-500/10 border border-amber-500/30 p-2 rounded">
-                          <div className="flex items-start justify-between mb-1">
-                            <div className="flex-1">
-                              <div className="text-white text-xs font-medium">{event.event_name}</div>
-                              <div className="text-[10px] text-amber-300 mt-0.5">
-                                {event.signups?.length || 0}/{event.personnel_needed} filled • {event.start_time}-{event.end_time}
-                              </div>
-                              {event.location && (
-                                <div className="text-[10px] text-amber-200/70">📍 {event.location}</div>
-                              )}
-                            </div>
-                            {isAdmin && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-5 w-5 p-0 hover:bg-red-500/20"
-                                onClick={() => deleteStandbyMutation.mutate(event)}
-                              >
-                                <X className="w-3 h-3 text-red-400" />
-                              </Button>
-                            )}
-                          </div>
-                          
-                          {event.roles_needed?.length > 0 && (
-                            <div className="space-y-1 mt-2">
-                              {event.roles_needed.map(role => {
-                                const filled = filledRoles[role] >= 1;
-                                const signup = event.signups?.find(s => s.role === role);
-                                const isMySignup = signup?.employee_email === currentUser?.email;
-                                
-                                return (
-                                  <div key={role} className="flex items-center justify-between text-[10px]">
-                                    <span className="capitalize text-amber-200">{getRoleLabel(role)}</span>
-                                    {filled ? (
-                                      <span className={`text-[10px] ${isMySignup ? 'text-green-400 font-semibold' : 'text-amber-300'}`}>
-                                        ✓ {getDisplayName(signup.employee_email, signup.employee_name)}
-                                      </span>
-                                    ) : (
-                                      <Button
-                                        size="sm"
-                                        onClick={() => handleStandbySignup(event, role)}
-                                        className="h-5 px-1.5 bg-green-600 hover:bg-green-700 text-[9px]"
-                                      >
-                                        Sign Up
-                                      </Button>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-              
-              <div className="bg-slate-800/50 p-3 rounded-lg border border-slate-700">
-                <h3 className="text-xs font-semibold mb-2 text-white">Time Off / Unavailable</h3>
-                {dayTimeOff.length === 0 && daySwaps.length === 0 ? (
-                  <p className="text-slate-500 text-[10px]">No absences or swaps</p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {dayTimeOff.map(request => (
-                      <div key={request.id} className={`p-2 rounded border ${getLeaveTypeColor(request.leave_type)}`}>
-                        <div className="text-white text-xs font-medium">{getDisplayName(request.employee_email, request.employee_name)}</div>
-                        <div className="text-[10px] capitalize font-semibold mt-0.5">{request.leave_type.replace('_', ' ')}</div>
-                        {request.hours_requested && (
-                          <div className="text-[10px] mt-0.5 opacity-90">{request.hours_requested}h</div>
-                        )}
-                      </div>
-                    ))}
-                    {daySwaps.map(swap => (
-                      <div key={swap.id} className="bg-slate-700/50 p-2 rounded border border-slate-600">
-                        <div className="text-white text-xs font-medium">
-                          {getDisplayName(
-                            swap.my_shift_date === dateStr ? swap.requesting_employee_email : swap.target_employee_email,
-                            swap.my_shift_date === dateStr ? swap.requesting_employee_name : swap.target_employee_name
-                          )}
-                        </div>
-                        <div className="text-[10px] text-slate-400">Swap Request</div>
-                        <div className={`text-[10px] mt-0.5 capitalize ${
-                          swap.status === 'approved' ? 'text-green-400' :
-                          swap.status === 'declined' || swap.status === 'denied' ? 'text-red-400' :
-                          'text-amber-400'
-                        }`}>
-                          {swap.status}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
         </DialogContent>
       </Dialog>
 
