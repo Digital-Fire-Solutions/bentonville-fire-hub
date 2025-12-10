@@ -315,16 +315,23 @@ export default function EmployeeScheduler() {
         icon={Calendar}
         iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
         iconGlow="bg-indigo-500/40"
+        rightContent={isAdmin && <CoverageAlertButton />}
       />
 
       <ContentContainer maxWidth="7xl">
         <Tabs defaultValue={isAdmin ? "calendar" : "my-schedule"} className="space-y-4">
-          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full grid grid-cols-3 sm:grid-cols-4 gap-1">
+          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full grid grid-cols-2 sm:grid-cols-4 gap-1">
             {isAdmin && <TabsTrigger value="calendar" className="text-xs sm:text-sm">Calendar</TabsTrigger>}
-            <TabsTrigger value="my-schedule" className="text-xs sm:text-sm">Schedule</TabsTrigger>
+            <TabsTrigger value="my-schedule" className="text-xs sm:text-sm">{isAdmin ? 'My Shifts' : 'Schedule'}</TabsTrigger>
             <TabsTrigger value="time-off" className="text-xs sm:text-sm">Time Off</TabsTrigger>
             <TabsTrigger value="swaps" className="text-xs sm:text-sm">
-              More {(mySwaps.length > 0 || (isAdmin && pendingRequests.length > 0)) && `(${mySwaps.length + (isAdmin ? pendingRequests.length : 0)})`}
+              <span className="hidden sm:inline">More Options</span>
+              <span className="sm:hidden">More</span>
+              {(mySwaps.length > 0 || (isAdmin && pendingRequests.length > 0)) && (
+                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px]">
+                  {mySwaps.length + (isAdmin ? pendingRequests.length : 0)}
+                </span>
+              )}
             </TabsTrigger>
           </TabsList>
 
@@ -488,7 +495,7 @@ export default function EmployeeScheduler() {
                   Request Swap
                 </Button>
               )}
-              {isAdmin && swapView === 'callback' && <CoverageAlertButton />}
+
             </div>
 
             {swapView === 'mine' && (
