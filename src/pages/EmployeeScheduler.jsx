@@ -482,6 +482,9 @@ export default function EmployeeScheduler() {
                                     </div>
                                   );
                                 })}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     );
