@@ -129,13 +129,13 @@ export default function Home() {
 
   const fetchBurnStatus = useCallback(async () => {
     try {
-      // Check if we have today's data in localStorage
+      // Check if we have recent data in localStorage (cache for 4 hours)
       const storedData = localStorage.getItem('burnStatus');
       if (storedData) {
-        const { date, canBurn } = JSON.parse(storedData);
-        const today = format(new Date(), 'yyyy-MM-dd');
-        if (date === today) {
-          // Use cached data from today
+        const { timestamp, canBurn } = JSON.parse(storedData);
+        const hoursSinceCache = (Date.now() - timestamp) / (1000 * 60 * 60);
+        if (hoursSinceCache < 4) {
+          // Use cached data if less than 4 hours old
           setBurnStatus({ canBurn, loading: false });
           return;
         }
@@ -143,28 +143,28 @@ export default function Home() {
 
       // Fetch new data
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Get the wind forecast for ${location} from AccuWeather.
+        prompt: `Get the CURRENT and FORECASTED wind conditions for ${location} from AccuWeather.
 
-What is the MAXIMUM wind speed and MAXIMUM wind gust speed forecasted for the ENTIRE day today (from now until midnight)?
+What is the CURRENT wind speed and wind gust speed RIGHT NOW, and what is the MAXIMUM wind speed and wind gust forecasted for the REST OF TODAY (from now until midnight)?
 
-Look at the hourly forecast and find the highest sustained wind speed and highest gust speed expected at any point today.
+Return the HIGHEST value between current conditions and the remaining forecast.
 
 Use ONLY AccuWeather data.`,
         add_context_from_internet: true,
         response_json_schema: {
           type: "object",
           properties: {
-            max_wind_speed: { type: "number", description: "Highest forecasted sustained wind speed in mph for today" },
-            max_gust_speed: { type: "number", description: "Highest forecasted wind gust in mph for today, 0 if no gusts expected" }
+            max_wind_speed: { type: "number", description: "Highest current or forecasted sustained wind speed in mph for today" },
+            max_gust_speed: { type: "number", description: "Highest current or forecasted wind gust in mph for today" }
           }
         }
       });
       const maxWind = Math.max(result.max_wind_speed || 0, result.max_gust_speed || 0);
       const canBurn = maxWind < burnThreshold;
       
-      // Store result with today's date
+      // Store result with timestamp
       localStorage.setItem('burnStatus', JSON.stringify({
-        date: format(new Date(), 'yyyy-MM-dd'),
+        timestamp: Date.now(),
         canBurn
       }));
       
