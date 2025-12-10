@@ -320,20 +320,32 @@ export default function EmployeeScheduler() {
 
       <ContentContainer maxWidth="7xl">
         <Tabs defaultValue={isAdmin ? "calendar" : "my-schedule"} className="space-y-4">
-          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full grid grid-cols-2 sm:grid-cols-4 gap-1">
-            {isAdmin && <TabsTrigger value="calendar" className="text-xs sm:text-sm">Calendar</TabsTrigger>}
-            <TabsTrigger value="my-schedule" className="text-xs sm:text-sm">{isAdmin ? 'My Shifts' : 'Schedule'}</TabsTrigger>
-            <TabsTrigger value="time-off" className="text-xs sm:text-sm">Time Off</TabsTrigger>
-            <TabsTrigger value="swaps" className="text-xs sm:text-sm">
-              <span className="hidden sm:inline">More Options</span>
-              <span className="sm:hidden">More</span>
-              {(mySwaps.length > 0 || (isAdmin && pendingRequests.length > 0)) && (
-                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-red-500 text-white text-[10px]">
-                  {mySwaps.length + (isAdmin ? pendingRequests.length : 0)}
-                </span>
+          <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+            <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 inline-flex sm:w-full min-w-max">
+              {isAdmin && <TabsTrigger value="calendar" className="text-xs sm:text-sm whitespace-nowrap">Calendar</TabsTrigger>}
+              <TabsTrigger value="my-schedule" className="text-xs sm:text-sm whitespace-nowrap">My Shifts</TabsTrigger>
+              <TabsTrigger value="time-off" className="text-xs sm:text-sm whitespace-nowrap">Time Off</TabsTrigger>
+              <TabsTrigger value="swaps" className="text-xs sm:text-sm whitespace-nowrap">
+                Swaps
+                {mySwaps.length > 0 && (
+                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-purple-500 text-white text-[10px] font-bold">
+                    {mySwaps.length}
+                  </span>
+                )}
+              </TabsTrigger>
+              {isAdmin && (
+                <TabsTrigger value="requests" className="text-xs sm:text-sm whitespace-nowrap">
+                  Requests
+                  {pendingRequests.length > 0 && (
+                    <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
+                      {pendingRequests.length}
+                    </span>
+                  )}
+                </TabsTrigger>
               )}
-            </TabsTrigger>
-          </TabsList>
+              {isAdmin && <TabsTrigger value="staffing" className="text-xs sm:text-sm whitespace-nowrap">Staffing</TabsTrigger>}
+            </TabsList>
+          </div>
 
           {isAdmin && (
             <TabsContent value="calendar" className="space-y-4">
@@ -485,8 +497,6 @@ export default function EmployeeScheduler() {
                   <SelectItem value="mine">My Swaps</SelectItem>
                   <SelectItem value="callback">Callbacks</SelectItem>
                   <SelectItem value="bidding">Shift Bidding</SelectItem>
-                  {isAdmin && <SelectItem value="requests">Pending Requests ({pendingRequests.length})</SelectItem>}
-                  {isAdmin && <SelectItem value="staffing">Staffing Matrix</SelectItem>}
                 </SelectContent>
               </Select>
               {swapView === 'mine' && (
@@ -495,7 +505,6 @@ export default function EmployeeScheduler() {
                   Request Swap
                 </Button>
               )}
-
             </div>
 
             {swapView === 'mine' && (
@@ -524,67 +533,6 @@ export default function EmployeeScheduler() {
 
             {swapView === 'bidding' && (
               <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
-            )}
-
-            {swapView === 'requests' && isAdmin && (
-              <GlassCard className="p-4">
-                <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Time Off Requests</h3>
-                {pendingRequests.length === 0 ? (
-                  <p className="text-slate-400 text-center py-8 text-sm">No pending requests</p>
-                ) : (
-                  <div className="space-y-2">
-                    {pendingRequests.map(request => (
-                      <div key={request.id} className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                          <div>
-                            <span className="font-semibold text-white text-sm">{request.employee_name}</span>
-                            <span className="text-xs text-slate-400 ml-2">
-                              {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}
-                            </span>
-                          </div>
-                          <span className="text-xs text-slate-500 capitalize">{request.leave_type}</span>
-                        </div>
-                        <p className="text-xs text-slate-300 mb-2">{request.reason}</p>
-                        <div className="flex gap-2">
-                          <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => approveTimeOffMutation.mutate(request)}>
-                            <Check className="w-3 h-3 mr-1" />
-                            Approve
-                          </Button>
-                          <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => denyTimeOffMutation.mutate(request)}>
-                            <X className="w-3 h-3 mr-1" />
-                            Deny
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {pendingSwaps.length > 0 && (
-                  <>
-                    <h3 className="text-base sm:text-lg font-semibold text-white mb-3 mt-6">Pending Shift Swaps</h3>
-                    <div className="space-y-3">
-                      {pendingSwaps.map(swap => (
-                        <ShiftSwapCard 
-                          key={swap.id} 
-                          swap={swap} 
-                          shifts={shifts}
-                          isAdmin={isAdmin}
-                          currentUser={currentUser}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-              </GlassCard>
-            )}
-
-            {swapView === 'staffing' && isAdmin && (
-              <StaffingMatrix 
-                date={new Date()} 
-                shifts={shifts}
-                stations={stations}
-                roles={employeeRoles}
-              />
             )}
           </TabsContent>
 
