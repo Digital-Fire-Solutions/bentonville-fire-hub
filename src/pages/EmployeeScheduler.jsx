@@ -472,10 +472,14 @@ export default function EmployeeScheduler() {
                        <div className="space-y-0.5 text-[10px] sm:text-xs">
                          {Object.entries(stationCounts).map(([stationId, count]) => {
                            const station = stations.find(s => s.id === stationId);
+                           const minStaffing = station?.min_staffing 
+                             ? Object.values(station.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
+                             : 0;
+                           const meetsMin = count >= minStaffing;
                            return (
                              <div key={stationId} className="flex items-center justify-between text-slate-300">
                                <span>{station ? `St${station.number}` : 'N/A'}</span>
-                               <span className="font-semibold">{count}</span>
+                               <span className={`font-semibold ${meetsMin ? 'text-green-400' : 'text-red-400'}`}>{count}</span>
                              </div>
                            );
                          })}
