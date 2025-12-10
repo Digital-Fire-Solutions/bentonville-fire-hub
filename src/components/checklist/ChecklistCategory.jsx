@@ -63,128 +63,52 @@ export default function ChecklistCategory({ category, sections, items, currentUs
       const tempRunId = currentRunId || `temp_${Date.now()}`;
       
       if (isOnline) {
-        // Online: Submit directly
-        let runId = currentRunId;
-        if (!runId) {
-          const run = await base44.entities.ChecklistRun.create({
-            category,
-            shift: userShift || 'Unknown',
-            started_by_email: currentUser.email,
-            started_by_name: currentUser.full_name,
-            started_date: new Date().toISOString(),
-            status: 'in_progress',
-            total_items: items.filter(i => sections.some(s => s.id === i.section_id)).length,
-            passed_items: 0,
-            failed_items: 0,
-            needs_attention_items: 0
-          });
-          runId = run.id;
-          setCurrentRunId(runId);
-        }
-
-        const logs = [];
-        for (const [itemId, status] of Object.entries(data.checks)) {
-          const log = await base44.entities.ChecklistLog.create({
-            section_id: data.section_id,
-            item_id: itemId,
-            checked_by_email: currentUser.email,
-            checked_by_name: currentUser.full_name,
-            status,
-            notes: data.notes[itemId] || '',
-            alert_sent: status !== 'pass',
-            shift: userShift || 'Unknown',
-            file_urls: data.attachments[itemId] || [],
-            run_id: runId
-          });
-          logs.push(log);
-
-          if (status !== 'pass') {
-            const item = items.find(i => i.id === itemId);
-            await base44.entities.ChecklistAlert.create({
-              log_id: log.id,
-              section_id: data.section_id,
-              section_name: selectedSection?.name || category,
-              item_id: itemId,
-              item_name: item?.name || '',
-              checked_by_email: currentUser.email,
-              checked_by_name: currentUser.full_name,
-              status,
-              notes: data.notes[itemId] || '',
-              shift: userShift || 'Unknown',
-              run_id: runId
-            });
-            
-            await base44.functions.invoke('sendEmailNotifications', {
-              type: 'system',
-              title: `Checklist Alert: ${category}`,
-              message: `${currentUser.full_name} reported an issue with "${item?.name}" in ${selectedSection?.name}. Status: ${status}`,
-              priority: 'urgent'
-            });
-          }
-        }
-        return { logs, runId };
-      } else {
-        // Offline: Queue for later
-        if (!currentRunId) {
-          await offlineStorage.saveToQueue('checklistRun', {
-            category,
-            shift: userShift || 'Unknown',
-            started_by_email: currentUser.email,
-            started_by_name: currentUser.full_name,
-            started_date: new Date().toISOString(),
-            status: 'in_progress',
-            total_items: items.filter(i => sections.some(s => s.id === i.section_id)).length,
-            passed_items: 0,
-            failed_items: 0,
-            needs_attention_items: 0
-          });
-          setCurrentRunId(tempRunId);
-        }
-
-        for (const [itemId, status] of Object.entries(data.checks)) {
-          await offlineStorage.saveToQueue('checklistLog', {
-            section_id: data.section_id,
-            item_id: itemId,
-            checked_by_email: currentUser.email,
-            checked_by_name: currentUser.full_name,
-            status,
-            notes: data.notes[itemId] || '',
-            alert_sent: status !== 'pass',
-            shift: userShift || 'Unknown',
-            file_urls: data.attachments[itemId] || [],
-            run_id: tempRunId
-          });
-
-          if (status !== 'pass') {
-            const item = items.find(i => i.id === itemId);
-            await offlineStorage.saveToQueue('checklistAlert', {
-              log_id: `temp_${Date.now()}`,
-              section_id: data.section_id,
-              section_name: selectedSection?.name || category,
-              item_id: itemId,
-              item_name: item?.name || '',
-              checked_by_email: currentUser.email,
-              checked_by_name: currentUser.full_name,
-              status,
-              notes: data.notes[itemId] || '',
-              shift: userShift || 'Unknown',
-              run_id: tempRunId
-            });
-          }
-        }
-        return { logs: [], runId: tempRunId };
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries(['checklist-logs']);
-      queryClient.invalidateQueries(['checklist-runs']);
-      toast.success(isOnline ? 'Section submitted successfully' : 'Saved offline - will sync when online');
-      setCheckStates({});
-      setNotes({});
-      setAttachments({});
+...
       setSelectedSection(null);
     }
   });
+
+  const completeMutation = useMutation({
+    mutationFn: async ({ runId, signature }) => {
+      const allLogs = await base44.entities.ChecklistLog.filter({ run_id: runId });
+      const stats = {
+        passed: allLogs.filter(l => l.status === 'pass').length,
+        failed: allLogs.filter(l => l.status === 'fail').length,
+        needs_attention: allLogs.filter(l => l.status === 'needs_attention').length
+      };
+
+      await base44.entities.ChecklistRun.update(runId, {
+        status: 'completed',
+        completed_date: new Date().toISOString(),
+        approved_by_email: currentUser.email,
+        approved_by_name: currentUser.full_name,
+        approved_date: new Date().toISOString(),
+        signature_data: signature,
+        passed_items: stats.passed,
+        failed_items: stats.failed,
+        needs_attention_items: stats.needs_attention,
+        notes: runNotes
+      });
+
+      return runId;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['checklist-runs']);
+      toast.success('Inspection run completed and approved!');
+      setCurrentRunId(null);
+      setShowCompleteDialog(false);
+      setRunNotes('');
+      onBack();
+    }
+  });
+
+  const handleCompleteRun = (signature) => {
+    if (!currentRunId) {
+      toast.error('No active inspection run');
+      return;
+    }
+    completeMutation.mutate({ runId: currentRunId, signature });
+  };
 
   const handleStatusChange = (itemId, status) => {
     setCheckStates(prev => ({ ...prev, [itemId]: status }));
@@ -541,50 +465,6 @@ export default function ChecklistCategory({ category, sections, items, currentUs
       </PageContainer>
     );
   }
-
-  const completeMutation = useMutation({
-    mutationFn: async ({ runId, signature }) => {
-      const allLogs = await base44.entities.ChecklistLog.filter({ run_id: runId });
-      const stats = {
-        passed: allLogs.filter(l => l.status === 'pass').length,
-        failed: allLogs.filter(l => l.status === 'fail').length,
-        needs_attention: allLogs.filter(l => l.status === 'needs_attention').length
-      };
-
-      await base44.entities.ChecklistRun.update(runId, {
-        status: 'completed',
-        completed_date: new Date().toISOString(),
-        approved_by_email: currentUser.email,
-        approved_by_name: currentUser.full_name,
-        approved_date: new Date().toISOString(),
-        signature_data: signature,
-        passed_items: stats.passed,
-        failed_items: stats.failed,
-        needs_attention_items: stats.needs_attention,
-        notes: runNotes
-      });
-
-      return runId;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries(['checklist-runs']);
-      toast.success('Inspection run completed and approved!');
-      setCurrentRunId(null);
-      setShowCompleteDialog(false);
-      setRunNotes('');
-      onBack();
-    }
-  });
-
-  const handleCompleteRun = (signature) => {
-    if (!currentRunId) {
-      toast.error('No active inspection run');
-      return;
-    }
-    completeMutation.mutate({ runId: currentRunId, signature });
-  };
-
-
 
   return (
     <PageContainer>
