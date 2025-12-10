@@ -9,10 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { X } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import StationStaffingWidget from './widgets/StationStaffingWidget';
 import StandbyEventsWidget from './widgets/StandbyEventsWidget';
 import TimeOffWidget from './widgets/TimeOffWidget';
+import GridWidget from './widgets/GridWidget';
 
 const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
@@ -44,9 +44,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     roles_needed: []
   });
   const [widgetLayout, setWidgetLayout] = useState([
-    { id: 'stations', order: 0, collapsed: false },
-    { id: 'standby', order: 1, collapsed: false },
-    { id: 'timeoff', order: 2, collapsed: false }
+    { id: 'stations', x: 0, y: 0, width: 2, height: 2, collapsed: false },
+    { id: 'standby', x: 2, y: 0, width: 1, height: 1, collapsed: false },
+    { id: 'timeoff', x: 2, y: 1, width: 1, height: 1, collapsed: false }
   ]);
 
   const queryClient = useQueryClient();
@@ -500,18 +500,18 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     return labels[role] || role;
   };
 
-  const handleDragEnd = (result) => {
-    if (!result.destination) return;
-    
-    const items = Array.from(widgetLayout);
-    const [reordered] = items.splice(result.source.index, 1);
-    items.splice(result.destination.index, 0, reordered);
-    
-    const updatedLayout = items.map((item, index) => ({
-      ...item,
-      order: index
-    }));
-    
+  const handleWidgetMove = (widgetId, newX, newY) => {
+    const updatedLayout = widgetLayout.map(w =>
+      w.id === widgetId ? { ...w, x: newX, y: newY } : w
+    );
+    setWidgetLayout(updatedLayout);
+    updateLayoutMutation.mutate(updatedLayout);
+  };
+
+  const handleWidgetResize = (widgetId, newWidth, newHeight) => {
+    const updatedLayout = widgetLayout.map(w =>
+      w.id === widgetId ? { ...w, width: newWidth, height: newHeight } : w
+    );
     setWidgetLayout(updatedLayout);
     updateLayoutMutation.mutate(updatedLayout);
   };
@@ -524,8 +524,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     updateLayoutMutation.mutate(updatedLayout);
   };
 
-  const sortedWidgets = [...widgetLayout].sort((a, b) => a.order - b.order);
-
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
@@ -534,80 +532,72 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             <DialogTitle className="text-sm">Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
-          <DragDropContext onDragEnd={handleDragEnd}>
-            <Droppable droppableId="widgets">
-              {(provided) => (
-                <div 
-                  {...provided.droppableProps}
-                  ref={provided.innerRef}
-                  className="space-y-2 py-2 overflow-y-auto max-h-[calc(90vh-80px)]"
+          <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)]">
+            <div className="grid gap-2" style={{ 
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gridAutoRows: '200px'
+            }}>
+              {widgetLayout.map((widget) => (
+                <GridWidget
+                  key={widget.id}
+                  widget={widget}
+                  onMove={handleWidgetMove}
+                  onResize={handleWidgetResize}
+                  gridColumns={3}
                 >
-                  {sortedWidgets.map((widget, index) => (
-                    <Draggable key={widget.id} draggableId={widget.id} index={index}>
-                      {(provided) => (
-                        <div
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          {...provided.dragHandleProps}
-                        >
-                          {widget.id === 'stations' && (
-                            <StationStaffingWidget
-                              stations={stations}
-                              shifts={dayShifts}
-                              users={users}
-                              dateStr={dateStr}
-                              isAdmin={isAdmin}
-                              currentUser={currentUser}
-                              onCreateShift={(data) => createShiftMutation.mutate(data)}
-                              onUpdateShift={(id, data) => updateShiftMutation.mutate({ id, data })}
-                              onDeleteShift={(id) => deleteShiftMutation.mutate(id)}
-                              onManualMove={handleManualMove}
-                              onOpenShift={handleOpenShiftSignup}
-                              draggedShift={draggedShift}
-                              setDraggedShift={setDraggedShift}
-                              dragOverStation={dragOverStation}
-                              setDragOverStation={setDragOverStation}
-                              handleDragStart={handleDragStart}
-                              handleDragOver={handleDragOver}
-                              handleDragLeave={handleDragLeave}
-                              handleDrop={handleDrop}
-                              getDisplayName={getDisplayName}
-                              collapsed={widget.collapsed}
-                              onToggleCollapse={() => handleToggleCollapse(widget.id)}
-                            />
-                          )}
-                          {widget.id === 'standby' && (
-                            <StandbyEventsWidget
-                              events={dayStandbyEvents}
-                              isAdmin={isAdmin}
-                              currentUser={currentUser}
-                              onCreateEvent={() => setShowStandbyDialog(true)}
-                              onDeleteEvent={(event) => deleteStandbyMutation.mutate(event)}
-                              onSignup={handleStandbySignup}
-                              getDisplayName={getDisplayName}
-                              collapsed={widget.collapsed}
-                              onToggleCollapse={() => handleToggleCollapse(widget.id)}
-                            />
-                          )}
-                          {widget.id === 'timeoff' && (
-                            <TimeOffWidget
-                              timeOffRequests={dayTimeOff}
-                              shiftSwaps={daySwaps}
-                              dateStr={dateStr}
-                              getDisplayName={getDisplayName}
-                              collapsed={widget.collapsed}
-                              onToggleCollapse={() => handleToggleCollapse(widget.id)}
-                            />
-                          )}
-                        </div>
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </DragDropContext>
+                  {widget.id === 'stations' && (
+                    <StationStaffingWidget
+                      stations={stations}
+                      shifts={dayShifts}
+                      users={users}
+                      dateStr={dateStr}
+                      isAdmin={isAdmin}
+                      currentUser={currentUser}
+                      onCreateShift={(data) => createShiftMutation.mutate(data)}
+                      onUpdateShift={(id, data) => updateShiftMutation.mutate({ id, data })}
+                      onDeleteShift={(id) => deleteShiftMutation.mutate(id)}
+                      onManualMove={handleManualMove}
+                      onOpenShift={handleOpenShiftSignup}
+                      draggedShift={draggedShift}
+                      setDraggedShift={setDraggedShift}
+                      dragOverStation={dragOverStation}
+                      setDragOverStation={setDragOverStation}
+                      handleDragStart={handleDragStart}
+                      handleDragOver={handleDragOver}
+                      handleDragLeave={handleDragLeave}
+                      handleDrop={handleDrop}
+                      getDisplayName={getDisplayName}
+                      collapsed={widget.collapsed}
+                      onToggleCollapse={() => handleToggleCollapse(widget.id)}
+                    />
+                  )}
+                  {widget.id === 'standby' && (
+                    <StandbyEventsWidget
+                      events={dayStandbyEvents}
+                      isAdmin={isAdmin}
+                      currentUser={currentUser}
+                      onCreateEvent={() => setShowStandbyDialog(true)}
+                      onDeleteEvent={(event) => deleteStandbyMutation.mutate(event)}
+                      onSignup={handleStandbySignup}
+                      getDisplayName={getDisplayName}
+                      collapsed={widget.collapsed}
+                      onToggleCollapse={() => handleToggleCollapse(widget.id)}
+                    />
+                  )}
+                  {widget.id === 'timeoff' && (
+                    <TimeOffWidget
+                      timeOffRequests={dayTimeOff}
+                      shiftSwaps={daySwaps}
+                      dateStr={dateStr}
+                      getDisplayName={getDisplayName}
+                      collapsed={widget.collapsed}
+                      onToggleCollapse={() => handleToggleCollapse(widget.id)}
+                    />
+                  )}
+                </GridWidget>
+              ))}
+            </div>
+          </div>
 
         </DialogContent>
       </Dialog>
