@@ -306,7 +306,7 @@ export default function DepartmentChecks() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.1 * idx }}
-                  className="cursor-pointer relative z-50"
+                  className="cursor-pointer relative z-0"
                   onClick={() => setSelectedCategory(category)}
                 >
                   <GlassCard className="hover:border-white/30 transition-all pointer-events-auto group hover:scale-[1.01] sm:hover:scale-[1.02]">
