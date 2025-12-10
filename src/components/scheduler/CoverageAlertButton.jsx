@@ -134,11 +134,12 @@ export default function CoverageAlertButton() {
                     <Button
                       key={shift}
                       size="sm"
-                      variant={selectedShifts.includes(shift) ? 'default' : 'outline'}
                       onClick={() => setSelectedShifts(prev => 
                         prev.includes(shift) ? prev.filter(s => s !== shift) : [...prev, shift]
                       )}
-                      className={selectedShifts.includes(shift) ? 'bg-blue-600' : ''}
+                      className={selectedShifts.includes(shift) 
+                        ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600' 
+                        : 'bg-slate-700/50 hover:bg-slate-700 text-slate-300 border-slate-600/50'}
                     >
                       {shift}-Shift
                     </Button>
@@ -154,9 +155,10 @@ export default function CoverageAlertButton() {
                   <Button
                     key={role}
                     size="sm"
-                    variant={selectedRoles.includes(role) ? 'default' : 'outline'}
                     onClick={() => handleRoleToggle(role)}
-                    className={selectedRoles.includes(role) ? 'bg-indigo-600' : ''}
+                    className={selectedRoles.includes(role) 
+                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600' 
+                      : 'bg-slate-700/50 hover:bg-slate-700 text-slate-300 border-slate-600/50'}
                   >
                     {role.charAt(0).toUpperCase() + role.slice(1)}
                   </Button>
