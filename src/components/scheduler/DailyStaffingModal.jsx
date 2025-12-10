@@ -210,12 +210,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       status: 'scheduled'
     };
 
-    // If duration < 24 hours, leave behind a copy
+    // If duration < 24 hours, leave behind the remaining hours
     if (duration < 24) {
       // Create moved shift
       createShiftMutation.mutate(newShiftData, {
         onSuccess: () => {
-          // Create remaining shift at original station
+          // Create remaining shift at original station with opposite hours
           const remainingShiftData = {
             employee_email: shift.employee_email,
             employee_name: shift.employee_name,
@@ -224,8 +224,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             role: shift.role,
             start_date: shift.start_date,
             end_date: shift.end_date,
-            start_time: shift.start_time || '07:00',
-            end_time: shift.end_time || '07:00',
+            start_time: moveEndTime,
+            end_time: moveStartTime,
             status: 'scheduled'
           };
           
@@ -276,7 +276,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       // Create moved shift
       createShiftMutation.mutate(newShiftData, {
         onSuccess: () => {
-          // Create remaining shift at original station
+          // Create remaining shift at original station with opposite hours
           const remainingShiftData = {
             employee_email: manualMoveShift.employee_email,
             employee_name: manualMoveShift.employee_name,
@@ -285,8 +285,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             role: manualMoveShift.role,
             start_date: manualMoveShift.start_date,
             end_date: manualMoveShift.end_date,
-            start_time: manualMoveShift.start_time || '07:00',
-            end_time: manualMoveShift.end_time || '07:00',
+            start_time: manualMoveEndTime,
+            end_time: manualMoveStartTime,
             status: 'scheduled'
           };
           
