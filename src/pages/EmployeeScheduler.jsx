@@ -89,6 +89,14 @@ export default function EmployeeScheduler() {
     gcTime: 60 * 60 * 1000
   });
 
+  const { data: users = [] } = useQuery({
+    queryKey: ['users-list'],
+    queryFn: () => base44.entities.User.list(),
+    enabled: isAdmin,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000
+  });
+
   // Get shifts and auto-generate for users with assigned shifts
   const { data: manualShifts = [] } = useQuery({
     queryKey: ['employee-shifts'],
@@ -182,14 +190,6 @@ export default function EmployeeScheduler() {
     queryFn: () => base44.entities.EmployeeRole.filter({ is_active: true }),
     enabled: isAdmin,
     staleTime: 30 * 60 * 1000
-  });
-
-  const { data: users = [] } = useQuery({
-    queryKey: ['users-list'],
-    queryFn: () => base44.entities.User.list(),
-    enabled: isAdmin,
-    staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000
   });
 
   const createShiftMutation = useMutation({
