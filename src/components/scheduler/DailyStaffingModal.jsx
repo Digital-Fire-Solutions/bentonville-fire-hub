@@ -489,6 +489,17 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     return station ? `Station ${station.number}` : 'Unknown';
   };
 
+  const getRoleLabel = (role) => {
+    const labels = {
+      captain: 'Captain',
+      engineer: 'Engineer',
+      firefighter: 'Firefighter',
+      paramedic: 'Paramedic',
+      emt: 'EMT'
+    };
+    return labels[role] || role;
+  };
+
   const handleDragEnd = (result) => {
     if (!result.destination) return;
     
