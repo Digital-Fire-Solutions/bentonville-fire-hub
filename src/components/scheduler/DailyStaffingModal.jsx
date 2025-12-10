@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, GripVertical, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, GripVertical, Trash2, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import UserSearchSelect from '../ui/UserSearchSelect';
@@ -24,6 +24,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const [moveData, setMoveData] = useState(null);
   const [dragOverStation, setDragOverStation] = useState(null);
   const [showAddStaff, setShowAddStaff] = useState(false);
+  const [manualMoveShift, setManualMoveShift] = useState(null);
+  const [manualMoveStation, setManualMoveStation] = useState('');
+  const [manualMoveStartTime, setManualMoveStartTime] = useState('07:00');
+  const [manualMoveEndTime, setManualMoveEndTime] = useState('19:00');
 
   const queryClient = useQueryClient();
   
@@ -175,6 +179,38 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       }
     });
     setDraggedShift(null);
+  };
+
+  const handleManualMove = (shift) => {
+    setManualMoveShift(shift);
+    setManualMoveStation('');
+    setManualMoveStartTime(shift.start_time || '07:00');
+    setManualMoveEndTime(shift.end_time || '19:00');
+  };
+
+  const handleConfirmManualMove = () => {
+    if (!manualMoveShift || !manualMoveStation) {
+      toast.error('Please select a station');
+      return;
+    }
+
+    updateShiftMutation.mutate({
+      id: manualMoveShift.id,
+      data: {
+        ...manualMoveShift,
+        station: manualMoveStation,
+        start_time: manualMoveStartTime,
+        end_time: manualMoveEndTime
+      }
+    }, {
+      onSuccess: () => {
+        toast.success(`${manualMoveShift.employee_name} moved to ${getStationName(manualMoveStation)}`);
+        setManualMoveShift(null);
+      },
+      onError: () => {
+        toast.error('Failed to move staff');
+      }
+    });
   };
 
 
@@ -363,6 +399,14 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                               <Button
                                 size="sm"
                                 variant="ghost"
+                                className="h-8 w-8 p-0 hover:bg-blue-500/20"
+                                onClick={() => handleManualMove(shift)}
+                              >
+                                <ArrowRight className="w-4 h-4 text-blue-400" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
                                 className="h-8 w-8 p-0 hover:bg-red-500/20"
                                 onClick={() => deleteShiftMutation.mutate(shift.id)}
                               >
@@ -421,7 +465,66 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         </DialogContent>
       </Dialog>
 
-
+      {/* Manual Move Dialog */}
+      <Dialog open={!!manualMoveShift} onOpenChange={() => setManualMoveShift(null)}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
+          <DialogHeader>
+            <DialogTitle>Move Staff Member</DialogTitle>
+          </DialogHeader>
+          {manualMoveShift && (
+            <div className="space-y-4 py-4">
+              <p className="text-sm text-slate-300">
+                Moving <span className="font-semibold text-white">{manualMoveShift.employee_name}</span>
+              </p>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">Target Station</Label>
+                  <Select value={manualMoveStation} onValueChange={setManualMoveStation}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                      <SelectValue placeholder="Select station" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-700 border-slate-600">
+                      {stations.map(station => (
+                        <SelectItem key={station.id} value={station.id}>
+                          Station {station.number}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Start Time (24h)</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={manualMoveStartTime} 
+                    onChange={(e) => setManualMoveStartTime(e.target.value)} 
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">End Time (24h)</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={manualMoveEndTime} 
+                    onChange={(e) => setManualMoveEndTime(e.target.value)} 
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button onClick={() => setManualMoveShift(null)} variant="outline" className="flex-1">
+                  Cancel
+                </Button>
+                <Button onClick={handleConfirmManualMove} className="flex-1 bg-indigo-600 hover:bg-indigo-700 font-semibold">
+                  Move
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
