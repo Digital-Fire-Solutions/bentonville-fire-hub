@@ -16,6 +16,7 @@ import GlassCard from '../components/ui/GlassCard';
 import ChecklistCategory from '../components/checklist/ChecklistCategory';
 import ChoreScheduler from '../components/checklist/ChoreScheduler';
 import EquipmentTracker from '../components/checklist/EquipmentTracker';
+import BloodProductTracker from '../components/checklist/BloodProductTracker';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -216,6 +217,7 @@ export default function DepartmentChecks() {
             <TabsTrigger value="inspections" className="text-xs sm:text-sm">Inspections</TabsTrigger>
             <TabsTrigger value="chores" className="text-xs sm:text-sm">Chores</TabsTrigger>
             <TabsTrigger value="equipment" className="text-xs sm:text-sm">Equipment</TabsTrigger>
+            <TabsTrigger value="blood" className="text-xs sm:text-sm">Blood Products</TabsTrigger>
           </TabsList>
 
           <TabsContent value="inspections" className="space-y-6">
@@ -442,6 +444,10 @@ export default function DepartmentChecks() {
 
           <TabsContent value="equipment" className="space-y-4">
             <EquipmentTracker stations={stations} />
+          </TabsContent>
+
+          <TabsContent value="blood" className="space-y-4">
+            <BloodProductTracker stations={stations} currentUser={currentUser} />
           </TabsContent>
         </Tabs>
       </ContentContainer>

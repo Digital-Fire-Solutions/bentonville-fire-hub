@@ -24,6 +24,7 @@ import ShiftSwapCard from '../components/scheduler/ShiftSwapCard';
 import LeaveBalanceCard from '../components/scheduler/LeaveBalanceCard';
 import StaffingMatrix from '../components/scheduler/StaffingMatrix';
 import CallbackManager from '../components/scheduler/CallbackManager';
+import ShiftBiddingSystem from '../components/scheduler/ShiftBiddingSystem';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -324,6 +325,7 @@ export default function EmployeeScheduler() {
             <TabsTrigger value="time-off" className="text-xs sm:text-sm">Time Off</TabsTrigger>
             <TabsTrigger value="swaps" className="text-xs sm:text-sm">Swaps {mySwaps.length > 0 && `(${mySwaps.length})`}</TabsTrigger>
             <TabsTrigger value="callback" className="text-xs sm:text-sm">Callbacks</TabsTrigger>
+            <TabsTrigger value="bidding" className="text-xs sm:text-sm">Shift Bidding</TabsTrigger>
             {isAdmin && <TabsTrigger value="requests" className="text-xs sm:text-sm">Requests ({pendingRequests.length})</TabsTrigger>}
             {isAdmin && <TabsTrigger value="staffing" className="text-xs sm:text-sm">Staffing</TabsTrigger>}
           </TabsList>
@@ -552,6 +554,10 @@ export default function EmployeeScheduler() {
 
           <TabsContent value="callback" className="space-y-4">
             <CallbackManager stations={stations} currentUser={currentUser} />
+          </TabsContent>
+
+          <TabsContent value="bidding" className="space-y-4">
+            <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
           </TabsContent>
 
           {isAdmin && (

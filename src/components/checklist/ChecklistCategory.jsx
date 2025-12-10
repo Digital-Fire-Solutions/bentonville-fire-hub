@@ -437,7 +437,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                       )}
                     </div>
                     <div className="flex sm:flex-col gap-2 w-full sm:w-auto">
-                      <div className="flex gap-1.5 sm:gap-2 flex-1 sm:flex-none">
+                      <div className="flex gap-1.5 sm:gap-2 flex-1 sm:flex-none flex-wrap">
                         <Button
                           size="sm"
                           onClick={() => handleStatusChange(item.id, 'pass')}
@@ -459,6 +459,22 @@ export default function ChecklistCategory({ category, sections, items, currentUs
                         >
                           <XCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </Button>
+                        {item.barcode && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              if ('BarcodeDetector' in window || navigator.mediaDevices) {
+                                toast.info('Barcode: ' + item.barcode);
+                              } else {
+                                toast.info('Barcode: ' + item.barcode);
+                              }
+                            }}
+                            className="flex-1 sm:flex-none border-blue-500/30 text-xs"
+                          >
+                            <span className="text-xs">📷</span>
+                          </Button>
+                        )}
                       </div>
                       <label className="relative cursor-pointer flex-1 sm:flex-none">
                         <Input
@@ -502,11 +518,28 @@ export default function ChecklistCategory({ category, sections, items, currentUs
             })}
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6 flex gap-3">
+            <Button
+              onClick={() => {
+                const newStates = {};
+                sectionItems.forEach(item => {
+                  if (!checkStates[item.id]) {
+                    newStates[item.id] = 'pass';
+                  }
+                });
+                setCheckStates(prev => ({ ...prev, ...newStates }));
+                toast.success('All items marked as passed');
+              }}
+              variant="outline"
+              className="flex-1 border-green-500/30 text-green-400"
+            >
+              <CheckCheck className="w-4 h-4 mr-2" />
+              Check All Pass
+            </Button>
             <Button
               onClick={handleSubmit}
               disabled={submitMutation.isPending}
-              className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500"
+              className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500"
             >
               Submit Checklist
             </Button>
