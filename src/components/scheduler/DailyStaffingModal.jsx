@@ -151,7 +151,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     setDragOverStation(null);
   };
 
-  const handleDrop = async (e, targetStationId) => {
+  const handleDrop = (e, targetStationId) => {
     e.preventDefault();
     setDragOverStation(null);
     if (!draggedShift || draggedShift.station === targetStationId) {
@@ -159,19 +159,21 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
     
-    // Immediately update to new station - this will make the UI reflect the change instantly
-    try {
-      await updateShiftMutation.mutateAsync({
-        id: draggedShift.id,
-        data: {
-          ...draggedShift,
-          station: targetStationId
-        }
-      });
-      toast.success(`${draggedShift.employee_name} moved to ${getStationName(targetStationId)}`);
-    } catch (error) {
-      toast.error('Failed to move staff');
-    }
+    // Update to new station
+    updateShiftMutation.mutate({
+      id: draggedShift.id,
+      data: {
+        ...draggedShift,
+        station: targetStationId
+      }
+    }, {
+      onSuccess: () => {
+        toast.success(`${draggedShift.employee_name} moved to ${getStationName(targetStationId)}`);
+      },
+      onError: () => {
+        toast.error('Failed to move staff');
+      }
+    });
     setDraggedShift(null);
   };
 
