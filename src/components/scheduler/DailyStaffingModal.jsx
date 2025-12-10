@@ -165,6 +165,14 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     }
   });
 
+  const updateStandbyMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.StandbyEvent.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['standby-events']);
+      toast.success('Signed up for standby event');
+    }
+  });
+
   if (!date) return null;
 
   const dateStr = format(date, 'yyyy-MM-dd');
@@ -479,14 +487,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       data: { signups: updatedSignups }
     });
   };
-
-  const updateStandbyMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.StandbyEvent.update(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries(['standby-events']);
-      toast.success('Signed up for standby event');
-    }
-  });
 
 
   const getRoleLabel = (role) => {
