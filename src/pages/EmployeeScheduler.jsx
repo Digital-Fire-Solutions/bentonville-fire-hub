@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Calendar, Clock, Plus, Check, X, Trash2, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { Calendar, Plus, Check, X, Trash2, ChevronLeft, ChevronRight, ArrowRightLeft, Users, TrendingUp, BarChart3, FileText } from 'lucide-react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isWithinInterval, parseISO } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
@@ -19,14 +19,19 @@ import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
+import StationSelector from '../components/scheduler/StationSelector';
+import ShiftSwapCard from '../components/scheduler/ShiftSwapCard';
+import LeaveBalanceCard from '../components/scheduler/LeaveBalanceCard';
+import StaffingMatrix from '../components/scheduler/StaffingMatrix';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [selectedStation, setSelectedStation] = useState('all');
   const [showShiftModal, setShowShiftModal] = useState(false);
   const [showTimeOffModal, setShowTimeOffModal] = useState(false);
+  const [showSwapModal, setShowSwapModal] = useState(false);
   const [editingShift, setEditingShift] = useState(null);
-  const [viewMode, setViewMode] = useState('calendar');
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -39,16 +44,26 @@ export default function EmployeeScheduler() {
     employee_email: '',
     employee_name: '',
     shift_type: 'A',
+    station: '',
+    role: 'firefighter',
     start_date: '',
     end_date: '',
     start_time: '07:00',
-    end_time: '19:00',
-    notes: '',
-    station: ''
+    end_time: '07:00',
+    notes: ''
   });
+
   const [timeOffForm, setTimeOffForm] = useState({
+    leave_type: 'vacation',
     start_date: '',
     end_date: '',
+    hours_requested: 0,
+    reason: ''
+  });
+
+  const [swapForm, setSwapForm] = useState({
+    target_employee_email: '',
+    original_shift_id: '',
     reason: ''
   });
 
@@ -64,20 +79,52 @@ export default function EmployeeScheduler() {
 
   const isAdmin = currentUser?.role === 'admin';
 
+  const { data: stations = [] } = useQuery({
+    queryKey: ['stations'],
+    queryFn: () => base44.entities.Station.filter({ is_active: true }, 'number'),
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000
+  });
+
   const { data: shifts = [] } = useQuery({
     queryKey: ['employee-shifts'],
     queryFn: () => base44.entities.EmployeeShift.list('-start_date', 500),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 15 * 60 * 1000,
-    refetchOnWindowFocus: false
+    staleTime: 3 * 60 * 1000,
+    gcTime: 10 * 60 * 1000
   });
 
   const { data: timeOffRequests = [] } = useQuery({
     queryKey: ['time-off-requests'],
     queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 15 * 60 * 1000,
-    refetchOnWindowFocus: false
+    staleTime: 3 * 60 * 1000,
+    gcTime: 10 * 60 * 1000
+  });
+
+  const { data: shiftSwaps = [] } = useQuery({
+    queryKey: ['shift-swaps'],
+    queryFn: () => base44.entities.ShiftSwap.list('-created_date', 100),
+    staleTime: 3 * 60 * 1000,
+    gcTime: 10 * 60 * 1000
+  });
+
+  const { data: leaveBalance } = useQuery({
+    queryKey: ['leave-balance', currentUser?.email],
+    queryFn: async () => {
+      if (!currentUser) return null;
+      const balances = await base44.entities.LeaveBalance.filter({ 
+        employee_email: currentUser.email,
+        year: new Date().getFullYear()
+      });
+      return balances[0] || null;
+    },
+    enabled: !!currentUser
+  });
+
+  const { data: employeeRoles = [] } = useQuery({
+    queryKey: ['employee-roles'],
+    queryFn: () => base44.entities.EmployeeRole.filter({ is_active: true }),
+    enabled: isAdmin,
+    staleTime: 30 * 60 * 1000
   });
 
   const { data: users = [] } = useQuery({
@@ -85,8 +132,7 @@ export default function EmployeeScheduler() {
     queryFn: () => base44.entities.User.list(),
     enabled: isAdmin,
     staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
-    refetchOnWindowFocus: false
+    gcTime: 60 * 60 * 1000
   });
 
   const createShiftMutation = useMutation({
@@ -95,7 +141,7 @@ export default function EmployeeScheduler() {
       queryClient.invalidateQueries(['employee-shifts']);
       toast.success('Shift created');
       setShowShiftModal(false);
-      setEditingShift(null);
+      resetShiftForm();
     }
   });
 
@@ -105,7 +151,7 @@ export default function EmployeeScheduler() {
       queryClient.invalidateQueries(['employee-shifts']);
       toast.success('Shift updated');
       setShowShiftModal(false);
-      setEditingShift(null);
+      resetShiftForm();
     }
   });
 
@@ -127,7 +173,7 @@ export default function EmployeeScheduler() {
       queryClient.invalidateQueries(['time-off-requests']);
       toast.success('Time off request submitted');
       setShowTimeOffModal(false);
-      setTimeOffForm({ start_date: '', end_date: '', reason: '' });
+      setTimeOffForm({ leave_type: 'vacation', start_date: '', end_date: '', hours_requested: 0, reason: '' });
     }
   });
 
@@ -155,11 +201,55 @@ export default function EmployeeScheduler() {
     }
   });
 
-  const myShifts = shifts.filter(s => s.employee_email === currentUser?.email && new Date(s.end_date) >= new Date()).sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
+  const createSwapMutation = useMutation({
+    mutationFn: (data) => base44.entities.ShiftSwap.create({
+      ...data,
+      requesting_employee_email: currentUser.email,
+      requesting_employee_name: currentUser.full_name
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['shift-swaps']);
+      toast.success('Swap request submitted');
+      setShowSwapModal(false);
+      setSwapForm({ target_employee_email: '', original_shift_id: '', reason: '' });
+    }
+  });
 
-  const myTimeOffRequests = timeOffRequests.filter(r => r.employee_email === currentUser?.email).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+  const resetShiftForm = () => {
+    setEditingShift(null);
+    setShiftForm({
+      employee_email: '',
+      employee_name: '',
+      shift_type: 'A',
+      station: '',
+      role: 'firefighter',
+      start_date: '',
+      end_date: '',
+      start_time: '07:00',
+      end_time: '07:00',
+      notes: ''
+    });
+  };
 
-  const pendingRequests = timeOffRequests.filter(r => r.status === 'pending').sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+  const myShifts = shifts.filter(s => 
+    s.employee_email === currentUser?.email && 
+    new Date(s.end_date) >= new Date()
+  ).sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
+
+  const myTimeOffRequests = timeOffRequests.filter(r => 
+    r.employee_email === currentUser?.email
+  ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+
+  const pendingRequests = timeOffRequests.filter(r => 
+    r.status === 'pending'
+  ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+
+  const mySwaps = shiftSwaps.filter(s => 
+    s.requesting_employee_email === currentUser?.email || 
+    s.target_employee_email === currentUser?.email
+  );
+
+  const pendingSwaps = shiftSwaps.filter(s => s.status === 'pending' || s.status === 'accepted');
 
   const handleEditShift = (shift) => {
     setEditingShift(shift);
@@ -167,12 +257,13 @@ export default function EmployeeScheduler() {
       employee_email: shift.employee_email,
       employee_name: shift.employee_name,
       shift_type: shift.shift_type,
+      station: shift.station || '',
+      role: shift.role || 'firefighter',
       start_date: shift.start_date,
       end_date: shift.end_date,
       start_time: shift.start_time || '07:00',
-      end_time: shift.end_time || '19:00',
-      notes: shift.notes || '',
-      station: shift.station || ''
+      end_time: shift.end_time || '07:00',
+      notes: shift.notes || ''
     });
     setShowShiftModal(true);
   };
@@ -185,14 +276,6 @@ export default function EmployeeScheduler() {
     }
   };
 
-  const handleApproveTimeOff = (request) => {
-    approveTimeOffMutation.mutate(request);
-  };
-
-  const handleDenyTimeOff = (request) => {
-    denyTimeOffMutation.mutate(request);
-  };
-
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);
   const calendarStart = new Date(monthStart);
@@ -203,6 +286,7 @@ export default function EmployeeScheduler() {
 
   const getShiftsForDay = (day) => {
     return shifts.filter(shift => {
+      if (selectedStation !== 'all' && shift.station !== selectedStation) return false;
       const shiftStart = parseISO(shift.start_date);
       const shiftEnd = parseISO(shift.end_date);
       return isWithinInterval(day, { start: shiftStart, end: shiftEnd });
@@ -224,7 +308,7 @@ export default function EmployeeScheduler() {
     <PageContainer {...swipeHandlers}>
       <PageHeader
         title="Staff Scheduler"
-        subtitle="Manage shifts, time-off requests, and coverage"
+        subtitle="Comprehensive shift management system"
         icon={Calendar}
         iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
         iconGlow="bg-indigo-500/40"
@@ -232,146 +316,149 @@ export default function EmployeeScheduler() {
       />
 
       <ContentContainer maxWidth="7xl">
-        <Tabs defaultValue={isAdmin ? "calendar" : "my-schedule"}>
-          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 mb-4 sm:mb-6 w-full flex flex-wrap gap-1">
-            {isAdmin && <TabsTrigger value="calendar" className="flex-1 min-w-[80px] text-xs sm:text-sm">Calendar</TabsTrigger>}
-            <TabsTrigger value="my-schedule" className="flex-1 min-w-[80px] text-xs sm:text-sm">My Schedule</TabsTrigger>
-            <TabsTrigger value="time-off" className="flex-1 min-w-[80px] text-xs sm:text-sm">Time Off</TabsTrigger>
-            {isAdmin && <TabsTrigger value="requests" className="flex-1 min-w-[80px] text-xs sm:text-sm">Requests ({pendingRequests.length})</TabsTrigger>}
+        <Tabs defaultValue={isAdmin ? "calendar" : "my-schedule"} className="space-y-4">
+          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full grid grid-cols-2 sm:flex sm:flex-wrap gap-1">
+            {isAdmin && <TabsTrigger value="calendar" className="text-xs sm:text-sm">Calendar</TabsTrigger>}
+            <TabsTrigger value="my-schedule" className="text-xs sm:text-sm">My Schedule</TabsTrigger>
+            <TabsTrigger value="time-off" className="text-xs sm:text-sm">Time Off</TabsTrigger>
+            <TabsTrigger value="swaps" className="text-xs sm:text-sm">Swaps {mySwaps.length > 0 && `(${mySwaps.length})`}</TabsTrigger>
+            {isAdmin && <TabsTrigger value="requests" className="text-xs sm:text-sm">Requests ({pendingRequests.length})</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="staffing" className="text-xs sm:text-sm">Staffing</TabsTrigger>}
           </TabsList>
 
           {isAdmin && (
-            <TabsContent value="calendar" className="space-y-4 sm:space-y-6">
-              <GlassCard className="p-3 sm:p-6">
-                <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
-                  <div className="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setViewMode(viewMode === 'calendar' ? 'list' : 'calendar')}
-                      className="text-xs sm:text-sm"
-                    >
-                      {viewMode === 'calendar' ? <List className="w-4 h-4" /> : <Calendar className="w-4 h-4" />}
-                    </Button>
+            <TabsContent value="calendar" className="space-y-4">
+              <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+                <StationSelector 
+                  stations={stations} 
+                  selectedStation={selectedStation} 
+                  onStationChange={setSelectedStation}
+                />
+                <div className="flex gap-2 w-full sm:w-auto">
+                  <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="flex-1 sm:flex-none">
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                  <div className="flex-1 sm:flex-none text-center">
+                    <span className="text-sm sm:text-base font-bold text-white">{format(currentMonth, 'MMMM yyyy')}</span>
                   </div>
-                  <div className="flex items-center gap-1 sm:gap-2 flex-1 justify-center">
-                    <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="px-2 sm:px-4">
-                      <ChevronLeft className="w-4 h-4" />
-                    </Button>
-                    <h3 className="text-sm sm:text-lg font-bold text-white whitespace-nowrap px-2">{format(currentMonth, 'MMMM yyyy')}</h3>
-                    <Button size="sm" variant="outline" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="px-2 sm:px-4">
-                      <ChevronRight className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  <Button size="sm" onClick={() => {
-                    setEditingShift(null);
-                    setShiftForm({
-                      employee_email: '',
-                      employee_name: '',
-                      shift_type: 'A',
-                      start_date: '',
-                      end_date: '',
-                      start_time: '07:00',
-                      end_time: '19:00',
-                      notes: '',
-                      station: ''
-                    });
-                    setShowShiftModal(true);
-                  }} className="bg-gradient-to-r from-indigo-500 to-purple-600 whitespace-nowrap">
-                    <Plus className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
+                  <Button size="sm" variant="outline" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="flex-1 sm:flex-none">
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                  <Button size="sm" onClick={() => { resetShiftForm(); setShowShiftModal(true); }} className="bg-gradient-to-r from-indigo-500 to-purple-600">
+                    <Plus className="w-4 h-4 sm:mr-2" />
                     <span className="hidden sm:inline">Add Shift</span>
                   </Button>
                 </div>
+              </div>
 
-                {viewMode === 'calendar' ? (
-                  <div className="grid grid-cols-7 gap-1 sm:gap-2">
-                    {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
-                      <div key={idx} className="text-center text-slate-400 text-xs sm:text-sm font-medium p-1 sm:p-2">
-                        <span className="hidden sm:inline">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][idx]}</span>
-                        <span className="sm:hidden">{day}</span>
-                      </div>
-                    ))}
-                    {calendarDays.map((day, idx) => {
-                      const dayShifts = getShiftsForDay(day);
-                      const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
-                      return (
-                        <div
-                          key={idx}
-                          className={`min-h-16 sm:min-h-24 p-1 sm:p-2 border border-slate-700/50 rounded-lg ${
-                            isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
-                          } ${isSameDay(day, new Date()) ? 'ring-1 sm:ring-2 ring-blue-500/50' : ''}`}
-                        >
-                          <div className={`text-xs sm:text-sm mb-1 ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
-                            {format(day, 'd')}
-                          </div>
-                          <div className="space-y-0.5 sm:space-y-1">
-                            {dayShifts.slice(0, 3).map(shift => (
-                              <div
-                                key={shift.id}
-                                className={`text-[10px] sm:text-xs p-0.5 sm:p-1 rounded border ${shiftColors[shift.shift_type]} truncate cursor-pointer hover:opacity-80 transition-opacity`}
-                                onClick={() => handleEditShift(shift)}
-                              >
-                                <span className="hidden sm:inline">{shift.employee_name.split(' ')[0]} - {shift.shift_type}</span>
-                                <span className="sm:hidden">{shift.shift_type}</span>
-                              </div>
-                            ))}
-                            {dayShifts.length > 3 && (
-                              <div className="text-[9px] sm:text-xs text-slate-500 text-center">+{dayShifts.length - 3}</div>
-                            )}
-                          </div>
+              <GlassCard className="p-2 sm:p-4">
+                <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
+                  {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
+                    <div key={idx} className="text-center text-slate-400 text-[10px] sm:text-sm font-medium p-1">
+                      <span className="hidden sm:inline">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][idx]}</span>
+                      <span className="sm:hidden">{day}</span>
+                    </div>
+                  ))}
+                  {calendarDays.map((day, idx) => {
+                    const dayShifts = getShiftsForDay(day);
+                    const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
+                    return (
+                      <div
+                        key={idx}
+                        className={`min-h-12 sm:min-h-20 p-0.5 sm:p-1 border border-slate-700/50 rounded ${
+                          isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
+                        } ${isSameDay(day, new Date()) ? 'ring-1 ring-blue-500/50' : ''}`}
+                      >
+                        <div className={`text-[10px] sm:text-xs mb-0.5 ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
+                          {format(day, 'd')}
                         </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {shifts.filter(s => {
-                      const shiftStart = parseISO(s.start_date);
-                      return shiftStart.getMonth() === currentMonth.getMonth() && shiftStart.getFullYear() === currentMonth.getFullYear();
-                    }).map(shift => (
-                      <div key={shift.id} className={`p-3 border rounded-lg ${shiftColors[shift.shift_type]} cursor-pointer`} onClick={() => handleEditShift(shift)}>
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <span className="font-semibold">{shift.employee_name}</span> - {shift.shift_type}
-                            {shift.start_date && shift.end_date && (
-                              <div className="text-xs opacity-80 mt-1">
-                                {format(parseISO(shift.start_date), 'MMM d')} - {format(parseISO(shift.end_date), 'MMM d')}
-                              </div>
-                            )}
-                          </div>
+                        <div className="space-y-0.5">
+                          {dayShifts.slice(0, 2).map(shift => (
+                            <div
+                              key={shift.id}
+                              className={`text-[8px] sm:text-[10px] p-0.5 rounded border ${shiftColors[shift.shift_type]} truncate cursor-pointer hover:opacity-80`}
+                              onClick={() => handleEditShift(shift)}
+                            >
+                              <span className="hidden sm:inline">{shift.employee_name.split(' ')[0]}</span>
+                              <span className="sm:hidden">{shift.shift_type}</span>
+                            </div>
+                          ))}
+                          {dayShifts.length > 2 && (
+                            <div className="text-[8px] sm:text-[10px] text-slate-500 text-center">+{dayShifts.length - 2}</div>
+                          )}
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )}
+                    );
+                  })}
+                </div>
               </GlassCard>
             </TabsContent>
           )}
 
           <TabsContent value="my-schedule" className="space-y-4">
-            <GlassCard className="p-4 sm:p-6">
-              <h3 className="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">My Upcoming Shifts</h3>
-              {myShifts.length === 0 ? (
-                <p className="text-slate-400 text-center py-8 text-sm sm:text-base">No shifts scheduled</p>
+            <div className="grid lg:grid-cols-3 gap-4">
+              <div className="lg:col-span-2">
+                <GlassCard className="p-4">
+                  <h3 className="text-base sm:text-lg font-semibold text-white mb-3">My Upcoming Shifts</h3>
+                  {myShifts.length === 0 ? (
+                    <p className="text-slate-400 text-center py-8 text-sm">No shifts scheduled</p>
+                  ) : (
+                    <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+                      {myShifts.map(shift => (
+                        <div key={shift.id} className={`p-3 border rounded-lg ${shiftColors[shift.shift_type]}`}>
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center gap-2 flex-wrap text-sm sm:text-base">
+                              <span className="font-semibold">{shift.shift_type}</span>
+                              {shift.station && <span className="text-xs">• {stations.find(s => s.id === shift.station)?.name || shift.station}</span>}
+                              {shift.role && <span className="text-xs capitalize">• {shift.role}</span>}
+                            </div>
+                            <div className="text-xs sm:text-sm">
+                              📅 {format(new Date(shift.start_date), 'MMM d')} - {format(new Date(shift.end_date), 'MMM d')}
+                              {shift.start_time && <span className="ml-2">🕐 {shift.start_time} - {shift.end_time}</span>}
+                            </div>
+                            {shift.notes && <p className="text-xs mt-1 opacity-80">{shift.notes}</p>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </GlassCard>
+              </div>
+              <div>
+                <LeaveBalanceCard balance={leaveBalance} />
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="time-off" className="space-y-4">
+            <GlassCard className="p-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-base sm:text-lg font-semibold text-white">My Time Off Requests</h3>
+                <Button size="sm" onClick={() => setShowTimeOffModal(true)} className="bg-gradient-to-r from-indigo-500 to-purple-600">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Request
+                </Button>
+              </div>
+              {myTimeOffRequests.length === 0 ? (
+                <p className="text-slate-400 text-center py-8 text-sm">No time off requests</p>
               ) : (
-                <div className="space-y-3">
-                  {myShifts.map(shift => (
-                    <div key={shift.id} className={`p-3 sm:p-4 border rounded-lg ${shiftColors[shift.shift_type]}`}>
-                      <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-sm sm:text-base">{shift.shift_type}</span>
-                          {shift.station && <span className="text-xs sm:text-sm">• Station {shift.station}</span>}
-                        </div>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-xs sm:text-sm">
-                          {shift.start_date && shift.end_date && (
-                            <span>📅 {format(new Date(shift.start_date), 'MMM d')} - {format(new Date(shift.end_date), 'MMM d')}</span>
-                          )}
-                          {shift.start_time && shift.end_time && (
-                            <span>🕐 {shift.start_time} - {shift.end_time}</span>
-                          )}
-                        </div>
-                        {shift.notes && <p className="text-xs sm:text-sm mt-1 sm:mt-2 opacity-80">{shift.notes}</p>}
+                <div className="space-y-2">
+                  {myTimeOffRequests.map(request => (
+                    <div key={request.id} className={`p-3 border rounded-lg ${
+                      request.status === 'approved' ? 'bg-green-500/10 border-green-500/30' :
+                      request.status === 'denied' ? 'bg-red-500/10 border-red-500/30' :
+                      'bg-amber-500/10 border-amber-500/30'
+                    }`}>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-semibold capitalize text-sm">{request.status}</span>
+                        <span className="text-xs text-slate-400">{request.leave_type}</span>
                       </div>
+                      <p className="text-xs sm:text-sm">
+                        {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}
+                        {request.hours_requested && <span className="ml-2">({request.hours_requested}h)</span>}
+                      </p>
+                      <p className="text-xs mt-1 opacity-90">{request.reason}</p>
+                      {request.admin_notes && <p className="text-xs mt-1 opacity-70">Admin: {request.admin_notes}</p>}
                     </div>
                   ))}
                 </div>
@@ -379,38 +466,27 @@ export default function EmployeeScheduler() {
             </GlassCard>
           </TabsContent>
 
-          <TabsContent value="time-off" className="space-y-4">
-            <GlassCard className="p-4 sm:p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                <h3 className="text-base sm:text-lg font-semibold text-white">My Time Off Requests</h3>
-                <Button size="sm" onClick={() => setShowTimeOffModal(true)} className="bg-gradient-to-r from-indigo-500 to-purple-600 w-full sm:w-auto">
-                  <Plus className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
-                  Request Time Off
+          <TabsContent value="swaps" className="space-y-4">
+            <GlassCard className="p-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-base sm:text-lg font-semibold text-white">Shift Swaps</h3>
+                <Button size="sm" onClick={() => setShowSwapModal(true)} className="bg-gradient-to-r from-purple-500 to-pink-600">
+                  <ArrowRightLeft className="w-4 h-4 mr-2" />
+                  Request Swap
                 </Button>
               </div>
-              {myTimeOffRequests.length === 0 ? (
-                <p className="text-slate-400 text-center py-8 text-sm sm:text-base">No time off requests</p>
+              {mySwaps.length === 0 ? (
+                <p className="text-slate-400 text-center py-8 text-sm">No swap requests</p>
               ) : (
                 <div className="space-y-3">
-                  {myTimeOffRequests.map(request => (
-                    <div key={request.id} className={`p-3 sm:p-4 border rounded-lg ${
-                      request.status === 'approved' ? 'bg-green-500/10 border-green-500/30' :
-                      request.status === 'denied' ? 'bg-red-500/10 border-red-500/30' :
-                      'bg-amber-500/10 border-amber-500/30'
-                    }`}>
-                      <div className="flex flex-col gap-2">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                          <span className="font-semibold capitalize text-sm sm:text-base">{request.status}</span>
-                          {request.start_date && request.end_date && (
-                            <span className="text-xs sm:text-sm">• {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}</span>
-                          )}
-                        </div>
-                        <p className="text-xs sm:text-sm opacity-90">{request.reason}</p>
-                        {request.admin_notes && (
-                          <p className="text-xs sm:text-sm mt-1 opacity-70">Admin: {request.admin_notes}</p>
-                        )}
-                      </div>
-                    </div>
+                  {mySwaps.map(swap => (
+                    <ShiftSwapCard 
+                      key={swap.id} 
+                      swap={swap} 
+                      shifts={shifts}
+                      isAdmin={isAdmin}
+                      currentUser={currentUser}
+                    />
                   ))}
                 </div>
               )}
@@ -419,43 +495,67 @@ export default function EmployeeScheduler() {
 
           {isAdmin && (
             <TabsContent value="requests" className="space-y-4">
-              <GlassCard className="p-4 sm:p-6">
-                <h3 className="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">Pending Time Off Requests</h3>
+              <GlassCard className="p-4">
+                <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Time Off Requests</h3>
                 {pendingRequests.length === 0 ? (
-                  <p className="text-slate-400 text-center py-8 text-sm sm:text-base">No pending requests</p>
+                  <p className="text-slate-400 text-center py-8 text-sm">No pending requests</p>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {pendingRequests.map(request => (
-                      <div key={request.id} className="p-3 sm:p-4 bg-slate-700/30 border border-slate-600/50 rounded-lg">
-                        <div className="flex flex-col gap-3">
-                          <div className="flex-1">
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
-                              <span className="font-semibold text-white text-sm sm:text-base">{request.employee_name}</span>
-                              {request.start_date && request.end_date && (
-                                <span className="text-xs sm:text-sm text-slate-400">• {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}</span>
-                              )}
-                            </div>
-                            <p className="text-xs sm:text-sm text-slate-300">{request.reason}</p>
-                            {request.created_date && (
-                              <p className="text-[10px] sm:text-xs text-slate-500 mt-1 sm:mt-2">Requested {format(new Date(request.created_date), 'MMM d, yyyy')}</p>
-                            )}
+                      <div key={request.id} className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                          <div>
+                            <span className="font-semibold text-white text-sm">{request.employee_name}</span>
+                            <span className="text-xs text-slate-400 ml-2">
+                              {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}
+                            </span>
                           </div>
-                          <div className="flex gap-2">
-                            <Button size="sm" variant="outline" className="flex-1 sm:flex-none border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs sm:text-sm" onClick={() => handleApproveTimeOff(request)}>
-                              <Check className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-                              Approve
-                            </Button>
-                            <Button size="sm" variant="outline" className="flex-1 sm:flex-none border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs sm:text-sm" onClick={() => handleDenyTimeOff(request)}>
-                              <X className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-                              Deny
-                            </Button>
-                          </div>
+                          <span className="text-xs text-slate-500 capitalize">{request.leave_type}</span>
+                        </div>
+                        <p className="text-xs text-slate-300 mb-2">{request.reason}</p>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => approveTimeOffMutation.mutate(request)}>
+                            <Check className="w-3 h-3 mr-1" />
+                            Approve
+                          </Button>
+                          <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => denyTimeOffMutation.mutate(request)}>
+                            <X className="w-3 h-3 mr-1" />
+                            Deny
+                          </Button>
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
               </GlassCard>
+
+              {pendingSwaps.length > 0 && (
+                <GlassCard className="p-4">
+                  <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Shift Swaps</h3>
+                  <div className="space-y-3">
+                    {pendingSwaps.map(swap => (
+                      <ShiftSwapCard 
+                        key={swap.id} 
+                        swap={swap} 
+                        shifts={shifts}
+                        isAdmin={isAdmin}
+                        currentUser={currentUser}
+                      />
+                    ))}
+                  </div>
+                </GlassCard>
+              )}
+            </TabsContent>
+          )}
+
+          {isAdmin && (
+            <TabsContent value="staffing" className="space-y-4">
+              <StaffingMatrix 
+                date={new Date()} 
+                shifts={shifts}
+                stations={stations}
+                roles={employeeRoles}
+              />
             </TabsContent>
           )}
         </Tabs>
@@ -465,80 +565,108 @@ export default function EmployeeScheduler() {
       <Dialog open={showShiftModal} onOpenChange={setShowShiftModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
-            <DialogTitle className="text-base sm:text-lg">{editingShift ? 'Edit Shift' : 'Add Shift'}</DialogTitle>
+            <DialogTitle className="text-sm sm:text-base">{editingShift ? 'Edit Shift' : 'Add Shift'}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3 sm:space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm">Employee</Label>
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Employee</Label>
                 <Select value={shiftForm.employee_email} onValueChange={(value) => {
                   const user = users.find(u => u.email === value);
                   setShiftForm({ ...shiftForm, employee_email: value, employee_name: user?.full_name || '' });
                 }}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-sm">
+                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
                     <SelectValue placeholder="Select employee" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
                     {users.map(user => (
-                      <SelectItem key={user.email} value={user.email} className="text-sm">{user.full_name || user.email}</SelectItem>
+                      <SelectItem key={user.email} value={user.email} className="text-xs sm:text-sm">{user.full_name || user.email}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm">Shift Type</Label>
+              <div className="space-y-1">
+                <Label className="text-xs">Shift Type</Label>
                 <Select value={shiftForm.shift_type} onValueChange={(value) => setShiftForm({ ...shiftForm, shift_type: value })}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-sm">
+                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="A" className="text-sm">A-Shift</SelectItem>
-                    <SelectItem value="B" className="text-sm">B-Shift</SelectItem>
-                    <SelectItem value="C" className="text-sm">C-Shift</SelectItem>
-                    <SelectItem value="Kelly Day" className="text-sm">Kelly Day</SelectItem>
-                    <SelectItem value="Training" className="text-sm">Training</SelectItem>
-                    <SelectItem value="Other" className="text-sm">Other</SelectItem>
+                    <SelectItem value="A" className="text-xs sm:text-sm">A-Shift</SelectItem>
+                    <SelectItem value="B" className="text-xs sm:text-sm">B-Shift</SelectItem>
+                    <SelectItem value="C" className="text-xs sm:text-sm">C-Shift</SelectItem>
+                    <SelectItem value="Kelly Day" className="text-xs sm:text-sm">Kelly Day</SelectItem>
+                    <SelectItem value="Training" className="text-xs sm:text-sm">Training</SelectItem>
+                    <SelectItem value="Other" className="text-xs sm:text-sm">Other</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm">Start Date</Label>
-                <Input type="date" value={shiftForm.start_date} onChange={(e) => setShiftForm({ ...shiftForm, start_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-sm" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Station</Label>
+                <Select value={shiftForm.station} onValueChange={(value) => setShiftForm({ ...shiftForm, station: value })}>
+                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                    <SelectValue placeholder="Select station" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    {stations.map(station => (
+                      <SelectItem key={station.id} value={station.id} className="text-xs sm:text-sm">
+                        Station {station.number}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm">End Date</Label>
-                <Input type="date" value={shiftForm.end_date} onChange={(e) => setShiftForm({ ...shiftForm, end_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-sm" />
+              <div className="space-y-1">
+                <Label className="text-xs">Role</Label>
+                <Select value={shiftForm.role} onValueChange={(value) => setShiftForm({ ...shiftForm, role: value })}>
+                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="captain" className="text-xs sm:text-sm">Captain</SelectItem>
+                    <SelectItem value="engineer" className="text-xs sm:text-sm">Engineer</SelectItem>
+                    <SelectItem value="firefighter" className="text-xs sm:text-sm">Firefighter</SelectItem>
+                    <SelectItem value="paramedic" className="text-xs sm:text-sm">Paramedic</SelectItem>
+                    <SelectItem value="emt" className="text-xs sm:text-sm">EMT</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm">Start Time</Label>
-                <Input type="time" value={shiftForm.start_time} onChange={(e) => setShiftForm({ ...shiftForm, start_time: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-sm" />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Start Date</Label>
+                <Input type="date" value={shiftForm.start_date} onChange={(e) => setShiftForm({ ...shiftForm, start_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
               </div>
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm">End Time</Label>
-                <Input type="time" value={shiftForm.end_time} onChange={(e) => setShiftForm({ ...shiftForm, end_time: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-sm" />
+              <div className="space-y-1">
+                <Label className="text-xs">End Date</Label>
+                <Input type="date" value={shiftForm.end_date} onChange={(e) => setShiftForm({ ...shiftForm, end_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
               </div>
             </div>
-            <div className="space-y-2">
-              <Label className="text-xs sm:text-sm">Station (Optional)</Label>
-              <Input value={shiftForm.station} onChange={(e) => setShiftForm({ ...shiftForm, station: e.target.value })} placeholder="e.g., Station 1" className="bg-slate-800/50 border-slate-700/50 text-sm" />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Start Time</Label>
+                <Input type="time" value={shiftForm.start_time} onChange={(e) => setShiftForm({ ...shiftForm, start_time: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">End Time</Label>
+                <Input type="time" value={shiftForm.end_time} onChange={(e) => setShiftForm({ ...shiftForm, end_time: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label className="text-xs sm:text-sm">Notes (Optional)</Label>
-              <Textarea value={shiftForm.notes} onChange={(e) => setShiftForm({ ...shiftForm, notes: e.target.value })} className="bg-slate-800/50 border-slate-700/50 min-h-[60px] sm:min-h-[80px] text-sm" />
+            <div className="space-y-1">
+              <Label className="text-xs">Notes (Optional)</Label>
+              <Textarea value={shiftForm.notes} onChange={(e) => setShiftForm({ ...shiftForm, notes: e.target.value })} className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs sm:text-sm" />
             </div>
-            <div className="flex gap-2 sm:gap-3">
-              <Button onClick={handleSubmitShift} className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600 text-sm">
-                {editingShift ? 'Update Shift' : 'Create Shift'}
+            <div className="flex gap-2">
+              <Button onClick={handleSubmitShift} className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600 h-9 text-xs sm:text-sm">
+                {editingShift ? 'Update' : 'Create'}
               </Button>
               {editingShift && (
                 <Button variant="outline" size="sm" className="border-red-500/50 text-red-400 px-3" onClick={() => {
                   deleteShiftMutation.mutate(editingShift.id);
                   setShowShiftModal(false);
-                  setEditingShift(null);
+                  resetShiftForm();
                 }}>
                   <Trash2 className="w-4 h-4" />
                 </Button>
@@ -552,25 +680,94 @@ export default function EmployeeScheduler() {
       <Dialog open={showTimeOffModal} onOpenChange={setShowTimeOffModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
-            <DialogTitle className="text-base sm:text-lg">Request Time Off</DialogTitle>
+            <DialogTitle className="text-sm sm:text-base">Request Time Off</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3 sm:space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm">Start Date</Label>
-                <Input type="date" value={timeOffForm.start_date} onChange={(e) => setTimeOffForm({ ...timeOffForm, start_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-sm" />
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label className="text-xs">Leave Type</Label>
+              <Select value={timeOffForm.leave_type} onValueChange={(value) => setTimeOffForm({ ...timeOffForm, leave_type: value })}>
+                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectItem value="vacation" className="text-xs sm:text-sm">Vacation</SelectItem>
+                  <SelectItem value="sick" className="text-xs sm:text-sm">Sick</SelectItem>
+                  <SelectItem value="personal" className="text-xs sm:text-sm">Personal</SelectItem>
+                  <SelectItem value="fmla" className="text-xs sm:text-sm">FMLA</SelectItem>
+                  <SelectItem value="training" className="text-xs sm:text-sm">Training</SelectItem>
+                  <SelectItem value="other" className="text-xs sm:text-sm">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Start Date</Label>
+                <Input type="date" value={timeOffForm.start_date} onChange={(e) => setTimeOffForm({ ...timeOffForm, start_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
               </div>
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm">End Date</Label>
-                <Input type="date" value={timeOffForm.end_date} onChange={(e) => setTimeOffForm({ ...timeOffForm, end_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-sm" />
+              <div className="space-y-1">
+                <Label className="text-xs">End Date</Label>
+                <Input type="date" value={timeOffForm.end_date} onChange={(e) => setTimeOffForm({ ...timeOffForm, end_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
               </div>
             </div>
-            <div className="space-y-2">
-              <Label className="text-xs sm:text-sm">Reason</Label>
-              <Textarea value={timeOffForm.reason} onChange={(e) => setTimeOffForm({ ...timeOffForm, reason: e.target.value })} placeholder="Vacation, personal, sick, etc." className="bg-slate-800/50 border-slate-700/50 min-h-[80px] sm:min-h-[100px] text-sm" />
+            <div className="space-y-1">
+              <Label className="text-xs">Hours Requested</Label>
+              <Input type="number" value={timeOffForm.hours_requested} onChange={(e) => setTimeOffForm({ ...timeOffForm, hours_requested: parseFloat(e.target.value) })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
             </div>
-            <Button onClick={() => createTimeOffMutation.mutate(timeOffForm)} disabled={!timeOffForm.start_date || !timeOffForm.end_date || !timeOffForm.reason} className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-sm">
+            <div className="space-y-1">
+              <Label className="text-xs">Reason</Label>
+              <Textarea value={timeOffForm.reason} onChange={(e) => setTimeOffForm({ ...timeOffForm, reason: e.target.value })} placeholder="Provide reason for time off..." className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs sm:text-sm" />
+            </div>
+            <Button onClick={() => createTimeOffMutation.mutate(timeOffForm)} disabled={!timeOffForm.start_date || !timeOffForm.end_date || !timeOffForm.reason} className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 h-9 text-xs sm:text-sm">
               Submit Request
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Shift Swap Modal */}
+      <Dialog open={showSwapModal} onOpenChange={setShowSwapModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle className="text-sm sm:text-base">Request Shift Swap</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label className="text-xs">Your Shift to Swap</Label>
+              <Select value={swapForm.original_shift_id} onValueChange={(value) => setSwapForm({ ...swapForm, original_shift_id: value })}>
+                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                  <SelectValue placeholder="Select your shift" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
+                  {myShifts.map(shift => (
+                    <SelectItem key={shift.id} value={shift.id} className="text-xs sm:text-sm">
+                      {shift.shift_type} - {format(new Date(shift.start_date), 'MMM d')} ({shift.station || 'No station'})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Swap With Employee</Label>
+              <Select value={swapForm.target_employee_email} onValueChange={(value) => {
+                const user = users.find(u => u.email === value);
+                setSwapForm({ ...swapForm, target_employee_email: value, target_employee_name: user?.full_name || '' });
+              }}>
+                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                  <SelectValue placeholder="Select employee" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
+                  {users.filter(u => u.email !== currentUser.email).map(user => (
+                    <SelectItem key={user.email} value={user.email} className="text-xs sm:text-sm">{user.full_name || user.email}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Reason</Label>
+              <Textarea value={swapForm.reason} onChange={(e) => setSwapForm({ ...swapForm, reason: e.target.value })} placeholder="Why do you need this swap?" className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs sm:text-sm" />
+            </div>
+            <Button onClick={() => createSwapMutation.mutate(swapForm)} disabled={!swapForm.original_shift_id || !swapForm.target_employee_email || !swapForm.reason} className="w-full bg-gradient-to-r from-purple-500 to-pink-600 h-9 text-xs sm:text-sm">
+              Send Swap Request
             </Button>
           </div>
         </DialogContent>
