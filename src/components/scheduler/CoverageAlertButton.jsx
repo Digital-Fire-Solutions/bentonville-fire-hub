@@ -35,11 +35,7 @@ export default function CoverageAlertButton() {
     }
     
     if (selectedRoles.length > 0) {
-      // AND logic: user must have ALL selected roles
-      filtered = filtered.filter(u => {
-        const userRole = u.role || u.assigned_role;
-        return selectedRoles.includes(userRole);
-      });
+      filtered = filtered.filter(u => selectedRoles.includes(u.role) || selectedRoles.includes(u.assigned_role));
     }
     
     return filtered;
@@ -155,7 +151,7 @@ export default function CoverageAlertButton() {
             <div className="space-y-2">
               <label className="text-slate-300 text-sm font-medium">Filter by Role (Optional)</label>
               <div className="grid grid-cols-2 gap-2">
-                {['captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
+                {['admin', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
                   <Button
                     key={role}
                     size="sm"

@@ -4,12 +4,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { GripVertical, X, ChevronsDown, Phone } from 'lucide-react';
+import { GripVertical, X, ChevronsDown } from 'lucide-react';
 
 export default function CallbackListModal({ isOpen, onClose, users }) {
   const queryClient = useQueryClient();
-  const [standbyRoleFilter, setStandbyRoleFilter] = useState([]);
-  const [shiftRoleFilter, setShiftRoleFilter] = useState([]);
 
   const { data: callbackLists = [] } = useQuery({
     queryKey: ['callback-lists'],
@@ -110,70 +108,18 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
     updateListMutation.mutate({ id: list.id, data: newList });
   };
 
-  const handleRoleToggle = (listType, role) => {
-    if (listType === 'standby') {
-      setStandbyRoleFilter(prev => 
-        prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
-      );
-    } else {
-      setShiftRoleFilter(prev => 
-        prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
-      );
-    }
-  };
-
   const renderList = (list, listType) => {
-    const roleFilter = listType === 'standby' ? standbyRoleFilter : shiftRoleFilter;
-    
-    const filterByRole = (users) => {
-      if (roleFilter.length === 0) return users;
-      // OR logic: show users with ANY of the selected roles
-      return users.filter(u => {
-        const userRole = u.role || '';
-        return roleFilter.includes(userRole);
-      });
-    };
-
-    const visible = filterByRole(list.user_order.filter(u => !u.hidden));
-    const hidden = filterByRole(list.user_order.filter(u => u.hidden));
+    const visible = list.user_order.filter(u => !u.hidden);
+    const hidden = list.user_order.filter(u => u.hidden);
 
     return (
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <label className="text-slate-300 text-sm font-medium">Filter by Role</label>
-          <div className="grid grid-cols-3 gap-2">
-            {['captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
-              <Button
-                key={role}
-                size="sm"
-                onClick={() => handleRoleToggle(listType, role)}
-                className={roleFilter.includes(role) 
-                  ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600' 
-                  : 'bg-slate-700/50 hover:bg-slate-700 text-slate-300 border-slate-600/50'}
-              >
-                {role.charAt(0).toUpperCase() + role.slice(1)}
-              </Button>
-            ))}
-          </div>
-        </div>
-
+      <div className="space-y-2">
         <div className="text-xs text-slate-400 mb-2">Active List</div>
-        {visible.map((user, idx) => {
-          const userObj = users.find(u => u.email === user.email);
-          const phoneNumber = userObj?.phone_number;
-          
-          return (
+        {visible.map((user, idx) => (
           <div key={user.email} className="flex items-center gap-2 p-2 bg-slate-800/50 rounded border border-slate-700">
             <GripVertical className="w-4 h-4 text-slate-500 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-white truncate">{user.name}</span>
-                {phoneNumber && (
-                  <a href={`tel:${phoneNumber}`} className="text-blue-400 hover:text-blue-300">
-                    <Phone className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
+              <div className="text-sm font-medium text-white truncate">{user.name}</div>
               <div className="text-xs text-slate-400 capitalize">{user.role}</div>
             </div>
             <div className="text-xs text-slate-500 mr-2">#{idx + 1}</div>
@@ -194,8 +140,7 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
               <X className="w-3 h-3 text-red-400" />
             </Button>
           </div>
-        );
-        })}
+        ))}
 
         {hidden.length > 0 && (
           <>
