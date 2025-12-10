@@ -159,7 +159,16 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
     
-    // Show dialog to adjust time (don't move yet)
+    // Immediately move the person to the new station
+    updateShiftMutation.mutate({
+      id: draggedShift.id,
+      data: {
+        ...draggedShift,
+        station: targetStationId
+      }
+    });
+    
+    // Store original data and show dialog to adjust times
     setMoveData({
       shift: draggedShift,
       targetStation: targetStationId,
@@ -174,29 +183,20 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const handleConfirmMove = () => {
     if (!moveData) return;
     
-    const originalStart = moveData.shift.start_time || '07:00';
-    const originalEnd = moveData.shift.end_time || '19:00';
-    
     // Calculate hours for the moved portion
     const startHour = parseInt(startTime.split(':')[0]);
     const endHour = parseInt(endTime.split(':')[0]);
     let movedHours = endHour - startHour;
     if (movedHours < 0) movedHours += 24;
     
-    // Update the original shift with new station and new times
+    // Update the moved shift with finalized times at new station
     updateShiftMutation.mutate({
       id: moveData.shift.id,
       data: {
-        employee_email: moveData.shift.employee_email,
-        employee_name: moveData.shift.employee_name,
-        shift_type: moveData.shift.shift_type,
+        ...moveData.shift,
         station: moveData.targetStation,
-        role: moveData.shift.role,
-        start_date: moveData.shift.start_date,
-        end_date: moveData.shift.end_date,
         start_time: startTime,
-        end_time: endTime,
-        status: moveData.shift.status
+        end_time: endTime
       }
     });
     
