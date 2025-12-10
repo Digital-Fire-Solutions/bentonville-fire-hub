@@ -19,7 +19,7 @@ import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
-import StationSelector from '../components/scheduler/StationSelector';
+
 import ShiftSwapCard from '../components/scheduler/ShiftSwapCard';
 import LeaveBalanceCard from '../components/scheduler/LeaveBalanceCard';
 import StaffingMatrix from '../components/scheduler/StaffingMatrix';
@@ -31,7 +31,7 @@ import UserSearchSelect from '../components/ui/UserSearchSelect';
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [selectedStation, setSelectedStation] = useState('all');
+
   const [showShiftModal, setShowShiftModal] = useState(false);
   const [showTimeOffModal, setShowTimeOffModal] = useState(false);
   const [showSwapModal, setShowSwapModal] = useState(false);
@@ -351,7 +351,6 @@ export default function EmployeeScheduler() {
 
   const getShiftsForDay = (day) => {
     return shifts.filter(shift => {
-      if (selectedStation !== 'all' && shift.station !== selectedStation) return false;
       const shiftStart = parseISO(shift.start_date);
       const shiftEnd = parseISO(shift.end_date);
       return isWithinInterval(day, { start: shiftStart, end: shiftEnd });
@@ -412,12 +411,6 @@ export default function EmployeeScheduler() {
           {isAdmin && (
             <TabsContent value="calendar" className="space-y-4">
               <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-                <StationSelector 
-                  stations={stations} 
-                  selectedStation={selectedStation} 
-                  onStationChange={setSelectedStation}
-                  className="bg-slate-700 border-slate-600"
-                />
                 <div className="flex gap-2 w-full sm:w-auto">
                   <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="flex-1 sm:flex-none">
                     <ChevronLeft className="w-4 h-4" />
@@ -450,12 +443,9 @@ export default function EmployeeScheduler() {
 
                     // Calculate total minimum staffing needed
                     const totalMinStaffing = stations.reduce((sum, station) => {
-                      if (selectedStation === 'all' || selectedStation === station.id) {
-                        return sum + (station.min_staffing 
-                          ? Object.values(station.min_staffing).reduce((s, v) => s + (v || 0), 0) 
-                          : 0);
-                      }
-                      return sum;
+                      return sum + (station.min_staffing 
+                        ? Object.values(station.min_staffing).reduce((s, v) => s + (v || 0), 0) 
+                        : 0);
                     }, 0);
 
                     const totalStaffed = dayShifts.length;
