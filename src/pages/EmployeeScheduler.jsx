@@ -26,6 +26,7 @@ import StaffingMatrix from '../components/scheduler/StaffingMatrix';
 import CallbackManager from '../components/scheduler/CallbackManager';
 import ShiftBiddingSystem from '../components/scheduler/ShiftBiddingSystem';
 import DailyStaffingModal from '../components/scheduler/DailyStaffingModal';
+import UserSearchSelect from '../components/ui/UserSearchSelect';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -443,58 +444,44 @@ export default function EmployeeScheduler() {
                     </div>
                   ))}
                   {calendarDays.map((day, idx) => {
-                   const dayShifts = getShiftsForDay(day);
-                   const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
-                   const expectedShift = getShiftForDate(day);
+                    const dayShifts = getShiftsForDay(day);
+                    const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
+                    const expectedShift = getShiftForDate(day);
 
-                   // Group by station and count
-                   const stationCounts = {};
-                   dayShifts.forEach(shift => {
-                     const stationId = shift.station || 'unassigned';
-                     if (!stationCounts[stationId]) stationCounts[stationId] = 0;
-                     stationCounts[stationId]++;
-                   });
+                    // Count total staffed
+                    const totalStaffed = dayShifts.length;
 
-                   return (
-                     <div
-                       key={idx}
-                       className={`min-h-16 sm:min-h-28 p-0.5 sm:p-1 border border-slate-700/50 rounded cursor-pointer hover:bg-slate-700/30 transition-colors ${
-                         isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
-                       } ${isSameDay(day, new Date()) ? 'ring-1 ring-blue-500/50' : ''}`}
-                       onClick={() => {
-                         setSelectedDate(day);
-                         setShowStaffingModal(true);
-                       }}
-                     >
-                       <div className="flex items-center justify-between mb-0.5">
-                         <div className={`text-[10px] sm:text-xs ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
-                           {format(day, 'd')}
-                         </div>
-                         <div className={`text-[8px] px-1 rounded ${shiftColors[expectedShift]}`}>
-                           {expectedShift}
-                         </div>
-                       </div>
-                       <div className="space-y-0.5 text-[10px] sm:text-xs">
-                         {Object.entries(stationCounts).map(([stationId, count]) => {
-                           const station = stations.find(s => s.id === stationId);
-                           const minStaffing = station?.min_staffing 
-                             ? Object.values(station.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
-                             : 0;
-                           const meetsMin = count >= minStaffing;
-                           return (
-                             <div key={stationId} className="flex items-center justify-between text-slate-300">
-                               <span>{station ? `St${station.number}` : 'N/A'}</span>
-                               <span className={`font-semibold ${meetsMin ? 'text-green-400' : 'text-red-400'}`}>{count}</span>
-                             </div>
-                           );
-                         })}
-                         {dayShifts.length === 0 && (
-                           <div className="text-center text-slate-500 text-[9px] py-2">Click to staff</div>
-                         )}
-                       </div>
-                     </div>
-                   );
-                  })}
+                    return (
+                      <div
+                        key={idx}
+                        className={`min-h-16 sm:min-h-20 p-1 sm:p-2 border border-slate-700/50 rounded cursor-pointer hover:bg-slate-700/30 transition-colors ${
+                          isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
+                        } ${isSameDay(day, new Date()) ? 'ring-2 ring-blue-500/50' : ''}`}
+                        onClick={() => {
+                          setSelectedDate(day);
+                          setShowStaffingModal(true);
+                        }}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <div className={`text-xs sm:text-sm ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
+                            {format(day, 'd')}
+                          </div>
+                          <div className={`text-[8px] sm:text-[10px] px-1.5 py-0.5 rounded ${shiftColors[expectedShift]}`}>
+                            {expectedShift}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-center py-2">
+                          {totalStaffed > 0 ? (
+                            <div className="text-2xl sm:text-3xl font-bold text-red-500">
+                              {totalStaffed}
+                            </div>
+                          ) : (
+                            <div className="text-xs text-slate-500">No staff</div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                   })}
                 </div>
               </GlassCard>
             </TabsContent>
@@ -702,19 +689,16 @@ export default function EmployeeScheduler() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label className="text-xs">Employee</Label>
-                <Select value={shiftForm.employee_email} onValueChange={(value) => {
-                  const user = users.find(u => u.email === value);
-                  setShiftForm({ ...shiftForm, employee_email: value, employee_name: user?.full_name || '' });
-                }}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9">
-                    <SelectValue placeholder="Select employee" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-700 border-slate-600 max-h-60">
-                    {users.map(user => (
-                      <SelectItem key={user.email} value={user.email} className="text-xs sm:text-sm">{user.full_name || user.email}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <UserSearchSelect
+                  users={users}
+                  value={shiftForm.employee_email}
+                  onValueChange={(value) => {
+                    const user = users.find(u => u.email === value);
+                    setShiftForm({ ...shiftForm, employee_email: value, employee_name: user?.full_name || '' });
+                  }}
+                  placeholder="Select employee"
+                  className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9 w-full"
+                />
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Shift Type</Label>
@@ -883,19 +867,16 @@ export default function EmployeeScheduler() {
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Swap With Employee</Label>
-              <Select value={swapForm.target_employee_email} onValueChange={(value) => {
-                const user = users.find(u => u.email === value);
-                setSwapForm({ ...swapForm, target_employee_email: value, target_employee_name: user?.full_name || '' });
-              }}>
-                <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9">
-                  <SelectValue placeholder="Select employee" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-700 border-slate-600 max-h-60">
-                  {users.filter(u => u.email !== currentUser.email).map(user => (
-                    <SelectItem key={user.email} value={user.email} className="text-xs sm:text-sm text-white">{user.full_name || user.email}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <UserSearchSelect
+                users={users.filter(u => u.email !== currentUser.email)}
+                value={swapForm.target_employee_email}
+                onValueChange={(value) => {
+                  const user = users.find(u => u.email === value);
+                  setSwapForm({ ...swapForm, target_employee_email: value, target_employee_name: user?.full_name || '' });
+                }}
+                placeholder="Select employee"
+                className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9 w-full"
+              />
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Their Shift Date (working for them)</Label>

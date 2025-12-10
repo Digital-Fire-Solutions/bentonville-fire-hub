@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { X, GripVertical } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import UserSearchSelect from '../ui/UserSearchSelect';
 
 const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
@@ -110,7 +111,11 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   const handleDrop = (e, targetStationId) => {
     e.preventDefault();
-    if (!draggedShift) return;
+    e.stopPropagation();
+    if (!draggedShift || draggedShift.station === targetStationId) {
+      setDraggedShift(null);
+      return;
+    }
     
     // Show dialog to select time
     setMoveData({
@@ -118,6 +123,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       targetStation: targetStationId
     });
     setShowMoveDialog(true);
+    setStartTime(draggedShift.start_time || '07:00');
+    setEndTime(draggedShift.end_time || '19:00');
     setDraggedShift(null);
   };
 
@@ -177,16 +184,13 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
               <h3 className="text-sm font-semibold mb-3">Add Staff</h3>
               <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-                <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue placeholder="Select employee" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-700 border-slate-600 max-h-60">
-                    {availableUsers.map(user => (
-                      <SelectItem key={user.email} value={user.email}>{user.full_name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <UserSearchSelect
+                  users={availableUsers}
+                  value={selectedEmployee}
+                  onValueChange={setSelectedEmployee}
+                  placeholder="Select employee"
+                  className="bg-slate-700 border-slate-600 text-white w-full"
+                />
                 <Select value={selectedStation} onValueChange={setSelectedStation}>
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue placeholder="Select station" />
@@ -275,9 +279,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                         stationShifts.map(shift => (
                           <div 
                             key={shift.id}
-                            draggable
+                            draggable={true}
                             onDragStart={(e) => handleDragStart(e, shift)}
-                            className="flex items-center gap-2 bg-slate-700/50 p-2 rounded border border-slate-600/50 cursor-move hover:bg-slate-700/70 transition-colors"
+                            onDragEnd={(e) => e.preventDefault()}
+                            className="flex items-center gap-2 bg-slate-700/50 p-2 rounded border border-slate-600/50 cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50"
                           >
                             <GripVertical className="w-4 h-4 text-slate-500" />
                             <div className="flex-1 min-w-0">
