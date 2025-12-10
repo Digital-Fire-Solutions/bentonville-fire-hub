@@ -33,7 +33,6 @@ const itemVariants = {
 };
 
 export default function Home() {
-  const [burnStatus, setBurnStatus] = useState({ canBurn: null, loading: true });
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const { themeId, decorations, isHoliday } = useTheme();
@@ -74,9 +73,8 @@ export default function Home() {
     retry: 2
   });
 
-  const location = preferences?.location || 'Bentonville, Arkansas';
-  const burnThreshold = preferences?.burn_threshold || 10;
   const bulletinNotificationsEnabled = preferences?.bulletin_notifications_enabled !== false;
+  const burnThreshold = preferences?.burn_threshold || 10;
 
   // Redirect to default page if set
   useEffect(() => {
@@ -127,21 +125,11 @@ export default function Home() {
 
   const getWidget = (id) => widgets.find(w => w.id === id) || DEFAULT_WIDGETS.find(w => w.id === id);
 
-  const fetchBurnStatus = useCallback(async () => {
-    try {
-      // Check if we have recent data in localStorage (cache for 4 hours)
-      const storedData = localStorage.getItem('burnStatus');
-      if (storedData) {
-        const { timestamp, canBurn } = JSON.parse(storedData);
-        const hoursSinceCache = (Date.now() - timestamp) / (1000 * 60 * 60);
-        if (hoursSinceCache < 4) {
-          // Use cached data if less than 4 hours old
-          setBurnStatus({ canBurn, loading: false });
-          return;
-        }
-      }
-
-      // Fetch new data
+  // Query weather data to get burn status
+  const { data: weatherData } = useQuery({
+    queryKey: ['weather-burn-status', preferences?.location],
+    queryFn: async () => {
+      const location = preferences?.location || 'Bentonville, Arkansas';
       const result = await base44.integrations.Core.InvokeLLM({
         prompt: `Get the CURRENT and FORECASTED wind conditions for ${location} from AccuWeather.
 
@@ -159,26 +147,20 @@ Use ONLY AccuWeather data.`,
           }
         }
       });
-      const maxWind = Math.max(result.max_wind_speed || 0, result.max_gust_speed || 0);
-      const canBurn = maxWind <= burnThreshold;
-      
-      // Store result with timestamp
-      localStorage.setItem('burnStatus', JSON.stringify({
-        timestamp: Date.now(),
-        canBurn
-      }));
-      
-      setBurnStatus({ canBurn, loading: false });
-    } catch (error) {
-      setBurnStatus({ canBurn: null, loading: false });
-    }
-  }, [location, burnThreshold]);
+      return result;
+    },
+    enabled: !!preferences?.location,
+    staleTime: 4 * 60 * 60 * 1000, // 4 hours
+    gcTime: 6 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    retry: 1
+  });
 
-  useEffect(() => {
-    if (location) {
-      fetchBurnStatus();
-    }
-  }, [location, fetchBurnStatus]);
+  const burnStatus = React.useMemo(() => {
+    if (!weatherData) return { canBurn: null, loading: !weatherData };
+    const maxWind = Math.max(weatherData.max_wind_speed || 0, weatherData.max_gust_speed || 0);
+    return { canBurn: maxWind <= burnThreshold, loading: false };
+  }, [weatherData, burnThreshold]);
 
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 

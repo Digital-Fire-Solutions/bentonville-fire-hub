@@ -35,7 +35,11 @@ export default function CoverageAlertButton() {
     }
     
     if (selectedRoles.length > 0) {
-      filtered = filtered.filter(u => selectedRoles.includes(u.role) || selectedRoles.includes(u.assigned_role));
+      filtered = filtered.filter(u => 
+        selectedRoles.includes(u.role) || 
+        selectedRoles.includes(u.assigned_role) || 
+        selectedRoles.includes(u.secondary_role)
+      );
     }
     
     return filtered;

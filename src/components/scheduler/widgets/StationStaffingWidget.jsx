@@ -199,13 +199,21 @@ export default function StationStaffingWidget({
                       >
                         <GripVertical className="w-3 h-3 text-slate-500 flex-shrink-0" />
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 flex-wrap">
                             <span className="text-xs font-medium truncate text-white">
                               {getDisplayName(shift.employee_email, shift.employee_name)}
                             </span>
                             <span className="text-[10px] text-slate-400 capitalize">
                               • {getRoleLabel(shift.role)}
                             </span>
+                            {(() => {
+                              const user = users.find(u => u.email === shift.employee_email);
+                              return user?.secondary_role ? (
+                                <span className="text-[10px] px-1 py-0.5 rounded bg-slate-600/50 text-slate-300 capitalize">
+                                  {getRoleLabel(user.secondary_role)}
+                                </span>
+                              ) : null;
+                            })()}
                           </div>
                           {shift.start_time && shift.end_time && (
                             <div className="text-[10px] text-slate-500">
