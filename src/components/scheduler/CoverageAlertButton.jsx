@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Send } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
@@ -10,6 +11,9 @@ import { toast } from 'sonner';
 export default function CoverageAlertButton() {
   const [showDialog, setShowDialog] = useState(false);
   const [message, setMessage] = useState('');
+  const [targetType, setTargetType] = useState('all');
+  const [selectedShifts, setSelectedShifts] = useState([]);
+  const [selectedRoles, setSelectedRoles] = useState([]);
 
   const { data: users = [] } = useQuery({
     queryKey: ['all-users-coverage'],
@@ -21,9 +25,35 @@ export default function CoverageAlertButton() {
     queryFn: () => base44.entities.UserPreferences.list()
   });
 
+  const getFilteredUsers = () => {
+    if (targetType === 'all') return users;
+    
+    let filtered = users;
+    
+    if (targetType === 'shifts' && selectedShifts.length > 0) {
+      filtered = filtered.filter(u => selectedShifts.includes(u.assigned_shift));
+    }
+    
+    if (selectedRoles.length > 0) {
+      filtered = filtered.filter(u => selectedRoles.includes(u.role) || selectedRoles.includes(u.assigned_role));
+    }
+    
+    return filtered;
+  };
+
+  const handleRoleToggle = (role) => {
+    setSelectedRoles(prev => 
+      prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
+    );
+  };
+
   const sendCoverageMutation = useMutation({
     mutationFn: async (message) => {
-      const usersWithSMS = preferences.filter(p => p.sms_notifications_enabled && p.phone_number);
+      const targetUsers = getFilteredUsers();
+      const targetEmails = targetUsers.map(u => u.email);
+      const usersWithSMS = preferences.filter(p => 
+        p.sms_notifications_enabled && p.phone_number && targetEmails.includes(p.created_by)
+      );
       
       for (const pref of usersWithSMS) {
         try {
@@ -36,20 +66,28 @@ export default function CoverageAlertButton() {
         }
       }
       
-      // Also send email notifications
-      await base44.functions.invoke('sendEmailNotifications', {
-        type: 'system',
-        title: '🚨 Coverage Alert',
-        message: message,
-        priority: 'urgent'
-      });
+      // Send email notifications to filtered users
+      for (const user of targetUsers) {
+        try {
+          await base44.integrations.Core.SendEmail({
+            to: user.email,
+            subject: '🚨 Coverage Alert',
+            body: `<h2>Coverage Needed</h2><p>${message}</p>`
+          });
+        } catch (error) {
+          console.error(`Failed to send email to ${user.email}:`, error);
+        }
+      }
 
-      return usersWithSMS.length;
+      return { sms: usersWithSMS.length, email: targetUsers.length };
     },
-    onSuccess: (count) => {
-      toast.success(`Coverage alert sent to ${count} user${count !== 1 ? 's' : ''}`);
+    onSuccess: (counts) => {
+      toast.success(`Alert sent: ${counts.sms} SMS, ${counts.email} emails`);
       setShowDialog(false);
       setMessage('');
+      setTargetType('all');
+      setSelectedShifts([]);
+      setSelectedRoles([]);
     },
     onError: () => {
       toast.error('Failed to send coverage alerts');
@@ -75,9 +113,57 @@ export default function CoverageAlertButton() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-slate-400 text-sm">
-              This will send an SMS text and email to all users with notifications enabled.
-            </p>
+            <div className="space-y-2">
+              <label className="text-slate-300 text-sm font-medium">Send To</label>
+              <Select value={targetType} onValueChange={(val) => { setTargetType(val); setSelectedShifts([]); setSelectedRoles([]); }}>
+                <SelectTrigger className="bg-slate-800/50 border-slate-700/50">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectItem value="all">All Users</SelectItem>
+                  <SelectItem value="shifts">Specific Shifts</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {targetType === 'shifts' && (
+              <div className="space-y-2">
+                <label className="text-slate-300 text-sm font-medium">Shifts</label>
+                <div className="flex gap-2">
+                  {['A', 'B', 'C'].map(shift => (
+                    <Button
+                      key={shift}
+                      size="sm"
+                      variant={selectedShifts.includes(shift) ? 'default' : 'outline'}
+                      onClick={() => setSelectedShifts(prev => 
+                        prev.includes(shift) ? prev.filter(s => s !== shift) : [...prev, shift]
+                      )}
+                      className={selectedShifts.includes(shift) ? 'bg-blue-600' : ''}
+                    >
+                      {shift}-Shift
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <label className="text-slate-300 text-sm font-medium">Filter by Role (Optional)</label>
+              <div className="grid grid-cols-2 gap-2">
+                {['admin', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
+                  <Button
+                    key={role}
+                    size="sm"
+                    variant={selectedRoles.includes(role) ? 'default' : 'outline'}
+                    onClick={() => handleRoleToggle(role)}
+                    className={selectedRoles.includes(role) ? 'bg-indigo-600' : ''}
+                  >
+                    {role.charAt(0).toUpperCase() + role.slice(1)}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
             <div className="space-y-2">
               <label className="text-slate-300 text-sm font-medium">Alert Message</label>
               <Textarea
@@ -89,10 +175,10 @@ export default function CoverageAlertButton() {
             </div>
             <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
               <p className="text-blue-300 text-sm">
-                📱 {preferences.filter(p => p.sms_notifications_enabled && p.phone_number).length} users will receive SMS
+                📱 {preferences.filter(p => p.sms_notifications_enabled && p.phone_number && getFilteredUsers().map(u => u.email).includes(p.created_by)).length} users will receive SMS
               </p>
               <p className="text-blue-300 text-sm">
-                📧 {users.length} users will receive email
+                📧 {getFilteredUsers().length} users will receive email
               </p>
             </div>
             <Button 

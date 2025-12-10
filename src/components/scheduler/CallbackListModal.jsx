@@ -168,7 +168,7 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-2xl max-h-[80vh] overflow-hidden">
+      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-2xl max-h-[80vh] overflow-hidden !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
         <DialogHeader>
           <DialogTitle>Call Back Lists</DialogTitle>
         </DialogHeader>

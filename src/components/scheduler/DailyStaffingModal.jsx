@@ -537,6 +537,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             onCreateNote={(content) => createNoteMutation.mutate(content)}
             onDeleteNote={(id) => deleteNoteMutation.mutate(id)}
           />
+          <TimeOffWidget
+            timeOffRequests={dayTimeOff}
+            shiftSwaps={daySwaps}
+            dateStr={dateStr}
+            getDisplayName={getDisplayName}
+          />
           <StandbyEventsWidget
             events={dayStandbyEvents}
             isAdmin={isAdmin}
@@ -544,12 +550,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             onCreateEvent={() => setShowStandbyDialog(true)}
             onDeleteEvent={(event) => deleteStandbyMutation.mutate(event)}
             onSignup={handleStandbySignup}
-            getDisplayName={getDisplayName}
-          />
-          <TimeOffWidget
-            timeOffRequests={dayTimeOff}
-            shiftSwaps={daySwaps}
-            dateStr={dateStr}
             getDisplayName={getDisplayName}
           />
         </div>
