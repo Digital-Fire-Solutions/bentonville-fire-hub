@@ -20,6 +20,7 @@ import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
 import CallbackListModal from '../components/scheduler/CallbackListModal';
+import MsLindaAssistant from '../components/scheduler/MsLindaAssistant';
 
 import ShiftSwapCard from '../components/scheduler/ShiftSwapCard';
 import LeaveBalanceCard from '../components/scheduler/LeaveBalanceCard';
@@ -41,6 +42,7 @@ export default function EmployeeScheduler() {
   const [showStaffingModal, setShowStaffingModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [showCallbackList, setShowCallbackList] = useState(false);
+  const [showMsLinda, setShowMsLinda] = useState(false);
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -389,16 +391,27 @@ export default function EmployeeScheduler() {
         icon={Calendar}
         iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
         iconGlow="bg-indigo-500/40"
-        rightContent={isAdmin && (
+        rightContent={(
           <div className="flex items-center gap-2">
             <Button
               size="sm"
-              onClick={() => setShowCallbackList(true)}
-              className="bg-indigo-600 hover:bg-indigo-700 h-7 px-2 text-xs"
+              onClick={() => setShowMsLinda(true)}
+              className="bg-pink-600 hover:bg-pink-700 h-7 px-2 text-xs"
             >
-              Call Back List
+              Ms. Linda
             </Button>
-            <CoverageAlertButton />
+            {isAdmin && (
+              <>
+                <Button
+                  size="sm"
+                  onClick={() => setShowCallbackList(true)}
+                  className="bg-indigo-600 hover:bg-indigo-700 h-7 px-2 text-xs"
+                >
+                  Call Back List
+                </Button>
+                <CoverageAlertButton />
+              </>
+            )}
           </div>
         )}
       />
@@ -866,6 +879,12 @@ export default function EmployeeScheduler() {
         isOpen={showCallbackList}
         onClose={() => setShowCallbackList(false)}
         users={users}
+      />
+
+      {/* Ms. Linda Assistant */}
+      <MsLindaAssistant
+        isOpen={showMsLinda}
+        onClose={() => setShowMsLinda(false)}
       />
 
       {/* Shift Swap Modal */}
