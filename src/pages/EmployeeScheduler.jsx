@@ -733,10 +733,10 @@ export default function EmployeeScheduler() {
               <div className="space-y-1">
                 <Label className="text-xs">Station</Label>
                 <Select value={shiftForm.station} onValueChange={(value) => setShiftForm({ ...shiftForm, station: value })}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9">
                     <SelectValue placeholder="Select station" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-700 border-slate-600">
                     {stations.map(station => (
                       <SelectItem key={station.id} value={station.id} className="text-xs sm:text-sm">
                         Station {station.number}
@@ -748,10 +748,10 @@ export default function EmployeeScheduler() {
               <div className="space-y-1">
                 <Label className="text-xs">Role</Label>
                 <Select value={shiftForm.role} onValueChange={(value) => setShiftForm({ ...shiftForm, role: value })}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-700 border-slate-600">
                     <SelectItem value="captain" className="text-xs sm:text-sm">Captain</SelectItem>
                     <SelectItem value="engineer" className="text-xs sm:text-sm">Engineer</SelectItem>
                     <SelectItem value="firefighter" className="text-xs sm:text-sm">Firefighter</SelectItem>
