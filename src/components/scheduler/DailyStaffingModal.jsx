@@ -149,10 +149,30 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
     
-    // Show dialog to select time
+    // Immediately move the person to the new station
+    const updatedData = {
+      employee_email: draggedShift.employee_email,
+      employee_name: draggedShift.employee_name,
+      shift_type: draggedShift.shift_type,
+      station: targetStationId,
+      role: draggedShift.role,
+      start_date: draggedShift.start_date,
+      end_date: draggedShift.end_date,
+      start_time: draggedShift.start_time,
+      end_time: draggedShift.end_time,
+      status: draggedShift.status
+    };
+    
+    updateShiftMutation.mutate({
+      id: draggedShift.id,
+      data: updatedData
+    });
+    
+    // Show dialog to adjust time
     setMoveData({
       shift: draggedShift,
-      targetStation: targetStationId
+      targetStation: targetStationId,
+      originalStation: draggedShift.station
     });
     setShowMoveDialog(true);
     setStartTime(draggedShift.start_time || '07:00');
@@ -163,6 +183,13 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const handleConfirmMove = () => {
     if (!moveData) return;
     
+    // Calculate hours worked
+    const startHour = parseInt(startTime.split(':')[0]);
+    const endHour = parseInt(endTime.split(':')[0]);
+    let hoursWorked = endHour - startHour;
+    if (hoursWorked < 0) hoursWorked += 24;
+    
+    // Update the moved shift with new times
     updateShiftMutation.mutate({
       id: moveData.shift.id,
       data: {
@@ -178,6 +205,23 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         status: moveData.shift.status
       }
     });
+    
+    // If less than 24 hours, create duplicate at original station with remaining time
+    if (hoursWorked < 24 && hoursWorked > 0) {
+      createShiftMutation.mutate({
+        employee_email: moveData.shift.employee_email,
+        employee_name: moveData.shift.employee_name,
+        shift_type: moveData.shift.shift_type,
+        station: moveData.originalStation,
+        role: moveData.shift.role,
+        start_date: moveData.shift.start_date,
+        end_date: moveData.shift.end_date,
+        start_time: endTime,
+        end_time: startTime,
+        status: moveData.shift.status
+      });
+    }
+    
     setShowMoveDialog(false);
     setMoveData(null);
     setStartTime('07:00');
