@@ -132,7 +132,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-y-auto !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
         <DialogHeader>
           <DialogTitle className="text-xl flex items-center gap-2">
             <Users className="w-5 h-5" />
