@@ -16,6 +16,7 @@ import HomeLayoutEditor from '../components/admin/HomeLayoutEditor';
 import ThemeManager from '../components/admin/ThemeManager';
 import ChecklistManager from '../components/admin/ChecklistManager';
 import ChecklistAlertManager from '../components/admin/ChecklistAlertManager';
+import FeatureToggleManager from '../components/admin/FeatureToggleManager';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { format, subDays, isAfter } from 'date-fns';
@@ -731,6 +732,16 @@ export default function AdminDashboard() {
           )}
         </motion.div>
 
+        {/* Feature Toggles */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.21 }}
+          className="mt-6"
+        >
+          <FeatureToggleManager defaultCollapsed={true} />
+        </motion.div>
+
         {/* Quick Actions */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -754,11 +765,11 @@ export default function AdminDashboard() {
                 <p className="text-slate-500 text-xs">Manage Fire content</p>
               </button>
             </Link>
-            <Link to={createPageUrl('Weather')}>
+            <Link to={createPageUrl('Analytics')}>
               <button className="w-full p-4 bg-slate-700/50 hover:bg-slate-700 rounded-xl transition-colors text-left">
-                <AlertTriangle className="w-6 h-6 text-yellow-400 mb-2" />
-                <p className="text-white font-medium">Weather Alerts</p>
-                <p className="text-slate-500 text-xs">Manage alerts</p>
+                <TrendingUp className="w-6 h-6 text-purple-400 mb-2" />
+                <p className="text-white font-medium">Analytics</p>
+                <p className="text-slate-500 text-xs">Reports & insights</p>
               </button>
             </Link>
             <Link to={createPageUrl('Training')}>

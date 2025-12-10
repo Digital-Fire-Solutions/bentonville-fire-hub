@@ -320,15 +320,13 @@ export default function EmployeeScheduler() {
 
       <ContentContainer maxWidth="7xl">
         <Tabs defaultValue={isAdmin ? "calendar" : "my-schedule"} className="space-y-4">
-          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full grid grid-cols-2 sm:flex sm:flex-wrap gap-1">
-            {isAdmin && <TabsTrigger value="calendar" className="text-xs sm:text-sm">Calendar</TabsTrigger>}
-            <TabsTrigger value="my-schedule" className="text-xs sm:text-sm">My Schedule</TabsTrigger>
-            <TabsTrigger value="time-off" className="text-xs sm:text-sm">Time Off</TabsTrigger>
-            <TabsTrigger value="swaps" className="text-xs sm:text-sm">Swaps {mySwaps.length > 0 && `(${mySwaps.length})`}</TabsTrigger>
-            <TabsTrigger value="callback" className="text-xs sm:text-sm">Callbacks</TabsTrigger>
-            <TabsTrigger value="bidding" className="text-xs sm:text-sm">Shift Bidding</TabsTrigger>
-            {isAdmin && <TabsTrigger value="requests" className="text-xs sm:text-sm">Requests ({pendingRequests.length})</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="staffing" className="text-xs sm:text-sm">Staffing</TabsTrigger>}
+          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full overflow-x-auto flex flex-nowrap">
+            {isAdmin && <TabsTrigger value="calendar" className="text-xs sm:text-sm flex-shrink-0">Calendar</TabsTrigger>}
+            <TabsTrigger value="my-schedule" className="text-xs sm:text-sm flex-shrink-0">My Schedule</TabsTrigger>
+            <TabsTrigger value="time-off" className="text-xs sm:text-sm flex-shrink-0">Time Off</TabsTrigger>
+            <TabsTrigger value="swaps" className="text-xs sm:text-sm flex-shrink-0">Swaps {mySwaps.length > 0 && `(${mySwaps.length})`}</TabsTrigger>
+            {isAdmin && <TabsTrigger value="requests" className="text-xs sm:text-sm flex-shrink-0">Requests ({pendingRequests.length})</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="staffing" className="text-xs sm:text-sm flex-shrink-0">Staffing</TabsTrigger>}
           </TabsList>
 
           {isAdmin && (
@@ -472,30 +470,52 @@ export default function EmployeeScheduler() {
           </TabsContent>
 
           <TabsContent value="swaps" className="space-y-4">
-            <GlassCard className="p-4">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-base sm:text-lg font-semibold text-white">Shift Swaps</h3>
+            <div className="flex items-center justify-between mb-4">
+              <Select value={swapView} onValueChange={setSwapView}>
+                <SelectTrigger className="w-48 bg-slate-900/40 border-white/10 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-700">
+                  <SelectItem value="mine">My Swaps</SelectItem>
+                  <SelectItem value="callback">Callbacks</SelectItem>
+                  <SelectItem value="bidding">Shift Bidding</SelectItem>
+                </SelectContent>
+              </Select>
+              {swapView === 'mine' && (
                 <Button size="sm" onClick={() => setShowSwapModal(true)} className="bg-gradient-to-r from-purple-500 to-pink-600">
                   <ArrowRightLeft className="w-4 h-4 mr-2" />
                   Request Swap
                 </Button>
-              </div>
-              {mySwaps.length === 0 ? (
-                <p className="text-slate-400 text-center py-8 text-sm">No swap requests</p>
-              ) : (
-                <div className="space-y-3">
-                  {mySwaps.map(swap => (
-                    <ShiftSwapCard 
-                      key={swap.id} 
-                      swap={swap} 
-                      shifts={shifts}
-                      isAdmin={isAdmin}
-                      currentUser={currentUser}
-                    />
-                  ))}
-                </div>
               )}
-            </GlassCard>
+            </div>
+
+            {swapView === 'mine' && (
+              <GlassCard className="p-4">
+                {mySwaps.length === 0 ? (
+                  <p className="text-slate-400 text-center py-8 text-sm">No swap requests</p>
+                ) : (
+                  <div className="space-y-3">
+                    {mySwaps.map(swap => (
+                      <ShiftSwapCard 
+                        key={swap.id} 
+                        swap={swap} 
+                        shifts={shifts}
+                        isAdmin={isAdmin}
+                        currentUser={currentUser}
+                      />
+                    ))}
+                  </div>
+                )}
+              </GlassCard>
+            )}
+
+            {swapView === 'callback' && (
+              <CallbackManager stations={stations} currentUser={currentUser} />
+            )}
+
+            {swapView === 'bidding' && (
+              <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
+            )}
           </TabsContent>
 
           {isAdmin && (
@@ -553,44 +573,7 @@ export default function EmployeeScheduler() {
             </TabsContent>
           )}
 
-          <TabsContent value="swaps" className="space-y-4">
-            <div className="mb-4">
-              <Select value={swapView} onValueChange={setSwapView}>
-                <SelectTrigger className="w-48 bg-slate-900/40 border-white/10 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-700">
-                  <SelectItem value="mine">My Swaps</SelectItem>
-                  <SelectItem value="callback">Callbacks</SelectItem>
-                  <SelectItem value="bidding">Shift Bidding</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
 
-            {swapView === 'mine' && (
-              <>
-                {mySwaps.length === 0 ? (
-                  <GlassCard className="p-8">
-                    <p className="text-slate-400 text-center text-sm">No active swap requests</p>
-                  </GlassCard>
-                ) : (
-                  <div className="space-y-3">
-                    {mySwaps.map(swap => (
-                      <ShiftSwapCard key={swap.id} swap={swap} currentUser={currentUser} isAdmin={isAdmin} />
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
-
-            {swapView === 'callback' && (
-              <CallbackManager stations={stations} currentUser={currentUser} />
-            )}
-
-            {swapView === 'bidding' && (
-              <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
-            )}
-          </TabsContent>
 
           {isAdmin && (
             <TabsContent value="staffing" className="space-y-4">
