@@ -6,7 +6,7 @@ export default function GridWidget({ widget, onMove, onResize, gridColumns, chil
   const [isResizing, setIsResizing] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const widgetRef = useRef(null);
-  const gridSize = 200; // matches gridAutoRows
+  const gridSize = 120; // matches gridAutoRows
 
   const handleMouseDown = (e) => {
     if (e.target.closest('.resize-handle')) return;

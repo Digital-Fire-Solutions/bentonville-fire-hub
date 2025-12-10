@@ -44,9 +44,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     roles_needed: []
   });
   const [widgetLayout, setWidgetLayout] = useState([
-    { id: 'stations', x: 0, y: 0, width: 2, height: 2, collapsed: false },
-    { id: 'standby', x: 2, y: 0, width: 1, height: 1, collapsed: false },
-    { id: 'timeoff', x: 2, y: 1, width: 1, height: 1, collapsed: false }
+    { id: 'stations', x: 0, y: 0, width: 5, height: 4, collapsed: false },
+    { id: 'standby', x: 5, y: 0, width: 3, height: 2, collapsed: false },
+    { id: 'timeoff', x: 5, y: 2, width: 3, height: 2, collapsed: false }
   ]);
 
   const queryClient = useQueryClient();
@@ -534,8 +534,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
           <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)]">
             <div className="grid gap-2" style={{ 
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gridAutoRows: '200px'
+              gridTemplateColumns: 'repeat(8, 1fr)',
+              gridAutoRows: '120px'
             }}>
               {widgetLayout.map((widget) => (
                 <GridWidget
@@ -543,7 +543,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   widget={widget}
                   onMove={handleWidgetMove}
                   onResize={handleWidgetResize}
-                  gridColumns={3}
+                  gridColumns={8}
                 >
                   {widget.id === 'stations' && (
                     <StationStaffingWidget
