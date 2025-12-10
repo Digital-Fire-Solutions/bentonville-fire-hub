@@ -28,6 +28,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const [manualMoveStation, setManualMoveStation] = useState('');
   const [manualMoveStartTime, setManualMoveStartTime] = useState('07:00');
   const [manualMoveEndTime, setManualMoveEndTime] = useState('19:00');
+  const [moveStartTime, setMoveStartTime] = useState('07:00');
+  const [moveEndTime, setMoveEndTime] = useState('19:00');
 
   const queryClient = useQueryClient();
   
@@ -163,47 +165,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
     
-    const employeeName = draggedShift.employee_name;
-    
-    // If it's an auto-generated shift, create a manual override
-    if (draggedShift.is_auto_generated) {
-      createShiftMutation.mutate({
-        employee_email: draggedShift.employee_email,
-        employee_name: draggedShift.employee_name,
-        shift_type: draggedShift.shift_type,
-        station: targetStationId,
-        role: draggedShift.role,
-        start_date: draggedShift.start_date,
-        end_date: draggedShift.end_date,
-        start_time: draggedShift.start_time,
-        end_time: draggedShift.end_time,
-        status: 'scheduled',
-        notes: 'Manual override'
-      }, {
-        onSuccess: () => {
-          toast.success(`${employeeName} moved to ${getStationName(targetStationId)}`);
-        },
-        onError: () => {
-          toast.error('Failed to move staff');
-        }
-      });
-    } else {
-      // Update existing manual shift
-      updateShiftMutation.mutate({
-        id: draggedShift.id,
-        data: {
-          ...draggedShift,
-          station: targetStationId
-        }
-      }, {
-        onSuccess: () => {
-          toast.success(`${employeeName} moved to ${getStationName(targetStationId)}`);
-        },
-        onError: () => {
-          toast.error('Failed to move staff');
-        }
-      });
-    }
+    // Open dialog to select hours
+    setMoveData({
+      shift: draggedShift,
+      targetStation: targetStationId
+    });
+    setShowMoveDialog(true);
     setDraggedShift(null);
   };
 
@@ -214,6 +181,74 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     setManualMoveEndTime(shift.end_time || '19:00');
   };
 
+  const calculateShiftDuration = (start, end) => {
+    const [startHour, startMin] = start.split(':').map(Number);
+    const [endHour, endMin] = end.split(':').map(Number);
+    let duration = (endHour * 60 + endMin) - (startHour * 60 + startMin);
+    if (duration < 0) duration += 24 * 60;
+    return duration / 60;
+  };
+
+  const handleConfirmMove = () => {
+    if (!moveData) return;
+
+    const { shift, targetStation } = moveData;
+    const employeeName = shift.employee_name;
+    const duration = calculateShiftDuration(moveStartTime, moveEndTime);
+
+    // Create the new shift at target station
+    const newShiftData = {
+      employee_email: shift.employee_email,
+      employee_name: shift.employee_name,
+      shift_type: shift.shift_type,
+      station: targetStation,
+      role: shift.role,
+      start_date: shift.start_date,
+      end_date: shift.end_date,
+      start_time: moveStartTime,
+      end_time: moveEndTime,
+      status: 'scheduled'
+    };
+
+    // If duration < 24 hours, leave behind a copy
+    if (duration < 24) {
+      // Create moved shift
+      createShiftMutation.mutate(newShiftData, {
+        onSuccess: () => {
+          // Create remaining shift at original station
+          const remainingShiftData = {
+            employee_email: shift.employee_email,
+            employee_name: shift.employee_name,
+            shift_type: shift.shift_type,
+            station: shift.station,
+            role: shift.role,
+            start_date: shift.start_date,
+            end_date: shift.end_date,
+            start_time: shift.start_time || '07:00',
+            end_time: shift.end_time || '07:00',
+            status: 'scheduled'
+          };
+          
+          createShiftMutation.mutate(remainingShiftData, {
+            onSuccess: () => {
+              toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
+            }
+          });
+        }
+      });
+    } else {
+      // Full 24h move - just create at new station
+      createShiftMutation.mutate(newShiftData, {
+        onSuccess: () => {
+          toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
+        }
+      });
+    }
+
+    setShowMoveDialog(false);
+    setMoveData(null);
+  };
+
   const handleConfirmManualMove = () => {
     if (!manualMoveShift || !manualMoveStation) {
       toast.error('Please select a station');
@@ -222,47 +257,53 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
     const employeeName = manualMoveShift.employee_name;
     const targetStation = manualMoveStation;
+    const duration = calculateShiftDuration(manualMoveStartTime, manualMoveEndTime);
 
-    // If it's an auto-generated shift, create a manual override
-    if (manualMoveShift.is_auto_generated) {
-      createShiftMutation.mutate({
-        employee_email: manualMoveShift.employee_email,
-        employee_name: manualMoveShift.employee_name,
-        shift_type: manualMoveShift.shift_type,
-        station: targetStation,
-        role: manualMoveShift.role,
-        start_date: manualMoveShift.start_date,
-        end_date: manualMoveShift.end_date,
-        start_time: manualMoveStartTime,
-        end_time: manualMoveEndTime,
-        status: 'scheduled',
-        notes: 'Manual override'
-      }, {
+    const newShiftData = {
+      employee_email: manualMoveShift.employee_email,
+      employee_name: manualMoveShift.employee_name,
+      shift_type: manualMoveShift.shift_type,
+      station: targetStation,
+      role: manualMoveShift.role,
+      start_date: manualMoveShift.start_date,
+      end_date: manualMoveShift.end_date,
+      start_time: manualMoveStartTime,
+      end_time: manualMoveEndTime,
+      status: 'scheduled'
+    };
+
+    if (duration < 24) {
+      // Create moved shift
+      createShiftMutation.mutate(newShiftData, {
         onSuccess: () => {
-          setManualMoveShift(null);
-          toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
-        },
-        onError: () => {
-          toast.error('Failed to move staff');
+          // Create remaining shift at original station
+          const remainingShiftData = {
+            employee_email: manualMoveShift.employee_email,
+            employee_name: manualMoveShift.employee_name,
+            shift_type: manualMoveShift.shift_type,
+            station: manualMoveShift.station,
+            role: manualMoveShift.role,
+            start_date: manualMoveShift.start_date,
+            end_date: manualMoveShift.end_date,
+            start_time: manualMoveShift.start_time || '07:00',
+            end_time: manualMoveShift.end_time || '07:00',
+            status: 'scheduled'
+          };
+          
+          createShiftMutation.mutate(remainingShiftData, {
+            onSuccess: () => {
+              setManualMoveShift(null);
+              toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
+            }
+          });
         }
       });
     } else {
-      // Update existing manual shift
-      updateShiftMutation.mutate({
-        id: manualMoveShift.id,
-        data: {
-          ...manualMoveShift,
-          station: targetStation,
-          start_time: manualMoveStartTime,
-          end_time: manualMoveEndTime
-        }
-      }, {
+      // Full 24h move
+      createShiftMutation.mutate(newShiftData, {
         onSuccess: () => {
           setManualMoveShift(null);
           toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
-        },
-        onError: () => {
-          toast.error('Failed to move staff');
         }
       });
     }
@@ -520,11 +561,53 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         </DialogContent>
       </Dialog>
 
+      {/* Drag & Drop Move Dialog */}
+      <Dialog open={showMoveDialog} onOpenChange={setShowMoveDialog}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
+          <DialogHeader>
+            <DialogTitle>Select Hours</DialogTitle>
+          </DialogHeader>
+          {moveData && (
+            <div className="space-y-4 py-4">
+              <p className="text-sm text-slate-300">
+                Moving <span className="font-semibold text-white">{moveData.shift.employee_name}</span> to{' '}
+                <span className="font-semibold text-white">{getStationName(moveData.targetStation)}</span>
+              </p>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">Start Time (24h)</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={moveStartTime} 
+                    onChange={(e) => setMoveStartTime(e.target.value)} 
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">End Time (24h)</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={moveEndTime} 
+                    onChange={(e) => setMoveEndTime(e.target.value)} 
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
+              </div>
+              <Button onClick={handleConfirmMove} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold">
+                Move
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       {/* Manual Move Dialog */}
       <Dialog open={!!manualMoveShift} onOpenChange={() => setManualMoveShift(null)}>
         <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
           <DialogHeader>
-            <DialogTitle>Move Staff Member</DialogTitle>
+            <DialogTitle>Select Hours</DialogTitle>
           </DialogHeader>
           {manualMoveShift && (
             <div className="space-y-4 py-4">
