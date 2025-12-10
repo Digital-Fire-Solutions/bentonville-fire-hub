@@ -69,7 +69,8 @@ export default function EmployeeScheduler() {
 
   const [swapForm, setSwapForm] = useState({
     target_employee_email: '',
-    original_shift_id: '',
+    my_shift_date: '',
+    their_shift_date: '',
     reason: ''
   });
 
@@ -265,13 +266,14 @@ export default function EmployeeScheduler() {
     mutationFn: (data) => base44.entities.ShiftSwap.create({
       ...data,
       requesting_employee_email: currentUser.email,
-      requesting_employee_name: currentUser.full_name
+      requesting_employee_name: currentUser.full_name,
+      status: 'pending'
     }),
     onSuccess: () => {
       queryClient.invalidateQueries(['shift-swaps']);
-      toast.success('Swap request submitted');
+      toast.success('Swap request sent to employee for approval');
       setShowSwapModal(false);
-      setSwapForm({ target_employee_email: '', original_shift_id: '', reason: '' });
+      setSwapForm({ target_employee_email: '', my_shift_date: '', their_shift_date: '', reason: '' });
     }
   });
 
@@ -411,6 +413,7 @@ export default function EmployeeScheduler() {
                   stations={stations} 
                   selectedStation={selectedStation} 
                   onStationChange={setSelectedStation}
+                  className="bg-slate-700 border-slate-600"
                 />
                 <div className="flex gap-2 w-full sm:w-auto">
                   <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="flex-1 sm:flex-none">
@@ -699,10 +702,10 @@ export default function EmployeeScheduler() {
                   const user = users.find(u => u.email === value);
                   setShiftForm({ ...shiftForm, employee_email: value, employee_name: user?.full_name || '' });
                 }}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9">
                     <SelectValue placeholder="Select employee" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
+                  <SelectContent className="bg-slate-700 border-slate-600 max-h-60">
                     {users.map(user => (
                       <SelectItem key={user.email} value={user.email} className="text-xs sm:text-sm">{user.full_name || user.email}</SelectItem>
                     ))}
@@ -810,10 +813,10 @@ export default function EmployeeScheduler() {
             <div className="space-y-1">
               <Label className="text-xs">Leave Type</Label>
               <Select value={timeOffForm.leave_type} onValueChange={(value) => setTimeOffForm({ ...timeOffForm, leave_type: value })}>
-                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700">
+                <SelectContent className="bg-slate-700 border-slate-600">
                   <SelectItem value="vacation" className="text-xs sm:text-sm">Vacation</SelectItem>
                   <SelectItem value="sick" className="text-xs sm:text-sm">Sick</SelectItem>
                   <SelectItem value="personal" className="text-xs sm:text-sm">Personal</SelectItem>
@@ -866,19 +869,13 @@ export default function EmployeeScheduler() {
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1">
-              <Label className="text-xs">Your Shift to Swap</Label>
-              <Select value={swapForm.original_shift_id} onValueChange={(value) => setSwapForm({ ...swapForm, original_shift_id: value })}>
-                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
-                  <SelectValue placeholder="Select your shift" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
-                  {myShifts.map(shift => (
-                    <SelectItem key={shift.id} value={shift.id} className="text-xs sm:text-sm">
-                      {shift.shift_type} - {format(new Date(shift.start_date), 'MMM d')} ({shift.station || 'No station'})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label className="text-xs">Your Shift Date (giving away)</Label>
+              <Input 
+                type="date" 
+                value={swapForm.my_shift_date} 
+                onChange={(e) => setSwapForm({ ...swapForm, my_shift_date: e.target.value })} 
+                className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" 
+              />
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Swap With Employee</Label>
@@ -886,21 +883,30 @@ export default function EmployeeScheduler() {
                 const user = users.find(u => u.email === value);
                 setSwapForm({ ...swapForm, target_employee_email: value, target_employee_name: user?.full_name || '' });
               }}>
-                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9">
+                <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9">
                   <SelectValue placeholder="Select employee" />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
+                <SelectContent className="bg-slate-700 border-slate-600 max-h-60">
                   {users.filter(u => u.email !== currentUser.email).map(user => (
-                    <SelectItem key={user.email} value={user.email} className="text-xs sm:text-sm">{user.full_name || user.email}</SelectItem>
+                    <SelectItem key={user.email} value={user.email} className="text-xs sm:text-sm text-white">{user.full_name || user.email}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1">
+              <Label className="text-xs">Their Shift Date (working for them)</Label>
+              <Input 
+                type="date" 
+                value={swapForm.their_shift_date} 
+                onChange={(e) => setSwapForm({ ...swapForm, their_shift_date: e.target.value })} 
+                className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" 
+              />
+            </div>
+            <div className="space-y-1">
               <Label className="text-xs">Reason</Label>
               <Textarea value={swapForm.reason} onChange={(e) => setSwapForm({ ...swapForm, reason: e.target.value })} placeholder="Why do you need this swap?" className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs sm:text-sm" />
             </div>
-            <Button onClick={() => createSwapMutation.mutate(swapForm)} disabled={!swapForm.original_shift_id || !swapForm.target_employee_email || !swapForm.reason} className="w-full bg-gradient-to-r from-purple-500 to-pink-600 h-9 text-xs sm:text-sm">
+            <Button onClick={() => createSwapMutation.mutate(swapForm)} disabled={!swapForm.my_shift_date || !swapForm.their_shift_date || !swapForm.target_employee_email || !swapForm.reason} className="w-full bg-gradient-to-r from-purple-500 to-pink-600 h-9 text-xs sm:text-sm">
               Send Swap Request
             </Button>
           </div>

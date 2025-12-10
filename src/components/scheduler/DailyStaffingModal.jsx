@@ -145,10 +145,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
           <h3 className="text-sm font-semibold text-white mb-3">Add Staff Member</h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
-              <SelectTrigger className="bg-slate-700/50 border-slate-600">
+              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                 <SelectValue placeholder="Select employee" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-700 max-h-60">
+              <SelectContent className="bg-slate-700 border-slate-600 max-h-60">
                 {availableUsers.map(user => (
                   <SelectItem key={user.email} value={user.email}>
                     {user.full_name || user.email}
@@ -157,10 +157,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
               </SelectContent>
             </Select>
             <Select value={selectedStation} onValueChange={setSelectedStation}>
-              <SelectTrigger className="bg-slate-700/50 border-slate-600">
+              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                 <SelectValue placeholder="Select station" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-700">
+              <SelectContent className="bg-slate-700 border-slate-600">
                 {stations.map(station => (
                   <SelectItem key={station.id} value={station.id}>
                     Station {station.number}
@@ -169,10 +169,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
               </SelectContent>
             </Select>
             <Select value={selectedRole} onValueChange={setSelectedRole}>
-              <SelectTrigger className="bg-slate-700/50 border-slate-600">
+              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                 <SelectValue placeholder="Select role" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-700">
+              <SelectContent className="bg-slate-700 border-slate-600">
                 <SelectItem value="captain">Captain</SelectItem>
                 <SelectItem value="paramedic_engineer">Paramedic/Engineer</SelectItem>
                 <SelectItem value="engineer">Engineer</SelectItem>
@@ -220,10 +220,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                                 handleMoveStaff(shift.id, newStationId);
                               }}
                             >
-                              <SelectTrigger className="bg-slate-600 border-slate-500 h-8 w-32 text-xs">
+                              <SelectTrigger className="bg-slate-700 border-slate-600 text-white h-8 w-32 text-xs">
                                 <SelectValue placeholder="Move to..." />
                               </SelectTrigger>
-                              <SelectContent className="bg-slate-800 border-slate-700">
+                              <SelectContent className="bg-slate-700 border-slate-600">
                                 {stations.filter(s => s.id !== station.id).map(s => (
                                   <SelectItem key={s.id} value={s.id} className="text-xs">
                                     Station {s.number}
