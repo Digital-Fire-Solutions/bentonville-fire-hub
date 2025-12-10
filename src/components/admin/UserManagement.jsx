@@ -128,8 +128,8 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
             <div>
               <label className="text-xs text-slate-400 block mb-1">Assigned Shift</label>
               <Select
-                value={user.assigned_shift || ''}
-                onValueChange={(value) => onScheduleChange(user, { assigned_shift: value || null })}
+                value={user.assigned_shift || 'none'}
+                onValueChange={(value) => onScheduleChange(user, { assigned_shift: value === 'none' ? null : value })}
               >
                 <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
                   <SelectValue placeholder="Select shift" />
@@ -145,8 +145,8 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
             <div>
               <label className="text-xs text-slate-400 block mb-1">Home Station</label>
               <Select
-                value={user.assigned_station || ''}
-                onValueChange={(value) => onScheduleChange(user, { assigned_station: value || null })}
+                value={user.assigned_station || 'none'}
+                onValueChange={(value) => onScheduleChange(user, { assigned_station: value === 'none' ? null : value })}
               >
                 <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
                   <SelectValue placeholder="Select station" />
@@ -164,8 +164,8 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
             <div>
               <label className="text-xs text-slate-400 block mb-1">Role</label>
               <Select
-                value={user.assigned_role || ''}
-                onValueChange={(value) => onScheduleChange(user, { assigned_role: value || null })}
+                value={user.assigned_role || 'none'}
+                onValueChange={(value) => onScheduleChange(user, { assigned_role: value === 'none' ? null : value })}
               >
                 <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
                   <SelectValue placeholder="Select role" />
@@ -249,13 +249,9 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
   };
 
   const handleScheduleChange = (user, updates) => {
-    const cleanedUpdates = {};
-    for (const [key, value] of Object.entries(updates)) {
-      cleanedUpdates[key] = value === 'none' ? null : value;
-    }
     updateUserMutation.mutate({
       userId: user.id,
-      data: cleanedUpdates
+      data: updates
     });
   };
 
