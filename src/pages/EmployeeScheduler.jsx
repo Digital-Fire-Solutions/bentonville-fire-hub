@@ -19,6 +19,7 @@ import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
+import CallbackListModal from '../components/scheduler/CallbackListModal';
 
 import ShiftSwapCard from '../components/scheduler/ShiftSwapCard';
 import LeaveBalanceCard from '../components/scheduler/LeaveBalanceCard';
@@ -39,6 +40,7 @@ export default function EmployeeScheduler() {
   const [swapView, setSwapView] = useState('mine');
   const [showStaffingModal, setShowStaffingModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
+  const [showCallbackList, setShowCallbackList] = useState(false);
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -387,7 +389,18 @@ export default function EmployeeScheduler() {
         icon={Calendar}
         iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
         iconGlow="bg-indigo-500/40"
-        rightContent={isAdmin && <CoverageAlertButton />}
+        rightContent={isAdmin && (
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              onClick={() => setShowCallbackList(true)}
+              className="bg-indigo-600 hover:bg-indigo-700 h-7 px-2 text-xs"
+            >
+              Call Back List
+            </Button>
+            <CoverageAlertButton />
+          </div>
+        )}
       />
 
       <ContentContainer maxWidth="7xl">
@@ -849,6 +862,13 @@ export default function EmployeeScheduler() {
         date={selectedDate}
         stations={stations}
         shifts={shifts}
+        users={users}
+      />
+
+      {/* Callback List Modal */}
+      <CallbackListModal
+        isOpen={showCallbackList}
+        onClose={() => setShowCallbackList(false)}
         users={users}
       />
 

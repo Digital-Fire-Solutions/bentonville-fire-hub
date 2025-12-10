@@ -24,19 +24,12 @@ export default function TimeOffWidget({
   };
 
   return (
-    <div className="bg-slate-800/50 rounded-lg border border-slate-700 h-full flex flex-col">
-      <div className="p-2 border-b border-slate-700/50 flex items-center justify-between cursor-move flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <GripHorizontal className="w-4 h-4 text-slate-500" />
-          <h3 className="text-xs font-semibold whitespace-nowrap">Time Off / Unavailable</h3>
-        </div>
-        <Button size="sm" variant="ghost" onClick={onToggleCollapse} className="h-6 w-6 p-0 flex-shrink-0">
-          {collapsed ? <ChevronDown className="w-3 h-3 rotate-90" /> : <ChevronUp className="w-3 h-3 -rotate-90" />}
-        </Button>
+    <div className="bg-slate-800/50 rounded-lg border border-slate-700 flex flex-col">
+      <div className="p-2 border-b border-slate-700/50 flex items-center justify-between flex-shrink-0">
+        <h3 className="text-xs font-semibold">Time Off / Unavailable</h3>
       </div>
 
-      {!collapsed && (
-        <div className="p-2 space-y-1.5 overflow-y-auto flex-1">
+      <div className="p-2 space-y-1.5 overflow-y-auto flex-1 max-h-48">
           {timeOffRequests.length === 0 && shiftSwaps.length === 0 ? (
             <p className="text-slate-500 text-[10px]">No absences or swaps</p>
           ) : (
@@ -71,7 +64,6 @@ export default function TimeOffWidget({
             </>
           )}
         </div>
-      )}
     </div>
   );
 }

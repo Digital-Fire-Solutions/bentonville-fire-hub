@@ -95,18 +95,11 @@ export default function StationStaffingWidget({
 
   return (
     <div className="bg-slate-800/50 rounded-lg border border-slate-700 h-full flex flex-col">
-      <div className="p-2 border-b border-slate-700/50 flex items-center justify-between cursor-move flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <GripHorizontal className="w-4 h-4 text-slate-500" />
-          <h3 className="text-xs font-semibold whitespace-nowrap">Station Staffing</h3>
-        </div>
-        <Button size="sm" variant="ghost" onClick={onToggleCollapse} className="h-6 w-6 p-0 flex-shrink-0">
-          {collapsed ? <ChevronDown className="w-3 h-3 rotate-90" /> : <ChevronUp className="w-3 h-3 -rotate-90" />}
-        </Button>
+      <div className="p-2 border-b border-slate-700/50 flex items-center justify-between flex-shrink-0">
+        <h3 className="text-sm font-semibold">Station Staffing</h3>
       </div>
 
-      {!collapsed && (
-        <div className="p-2 space-y-2 overflow-y-auto flex-1">
+      <div className="p-2 space-y-2 overflow-y-auto flex-1">
           {isAdmin && (
             <div className="bg-slate-800/50 rounded border border-slate-700/50">
               <button 
