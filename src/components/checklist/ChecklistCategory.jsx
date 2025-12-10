@@ -472,7 +472,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
         </ContentContainer>
 
         <Dialog open={showNotesDialog !== null} onOpenChange={() => setShowNotesDialog(null)}>
-          <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-[95vw] sm:max-w-md !left-[45%] !top-[45%]">
+          <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-[95vw] sm:max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
             <DialogHeader>
               <DialogTitle>Add Notes & Documentation</DialogTitle>
             </DialogHeader>
@@ -689,7 +689,7 @@ export default function ChecklistCategory({ category, sections, items, currentUs
       </ContentContainer>
 
       <Dialog open={showCompleteDialog} onOpenChange={setShowCompleteDialog}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-[95vw] sm:max-w-md !left-[45%] !top-[45%]">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-[95vw] sm:max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
             <DialogTitle>Complete Inspection Run</DialogTitle>
           </DialogHeader>
