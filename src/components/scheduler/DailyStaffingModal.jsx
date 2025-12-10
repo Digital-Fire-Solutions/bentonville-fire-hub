@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import StationStaffingWidget from './widgets/StationStaffingWidget';
 import StandbyEventsWidget from './widgets/StandbyEventsWidget';
 import TimeOffWidget from './widgets/TimeOffWidget';
+import DailyNotesWidget from './widgets/DailyNotesWidget';
 import GridWidget from './widgets/GridWidget';
 
 const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
@@ -44,9 +45,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     roles_needed: []
   });
   const [widgetLayout, setWidgetLayout] = useState([
-    { id: 'stations', x: 0, y: 0, width: 5, height: 4, collapsed: false },
-    { id: 'standby', x: 5, y: 0, width: 3, height: 2, collapsed: false },
-    { id: 'timeoff', x: 5, y: 2, width: 3, height: 2, collapsed: false }
+    { id: 'stations', x: 0, y: 0, width: 5, height: 8, collapsed: false },
+    { id: 'notes', x: 5, y: 0, width: 3, height: 4, collapsed: false },
+    { id: 'standby', x: 5, y: 4, width: 3, height: 2, collapsed: false },
+    { id: 'timeoff', x: 5, y: 6, width: 3, height: 2, collapsed: false }
   ]);
 
   const queryClient = useQueryClient();
@@ -104,6 +106,13 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const { data: standbyEvents = [] } = useQuery({
     queryKey: ['standby-events', date],
     queryFn: () => base44.entities.StandbyEvent.list(),
+    enabled: !!date
+  });
+
+  // Fetch daily notes for this date
+  const { data: dailyNotes = [] } = useQuery({
+    queryKey: ['daily-notes', date],
+    queryFn: () => base44.entities.DailyNote.list('-created_date', 50),
     enabled: !!date
   });
 
@@ -185,6 +194,27 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     }
   });
 
+  const createNoteMutation = useMutation({
+    mutationFn: (content) => base44.entities.DailyNote.create({
+      date: dateStr,
+      content: content,
+      author_name: currentUser.full_name,
+      author_email: currentUser.email
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['daily-notes']);
+      toast.success('Note added');
+    }
+  });
+
+  const deleteNoteMutation = useMutation({
+    mutationFn: (id) => base44.entities.DailyNote.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['daily-notes']);
+      toast.success('Note deleted');
+    }
+  });
+
   const updateStandbyMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.StandbyEvent.update(id, data),
     onSuccess: () => {
@@ -234,6 +264,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   );
 
   const dayStandbyEvents = standbyEvents.filter(event => event.date === dateStr);
+  const dayNotes = dailyNotes.filter(note => note.date === dateStr);
 
   // Helper to get display name from preferences or fall back to full_name
   const getDisplayName = (email, fullName) => {
@@ -594,10 +625,21 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                       onToggleCollapse={() => handleToggleCollapse(widget.id)}
                     />
                   )}
-                </GridWidget>
-              ))}
-            </div>
-          </div>
+                  {widget.id === 'notes' && (
+                    <DailyNotesWidget
+                      notes={dayNotes}
+                      isAdmin={isAdmin}
+                      currentUser={currentUser}
+                      onCreateNote={(content) => createNoteMutation.mutate(content)}
+                      onDeleteNote={(id) => deleteNoteMutation.mutate(id)}
+                      collapsed={widget.collapsed}
+                      onToggleCollapse={() => handleToggleCollapse(widget.id)}
+                    />
+                  )}
+                  </GridWidget>
+                  ))}
+                  </div>
+                  </div>
 
         </DialogContent>
       </Dialog>

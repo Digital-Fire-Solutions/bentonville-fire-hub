@@ -32,28 +32,26 @@ export default function GridWidget({ widget, onMove, onResize, gridColumns, chil
 
   useEffect(() => {
     const handleMouseMove = (e) => {
-      if (isDragging) {
-        const deltaX = e.clientX - dragStart.x;
-        const deltaY = e.clientY - dragStart.y;
+      if (isDragging && widgetRef.current?.parentElement) {
+        const parentRect = widgetRef.current.parentElement.getBoundingClientRect();
+        const cellWidth = parentRect.width / gridColumns;
+        const cellHeight = gridSize + 8; // 8px for gap
         
-        const cellWidth = widgetRef.current.parentElement.offsetWidth / gridColumns;
-        const cellHeight = gridSize;
+        const mouseX = e.clientX - parentRect.left;
+        const mouseY = e.clientY - parentRect.top;
         
-        const gridDeltaX = Math.round(deltaX / cellWidth);
-        const gridDeltaY = Math.round(deltaY / cellHeight);
-        
-        const newX = Math.max(0, Math.min(gridColumns - widget.width, dragStart.startX + gridDeltaX));
-        const newY = Math.max(0, dragStart.startY + gridDeltaY);
+        const newX = Math.max(0, Math.min(gridColumns - widget.width, Math.floor(mouseX / cellWidth)));
+        const newY = Math.max(0, Math.floor(mouseY / cellHeight));
         
         if (newX !== widget.x || newY !== widget.y) {
           onMove(widget.id, newX, newY);
         }
-      } else if (isResizing) {
+      } else if (isResizing && widgetRef.current?.parentElement) {
         const deltaX = e.clientX - dragStart.x;
         const deltaY = e.clientY - dragStart.y;
         
-        const cellWidth = widgetRef.current.parentElement.offsetWidth / gridColumns;
-        const cellHeight = gridSize;
+        const cellWidth = widgetRef.current.parentElement.getBoundingClientRect().width / gridColumns;
+        const cellHeight = gridSize + 8;
         
         const gridDeltaX = Math.round(deltaX / cellWidth);
         const gridDeltaY = Math.round(deltaY / cellHeight);
@@ -80,7 +78,7 @@ export default function GridWidget({ widget, onMove, onResize, gridColumns, chil
         document.removeEventListener('mouseup', handleMouseUp);
       };
     }
-  }, [isDragging, isResizing, dragStart, widget, gridColumns, onMove, onResize]);
+  }, [isDragging, isResizing, dragStart, widget, gridColumns, gridSize, onMove, onResize]);
 
   return (
     <div
