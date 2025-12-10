@@ -36,9 +36,6 @@ export default function ShiftSwapCard({ swap, shifts, isAdmin, currentUser }) {
     }
   });
 
-  const originalShift = shifts.find(s => s.id === swap.original_shift_id);
-  const swapShift = swap.swap_shift_id ? shifts.find(s => s.id === swap.swap_shift_id) : null;
-
   const statusColors = {
     pending: 'bg-amber-500/10 border-amber-500/30',
     accepted: 'bg-blue-500/10 border-blue-500/30',
@@ -57,7 +54,9 @@ export default function ShiftSwapCard({ swap, shifts, isAdmin, currentUser }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2 flex-wrap">
             <span className="px-2 py-0.5 sm:py-1 rounded text-xs font-medium bg-slate-700/50 capitalize">
-              {swap.status}
+              {swap.status === 'pending' ? 'Awaiting Employee' :
+               swap.status === 'accepted' ? 'Awaiting Admin' : 
+               swap.status}
             </span>
             <span className="text-xs text-slate-500">
               {format(new Date(swap.created_date), 'MMM d, h:mm a')}
@@ -72,28 +71,19 @@ export default function ShiftSwapCard({ swap, shifts, isAdmin, currentUser }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-4 mb-3 text-xs sm:text-sm flex-wrap">
-        {originalShift && (
-          <div className="flex-1 min-w-0 bg-slate-800/50 p-2 rounded">
-            <p className="text-slate-400 text-xs mb-1">Original Shift</p>
-            <p className="text-white font-medium truncate">{originalShift.shift_type}</p>
-            <p className="text-slate-500 text-xs">
-              {format(new Date(originalShift.start_date), 'MMM d')} • {originalShift.station}
-            </p>
-          </div>
-        )}
-        {swapShift && (
-          <>
-            <ArrowRightLeft className="w-4 h-4 text-slate-500 flex-shrink-0" />
-            <div className="flex-1 min-w-0 bg-slate-800/50 p-2 rounded">
-              <p className="text-slate-400 text-xs mb-1">Swap For</p>
-              <p className="text-white font-medium truncate">{swapShift.shift_type}</p>
-              <p className="text-slate-500 text-xs">
-                {format(new Date(swapShift.start_date), 'MMM d')} • {swapShift.station}
-              </p>
-            </div>
-          </>
-        )}
+      <div className="space-y-2 mb-3">
+        <div className="bg-slate-800/50 p-2 rounded">
+          <p className="text-slate-400 text-xs mb-1">{swap.requesting_employee_name}'s Shift (giving away)</p>
+          <p className="text-white font-medium">
+            {format(new Date(swap.my_shift_date), 'EEEE, MMM d, yyyy')}
+          </p>
+        </div>
+        <div className="bg-slate-800/50 p-2 rounded">
+          <p className="text-slate-400 text-xs mb-1">{swap.target_employee_name}'s Shift (working for them)</p>
+          <p className="text-white font-medium">
+            {format(new Date(swap.their_shift_date), 'EEEE, MMM d, yyyy')}
+          </p>
+        </div>
       </div>
 
       {swap.target_response && (
