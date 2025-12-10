@@ -160,7 +160,7 @@ Use ONLY AccuWeather data.`,
         }
       });
       const maxWind = Math.max(result.max_wind_speed || 0, result.max_gust_speed || 0);
-      const canBurn = maxWind < burnThreshold;
+      const canBurn = maxWind <= burnThreshold;
       
       // Store result with timestamp
       localStorage.setItem('burnStatus', JSON.stringify({
