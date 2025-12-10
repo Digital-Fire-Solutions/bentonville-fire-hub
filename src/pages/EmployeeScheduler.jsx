@@ -135,26 +135,37 @@ export default function EmployeeScheduler() {
     
     const activeUsers = users.filter(u => u.assigned_shift && u.assigned_station && u.assigned_role && u.is_active !== false);
     
+    // Create a map of manual shifts by employee+date for quick lookup
+    const manualShiftMap = new Map();
+    manualShifts.forEach(shift => {
+      const key = `${shift.employee_email}-${shift.start_date}`;
+      manualShiftMap.set(key, shift);
+    });
+    
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
       const shiftType = getShiftForDate(d);
       const dateStr = format(d, 'yyyy-MM-dd');
       
       activeUsers.forEach(user => {
         if (user.assigned_shift === shiftType) {
-          autoShifts.push({
-            id: `auto-${user.email}-${dateStr}`,
-            employee_email: user.email,
-            employee_name: user.full_name,
-            shift_type: shiftType,
-            station: user.assigned_station,
-            role: user.assigned_role,
-            start_date: dateStr,
-            end_date: dateStr,
-            start_time: '07:00',
-            end_time: '07:00',
-            status: 'scheduled',
-            is_auto_generated: true
-          });
+          const key = `${user.email}-${dateStr}`;
+          // Only generate auto shift if there's no manual override
+          if (!manualShiftMap.has(key)) {
+            autoShifts.push({
+              id: `auto-${user.email}-${dateStr}`,
+              employee_email: user.email,
+              employee_name: user.full_name,
+              shift_type: shiftType,
+              station: user.assigned_station,
+              role: user.assigned_role,
+              start_date: dateStr,
+              end_date: dateStr,
+              start_time: '07:00',
+              end_time: '07:00',
+              status: 'scheduled',
+              is_auto_generated: true
+            });
+          }
         }
       });
     }

@@ -163,21 +163,47 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
     
-    // Update to new station
-    updateShiftMutation.mutate({
-      id: draggedShift.id,
-      data: {
-        ...draggedShift,
-        station: targetStationId
-      }
-    }, {
-      onSuccess: () => {
-        toast.success(`${draggedShift.employee_name} moved to ${getStationName(targetStationId)}`);
-      },
-      onError: () => {
-        toast.error('Failed to move staff');
-      }
-    });
+    const employeeName = draggedShift.employee_name;
+    
+    // If it's an auto-generated shift, create a manual override
+    if (draggedShift.is_auto_generated) {
+      createShiftMutation.mutate({
+        employee_email: draggedShift.employee_email,
+        employee_name: draggedShift.employee_name,
+        shift_type: draggedShift.shift_type,
+        station: targetStationId,
+        role: draggedShift.role,
+        start_date: draggedShift.start_date,
+        end_date: draggedShift.end_date,
+        start_time: draggedShift.start_time,
+        end_time: draggedShift.end_time,
+        status: 'scheduled',
+        notes: 'Manual override'
+      }, {
+        onSuccess: () => {
+          toast.success(`${employeeName} moved to ${getStationName(targetStationId)}`);
+        },
+        onError: () => {
+          toast.error('Failed to move staff');
+        }
+      });
+    } else {
+      // Update existing manual shift
+      updateShiftMutation.mutate({
+        id: draggedShift.id,
+        data: {
+          ...draggedShift,
+          station: targetStationId
+        }
+      }, {
+        onSuccess: () => {
+          toast.success(`${employeeName} moved to ${getStationName(targetStationId)}`);
+        },
+        onError: () => {
+          toast.error('Failed to move staff');
+        }
+      });
+    }
     setDraggedShift(null);
   };
 
@@ -197,23 +223,49 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     const employeeName = manualMoveShift.employee_name;
     const targetStation = manualMoveStation;
 
-    updateShiftMutation.mutate({
-      id: manualMoveShift.id,
-      data: {
-        ...manualMoveShift,
+    // If it's an auto-generated shift, create a manual override
+    if (manualMoveShift.is_auto_generated) {
+      createShiftMutation.mutate({
+        employee_email: manualMoveShift.employee_email,
+        employee_name: manualMoveShift.employee_name,
+        shift_type: manualMoveShift.shift_type,
         station: targetStation,
+        role: manualMoveShift.role,
+        start_date: manualMoveShift.start_date,
+        end_date: manualMoveShift.end_date,
         start_time: manualMoveStartTime,
-        end_time: manualMoveEndTime
-      }
-    }, {
-      onSuccess: () => {
-        setManualMoveShift(null);
-        toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
-      },
-      onError: () => {
-        toast.error('Failed to move staff');
-      }
-    });
+        end_time: manualMoveEndTime,
+        status: 'scheduled',
+        notes: 'Manual override'
+      }, {
+        onSuccess: () => {
+          setManualMoveShift(null);
+          toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
+        },
+        onError: () => {
+          toast.error('Failed to move staff');
+        }
+      });
+    } else {
+      // Update existing manual shift
+      updateShiftMutation.mutate({
+        id: manualMoveShift.id,
+        data: {
+          ...manualMoveShift,
+          station: targetStation,
+          start_time: manualMoveStartTime,
+          end_time: manualMoveEndTime
+        }
+      }, {
+        onSuccess: () => {
+          setManualMoveShift(null);
+          toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
+        },
+        onError: () => {
+          toast.error('Failed to move staff');
+        }
+      });
+    }
   };
 
 
