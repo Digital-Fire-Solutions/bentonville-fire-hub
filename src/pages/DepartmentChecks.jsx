@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckSquare, AlertTriangle, FileText, ChevronRight, Building2, Truck, Wrench, TrendingUp, Clock, CheckCircle, X } from 'lucide-react';
+import { CheckSquare, AlertTriangle, FileText, ChevronRight, Building2, Truck, Wrench, TrendingUp, Clock, CheckCircle, X, BadgeCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format, startOfDay } from 'date-fns';
 import { motion } from 'framer-motion';
@@ -183,12 +183,20 @@ export default function DepartmentChecks() {
         iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
         iconGlow="bg-blue-500/40"
         rightContent={
-          <Link to={createPageUrl('Reports')}>
-            <Button className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500">
-              <FileText className="w-4 h-4 mr-2" />
-              Reports
-            </Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link to={createPageUrl('Reports')}>
+              <Button className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500">
+                <FileText className="w-4 h-4 mr-2" />
+                Reports
+              </Button>
+            </Link>
+            <Link to={createPageUrl('Alerts')}>
+              <Button className="bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500">
+                <BadgeCheck className="w-4 h-4 mr-2" />
+                Alerts
+              </Button>
+            </Link>
+          </div>
         }
       />
 
