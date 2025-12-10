@@ -257,7 +257,7 @@ export default function ChecklistAlertManager({ collapsed, onToggle }) {
 
       {/* Resolve Alert Dialog */}
       <Dialog open={!!selectedAlert} onOpenChange={() => setSelectedAlert(null)}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
             <DialogTitle>Resolve Alert</DialogTitle>
           </DialogHeader>
