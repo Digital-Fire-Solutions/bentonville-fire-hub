@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, GripVertical, Trash2 } from 'lucide-react';
+import { X, GripVertical, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import UserSearchSelect from '../ui/UserSearchSelect';
@@ -23,6 +23,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const [showMoveDialog, setShowMoveDialog] = useState(false);
   const [moveData, setMoveData] = useState(null);
   const [dragOverStation, setDragOverStation] = useState(null);
+  const [showAddStaff, setShowAddStaff] = useState(false);
 
   const queryClient = useQueryClient();
   
@@ -150,7 +151,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     setDragOverStation(null);
   };
 
-  const handleDrop = (e, targetStationId) => {
+  const handleDrop = async (e, targetStationId) => {
     e.preventDefault();
     setDragOverStation(null);
     if (!draggedShift || draggedShift.station === targetStationId) {
@@ -158,70 +159,25 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
     
-    // Store original data and show dialog to adjust times
-    setMoveData({
-      shift: draggedShift,
-      targetStation: targetStationId,
-      originalStation: draggedShift.station
-    });
-    setShowMoveDialog(true);
-    setStartTime(draggedShift.start_time || '07:00');
-    setEndTime(draggedShift.end_time || '19:00');
+    // Immediately update to new station - this will make the UI reflect the change instantly
+    try {
+      await updateShiftMutation.mutateAsync({
+        id: draggedShift.id,
+        data: {
+          ...draggedShift,
+          station: targetStationId
+        }
+      });
+      toast.success(`${draggedShift.employee_name} moved to ${getStationName(targetStationId)}`);
+    } catch (error) {
+      toast.error('Failed to move staff');
+    }
     setDraggedShift(null);
   };
 
-  const handleConfirmMove = () => {
-    if (!moveData) return;
-    
-    // Calculate hours for the moved portion
-    const startHour = parseInt(startTime.split(':')[0]);
-    const endHour = parseInt(endTime.split(':')[0]);
-    let movedHours = endHour - startHour;
-    if (movedHours < 0) movedHours += 24;
-    
-    // Update the shift to move to new station with new times
-    updateShiftMutation.mutate({
-      id: moveData.shift.id,
-      data: {
-        ...moveData.shift,
-        station: moveData.targetStation,
-        start_time: startTime,
-        end_time: endTime
-      }
-    });
-    
-    // If moved hours < 24, create an UNASSIGNED shift at original station for remaining hours
-    if (movedHours > 0 && movedHours < 24) {
-      createShiftMutation.mutate({
-        employee_email: '',
-        employee_name: 'OPEN SHIFT',
-        shift_type: moveData.shift.shift_type,
-        station: moveData.originalStation,
-        role: moveData.shift.role,
-        start_date: moveData.shift.start_date,
-        end_date: moveData.shift.end_date,
-        start_time: endTime,
-        end_time: startTime,
-        status: 'scheduled',
-        notes: `Remaining hours from ${moveData.shift.employee_name}'s move`
-      });
-      toast.success('Shift moved, remaining hours left open at original station');
-    } else {
-      toast.success('Shift moved');
-    }
-    
-    setShowMoveDialog(false);
-    setMoveData(null);
-    setStartTime('07:00');
-    setEndTime('19:00');
-  };
 
-  const handleCancelMove = () => {
-    setShowMoveDialog(false);
-    setMoveData(null);
-    setStartTime('07:00');
-    setEndTime('19:00');
-  };
+
+
 
   const getRoleLabel = (role) => {
     const labels = {
@@ -263,8 +219,16 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 py-4">
             <div className="lg:col-span-2 space-y-4">
               {/* Add Staff Section */}
-              <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
-                <h3 className="text-sm font-semibold mb-3">Add Staff</h3>
+              <div className="bg-slate-800/50 rounded-lg border border-slate-700">
+                <button 
+                  onClick={() => setShowAddStaff(!showAddStaff)}
+                  className="w-full p-3 flex items-center justify-between hover:bg-slate-700/30 transition-colors rounded-lg"
+                >
+                  <h3 className="text-sm font-semibold">Add Staff</h3>
+                  {showAddStaff ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+              {showAddStaff && (
+                <div className="p-4 pt-0">
               <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                 <UserSearchSelect
                   users={availableUsers}
@@ -317,6 +281,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   Assign
                 </Button>
                 </div>
+                </div>
+              )}
               </div>
 
               {/* Current Staffing - Drag and Drop */}
@@ -369,20 +335,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                               draggable="true"
                               onDragStart={(e) => handleDragStart(e, shift)}
                               onDragEnd={() => setDraggedShift(null)}
-                              className={`flex items-center gap-2 p-2 rounded border cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50 ${
-                                shift.employee_name === 'OPEN SHIFT' 
-                                  ? 'bg-amber-500/10 border-amber-500/30' 
-                                  : 'bg-slate-700/50 border-slate-600/50'
-                              }`}
+                              className="flex items-center gap-2 p-2 rounded border cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50 bg-slate-700/50 border-slate-600/50"
                             >
                               <GripVertical className="w-4 h-4 text-slate-500" />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
-                                  <span className={`text-sm font-medium truncate ${
-                                    shift.employee_name === 'OPEN SHIFT' 
-                                      ? 'text-amber-400' 
-                                      : 'text-white'
-                                  }`}>
+                                  <span className="text-sm font-medium truncate text-white">
                                     {shift.employee_name}
                                   </span>
                                   <span className="text-xs text-slate-400 capitalize">
@@ -461,52 +419,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         </DialogContent>
       </Dialog>
 
-      {/* Move Confirmation Dialog */}
-      <Dialog open={showMoveDialog} onOpenChange={handleCancelMove}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
-          <DialogHeader>
-            <DialogTitle>Set Hours for Move</DialogTitle>
-          </DialogHeader>
-          {moveData && (
-            <div className="space-y-4 py-4">
-              <p className="text-sm text-slate-300">
-                Moving <span className="font-semibold text-white">{moveData.shift.employee_name}</span> to{' '}
-                <span className="font-semibold text-white">{getStationName(moveData.targetStation)}</span>
-              </p>
-              <div className="space-y-3">
-                <div className="space-y-1">
-                  <Label className="text-xs">Start Time (24h)</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={startTime} 
-                    onChange={(e) => setStartTime(e.target.value)} 
-                    className="bg-slate-700 border-slate-600 text-white"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs">End Time (24h)</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={endTime} 
-                    onChange={(e) => setEndTime(e.target.value)} 
-                    className="bg-slate-700 border-slate-600 text-white"
-                  />
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button onClick={handleCancelMove} variant="outline" className="flex-1">
-                  Cancel
-                </Button>
-                <Button onClick={handleConfirmMove} className="flex-1 bg-indigo-600 hover:bg-indigo-700 font-semibold">
-                  Confirm Hours
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+
     </>
   );
 }
