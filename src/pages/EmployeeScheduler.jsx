@@ -108,8 +108,8 @@ export default function EmployeeScheduler() {
   const { data: manualShifts = [] } = useQuery({
     queryKey: ['employee-shifts'],
     queryFn: () => base44.entities.EmployeeShift.list('-start_date', 500),
-    staleTime: 3 * 60 * 1000,
-    gcTime: 10 * 60 * 1000
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000
   });
 
   // Generate automatic shifts based on 48/96 rotation
@@ -168,15 +168,15 @@ export default function EmployeeScheduler() {
   const { data: timeOffRequests = [] } = useQuery({
     queryKey: ['time-off-requests'],
     queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200),
-    staleTime: 3 * 60 * 1000,
-    gcTime: 10 * 60 * 1000
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000
   });
 
   const { data: shiftSwaps = [] } = useQuery({
     queryKey: ['shift-swaps'],
     queryFn: () => base44.entities.ShiftSwap.list('-created_date', 100),
-    staleTime: 3 * 60 * 1000,
-    gcTime: 10 * 60 * 1000
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000
   });
 
   const { data: leaveBalance } = useQuery({
@@ -480,17 +480,7 @@ export default function EmployeeScheduler() {
                             {expectedShift}
                           </div>
                         </div>
-                        <div className="flex items-center justify-center py-2">
-                          {totalStaffed > 0 ? (
-                            meetsRequirements ? (
-                              <Check className="w-8 h-8 sm:w-10 sm:h-10 text-green-500" />
-                            ) : (
-                              <X className="w-8 h-8 sm:w-10 sm:h-10 text-red-500" />
-                            )
-                          ) : (
-                            <X className="w-8 h-8 sm:w-10 sm:h-10 text-red-500/50" />
-                          )}
-                        </div>
+
                       </div>
                     );
                    })}
