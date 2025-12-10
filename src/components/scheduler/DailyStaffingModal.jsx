@@ -194,18 +194,21 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
 
+    const employeeName = manualMoveShift.employee_name;
+    const targetStation = manualMoveStation;
+
     updateShiftMutation.mutate({
       id: manualMoveShift.id,
       data: {
         ...manualMoveShift,
-        station: manualMoveStation,
+        station: targetStation,
         start_time: manualMoveStartTime,
         end_time: manualMoveEndTime
       }
     }, {
       onSuccess: () => {
-        toast.success(`${manualMoveShift.employee_name} moved to ${getStationName(manualMoveStation)}`);
         setManualMoveShift(null);
+        toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
       },
       onError: () => {
         toast.error('Failed to move staff');
@@ -513,14 +516,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   />
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Button onClick={() => setManualMoveShift(null)} variant="outline" className="flex-1">
-                  Cancel
-                </Button>
-                <Button onClick={handleConfirmManualMove} className="flex-1 bg-indigo-600 hover:bg-indigo-700 font-semibold">
-                  Move
-                </Button>
-              </div>
+              <Button onClick={handleConfirmManualMove} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold">
+                Move
+              </Button>
             </div>
           )}
         </DialogContent>
