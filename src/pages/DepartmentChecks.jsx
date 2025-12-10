@@ -191,22 +191,22 @@ export default function DepartmentChecks() {
     <PageContainer {...swipeHandlers}>
       <PageHeader
         title="Department Checks"
-        subtitle="Equipment inspection & maintenance documentation system"
+        subtitle="Inspections & maintenance"
         icon={CheckSquare}
         iconColor="bg-gradient-to-br from-blue-500 to-indigo-600"
         iconGlow="bg-blue-500/40"
         rightContent={
-          <div className="flex gap-2">
+          <div className="flex gap-1.5 sm:gap-2">
             <Link to={createPageUrl('Reports')}>
-              <Button className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500">
-                <FileText className="w-4 h-4 mr-2" />
-                Reports
+              <Button size="sm" className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500 px-2 sm:px-4">
+                <FileText className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Reports</span>
               </Button>
             </Link>
             <Link to={createPageUrl('Alerts')}>
-              <Button className="bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500">
-                <BadgeCheck className="w-4 h-4 mr-2" />
-                Alerts
+              <Button size="sm" className="bg-gradient-to-r from-amber-500 to-red-600 hover:from-amber-400 hover:to-red-500 px-2 sm:px-4">
+                <BadgeCheck className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Alerts</span>
               </Button>
             </Link>
           </div>
