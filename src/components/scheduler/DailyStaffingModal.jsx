@@ -13,9 +13,6 @@ import StationStaffingWidget from './widgets/StationStaffingWidget';
 import StandbyEventsWidget from './widgets/StandbyEventsWidget';
 import TimeOffWidget from './widgets/TimeOffWidget';
 import DailyNotesWidget from './widgets/DailyNotesWidget';
-import GridWidget from './widgets/GridWidget';
-import CallbackListModal from './CallbackListModal';
-import CoverageAlertButton from './CoverageAlertButton';
 
 const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
@@ -46,13 +43,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     personnel_needed: 1,
     roles_needed: []
   });
-  const [widgetLayout, setWidgetLayout] = useState([
-    { id: 'stations', x: 0, y: 0, width: 5, height: 8, collapsed: false },
-    { id: 'notes', x: 5, y: 0, width: 3, height: 4, collapsed: false },
-    { id: 'standby', x: 5, y: 4, width: 3, height: 2, collapsed: false },
-    { id: 'timeoff', x: 5, y: 6, width: 3, height: 2, collapsed: false }
-  ]);
-  const [showCallbackList, setShowCallbackList] = useState(false);
+
 
   const queryClient = useQueryClient();
 
@@ -86,24 +77,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     queryFn: () => base44.entities.UserPreferences.list(),
     staleTime: 30 * 60 * 1000
   });
-
-  // Fetch current user preferences for layout
-  const { data: myPreferences } = useQuery({
-    queryKey: ['my-preferences', currentUser?.email],
-    queryFn: async () => {
-      if (!currentUser?.email) return null;
-      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
-      return prefs[0] || null;
-    },
-    enabled: !!currentUser?.email
-  });
-
-  // Load widget layout from preferences
-  useEffect(() => {
-    if (myPreferences?.staffing_dashboard_layout) {
-      setWidgetLayout(myPreferences.staffing_dashboard_layout);
-    }
-  }, [myPreferences]);
 
   // Fetch standby events for this date
   const { data: standbyEvents = [] } = useQuery({
@@ -226,21 +199,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     }
   });
 
-  const updateLayoutMutation = useMutation({
-    mutationFn: (layout) => {
-      if (!myPreferences) {
-        return base44.entities.UserPreferences.create({
-          staffing_dashboard_layout: layout
-        });
-      }
-      return base44.entities.UserPreferences.update(myPreferences.id, {
-        staffing_dashboard_layout: layout
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries(['my-preferences']);
-    }
-  });
+
 
   if (!date) return null;
 
@@ -534,127 +493,68 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     return labels[role] || role;
   };
 
-  const handleWidgetMove = (widgetId, newX, newY) => {
-    const updatedLayout = widgetLayout.map(w =>
-      w.id === widgetId ? { ...w, x: newX, y: newY } : w
-    );
-    setWidgetLayout(updatedLayout);
-    updateLayoutMutation.mutate(updatedLayout);
-  };
 
-  const handleWidgetResize = (widgetId, newWidth, newHeight) => {
-    const updatedLayout = widgetLayout.map(w =>
-      w.id === widgetId ? { ...w, width: newWidth, height: newHeight } : w
-    );
-    setWidgetLayout(updatedLayout);
-    updateLayoutMutation.mutate(updatedLayout);
-  };
-
-  const handleToggleCollapse = (widgetId) => {
-    const updatedLayout = widgetLayout.map(w => 
-      w.id === widgetId ? { ...w, collapsed: !w.collapsed } : w
-    );
-    setWidgetLayout(updatedLayout);
-    updateLayoutMutation.mutate(updatedLayout);
-  };
 
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-hidden !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
-            <div className="flex items-center justify-between">
-              <DialogTitle className="text-sm">Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => setShowCallbackList(true)}
-                  className="bg-indigo-600 hover:bg-indigo-700 h-7 px-2 text-xs"
-                >
-                  Call Back List
-                </Button>
-                <CoverageAlertButton />
-              </div>
-            </div>
+            <DialogTitle className="text-sm">Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
-          <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)]">
-            <div className="grid gap-2" style={{ 
-              gridTemplateColumns: 'repeat(8, 1fr)',
-              gridAutoRows: '120px'
-            }}>
-              {widgetLayout.map((widget) => (
-                <GridWidget
-                  key={widget.id}
-                  widget={widget}
-                  onMove={handleWidgetMove}
-                  onResize={handleWidgetResize}
-                  gridColumns={8}
-                >
-                  {widget.id === 'stations' && (
-                    <StationStaffingWidget
-                      stations={stations}
-                      shifts={dayShifts}
-                      users={users}
-                      dateStr={dateStr}
-                      isAdmin={isAdmin}
-                      currentUser={currentUser}
-                      onCreateShift={(data) => createShiftMutation.mutate(data)}
-                      onUpdateShift={(id, data) => updateShiftMutation.mutate({ id, data })}
-                      onDeleteShift={(id) => deleteShiftMutation.mutate(id)}
-                      onManualMove={handleManualMove}
-                      onOpenShift={handleOpenShiftSignup}
-                      draggedShift={draggedShift}
-                      setDraggedShift={setDraggedShift}
-                      dragOverStation={dragOverStation}
-                      setDragOverStation={setDragOverStation}
-                      handleDragStart={handleDragStart}
-                      handleDragOver={handleDragOver}
-                      handleDragLeave={handleDragLeave}
-                      handleDrop={handleDrop}
-                      getDisplayName={getDisplayName}
-                      collapsed={widget.collapsed}
-                      onToggleCollapse={() => handleToggleCollapse(widget.id)}
-                    />
-                  )}
-                  {widget.id === 'standby' && (
-                    <StandbyEventsWidget
-                      events={dayStandbyEvents}
-                      isAdmin={isAdmin}
-                      currentUser={currentUser}
-                      onCreateEvent={() => setShowStandbyDialog(true)}
-                      onDeleteEvent={(event) => deleteStandbyMutation.mutate(event)}
-                      onSignup={handleStandbySignup}
-                      getDisplayName={getDisplayName}
-                      collapsed={widget.collapsed}
-                      onToggleCollapse={() => handleToggleCollapse(widget.id)}
-                    />
-                  )}
-                  {widget.id === 'timeoff' && (
-                    <TimeOffWidget
-                      timeOffRequests={dayTimeOff}
-                      shiftSwaps={daySwaps}
-                      dateStr={dateStr}
-                      getDisplayName={getDisplayName}
-                      collapsed={widget.collapsed}
-                      onToggleCollapse={() => handleToggleCollapse(widget.id)}
-                    />
-                  )}
-                  {widget.id === 'notes' && (
-                    <DailyNotesWidget
-                      notes={dayNotes}
-                      isAdmin={isAdmin}
-                      currentUser={currentUser}
-                      onCreateNote={(content) => createNoteMutation.mutate(content)}
-                      onDeleteNote={(id) => deleteNoteMutation.mutate(id)}
-                      collapsed={widget.collapsed}
-                      onToggleCollapse={() => handleToggleCollapse(widget.id)}
-                    />
-                  )}
-                  </GridWidget>
-                  ))}
-                  </div>
-                  </div>
+      <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)]">
+      <div className="grid grid-cols-3 gap-3 h-full">
+        <div className="col-span-2 space-y-3">
+          <StationStaffingWidget
+            stations={stations}
+            shifts={dayShifts}
+            users={users}
+            dateStr={dateStr}
+            isAdmin={isAdmin}
+            currentUser={currentUser}
+            onCreateShift={(data) => createShiftMutation.mutate(data)}
+            onUpdateShift={(id, data) => updateShiftMutation.mutate({ id, data })}
+            onDeleteShift={(id) => deleteShiftMutation.mutate(id)}
+            onManualMove={handleManualMove}
+            onOpenShift={handleOpenShiftSignup}
+            draggedShift={draggedShift}
+            setDraggedShift={setDraggedShift}
+            dragOverStation={dragOverStation}
+            setDragOverStation={setDragOverStation}
+            handleDragStart={handleDragStart}
+            handleDragOver={handleDragOver}
+            handleDragLeave={handleDragLeave}
+            handleDrop={handleDrop}
+            getDisplayName={getDisplayName}
+          />
+        </div>
+        <div className="space-y-3">
+          <DailyNotesWidget
+            notes={dayNotes}
+            isAdmin={isAdmin}
+            currentUser={currentUser}
+            onCreateNote={(content) => createNoteMutation.mutate(content)}
+            onDeleteNote={(id) => deleteNoteMutation.mutate(id)}
+          />
+          <StandbyEventsWidget
+            events={dayStandbyEvents}
+            isAdmin={isAdmin}
+            currentUser={currentUser}
+            onCreateEvent={() => setShowStandbyDialog(true)}
+            onDeleteEvent={(event) => deleteStandbyMutation.mutate(event)}
+            onSignup={handleStandbySignup}
+            getDisplayName={getDisplayName}
+          />
+          <TimeOffWidget
+            timeOffRequests={dayTimeOff}
+            shiftSwaps={daySwaps}
+            dateStr={dateStr}
+            getDisplayName={getDisplayName}
+          />
+        </div>
+      </div>
+      </div>
 
         </DialogContent>
       </Dialog>
@@ -906,12 +806,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
           </div>
         </DialogContent>
       </Dialog>
-
-      <CallbackListModal
-        isOpen={showCallbackList}
-        onClose={() => setShowCallbackList(false)}
-        users={users}
-      />
       </>
       );
       }
