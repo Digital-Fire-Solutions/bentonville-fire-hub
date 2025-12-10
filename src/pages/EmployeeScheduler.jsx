@@ -64,7 +64,7 @@ export default function EmployeeScheduler() {
     leave_type: 'vacation',
     start_date: '',
     end_date: '',
-    hours_requested: 0,
+    hours_requested: 24,
     reason: ''
   });
 
@@ -451,6 +451,7 @@ export default function EmployeeScheduler() {
                     const dayShifts = getShiftsForDay(day);
                     const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
                     const expectedShift = getShiftForDate(day);
+                    const dayStr = format(day, 'yyyy-MM-dd');
 
                     // Calculate total minimum staffing needed
                     const totalMinStaffing = stations.reduce((sum, station) => {
@@ -461,11 +462,12 @@ export default function EmployeeScheduler() {
 
                     const totalStaffed = dayShifts.length;
                     const meetsRequirements = totalStaffed >= totalMinStaffing;
+                    const hasOpenShift = !meetsRequirements && isCurrentMonth;
 
                     return (
                       <div
                         key={idx}
-                        className={`min-h-16 sm:min-h-20 p-1 sm:p-2 border border-slate-700/50 rounded cursor-pointer hover:bg-slate-700/30 transition-colors ${
+                        className={`relative min-h-16 sm:min-h-20 p-1 sm:p-2 border border-slate-700/50 rounded cursor-pointer hover:bg-slate-700/30 transition-colors ${
                           isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
                         } ${isSameDay(day, new Date()) ? 'ring-2 ring-blue-500/50' : ''}`}
                         onClick={() => {
@@ -481,14 +483,16 @@ export default function EmployeeScheduler() {
                             {expectedShift}
                           </div>
                         </div>
-
+                        {hasOpenShift && (
+                          <div className="absolute bottom-1 right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse" title="Open Shift Available" />
+                        )}
                       </div>
                     );
                    })}
-                </div>
-              </GlassCard>
-            </TabsContent>
-          )}
+                  </div>
+                  </GlassCard>
+                  </TabsContent>
+                  )}
 
           <TabsContent value="my-schedule" className="space-y-4">
             <div className="grid lg:grid-cols-3 gap-4">
@@ -813,29 +817,25 @@ export default function EmployeeScheduler() {
                   <SelectItem value="personal" className="text-xs sm:text-sm">Personal</SelectItem>
                   <SelectItem value="fmla" className="text-xs sm:text-sm">FMLA</SelectItem>
                   <SelectItem value="training" className="text-xs sm:text-sm">Training</SelectItem>
+                  <SelectItem value="military" className="text-xs sm:text-sm">Military</SelectItem>
                   <SelectItem value="other" className="text-xs sm:text-sm">Other</SelectItem>
                 </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label className="text-xs">Start Date</Label>
-                <Input type="date" value={timeOffForm.start_date} onChange={(e) => setTimeOffForm({ ...timeOffForm, start_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs">End Date</Label>
-                <Input type="date" value={timeOffForm.end_date} onChange={(e) => setTimeOffForm({ ...timeOffForm, end_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">Hours Requested</Label>
-              <Input type="number" value={timeOffForm.hours_requested} onChange={(e) => setTimeOffForm({ ...timeOffForm, hours_requested: parseFloat(e.target.value) })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
-            </div>
+                </Select>
+                </div>
+                <div className="space-y-1">
+                <Label className="text-xs">Date (24-hour shift)</Label>
+                <Input type="date" value={timeOffForm.start_date} onChange={(e) => setTimeOffForm({ ...timeOffForm, start_date: e.target.value, end_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
+                <p className="text-[10px] text-slate-500">Leave is for the 24-hour shift only</p>
+                </div>
+                <div className="space-y-1">
+                <Label className="text-xs">Hours Requested (default: 24)</Label>
+                <Input type="number" value={timeOffForm.hours_requested} onChange={(e) => setTimeOffForm({ ...timeOffForm, hours_requested: parseFloat(e.target.value) })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
+                </div>
             <div className="space-y-1">
               <Label className="text-xs">Reason</Label>
               <Textarea value={timeOffForm.reason} onChange={(e) => setTimeOffForm({ ...timeOffForm, reason: e.target.value })} placeholder="Provide reason for time off..." className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs sm:text-sm" />
             </div>
-            <Button onClick={() => createTimeOffMutation.mutate(timeOffForm)} disabled={!timeOffForm.start_date || !timeOffForm.end_date || !timeOffForm.reason} className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 h-9 text-xs sm:text-sm">
+            <Button onClick={() => createTimeOffMutation.mutate(timeOffForm)} disabled={!timeOffForm.start_date || !timeOffForm.reason} className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 h-9 text-xs sm:text-sm">
               Submit Request
             </Button>
           </div>

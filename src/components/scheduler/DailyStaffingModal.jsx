@@ -36,6 +36,16 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const [openShiftRole, setOpenShiftRole] = useState('');
   const [openShiftStartTime, setOpenShiftStartTime] = useState('07:00');
   const [openShiftEndTime, setOpenShiftEndTime] = useState('19:00');
+  const [showStandbyDialog, setShowStandbyDialog] = useState(false);
+  const [standbyForm, setStandbyForm] = useState({
+    event_name: 'Standby Event',
+    location: '',
+    start_time: '07:00',
+    end_time: '19:00',
+    description: '',
+    personnel_needed: 1,
+    roles_needed: []
+  });
 
   const queryClient = useQueryClient();
 
@@ -46,6 +56,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     };
     fetchUser();
   }, []);
+
+  const isAdmin = currentUser?.role === 'admin';
   
   // Fetch time off requests for this date
   const { data: timeOffRequests = [] } = useQuery({
@@ -58,6 +70,20 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const { data: shiftSwaps = [] } = useQuery({
     queryKey: ['shift-swaps-date', date],
     queryFn: () => base44.entities.ShiftSwap.list('-created_date', 100),
+    enabled: !!date
+  });
+
+  // Fetch user preferences for display names
+  const { data: userPreferences = [] } = useQuery({
+    queryKey: ['user-preferences-all'],
+    queryFn: () => base44.entities.UserPreferences.list(),
+    staleTime: 30 * 60 * 1000
+  });
+
+  // Fetch standby events for this date
+  const { data: standbyEvents = [] } = useQuery({
+    queryKey: ['standby-events', date],
+    queryFn: () => base44.entities.StandbyEvent.list(),
     enabled: !!date
   });
 
@@ -88,6 +114,57 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     }
   });
 
+  const createStandbyMutation = useMutation({
+    mutationFn: async (standbyData) => {
+      // First create the event in the Events calendar
+      const eventData = {
+        title: standbyData.event_name,
+        date: standbyData.date,
+        time: standbyData.start_time,
+        location: standbyData.location,
+        description: standbyData.description,
+        type: 'general'
+      };
+      const event = await base44.entities.Event.create(eventData);
+      
+      // Then create the standby event with reference to the calendar event
+      return base44.entities.StandbyEvent.create({
+        ...standbyData,
+        event_id: event.id
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['standby-events']);
+      queryClient.invalidateQueries(['events']);
+      toast.success('Standby event created');
+      setShowStandbyDialog(false);
+      setStandbyForm({
+        event_name: 'Standby Event',
+        location: '',
+        start_time: '07:00',
+        end_time: '19:00',
+        description: '',
+        personnel_needed: 1,
+        roles_needed: []
+      });
+    }
+  });
+
+  const deleteStandbyMutation = useMutation({
+    mutationFn: async (standby) => {
+      // Delete the calendar event if it exists
+      if (standby.event_id) {
+        await base44.entities.Event.delete(standby.event_id);
+      }
+      return base44.entities.StandbyEvent.delete(standby.id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['standby-events']);
+      queryClient.invalidateQueries(['events']);
+      toast.success('Standby event removed');
+    }
+  });
+
   if (!date) return null;
 
   const dateStr = format(date, 'yyyy-MM-dd');
@@ -111,6 +188,14 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const daySwaps = shiftSwaps.filter(swap => 
     swap.my_shift_date === dateStr || swap.their_shift_date === dateStr
   );
+
+  const dayStandbyEvents = standbyEvents.filter(event => event.date === dateStr);
+
+  // Helper to get display name from preferences or fall back to full_name
+  const getDisplayName = (email, fullName) => {
+    const prefs = userPreferences.find(p => p.created_by === email);
+    return prefs?.chat_display_name || fullName;
+  };
 
   // Group shifts by station
   const shiftsByStation = dayShifts.reduce((acc, shift) => {
@@ -356,6 +441,17 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     });
   };
 
+  const handleCreateStandby = () => {
+    if (!standbyForm.event_name || !standbyForm.personnel_needed) {
+      toast.error('Please fill required fields');
+      return;
+    }
+    createStandbyMutation.mutate({
+      ...standbyForm,
+      date: dateStr
+    });
+  };
+
 
   const getRoleLabel = (role) => {
     const labels = {
@@ -519,7 +615,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
                                   <span className="text-sm font-medium truncate text-white">
-                                    {shift.employee_name}
+                                    {getDisplayName(shift.employee_email, shift.employee_name)}
                                   </span>
                                   <span className="text-xs text-slate-400 capitalize">
                                     • {getRoleLabel(shift.role)}
@@ -571,8 +667,52 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                           </div>
                           </div>
 
-            {/* Right Sidebar - Time Off & Swaps */}
+            {/* Right Sidebar - Time Off, Swaps & Standby Events */}
             <div className="space-y-4">
+              {isAdmin && (
+                <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-white">Standby Events</h3>
+                    <Button size="sm" onClick={() => setShowStandbyDialog(true)} className="bg-amber-600 hover:bg-amber-700 h-7 px-2 text-xs">
+                      + Event
+                    </Button>
+                  </div>
+                  {dayStandbyEvents.length === 0 ? (
+                    <p className="text-slate-500 text-xs">No standby events</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {dayStandbyEvents.map(event => (
+                        <div key={event.id} className="bg-amber-500/10 border border-amber-500/30 p-2 rounded">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <div className="text-white text-sm font-medium">{event.event_name}</div>
+                              <div className="text-xs text-amber-300 mt-1">
+                                {event.personnel_needed} personnel • {event.start_time}-{event.end_time}
+                              </div>
+                              {event.roles_needed?.length > 0 && (
+                                <div className="text-xs text-amber-200/70 mt-1">
+                                  Roles: {event.roles_needed.join(', ')}
+                                </div>
+                              )}
+                              {event.location && (
+                                <div className="text-xs text-amber-200/70">📍 {event.location}</div>
+                              )}
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 w-6 p-0 hover:bg-red-500/20"
+                              onClick={() => deleteStandbyMutation.mutate(event)}
+                            >
+                              <X className="w-3 h-3 text-red-400" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
               <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
                 <h3 className="text-sm font-semibold mb-3 text-white">Time Off / Unavailable</h3>
                 {dayTimeOff.length === 0 && daySwaps.length === 0 ? (
@@ -761,6 +901,102 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             </div>
             <Button onClick={handleConfirmOpenShift} className="w-full bg-green-600 hover:bg-green-700 font-semibold">
               Sign Up
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Standby Event Dialog */}
+      <Dialog open={showStandbyDialog} onOpenChange={setShowStandbyDialog}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create Standby Event</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Event Name</Label>
+                <Input 
+                  value={standbyForm.event_name} 
+                  onChange={(e) => setStandbyForm({...standbyForm, event_name: e.target.value})} 
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Location</Label>
+                <Input 
+                  value={standbyForm.location} 
+                  onChange={(e) => setStandbyForm({...standbyForm, location: e.target.value})} 
+                  className="bg-slate-700 border-slate-600 text-white"
+                  placeholder="Event location"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1">
+                  <Label className="text-xs">Start Time</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={standbyForm.start_time} 
+                    onChange={(e) => setStandbyForm({...standbyForm, start_time: e.target.value})} 
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">End Time</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={standbyForm.end_time} 
+                    onChange={(e) => setStandbyForm({...standbyForm, end_time: e.target.value})} 
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Personnel Needed</Label>
+                <Input 
+                  type="number" 
+                  min="1"
+                  value={standbyForm.personnel_needed} 
+                  onChange={(e) => setStandbyForm({...standbyForm, personnel_needed: parseInt(e.target.value)})} 
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Roles Needed (select multiple)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {['captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
+                    <label key={role} className="flex items-center gap-2 text-xs text-white cursor-pointer">
+                      <input 
+                        type="checkbox"
+                        checked={standbyForm.roles_needed.includes(role)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setStandbyForm({...standbyForm, roles_needed: [...standbyForm.roles_needed, role]});
+                          } else {
+                            setStandbyForm({...standbyForm, roles_needed: standbyForm.roles_needed.filter(r => r !== role)});
+                          }
+                        }}
+                        className="rounded"
+                      />
+                      {getRoleLabel(role)}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">Description</Label>
+                <Input 
+                  value={standbyForm.description} 
+                  onChange={(e) => setStandbyForm({...standbyForm, description: e.target.value})} 
+                  className="bg-slate-700 border-slate-600 text-white"
+                  placeholder="Event details"
+                />
+              </div>
+            </div>
+            <Button onClick={handleCreateStandby} className="w-full bg-amber-600 hover:bg-amber-700 font-semibold">
+              Create Event
             </Button>
           </div>
         </DialogContent>
