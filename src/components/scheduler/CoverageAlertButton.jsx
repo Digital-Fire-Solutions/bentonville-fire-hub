@@ -59,11 +59,11 @@ export default function CoverageAlertButton() {
   return (
     <>
       <Button 
+        size="sm"
         onClick={() => setShowDialog(true)} 
-        className="bg-gradient-to-r from-red-500 to-orange-600 hover:from-red-400 hover:to-orange-500"
+        className="bg-red-600 hover:bg-red-700 h-7 px-2 text-xs"
       >
-        <AlertTriangle className="w-4 h-4 mr-2" />
-        Send Coverage Alert
+        Coverage
       </Button>
 
       <Dialog open={showDialog} onOpenChange={setShowDialog}>

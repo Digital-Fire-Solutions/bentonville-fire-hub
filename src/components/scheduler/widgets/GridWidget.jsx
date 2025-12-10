@@ -10,6 +10,8 @@ export default function GridWidget({ widget, onMove, onResize, gridColumns, chil
 
   const handleMouseDown = (e) => {
     if (e.target.closest('.resize-handle')) return;
+    if (!e.target.closest('.cursor-move')) return;
+    e.preventDefault();
     setIsDragging(true);
     setDragStart({
       x: e.clientX,
