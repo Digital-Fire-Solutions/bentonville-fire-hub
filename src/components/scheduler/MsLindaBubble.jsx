@@ -42,7 +42,7 @@ export default function MsLindaBubble() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-24 right-24 z-50 w-80 sm:w-96 h-[500px] bg-slate-900 rounded-xl shadow-2xl border border-slate-700 overflow-hidden"
+            className="fixed bottom-40 right-6 z-50 w-80 sm:w-96 h-[500px] bg-slate-900 rounded-xl shadow-2xl border border-slate-700 overflow-hidden"
           >
             <MsLindaAssistant isOpen={true} onClose={() => setIsOpen(false)} embedded={true} />
           </motion.div>
