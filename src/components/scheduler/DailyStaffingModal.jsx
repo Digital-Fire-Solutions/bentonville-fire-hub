@@ -124,13 +124,22 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const handleConfirmMove = () => {
     if (!moveData) return;
     
+    const updatedData = {
+      ...moveData.shift,
+      station: moveData.targetStation,
+      start_time: startTime,
+      end_time: endTime
+    };
+    
+    // Remove read-only fields
+    delete updatedData.id;
+    delete updatedData.created_date;
+    delete updatedData.updated_date;
+    delete updatedData.created_by;
+    
     updateShiftMutation.mutate({
       id: moveData.shift.id,
-      data: {
-        station: moveData.targetStation,
-        start_time: startTime,
-        end_time: endTime
-      }
+      data: updatedData
     });
     setShowMoveDialog(false);
     setMoveData(null);
