@@ -14,8 +14,11 @@ import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import ChecklistCategory from '../components/checklist/ChecklistCategory';
+import ChoreScheduler from '../components/checklist/ChoreScheduler';
+import EquipmentTracker from '../components/checklist/EquipmentTracker';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const CATEGORY_CONFIG = {
   Station: { icon: Building2, color: 'from-blue-500 to-blue-700', iconColor: 'text-blue-400' },
@@ -112,6 +115,13 @@ export default function DepartmentChecks() {
     refetchOnWindowFocus: false
   });
 
+  const { data: stations = [] } = useQuery({
+    queryKey: ['stations'],
+    queryFn: () => base44.entities.Station.filter({ is_active: true }, 'number'),
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000
+  });
+
   const categories = ['Station', 'Apparatus', 'Equipment'];
   
   const isAdmin = currentUser?.role === 'admin';
@@ -201,8 +211,16 @@ export default function DepartmentChecks() {
       />
 
       <ContentContainer maxWidth="7xl">
-        {/* Stats Dashboard */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <Tabs defaultValue="inspections" className="space-y-6">
+          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full grid grid-cols-2 sm:flex sm:flex-wrap gap-1">
+            <TabsTrigger value="inspections" className="text-xs sm:text-sm">Inspections</TabsTrigger>
+            <TabsTrigger value="chores" className="text-xs sm:text-sm">Chores</TabsTrigger>
+            <TabsTrigger value="equipment" className="text-xs sm:text-sm">Equipment</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="inspections" className="space-y-6">
+            {/* Stats Dashboard */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -416,6 +434,16 @@ export default function DepartmentChecks() {
             </GlassCard>
           </div>
         </div>
+          </TabsContent>
+
+          <TabsContent value="chores" className="space-y-4">
+            <ChoreScheduler stations={stations} currentUser={currentUser} />
+          </TabsContent>
+
+          <TabsContent value="equipment" className="space-y-4">
+            <EquipmentTracker stations={stations} />
+          </TabsContent>
+        </Tabs>
       </ContentContainer>
 
       {/* Alerts Management Modal */}
