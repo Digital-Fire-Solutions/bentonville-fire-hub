@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { X, GripVertical } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import UserSearchSelect from '../ui/UserSearchSelect';
@@ -138,7 +137,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   const handleDrop = (e, targetStationId) => {
     e.preventDefault();
-    e.stopPropagation();
     if (!draggedShift || draggedShift.station === targetStationId) {
       setDraggedShift(null);
       return;
@@ -307,9 +305,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                           stationShifts.map(shift => (
                             <div 
                               key={shift.id}
-                              draggable={true}
+                              draggable="true"
                               onDragStart={(e) => handleDragStart(e, shift)}
-                              onDragEnd={(e) => e.preventDefault()}
+                              onDragEnd={() => setDraggedShift(null)}
                               className="flex items-center gap-2 bg-slate-700/50 p-2 rounded border border-slate-600/50 cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50"
                             >
                               <GripVertical className="w-4 h-4 text-slate-500" />
