@@ -323,8 +323,38 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     }
   };
 
+  const handleOpenShiftSignup = (stationId) => {
+    setOpenShiftStation(stationId);
+    setOpenShiftRole('');
+    setOpenShiftStartTime('07:00');
+    setOpenShiftEndTime('19:00');
+    setShowOpenShiftDialog(true);
+  };
 
+  const handleConfirmOpenShift = () => {
+    if (!openShiftRole || !currentUser) {
+      toast.error('Please select a role');
+      return;
+    }
 
+    createShiftMutation.mutate({
+      employee_email: currentUser.email,
+      employee_name: currentUser.full_name,
+      shift_type: 'A',
+      station: openShiftStation,
+      role: openShiftRole,
+      start_date: dateStr,
+      end_date: dateStr,
+      start_time: openShiftStartTime,
+      end_time: openShiftEndTime,
+      status: 'scheduled'
+    }, {
+      onSuccess: () => {
+        setShowOpenShiftDialog(false);
+        toast.success('You signed up for the open shift');
+      }
+    });
+  };
 
 
   const getRoleLabel = (role) => {
@@ -524,13 +554,22 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                               </Button>
                             </div>
                           ))
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+                          )}
+                          {!meetsMin && station.id !== 'unassigned' && (
+                          <Button
+                            size="sm"
+                            onClick={() => handleOpenShiftSignup(station.id)}
+                            className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white"
+                          >
+                            Open Shift
+                          </Button>
+                          )}
+                          </div>
+                          </div>
+                          );
+                          })}
+                          </div>
+                          </div>
 
             {/* Right Sidebar - Time Off & Swaps */}
             <div className="space-y-4">
