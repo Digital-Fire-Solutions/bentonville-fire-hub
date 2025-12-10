@@ -14,6 +14,8 @@ import StandbyEventsWidget from './widgets/StandbyEventsWidget';
 import TimeOffWidget from './widgets/TimeOffWidget';
 import DailyNotesWidget from './widgets/DailyNotesWidget';
 import GridWidget from './widgets/GridWidget';
+import CallbackListModal from './CallbackListModal';
+import CoverageAlertButton from './CoverageAlertButton';
 
 const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
@@ -50,6 +52,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     { id: 'standby', x: 5, y: 4, width: 3, height: 2, collapsed: false },
     { id: 'timeoff', x: 5, y: 6, width: 3, height: 2, collapsed: false }
   ]);
+  const [showCallbackList, setShowCallbackList] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -560,7 +563,19 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-hidden !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
-            <DialogTitle className="text-sm">Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
+            <div className="flex items-center justify-between">
+              <DialogTitle className="text-sm">Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => setShowCallbackList(true)}
+                  className="bg-indigo-600 hover:bg-indigo-700 h-7 px-2 text-xs"
+                >
+                  Call Back List
+                </Button>
+                <CoverageAlertButton />
+              </div>
+            </div>
           </DialogHeader>
 
           <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)]">
@@ -891,6 +906,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
           </div>
         </DialogContent>
       </Dialog>
-    </>
-  );
-}
+
+      <CallbackListModal
+        isOpen={showCallbackList}
+        onClose={() => setShowCallbackList(false)}
+        users={users}
+      />
+      </>
+      );
+      }
