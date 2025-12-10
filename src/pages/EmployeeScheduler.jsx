@@ -248,7 +248,7 @@ export default function EmployeeScheduler() {
       queryClient.invalidateQueries(['time-off-requests']);
       toast.success('Time off request submitted');
       setShowTimeOffModal(false);
-      setTimeOffForm({ leave_type: 'vacation', start_date: '', end_date: '', hours_requested: 0, reason: '' });
+      setTimeOffForm({ leave_type: 'vacation', start_date: '', end_date: '', hours_requested: 24, reason: '' });
     }
   });
 
