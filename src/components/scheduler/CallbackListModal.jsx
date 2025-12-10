@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { GripVertical, X, ChevronsDown } from 'lucide-react';
+import { GripVertical, X, ChevronsDown, Phone } from 'lucide-react';
 
 export default function CallbackListModal({ isOpen, onClose, users }) {
   const queryClient = useQueryClient();
@@ -127,7 +127,11 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
     
     const filterByRole = (users) => {
       if (roleFilter.length === 0) return users;
-      return users.filter(u => roleFilter.includes(u.role));
+      // OR logic: show users with ANY of the selected roles
+      return users.filter(u => {
+        const userRole = u.role || '';
+        return roleFilter.includes(userRole);
+      });
     };
 
     const visible = filterByRole(list.user_order.filter(u => !u.hidden));
@@ -154,11 +158,22 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
         </div>
 
         <div className="text-xs text-slate-400 mb-2">Active List</div>
-        {visible.map((user, idx) => (
+        {visible.map((user, idx) => {
+          const userObj = users.find(u => u.email === user.email);
+          const phoneNumber = userObj?.phone_number;
+          
+          return (
           <div key={user.email} className="flex items-center gap-2 p-2 bg-slate-800/50 rounded border border-slate-700">
             <GripVertical className="w-4 h-4 text-slate-500 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-white truncate">{user.name}</div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-white truncate">{user.name}</span>
+                {phoneNumber && (
+                  <a href={`tel:${phoneNumber}`} className="text-blue-400 hover:text-blue-300">
+                    <Phone className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
               <div className="text-xs text-slate-400 capitalize">{user.role}</div>
             </div>
             <div className="text-xs text-slate-500 mr-2">#{idx + 1}</div>
@@ -179,7 +194,8 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
               <X className="w-3 h-3 text-red-400" />
             </Button>
           </div>
-        ))}
+        );
+        })}
 
         {hidden.length > 0 && (
           <>
