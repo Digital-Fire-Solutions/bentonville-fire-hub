@@ -483,6 +483,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     });
   };
 
+  const getStationName = (stationId) => {
+    if (stationId === 'unassigned') return 'Unassigned';
+    const station = stations.find(s => s.id === stationId);
+    return station ? `Station ${station.number}` : 'Unknown';
+  };
+
   const handleDragEnd = (result) => {
     if (!result.destination) return;
     
