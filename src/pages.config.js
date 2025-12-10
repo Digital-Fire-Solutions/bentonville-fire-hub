@@ -16,6 +16,7 @@ import DepartmentChecks from './pages/DepartmentChecks';
 import EmployeeScheduler from './pages/EmployeeScheduler';
 import Reports from './pages/Reports';
 import Alerts from './pages/Alerts';
+import Analytics from './pages/Analytics';
 import __Layout from './Layout.jsx';
 
 
@@ -38,6 +39,7 @@ export const PAGES = {
     "EmployeeScheduler": EmployeeScheduler,
     "Reports": Reports,
     "Alerts": Alerts,
+    "Analytics": Analytics,
 }
 
 export const pagesConfig = {
