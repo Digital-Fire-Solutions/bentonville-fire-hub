@@ -89,12 +89,66 @@ export default function EmployeeScheduler() {
     gcTime: 60 * 60 * 1000
   });
 
-  const { data: shifts = [] } = useQuery({
+  // Get shifts and auto-generate for users with assigned shifts
+  const { data: manualShifts = [] } = useQuery({
     queryKey: ['employee-shifts'],
     queryFn: () => base44.entities.EmployeeShift.list('-start_date', 500),
     staleTime: 3 * 60 * 1000,
     gcTime: 10 * 60 * 1000
   });
+
+  // Generate automatic shifts based on 48/96 rotation
+  const getShiftForDate = (date) => {
+    // Dec 10, 2025 is C shift (day 0)
+    const baseDate = new Date('2025-12-10');
+    const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
+    const cycleDay = ((daysDiff % 6) + 6) % 6;
+    
+    if (cycleDay === 0 || cycleDay === 1) return 'C';
+    if (cycleDay === 2 || cycleDay === 3) return 'A';
+    return 'B';
+  };
+
+  const generateAutoShifts = () => {
+    if (!users.length) return [];
+    
+    const autoShifts = [];
+    const startDate = new Date(currentMonth);
+    startDate.setDate(1);
+    const endDate = new Date(currentMonth);
+    endDate.setMonth(endDate.getMonth() + 2);
+    
+    const activeUsers = users.filter(u => u.assigned_shift && u.assigned_station && u.assigned_role && u.is_active !== false);
+    
+    for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+      const shiftType = getShiftForDate(d);
+      const dateStr = format(d, 'yyyy-MM-dd');
+      
+      activeUsers.forEach(user => {
+        if (user.assigned_shift === shiftType) {
+          autoShifts.push({
+            id: `auto-${user.email}-${dateStr}`,
+            employee_email: user.email,
+            employee_name: user.full_name,
+            shift_type: shiftType,
+            station: user.assigned_station,
+            role: user.assigned_role,
+            start_date: dateStr,
+            end_date: dateStr,
+            start_time: '07:00',
+            end_time: '07:00',
+            status: 'scheduled',
+            is_auto_generated: true
+          });
+        }
+      });
+    }
+    
+    return autoShifts;
+  };
+
+  const autoShifts = generateAutoShifts();
+  const shifts = [...manualShifts, ...autoShifts];
 
   const { data: timeOffRequests = [] } = useQuery({
     queryKey: ['time-off-requests'],
@@ -383,30 +437,49 @@ export default function EmployeeScheduler() {
                   {calendarDays.map((day, idx) => {
                     const dayShifts = getShiftsForDay(day);
                     const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
+                    const expectedShift = getShiftForDate(day);
+                    
+                    // Group by station
+                    const shiftsByStation = {};
+                    dayShifts.forEach(shift => {
+                      const stationId = shift.station || 'unassigned';
+                      if (!shiftsByStation[stationId]) shiftsByStation[stationId] = [];
+                      shiftsByStation[stationId].push(shift);
+                    });
+                    
                     return (
                       <div
                         key={idx}
-                        className={`min-h-12 sm:min-h-20 p-0.5 sm:p-1 border border-slate-700/50 rounded ${
+                        className={`min-h-16 sm:min-h-28 p-0.5 sm:p-1 border border-slate-700/50 rounded ${
                           isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
                         } ${isSameDay(day, new Date()) ? 'ring-1 ring-blue-500/50' : ''}`}
                       >
-                        <div className={`text-[10px] sm:text-xs mb-0.5 ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
-                          {format(day, 'd')}
+                        <div className="flex items-center justify-between mb-0.5">
+                          <div className={`text-[10px] sm:text-xs ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
+                            {format(day, 'd')}
+                          </div>
+                          <div className={`text-[8px] px-1 rounded ${shiftColors[expectedShift]}`}>
+                            {expectedShift}
+                          </div>
                         </div>
-                        <div className="space-y-0.5">
-                          {dayShifts.slice(0, 2).map(shift => (
-                            <div
-                              key={shift.id}
-                              className={`text-[8px] sm:text-[10px] p-0.5 rounded border ${shiftColors[shift.shift_type]} truncate cursor-pointer hover:opacity-80`}
-                              onClick={() => handleEditShift(shift)}
-                            >
-                              <span className="hidden sm:inline">{shift.employee_name.split(' ')[0]}</span>
-                              <span className="sm:hidden">{shift.shift_type}</span>
-                            </div>
-                          ))}
-                          {dayShifts.length > 2 && (
-                            <div className="text-[8px] sm:text-[10px] text-slate-500 text-center">+{dayShifts.length - 2}</div>
-                          )}
+                        <div className="space-y-0.5 max-h-20 sm:max-h-24 overflow-y-auto text-[7px] sm:text-[9px]">
+                          {Object.entries(shiftsByStation).map(([stationId, stationShifts]) => {
+                            const station = stations.find(s => s.id === stationId);
+                            return (
+                              <div key={stationId} className="border-l-2 border-slate-600 pl-0.5 mb-1">
+                                <div className="text-slate-400 font-semibold">{station ? `St${station.number}` : 'N/A'}</div>
+                                {stationShifts.map(shift => (
+                                  <div
+                                    key={shift.id}
+                                    className={`${shiftColors[shift.shift_type]} px-0.5 py-0.5 rounded truncate cursor-pointer hover:opacity-80`}
+                                    onClick={() => !shift.is_auto_generated && handleEditShift(shift)}
+                                  >
+                                    {shift.employee_name.split(' ')[0]} ({shift.role?.substring(0, 3).toUpperCase()})
+                                  </div>
+                                ))}
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     );

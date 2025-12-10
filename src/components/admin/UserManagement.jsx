@@ -15,92 +15,174 @@ const ROLES = [
   { value: 'user', label: 'User', color: 'bg-blue-500', description: 'Standard access' }
 ];
 
-function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelete }) {
+function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelete, onScheduleChange, stations }) {
   const isCurrentUser = user.email === currentUserEmail;
   const isActive = user.is_active !== false;
+  const [isExpanded, setIsExpanded] = useState(false);
   
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`flex items-center justify-between p-4 border-b border-slate-700/50 last:border-0 hover:bg-slate-700/30 transition-colors ${!isActive ? 'opacity-50' : ''}`}
+      className={`border-b border-slate-700/50 last:border-0 ${!isActive ? 'opacity-50' : ''}`}
     >
-      <div className="flex items-center gap-3 flex-1 min-w-0">
-        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-medium ${user.role === 'admin' ? 'bg-purple-600' : 'bg-blue-600'}`}>
-          {user.full_name?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase() || '?'}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <p className="text-white font-medium truncate">{user.full_name || 'No name'}</p>
-            {isCurrentUser && (
-              <span className="text-xs bg-slate-600 text-slate-300 px-2 py-0.5 rounded">You</span>
-            )}
-            {!isActive && (
-              <span className="text-xs bg-red-600/30 text-red-400 px-2 py-0.5 rounded">Inactive</span>
-            )}
+      <div className="flex items-center justify-between p-4 hover:bg-slate-700/30 transition-colors">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-medium ${user.role === 'admin' ? 'bg-purple-600' : 'bg-blue-600'}`}>
+            {user.full_name?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase() || '?'}
           </div>
-          <p className="text-slate-400 text-sm truncate">{user.email}</p>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <p className="text-white font-medium truncate">{user.full_name || 'No name'}</p>
+              {isCurrentUser && (
+                <span className="text-xs bg-slate-600 text-slate-300 px-2 py-0.5 rounded">You</span>
+              )}
+              {!isActive && (
+                <span className="text-xs bg-red-600/30 text-red-400 px-2 py-0.5 rounded">Inactive</span>
+              )}
+              {user.assigned_shift && (
+                <span className={`text-xs px-2 py-0.5 rounded ${
+                  user.assigned_shift === 'A' ? 'bg-blue-500/20 text-blue-300' :
+                  user.assigned_shift === 'B' ? 'bg-red-500/20 text-red-300' :
+                  'bg-green-500/20 text-green-300'
+                }`}>
+                  {user.assigned_shift}-Shift
+                </span>
+              )}
+            </div>
+            <p className="text-slate-400 text-sm truncate">{user.email}</p>
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          <Select
+            value={user.role || 'user'}
+            onValueChange={(value) => onRoleChange(user, value)}
+            disabled={isCurrentUser}
+          >
+            <SelectTrigger className={`w-28 h-8 text-xs ${user.role === 'admin' ? 'border-purple-500/50 text-purple-300' : 'border-blue-500/50 text-blue-300'} bg-transparent`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-slate-800 border-slate-700">
+              {ROLES.map(role => (
+                <SelectItem key={role.value} value={role.value} className="text-white">
+                  <div className="flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${role.color}`} />
+                    {role.label}
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          
+          <button 
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="p-2 hover:bg-slate-700 rounded-lg transition-colors"
+          >
+            {isExpanded ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
+          </button>
+          
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild disabled={isCurrentUser}>
+              <button className="p-2 hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                <MoreVertical className="w-4 h-4 text-slate-400" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="bg-slate-800 border-slate-700">
+              <DropdownMenuItem 
+                onClick={() => onStatusChange(user, !isActive)}
+                className="text-white hover:bg-slate-700 cursor-pointer"
+              >
+                {isActive ? (
+                  <>
+                    <UserX className="w-4 h-4 mr-2 text-red-400" />
+                    Deactivate Account
+                  </>
+                ) : (
+                  <>
+                    <UserCheck className="w-4 h-4 mr-2 text-green-400" />
+                    Activate Account
+                  </>
+                )}
+              </DropdownMenuItem>
+              <DropdownMenuItem 
+                onClick={() => onDelete(user)}
+                className="text-red-400 hover:bg-slate-700 cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete User
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
       
-      <div className="flex items-center gap-3">
-        <div className="hidden sm:block text-slate-500 text-xs">
-          Joined {format(new Date(user.created_date), 'MMM d, yyyy')}
-        </div>
-        
-        <Select
-          value={user.role || 'user'}
-          onValueChange={(value) => onRoleChange(user, value)}
-          disabled={isCurrentUser}
+      {isExpanded && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          className="px-4 pb-4 border-t border-slate-700/30"
         >
-          <SelectTrigger className={`w-28 h-8 text-xs ${user.role === 'admin' ? 'border-purple-500/50 text-purple-300' : 'border-blue-500/50 text-blue-300'} bg-transparent`}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="bg-slate-800 border-slate-700">
-            {ROLES.map(role => (
-              <SelectItem key={role.value} value={role.value} className="text-white">
-                <div className="flex items-center gap-2">
-                  <div className={`w-2 h-2 rounded-full ${role.color}`} />
-                  {role.label}
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild disabled={isCurrentUser}>
-            <button className="p-2 hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-              <MoreVertical className="w-4 h-4 text-slate-400" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="bg-slate-800 border-slate-700">
-            <DropdownMenuItem 
-              onClick={() => onStatusChange(user, !isActive)}
-              className="text-white hover:bg-slate-700 cursor-pointer"
-            >
-              {isActive ? (
-                <>
-                  <UserX className="w-4 h-4 mr-2 text-red-400" />
-                  Deactivate Account
-                </>
-              ) : (
-                <>
-                  <UserCheck className="w-4 h-4 mr-2 text-green-400" />
-                  Activate Account
-                </>
-              )}
-            </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={() => onDelete(user)}
-              className="text-red-400 hover:bg-slate-700 cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4 mr-2" />
-              Delete User
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4">
+            <div>
+              <label className="text-xs text-slate-400 block mb-1">Assigned Shift</label>
+              <Select
+                value={user.assigned_shift || ''}
+                onValueChange={(value) => onScheduleChange(user, { assigned_shift: value || null })}
+              >
+                <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
+                  <SelectValue placeholder="Select shift" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectItem value="none" className="text-slate-400 text-xs">No Shift</SelectItem>
+                  <SelectItem value="A" className="text-white text-xs">A-Shift</SelectItem>
+                  <SelectItem value="B" className="text-white text-xs">B-Shift</SelectItem>
+                  <SelectItem value="C" className="text-white text-xs">C-Shift</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs text-slate-400 block mb-1">Home Station</label>
+              <Select
+                value={user.assigned_station || ''}
+                onValueChange={(value) => onScheduleChange(user, { assigned_station: value || null })}
+              >
+                <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
+                  <SelectValue placeholder="Select station" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectItem value="none" className="text-slate-400 text-xs">No Station</SelectItem>
+                  {stations.map(station => (
+                    <SelectItem key={station.id} value={station.id} className="text-white text-xs">
+                      Station {station.number}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs text-slate-400 block mb-1">Role</label>
+              <Select
+                value={user.assigned_role || ''}
+                onValueChange={(value) => onScheduleChange(user, { assigned_role: value || null })}
+              >
+                <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
+                  <SelectValue placeholder="Select role" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectItem value="none" className="text-slate-400 text-xs">No Role</SelectItem>
+                  <SelectItem value="captain" className="text-white text-xs">Captain</SelectItem>
+                  <SelectItem value="engineer" className="text-white text-xs">Engineer</SelectItem>
+                  <SelectItem value="firefighter" className="text-white text-xs">Firefighter</SelectItem>
+                  <SelectItem value="paramedic" className="text-white text-xs">Paramedic</SelectItem>
+                  <SelectItem value="emt" className="text-white text-xs">EMT</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </motion.div>
+      )}
     </motion.div>
   );
 }
@@ -115,6 +197,11 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
   const { data: users = [], isLoading } = useQuery({
     queryKey: ['all-users-management'],
     queryFn: () => base44.entities.User.list()
+  });
+
+  const { data: stations = [] } = useQuery({
+    queryKey: ['stations-user-mgmt'],
+    queryFn: () => base44.entities.Station.filter({ is_active: true }, 'number')
   });
 
   const updateUserMutation = useMutation({
@@ -158,6 +245,17 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
       open: true,
       user,
       action: 'delete'
+    });
+  };
+
+  const handleScheduleChange = (user, updates) => {
+    const cleanedUpdates = {};
+    for (const [key, value] of Object.entries(updates)) {
+      cleanedUpdates[key] = value === 'none' ? null : value;
+    }
+    updateUserMutation.mutate({
+      userId: user.id,
+      data: cleanedUpdates
     });
   };
 
@@ -247,6 +345,8 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
                 onRoleChange={handleRoleChange}
                 onStatusChange={handleStatusChange}
                 onDelete={handleDelete}
+                onScheduleChange={handleScheduleChange}
+                stations={stations}
               />
             ))}
           </AnimatePresence>
