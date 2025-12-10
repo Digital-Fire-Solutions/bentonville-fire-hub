@@ -22,6 +22,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const [draggedShift, setDraggedShift] = useState(null);
   const [showMoveDialog, setShowMoveDialog] = useState(false);
   const [moveData, setMoveData] = useState(null);
+  const [dragOverStation, setDragOverStation] = useState(null);
 
   const queryClient = useQueryClient();
   
@@ -137,13 +138,22 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     e.dataTransfer.effectAllowed = 'move';
   };
 
-  const handleDragOver = (e) => {
+  const handleDragOver = (e, stationId) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
+    if (draggedShift && draggedShift.station !== stationId) {
+      setDragOverStation(stationId);
+    }
+  };
+  
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setDragOverStation(null);
   };
 
   const handleDrop = (e, targetStationId) => {
     e.preventDefault();
+    setDragOverStation(null);
     if (!draggedShift || draggedShift.station === targetStationId) {
       setDraggedShift(null);
       return;
@@ -313,10 +323,15 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   return (
                     <div 
                       key={station.id}
-                      className={`bg-slate-800/50 p-3 rounded-lg border-2 transition-colors ${
-                        draggedShift ? 'border-blue-500/50 bg-slate-800/70' : 'border-slate-700'
+                      className={`bg-slate-800/50 p-3 rounded-lg border-2 transition-all duration-200 ${
+                        dragOverStation === station.id && draggedShift?.station !== station.id
+                          ? 'border-blue-400 bg-blue-500/20 shadow-lg shadow-blue-500/50 ring-2 ring-blue-400/50' 
+                          : draggedShift && draggedShift.station !== station.id
+                          ? 'border-blue-500/30 bg-slate-800/70' 
+                          : 'border-slate-700'
                       }`}
-                      onDragOver={handleDragOver}
+                      onDragOver={(e) => handleDragOver(e, station.id)}
+                      onDragLeave={handleDragLeave}
                       onDrop={(e) => handleDrop(e, station.id)}
                     >
                       <div className="flex items-center justify-between mb-2">
@@ -458,23 +473,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   />
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Button onClick={handleConfirmMove} className="flex-1 bg-indigo-600 hover:bg-indigo-700">
-                  Confirm Move
-                </Button>
-                <Button 
-                  onClick={() => {
-                    setShowMoveDialog(false);
-                    setMoveData(null);
-                    setStartTime('07:00');
-                    setEndTime('19:00');
-                  }} 
-                  variant="outline" 
-                  className="flex-1 border-slate-600"
-                >
-                  Cancel
-                </Button>
-              </div>
+              <Button onClick={handleConfirmMove} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold">
+                Confirm Hours
+              </Button>
             </div>
           )}
         </DialogContent>
