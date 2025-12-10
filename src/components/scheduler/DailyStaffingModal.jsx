@@ -526,81 +526,61 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             <DialogTitle>Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 py-4">
-            <div className="space-y-4">
-              {/* Add Staff Section */}
-              <div className="bg-slate-800/50 rounded-lg border border-slate-700">
-                <button 
-                  onClick={() => setShowAddStaff(!showAddStaff)}
-                  className="w-full p-3 flex items-center justify-between hover:bg-slate-700/30 transition-colors rounded-lg"
-                >
-                  <h3 className="text-sm font-semibold">Add Staff</h3>
-                  {showAddStaff ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                </button>
-              {showAddStaff && (
-                <div className="p-4 pt-0">
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-                <UserSearchSelect
-                  users={availableUsers}
-                  value={selectedEmployee}
-                  onValueChange={setSelectedEmployee}
-                  placeholder="Select employee"
-                  className="bg-slate-700 border-slate-600 text-white w-full"
-                />
-                <Select value={selectedStation} onValueChange={setSelectedStation}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue placeholder="Select station" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-700 border-slate-600">
-                    {stations.map(station => (
-                      <SelectItem key={station.id} value={station.id}>Station {station.number}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={selectedRole} onValueChange={setSelectedRole}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue placeholder="Select role" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-700 border-slate-600">
-                    <SelectItem value="captain">Captain</SelectItem>
-                    <SelectItem value="engineer">Engineer</SelectItem>
-                    <SelectItem value="firefighter">Firefighter</SelectItem>
-                    <SelectItem value="paramedic">Paramedic</SelectItem>
-                    <SelectItem value="emt">EMT</SelectItem>
-                  </SelectContent>
-                </Select>
-                <div className="flex gap-2">
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={startTime} 
-                    onChange={(e) => setStartTime(e.target.value)} 
-                    className="bg-slate-700 border-slate-600 text-white text-xs"
-                    placeholder="Start"
-                  />
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={endTime} 
-                    onChange={(e) => setEndTime(e.target.value)} 
-                    className="bg-slate-700 border-slate-600 text-white text-xs"
-                    placeholder="End"
-                  />
-                </div>
-                <Button onClick={handleAddStaff} className="bg-indigo-600 hover:bg-indigo-700">
-                  Assign
-                </Button>
-                </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 py-4">
+            {/* Left Side - Station Staffing */}
+            <div className="space-y-3 max-h-[70vh] overflow-y-auto">
+              {isAdmin && (
+                <div className="bg-slate-800/50 rounded-lg border border-slate-700 sticky top-0 z-10">
+                  <button 
+                    onClick={() => setShowAddStaff(!showAddStaff)}
+                    className="w-full p-2 flex items-center justify-between hover:bg-slate-700/30 transition-colors rounded-lg"
+                  >
+                    <h3 className="text-xs font-semibold">Add Staff</h3>
+                    {showAddStaff ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                  </button>
+                  {showAddStaff && (
+                    <div className="p-3 pt-0">
+                      <div className="grid grid-cols-2 gap-2">
+                        <UserSearchSelect
+                          users={availableUsers}
+                          value={selectedEmployee}
+                          onValueChange={setSelectedEmployee}
+                          placeholder="Employee"
+                          className="bg-slate-700 border-slate-600 text-white w-full text-xs h-8"
+                        />
+                        <Select value={selectedStation} onValueChange={setSelectedStation}>
+                          <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs h-8">
+                            <SelectValue placeholder="Station" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-slate-700 border-slate-600">
+                            {stations.map(station => (
+                              <SelectItem key={station.id} value={station.id} className="text-xs">Station {station.number}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Select value={selectedRole} onValueChange={setSelectedRole}>
+                          <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs h-8">
+                            <SelectValue placeholder="Role" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-slate-700 border-slate-600">
+                            <SelectItem value="captain" className="text-xs">Captain</SelectItem>
+                            <SelectItem value="engineer" className="text-xs">Engineer</SelectItem>
+                            <SelectItem value="firefighter" className="text-xs">Firefighter</SelectItem>
+                            <SelectItem value="paramedic" className="text-xs">Paramedic</SelectItem>
+                            <SelectItem value="emt" className="text-xs">EMT</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button onClick={handleAddStaff} className="bg-indigo-600 hover:bg-indigo-700 text-xs h-8">
+                          Assign
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
-              </div>
 
-              {/* Current Staffing - Drag and Drop */}
-              <div className="space-y-3">
-                <h3 className="text-sm font-semibold">Current Staffing (Drag to Move)</h3>
-              
               {/* All Stations + Unassigned */}
-                {[...stations, { id: 'unassigned', number: 'N/A' }].map(station => {
+              {[...stations, { id: 'unassigned', number: 'N/A' }].map(station => {
                 const stationShifts = shiftsByStation[station.id] || [];
                 const stationData = stations.find(s => s.id === station.id);
                 const minStaffing = stationData?.min_staffing 
@@ -609,113 +589,109 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 const currentStaffing = stationShifts.length;
                 const meetsMin = station.id === 'unassigned' || currentStaffing >= minStaffing;
 
-                  return (
-                    <div 
-                      key={station.id}
-                      className={`bg-slate-800/50 p-3 rounded-lg border-2 transition-all duration-200 ${
-                        dragOverStation === station.id && draggedShift?.station !== station.id
-                          ? 'border-blue-400 bg-blue-500/20 shadow-lg shadow-blue-500/50 ring-2 ring-blue-400/50' 
-                          : draggedShift && draggedShift.station !== station.id
-                          ? 'border-blue-500/30 bg-slate-800/70' 
-                          : 'border-slate-700'
-                      }`}
-                      onDragOver={(e) => handleDragOver(e, station.id)}
-                      onDragLeave={handleDragLeave}
-                      onDrop={(e) => handleDrop(e, station.id)}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-white">
-                          {getStationName(station.id)}
-                        </h4>
-                        {station.id !== 'unassigned' && (
-                          <span className={`text-xs px-2 py-1 rounded ${
-                            meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-                          }`}>
-                            {currentStaffing}/{minStaffing}
-                          </span>
-                        )}
-                      </div>
-                      <div className="space-y-1">
-                        {stationShifts.length === 0 ? (
-                          <p className="text-slate-500 text-xs py-2">Drop staff here or add above</p>
-                        ) : (
-                          stationShifts.map(shift => (
-                            <div 
-                              key={shift.id}
-                              draggable="true"
-                              onDragStart={(e) => handleDragStart(e, shift)}
-                              onDragEnd={() => setDraggedShift(null)}
-                              className="flex items-center gap-2 p-2 rounded border cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50 bg-slate-700/50 border-slate-600/50"
-                            >
-                              <GripVertical className="w-4 h-4 text-slate-500" />
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-medium truncate text-white">
-                                    {getDisplayName(shift.employee_email, shift.employee_name)}
-                                  </span>
-                                  <span className="text-xs text-slate-400 capitalize">
-                                    • {getRoleLabel(shift.role)}
-                                  </span>
-                                </div>
-                                {shift.start_time && shift.end_time && (
-                                  <div className="text-xs text-slate-500">
-                                    {shift.start_time} - {shift.end_time}
-                                  </div>
-                                )}
-                                {shift.notes && (
-                                  <div className="text-xs text-slate-500 italic mt-1">
-                                    {shift.notes}
-                                  </div>
-                                )}
+                return (
+                  <div 
+                    key={station.id}
+                    className={`bg-slate-800/50 p-2 rounded-lg border-2 transition-all duration-200 ${
+                      dragOverStation === station.id && draggedShift?.station !== station.id
+                        ? 'border-blue-400 bg-blue-500/20 shadow-lg shadow-blue-500/50 ring-2 ring-blue-400/50' 
+                        : draggedShift && draggedShift.station !== station.id
+                        ? 'border-blue-500/30 bg-slate-800/70' 
+                        : 'border-slate-700'
+                    }`}
+                    onDragOver={(e) => handleDragOver(e, station.id)}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => handleDrop(e, station.id)}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <h4 className="font-semibold text-white text-xs">
+                        {getStationName(station.id)}
+                      </h4>
+                      {station.id !== 'unassigned' && (
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${
+                          meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
+                        }`}>
+                          {currentStaffing}/{minStaffing}
+                        </span>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      {stationShifts.length === 0 ? (
+                        <p className="text-slate-500 text-[10px] py-1">Drop staff here</p>
+                      ) : (
+                        stationShifts.map(shift => (
+                          <div 
+                            key={shift.id}
+                            draggable="true"
+                            onDragStart={(e) => handleDragStart(e, shift)}
+                            onDragEnd={() => setDraggedShift(null)}
+                            className="flex items-center gap-1 p-1.5 rounded border cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50 bg-slate-700/50 border-slate-600/50"
+                          >
+                            <GripVertical className="w-3 h-3 text-slate-500 flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs font-medium truncate text-white">
+                                  {getDisplayName(shift.employee_email, shift.employee_name)}
+                                </span>
+                                <span className="text-[10px] text-slate-400 capitalize">
+                                  • {getRoleLabel(shift.role)}
+                                </span>
                               </div>
+                              {shift.start_time && shift.end_time && (
+                                <div className="text-[10px] text-slate-500">
+                                  {shift.start_time}-{shift.end_time}
+                                </div>
+                              )}
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 w-6 p-0 hover:bg-blue-500/20 flex-shrink-0"
+                              onClick={() => handleManualMove(shift)}
+                            >
+                              <ArrowRight className="w-3 h-3 text-blue-400" />
+                            </Button>
+                            {isAdmin && (
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                className="h-8 w-8 p-0 hover:bg-blue-500/20"
-                                onClick={() => handleManualMove(shift)}
-                              >
-                                <ArrowRight className="w-4 h-4 text-blue-400" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-8 w-8 p-0 hover:bg-red-500/20"
+                                className="h-6 w-6 p-0 hover:bg-red-500/20 flex-shrink-0"
                                 onClick={() => deleteShiftMutation.mutate(shift.id)}
                               >
-                                <Trash2 className="w-4 h-4 text-red-400" />
+                                <Trash2 className="w-3 h-3 text-red-400" />
                               </Button>
-                            </div>
-                          ))
-                          )}
-                          {!meetsMin && station.id !== 'unassigned' && (
-                          <Button
-                            size="sm"
-                            onClick={() => handleOpenShiftSignup(station.id)}
-                            className="w-full mt-2 bg-green-600 hover:bg-green-700 text-white"
-                          >
-                            Open Shift
-                          </Button>
-                          )}
+                            )}
                           </div>
-                          </div>
-                          );
-                          })}
-                          </div>
-                          </div>
+                        ))
+                      )}
+                      {!meetsMin && station.id !== 'unassigned' && (
+                        <Button
+                          size="sm"
+                          onClick={() => handleOpenShiftSignup(station.id)}
+                          className="w-full mt-1 bg-green-600 hover:bg-green-700 text-white text-[10px] h-6"
+                        >
+                          Open Shift
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
 
-            {/* Right Sidebar - Time Off, Swaps & Standby Events */}
-            <div className="space-y-4">
-              <div className="bg-slate-800/50 p-3 sm:p-4 rounded-lg border border-slate-700">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-semibold text-white">Standby Events</h3>
+            {/* Right Side - Events & Time Off */}
+            <div className="space-y-3 max-h-[70vh] overflow-y-auto">
+              <div className="bg-slate-800/50 p-3 rounded-lg border border-slate-700">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-xs font-semibold text-white">Standby Events</h3>
                   {isAdmin && (
-                    <Button size="sm" onClick={() => setShowStandbyDialog(true)} className="bg-amber-600 hover:bg-amber-700 h-7 px-2 text-xs">
+                    <Button size="sm" onClick={() => setShowStandbyDialog(true)} className="bg-amber-600 hover:bg-amber-700 h-6 px-2 text-[10px]">
                       + Event
                     </Button>
                   )}
                 </div>
                 {dayStandbyEvents.length === 0 ? (
-                  <p className="text-slate-500 text-xs">No standby events</p>
+                  <p className="text-slate-500 text-[10px]">No standby events</p>
                 ) : (
                   <div className="space-y-2">
                     {dayStandbyEvents.map(event => {
@@ -726,21 +702,21 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                       
                       return (
                         <div key={event.id} className="bg-amber-500/10 border border-amber-500/30 p-2 rounded">
-                          <div className="flex items-start justify-between mb-2">
+                          <div className="flex items-start justify-between mb-1">
                             <div className="flex-1">
-                              <div className="text-white text-sm font-medium">{event.event_name}</div>
-                              <div className="text-xs text-amber-300 mt-1">
+                              <div className="text-white text-xs font-medium">{event.event_name}</div>
+                              <div className="text-[10px] text-amber-300 mt-0.5">
                                 {event.signups?.length || 0}/{event.personnel_needed} filled • {event.start_time}-{event.end_time}
                               </div>
                               {event.location && (
-                                <div className="text-xs text-amber-200/70">📍 {event.location}</div>
+                                <div className="text-[10px] text-amber-200/70">📍 {event.location}</div>
                               )}
                             </div>
                             {isAdmin && (
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                className="h-6 w-6 p-0 hover:bg-red-500/20"
+                                className="h-5 w-5 p-0 hover:bg-red-500/20"
                                 onClick={() => deleteStandbyMutation.mutate(event)}
                               >
                                 <X className="w-3 h-3 text-red-400" />
@@ -756,17 +732,17 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                                 const isMySignup = signup?.employee_email === currentUser?.email;
                                 
                                 return (
-                                  <div key={role} className="flex items-center justify-between text-xs">
+                                  <div key={role} className="flex items-center justify-between text-[10px]">
                                     <span className="capitalize text-amber-200">{getRoleLabel(role)}</span>
                                     {filled ? (
-                                      <span className={`text-xs ${isMySignup ? 'text-green-400 font-semibold' : 'text-amber-300'}`}>
+                                      <span className={`text-[10px] ${isMySignup ? 'text-green-400 font-semibold' : 'text-amber-300'}`}>
                                         ✓ {getDisplayName(signup.employee_email, signup.employee_name)}
                                       </span>
                                     ) : (
                                       <Button
                                         size="sm"
                                         onClick={() => handleStandbySignup(event, role)}
-                                        className="h-6 px-2 bg-green-600 hover:bg-green-700 text-[10px]"
+                                        className="h-5 px-1.5 bg-green-600 hover:bg-green-700 text-[9px]"
                                       >
                                         Sign Up
                                       </Button>
@@ -782,36 +758,37 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   </div>
                 )}
               </div>
-              <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
-                <h3 className="text-sm font-semibold mb-3 text-white">Time Off / Unavailable</h3>
+              
+              <div className="bg-slate-800/50 p-3 rounded-lg border border-slate-700">
+                <h3 className="text-xs font-semibold mb-2 text-white">Time Off / Unavailable</h3>
                 {dayTimeOff.length === 0 && daySwaps.length === 0 ? (
-                  <p className="text-slate-500 text-xs">No absences or swaps</p>
+                  <p className="text-slate-500 text-[10px]">No absences or swaps</p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     {dayTimeOff.map(request => (
                       <div key={request.id} className={`p-2 rounded border ${getLeaveTypeColor(request.leave_type)}`}>
-                        <div className="text-white text-sm font-medium">{request.employee_name}</div>
-                        <div className="text-xs capitalize font-semibold mt-1">{request.leave_type.replace('_', ' ')}</div>
+                        <div className="text-white text-xs font-medium">{getDisplayName(request.employee_email, request.employee_name)}</div>
+                        <div className="text-[10px] capitalize font-semibold mt-0.5">{request.leave_type.replace('_', ' ')}</div>
                         {request.hours_requested && (
-                          <div className="text-xs mt-1 opacity-90">{request.hours_requested} hours</div>
-                        )}
-                        {request.reason && (
-                          <div className="text-xs mt-1 italic opacity-75">"{request.reason}"</div>
+                          <div className="text-[10px] mt-0.5 opacity-90">{request.hours_requested}h</div>
                         )}
                       </div>
                     ))}
                     {daySwaps.map(swap => (
                       <div key={swap.id} className="bg-slate-700/50 p-2 rounded border border-slate-600">
-                        <div className="text-white text-sm font-medium">
-                          {swap.my_shift_date === dateStr ? swap.requesting_employee_name : swap.target_employee_name}
+                        <div className="text-white text-xs font-medium">
+                          {getDisplayName(
+                            swap.my_shift_date === dateStr ? swap.requesting_employee_email : swap.target_employee_email,
+                            swap.my_shift_date === dateStr ? swap.requesting_employee_name : swap.target_employee_name
+                          )}
                         </div>
-                        <div className="text-xs text-slate-400">Swap Request</div>
-                        <div className={`text-xs mt-1 ${
+                        <div className="text-[10px] text-slate-400">Swap Request</div>
+                        <div className={`text-[10px] mt-0.5 capitalize ${
                           swap.status === 'approved' ? 'text-green-400' :
                           swap.status === 'declined' || swap.status === 'denied' ? 'text-red-400' :
                           'text-amber-400'
                         }`}>
-                          Status: {swap.status}
+                          {swap.status}
                         </div>
                       </div>
                     ))}
