@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { X, GripVertical } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import UserSearchSelect from '../ui/UserSearchSelect';
@@ -24,6 +25,20 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const [moveData, setMoveData] = useState(null);
 
   const queryClient = useQueryClient();
+  
+  // Fetch time off requests for this date
+  const { data: timeOffRequests = [] } = useQuery({
+    queryKey: ['time-off-requests-date', date],
+    queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200),
+    enabled: !!date
+  });
+  
+  // Fetch shift swaps for this date
+  const { data: shiftSwaps = [] } = useQuery({
+    queryKey: ['shift-swaps-date', date],
+    queryFn: () => base44.entities.ShiftSwap.list('-created_date', 100),
+    enabled: !!date
+  });
 
   const createShiftMutation = useMutation({
     mutationFn: (shiftData) => base44.entities.EmployeeShift.create(shiftData),
@@ -58,6 +73,18 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   const dateStr = format(date, 'yyyy-MM-dd');
   const dayShifts = shifts.filter(s => s.start_date === dateStr);
+  
+  // Filter time-off and swaps for this date
+  const dayTimeOff = timeOffRequests.filter(request => {
+    const startDate = new Date(request.start_date);
+    const endDate = new Date(request.end_date);
+    const checkDate = new Date(dateStr);
+    return checkDate >= startDate && checkDate <= endDate;
+  });
+  
+  const daySwaps = shiftSwaps.filter(swap => 
+    swap.my_shift_date === dateStr || swap.their_shift_date === dateStr
+  );
 
   // Group shifts by station
   const shiftsByStation = dayShifts.reduce((acc, shift) => {
@@ -174,15 +201,16 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-y-auto !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-7xl max-h-[90vh] overflow-y-auto !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
             <DialogTitle>Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4 py-4">
-            {/* Add Staff Section */}
-            <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
-              <h3 className="text-sm font-semibold mb-3">Add Staff</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 py-4">
+            <div className="lg:col-span-2 space-y-4">
+              {/* Add Staff Section */}
+              <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+                <h3 className="text-sm font-semibold mb-3">Add Staff</h3>
               <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                 <UserSearchSelect
                   users={availableUsers}
@@ -234,15 +262,15 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 <Button onClick={handleAddStaff} className="bg-indigo-600 hover:bg-indigo-700">
                   Assign
                 </Button>
+                </div>
               </div>
-            </div>
 
-            {/* Current Staffing - Drag and Drop */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-semibold">Current Staffing (Drag to Move)</h3>
+              {/* Current Staffing - Drag and Drop */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold">Current Staffing (Drag to Move)</h3>
               
               {/* All Stations + Unassigned */}
-              {[...stations, { id: 'unassigned', number: 'N/A' }].map(station => {
+                {[...stations, { id: 'unassigned', number: 'N/A' }].map(station => {
                 const stationShifts = shiftsByStation[station.id] || [];
                 const stationData = stations.find(s => s.id === station.id);
                 const minStaffing = stationData?.min_staffing 
@@ -251,70 +279,115 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 const currentStaffing = stationShifts.length;
                 const meetsMin = station.id === 'unassigned' || currentStaffing >= minStaffing;
 
-                return (
-                  <div 
-                    key={station.id}
-                    className={`bg-slate-800/50 p-3 rounded-lg border-2 transition-colors ${
-                      draggedShift ? 'border-blue-500/50 bg-slate-800/70' : 'border-slate-700'
-                    }`}
-                    onDragOver={handleDragOver}
-                    onDrop={(e) => handleDrop(e, station.id)}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-semibold text-white">
-                        {getStationName(station.id)}
-                      </h4>
-                      {station.id !== 'unassigned' && (
-                        <span className={`text-xs px-2 py-1 rounded ${
-                          meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-                        }`}>
-                          {currentStaffing}/{minStaffing}
-                        </span>
-                      )}
-                    </div>
-                    <div className="space-y-1">
-                      {stationShifts.length === 0 ? (
-                        <p className="text-slate-500 text-xs py-2">Drop staff here or add above</p>
-                      ) : (
-                        stationShifts.map(shift => (
-                          <div 
-                            key={shift.id}
-                            draggable={true}
-                            onDragStart={(e) => handleDragStart(e, shift)}
-                            onDragEnd={(e) => e.preventDefault()}
-                            className="flex items-center gap-2 bg-slate-700/50 p-2 rounded border border-slate-600/50 cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50"
-                          >
-                            <GripVertical className="w-4 h-4 text-slate-500" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="text-white text-sm font-medium truncate">
-                                  {shift.employee_name}
-                                </span>
-                                <span className="text-xs text-slate-400 capitalize">
-                                  • {getRoleLabel(shift.role)}
-                                </span>
-                              </div>
-                              {shift.start_time && shift.end_time && (
-                                <div className="text-xs text-slate-500">
-                                  {shift.start_time} - {shift.end_time}
-                                </div>
-                              )}
-                            </div>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-8 w-8 p-0 hover:bg-red-500/20"
-                              onClick={() => deleteShiftMutation.mutate(shift.id)}
+                  return (
+                    <div 
+                      key={station.id}
+                      className={`bg-slate-800/50 p-3 rounded-lg border-2 transition-colors ${
+                        draggedShift ? 'border-blue-500/50 bg-slate-800/70' : 'border-slate-700'
+                      }`}
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, station.id)}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-semibold text-white">
+                          {getStationName(station.id)}
+                        </h4>
+                        {station.id !== 'unassigned' && (
+                          <span className={`text-xs px-2 py-1 rounded ${
+                            meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
+                          }`}>
+                            {currentStaffing}/{minStaffing}
+                          </span>
+                        )}
+                      </div>
+                      <div className="space-y-1">
+                        {stationShifts.length === 0 ? (
+                          <p className="text-slate-500 text-xs py-2">Drop staff here or add above</p>
+                        ) : (
+                          stationShifts.map(shift => (
+                            <div 
+                              key={shift.id}
+                              draggable={true}
+                              onDragStart={(e) => handleDragStart(e, shift)}
+                              onDragEnd={(e) => e.preventDefault()}
+                              className="flex items-center gap-2 bg-slate-700/50 p-2 rounded border border-slate-600/50 cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50"
                             >
-                              <X className="w-4 h-4 text-red-400" />
-                            </Button>
-                          </div>
-                        ))
-                      )}
+                              <GripVertical className="w-4 h-4 text-slate-500" />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-white text-sm font-medium truncate">
+                                    {shift.employee_name}
+                                  </span>
+                                  <span className="text-xs text-slate-400 capitalize">
+                                    • {getRoleLabel(shift.role)}
+                                  </span>
+                                </div>
+                                {shift.start_time && shift.end_time && (
+                                  <div className="text-xs text-slate-500">
+                                    {shift.start_time} - {shift.end_time}
+                                  </div>
+                                )}
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-8 w-8 p-0 hover:bg-red-500/20"
+                                onClick={() => deleteShiftMutation.mutate(shift.id)}
+                              >
+                                <X className="w-4 h-4 text-red-400" />
+                              </Button>
+                            </div>
+                          ))
+                        )}
+                      </div>
                     </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right Sidebar - Time Off & Swaps */}
+            <div className="space-y-4">
+              <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+                <h3 className="text-sm font-semibold mb-3 text-white">Time Off / Unavailable</h3>
+                {dayTimeOff.length === 0 && daySwaps.length === 0 ? (
+                  <p className="text-slate-500 text-xs">No absences or swaps</p>
+                ) : (
+                  <div className="space-y-2">
+                    {dayTimeOff.map(request => (
+                      <div key={request.id} className="bg-slate-700/50 p-2 rounded">
+                        <div className="text-white text-sm font-medium">{request.employee_name}</div>
+                        <div className="text-xs text-slate-400 capitalize">{request.leave_type}</div>
+                        <div className={`text-xs mt-1 ${
+                          request.status === 'approved' ? 'text-green-400' :
+                          request.status === 'denied' ? 'text-red-400' :
+                          'text-amber-400'
+                        }`}>
+                          Status: {request.status}
+                        </div>
+                        {request.reason && (
+                          <div className="text-xs text-slate-500 mt-1 italic">"{request.reason}"</div>
+                        )}
+                      </div>
+                    ))}
+                    {daySwaps.map(swap => (
+                      <div key={swap.id} className="bg-slate-700/50 p-2 rounded">
+                        <div className="text-white text-sm font-medium">
+                          {swap.my_shift_date === dateStr ? swap.requesting_employee_name : swap.target_employee_name}
+                        </div>
+                        <div className="text-xs text-slate-400">Swap Request</div>
+                        <div className={`text-xs mt-1 ${
+                          swap.status === 'approved' ? 'text-green-400' :
+                          swap.status === 'declined' || swap.status === 'denied' ? 'text-red-400' :
+                          'text-amber-400'
+                        }`}>
+                          Status: {swap.status}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                );
-              })}
+                )}
+              </div>
             </div>
           </div>
         </DialogContent>

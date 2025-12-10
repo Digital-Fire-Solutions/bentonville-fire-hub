@@ -9,6 +9,14 @@ export default function UserSearchSelect({ users, value, onValueChange, placehol
 
   const selectedUser = users.find(u => u.email === value);
 
+  const getUserDisplay = (user) => {
+    const name = user.full_name || user.email;
+    const roles = [];
+    if (user.assigned_role) roles.push(user.assigned_role);
+    if (user.assigned_role_secondary) roles.push(user.assigned_role_secondary);
+    return roles.length > 0 ? `${name} (${roles.join('/')})` : name;
+  };
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -18,11 +26,11 @@ export default function UserSearchSelect({ users, value, onValueChange, placehol
           aria-expanded={open}
           className={`justify-between ${className}`}
         >
-          {selectedUser ? selectedUser.full_name || selectedUser.email : placeholder}
+          {selectedUser ? getUserDisplay(selectedUser) : placeholder}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[300px] p-0 bg-slate-700 border-slate-600">
+      <PopoverContent className="w-[350px] p-0 bg-slate-700 border-slate-600">
         <Command className="bg-slate-700">
           <CommandInput placeholder="Search user..." className="bg-slate-700 text-white border-slate-600" />
           <CommandList className="max-h-60">
@@ -41,7 +49,7 @@ export default function UserSearchSelect({ users, value, onValueChange, placehol
                   <Check
                     className={`mr-2 h-4 w-4 ${value === user.email ? "opacity-100" : "opacity-0"}`}
                   />
-                  {user.full_name || user.email}
+                  {getUserDisplay(user)}
                 </CommandItem>
               ))}
             </CommandGroup>

@@ -448,8 +448,18 @@ export default function EmployeeScheduler() {
                     const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
                     const expectedShift = getShiftForDate(day);
 
-                    // Count total staffed
+                    // Calculate total minimum staffing needed
+                    const totalMinStaffing = stations.reduce((sum, station) => {
+                      if (selectedStation === 'all' || selectedStation === station.id) {
+                        return sum + (station.min_staffing 
+                          ? Object.values(station.min_staffing).reduce((s, v) => s + (v || 0), 0) 
+                          : 0);
+                      }
+                      return sum;
+                    }, 0);
+
                     const totalStaffed = dayShifts.length;
+                    const meetsRequirements = totalStaffed >= totalMinStaffing;
 
                     return (
                       <div
@@ -472,11 +482,13 @@ export default function EmployeeScheduler() {
                         </div>
                         <div className="flex items-center justify-center py-2">
                           {totalStaffed > 0 ? (
-                            <div className="text-2xl sm:text-3xl font-bold text-red-500">
-                              {totalStaffed}
-                            </div>
+                            meetsRequirements ? (
+                              <Check className="w-8 h-8 sm:w-10 sm:h-10 text-green-500" />
+                            ) : (
+                              <X className="w-8 h-8 sm:w-10 sm:h-10 text-red-500" />
+                            )
                           ) : (
-                            <div className="text-xs text-slate-500">No staff</div>
+                            <X className="w-8 h-8 sm:w-10 sm:h-10 text-red-500/50" />
                           )}
                         </div>
                       </div>
