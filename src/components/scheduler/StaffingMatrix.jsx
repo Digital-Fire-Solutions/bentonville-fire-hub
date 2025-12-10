@@ -126,7 +126,7 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
       </div>
 
       <Dialog open={!!editingStation} onOpenChange={(open) => !open && setEditingStation(null)}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
             <DialogTitle>Edit Staffing Requirements - Station {editingStation?.number}</DialogTitle>
           </DialogHeader>
