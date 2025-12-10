@@ -71,6 +71,8 @@ export default function EmployeeScheduler() {
     target_employee_email: '',
     my_shift_date: '',
     their_shift_date: '',
+    start_time: '07:00',
+    end_time: '07:00',
     reason: ''
   });
 
@@ -273,7 +275,7 @@ export default function EmployeeScheduler() {
       queryClient.invalidateQueries(['shift-swaps']);
       toast.success('Swap request sent to employee for approval');
       setShowSwapModal(false);
-      setSwapForm({ target_employee_email: '', my_shift_date: '', their_shift_date: '', reason: '' });
+      setSwapForm({ target_employee_email: '', my_shift_date: '', their_shift_date: '', start_time: '07:00', end_time: '07:00', reason: '' });
     }
   });
 
@@ -517,7 +519,9 @@ export default function EmployeeScheduler() {
                             </div>
                             <div className="text-xs sm:text-sm">
                               📅 {format(new Date(shift.start_date), 'MMM d')} - {format(new Date(shift.end_date), 'MMM d')}
-                              {shift.start_time && <span className="ml-2">🕐 {shift.start_time} - {shift.end_time}</span>}
+                              {shift.start_time && shift.end_time && (
+                                <span className="ml-2">🕐 {shift.start_time}-{shift.end_time}</span>
+                              )}
                             </div>
                             {shift.notes && <p className="text-xs mt-1 opacity-80">{shift.notes}</p>}
                           </div>
@@ -773,12 +777,12 @@ export default function EmployeeScheduler() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs">Start Time</Label>
-                <Input type="time" value={shiftForm.start_time} onChange={(e) => setShiftForm({ ...shiftForm, start_time: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
+                <Label className="text-xs">Start Time (24h)</Label>
+                <Input type="time" step="3600" value={shiftForm.start_time} onChange={(e) => setShiftForm({ ...shiftForm, start_time: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">End Time</Label>
-                <Input type="time" value={shiftForm.end_time} onChange={(e) => setShiftForm({ ...shiftForm, end_time: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
+                <Label className="text-xs">End Time (24h)</Label>
+                <Input type="time" step="3600" value={shiftForm.end_time} onChange={(e) => setShiftForm({ ...shiftForm, end_time: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
               </div>
             </div>
             <div className="space-y-1">
@@ -901,6 +905,28 @@ export default function EmployeeScheduler() {
                 onChange={(e) => setSwapForm({ ...swapForm, their_shift_date: e.target.value })} 
                 className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" 
               />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Start Time (24h)</Label>
+                <Input 
+                  type="time" 
+                  step="3600"
+                  value={swapForm.start_time || '07:00'} 
+                  onChange={(e) => setSwapForm({ ...swapForm, start_time: e.target.value })} 
+                  className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" 
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">End Time (24h)</Label>
+                <Input 
+                  type="time" 
+                  step="3600"
+                  value={swapForm.end_time || '07:00'} 
+                  onChange={(e) => setSwapForm({ ...swapForm, end_time: e.target.value })} 
+                  className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" 
+                />
+              </div>
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Reason</Label>

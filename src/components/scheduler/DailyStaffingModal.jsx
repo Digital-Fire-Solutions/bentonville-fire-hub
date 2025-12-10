@@ -1,39 +1,39 @@
-import React, { useState, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { X, GripVertical } from 'lucide-react';
 import { format } from 'date-fns';
-import { Users, Plus, X, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
-const ROLE_ORDER = {
-  'captain': 1,
-  'paramedic_engineer': 2,
-  'engineer': 3,
-  'paramedic': 4,
-  'firefighter': 5
-};
+const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
 export default function DailyStaffingModal({ isOpen, onClose, date, stations, shifts, users }) {
   const [selectedEmployee, setSelectedEmployee] = useState('');
   const [selectedStation, setSelectedStation] = useState('');
   const [selectedRole, setSelectedRole] = useState('');
-  const [moveMode, setMoveMode] = useState(null); // { shiftId, fromStation }
-  const queryClient = useQueryClient();
+  const [startTime, setStartTime] = useState('07:00');
+  const [endTime, setEndTime] = useState('19:00');
+  const [draggedShift, setDraggedShift] = useState(null);
+  const [showMoveDialog, setShowMoveDialog] = useState(false);
+  const [moveData, setMoveData] = useState(null);
 
-  const dateStr = date ? format(date, 'yyyy-MM-dd') : '';
-  const dayShifts = shifts.filter(s => s.start_date === dateStr);
+  const queryClient = useQueryClient();
 
   const createShiftMutation = useMutation({
     mutationFn: (shiftData) => base44.entities.EmployeeShift.create(shiftData),
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
-      toast.success('Staff member added');
+      toast.success('Staff assigned');
       setSelectedEmployee('');
       setSelectedStation('');
       setSelectedRole('');
+      setStartTime('07:00');
+      setEndTime('19:00');
     }
   });
 
@@ -41,8 +41,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     mutationFn: ({ id, data }) => base44.entities.EmployeeShift.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
-      toast.success('Staff member moved');
-      setMoveMode(null);
+      toast.success('Staff moved');
     }
   });
 
@@ -50,219 +49,318 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     mutationFn: (id) => base44.entities.EmployeeShift.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
-      toast.success('Staff member removed');
+      toast.success('Staff removed');
     }
   });
 
+  if (!date) return null;
+
+  const dateStr = format(date, 'yyyy-MM-dd');
+  const dayShifts = shifts.filter(s => s.start_date === dateStr);
+
   // Group shifts by station
-  const shiftsByStation = useMemo(() => {
-    const grouped = {};
-    stations.forEach(station => {
-      grouped[station.id] = [];
+  const shiftsByStation = dayShifts.reduce((acc, shift) => {
+    const stationId = shift.station || 'unassigned';
+    if (!acc[stationId]) acc[stationId] = [];
+    acc[stationId].push(shift);
+    return acc;
+  }, {});
+
+  // Sort shifts by role within each station
+  Object.keys(shiftsByStation).forEach(stationId => {
+    shiftsByStation[stationId].sort((a, b) => {
+      const aOrder = ROLE_ORDER.indexOf(a.role);
+      const bOrder = ROLE_ORDER.indexOf(b.role);
+      return aOrder - bOrder;
     });
-    grouped['unassigned'] = [];
-
-    dayShifts.forEach(shift => {
-      const stationId = shift.station || 'unassigned';
-      if (grouped[stationId]) {
-        grouped[stationId].push(shift);
-      }
-    });
-
-    // Sort by role order
-    Object.keys(grouped).forEach(stationId => {
-      grouped[stationId].sort((a, b) => {
-        const orderA = ROLE_ORDER[a.role] || 999;
-        const orderB = ROLE_ORDER[b.role] || 999;
-        return orderA - orderB;
-      });
-    });
-
-    return grouped;
-  }, [dayShifts, stations]);
-
-  const availableUsers = users.filter(u => {
-    return !dayShifts.some(s => s.employee_email === u.email);
   });
+
+  const assignedEmails = dayShifts.map(s => s.employee_email);
+  const availableUsers = users.filter(u => !assignedEmails.includes(u.email));
 
   const handleAddStaff = () => {
     if (!selectedEmployee || !selectedStation || !selectedRole) {
-      toast.error('Please select employee, station, and role');
+      toast.error('Please fill all fields');
       return;
     }
-
     const user = users.find(u => u.email === selectedEmployee);
     createShiftMutation.mutate({
-      employee_email: selectedEmployee,
-      employee_name: user?.full_name || '',
-      shift_type: 'A', // Default, can be adjusted
+      employee_email: user.email,
+      employee_name: user.full_name,
+      shift_type: 'A',
       station: selectedStation,
       role: selectedRole,
       start_date: dateStr,
       end_date: dateStr,
-      start_time: '07:00',
-      end_time: '07:00',
+      start_time: startTime,
+      end_time: endTime,
       status: 'scheduled'
     });
   };
 
-  const handleMoveStaff = (shiftId, newStationId) => {
-    const shift = dayShifts.find(s => s.id === shiftId);
-    if (!shift) return;
+  const handleDragStart = (e, shift) => {
+    setDraggedShift(shift);
+    e.dataTransfer.effectAllowed = 'move';
+  };
 
-    updateShiftMutation.mutate({
-      id: shiftId,
-      data: { ...shift, station: newStationId }
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  };
+
+  const handleDrop = (e, targetStationId) => {
+    e.preventDefault();
+    if (!draggedShift) return;
+    
+    // Show dialog to select time
+    setMoveData({
+      shift: draggedShift,
+      targetStation: targetStationId
     });
+    setShowMoveDialog(true);
+    setDraggedShift(null);
+  };
+
+  const handleConfirmMove = () => {
+    if (!moveData) return;
+    
+    updateShiftMutation.mutate({
+      id: moveData.shift.id,
+      data: {
+        station: moveData.targetStation,
+        start_time: startTime,
+        end_time: endTime
+      }
+    });
+    setShowMoveDialog(false);
+    setMoveData(null);
+    setStartTime('07:00');
+    setEndTime('19:00');
   };
 
   const getRoleLabel = (role) => {
     const labels = {
-      'captain': 'Captain',
-      'paramedic_engineer': 'Paramedic/Engineer',
-      'engineer': 'Engineer',
-      'paramedic': 'Paramedic',
-      'firefighter': 'Firefighter',
-      'emt': 'EMT'
+      captain: 'Captain',
+      engineer: 'Engineer',
+      firefighter: 'Firefighter',
+      paramedic: 'Paramedic',
+      emt: 'EMT'
     };
     return labels[role] || role;
   };
 
-  if (!date) return null;
+  const getStationName = (stationId) => {
+    if (stationId === 'unassigned') return 'Unassigned';
+    const station = stations.find(s => s.id === stationId);
+    return station ? `Station ${station.number}` : 'Unknown';
+  };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-y-auto !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
-        <DialogHeader>
-          <DialogTitle className="text-xl flex items-center gap-2">
-            <Users className="w-5 h-5" />
-            Daily Staffing - {format(date, 'MMMM d, yyyy')}
-          </DialogTitle>
-        </DialogHeader>
+    <>
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-y-auto !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
+          <DialogHeader>
+            <DialogTitle>Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
+          </DialogHeader>
 
-        {/* Add Staff Section */}
-        <div className="bg-slate-800/50 rounded-lg p-4 mb-4">
-          <h3 className="text-sm font-semibold text-white mb-3">Add Staff Member</h3>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
-              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                <SelectValue placeholder="Select employee" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-700 border-slate-600 max-h-60">
-                {availableUsers.map(user => (
-                  <SelectItem key={user.email} value={user.email}>
-                    {user.full_name || user.email}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={selectedStation} onValueChange={setSelectedStation}>
-              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                <SelectValue placeholder="Select station" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-700 border-slate-600">
-                {stations.map(station => (
-                  <SelectItem key={station.id} value={station.id}>
-                    Station {station.number}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={selectedRole} onValueChange={setSelectedRole}>
-              <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                <SelectValue placeholder="Select role" />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-700 border-slate-600">
-                <SelectItem value="captain">Captain</SelectItem>
-                <SelectItem value="paramedic_engineer">Paramedic/Engineer</SelectItem>
-                <SelectItem value="engineer">Engineer</SelectItem>
-                <SelectItem value="paramedic">Paramedic</SelectItem>
-                <SelectItem value="firefighter">Firefighter</SelectItem>
-                <SelectItem value="emt">EMT</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button onClick={handleAddStaff} className="bg-gradient-to-r from-green-500 to-emerald-600">
-              <Plus className="w-4 h-4 mr-2" />
-              Add
-            </Button>
-          </div>
-        </div>
-
-        {/* Staffing by Station */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {stations.map(station => (
-            <div key={station.id} className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4">
-              <h3 className="text-lg font-semibold text-white mb-3 flex items-center justify-between">
-                <span>Station {station.number}</span>
-                <span className="text-sm text-slate-400">({shiftsByStation[station.id]?.length || 0})</span>
-              </h3>
-              <div className="space-y-2">
-                {shiftsByStation[station.id]?.length > 0 ? (
-                  shiftsByStation[station.id].map(shift => {
-                    const user = users.find(u => u.email === shift.employee_email);
-                    const secondaryRole = user?.assigned_role_secondary;
-                    return (
-                      <div key={shift.id} className="bg-slate-700/50 rounded-lg p-3 flex items-center justify-between group">
-                        <div className="flex-1">
-                          <div className="font-semibold text-white text-sm">
-                            {shift.employee_name}
-                          </div>
-                          <div className="text-xs text-slate-400 capitalize">
-                            {getRoleLabel(shift.role)}
-                            {secondaryRole && ` / ${getRoleLabel(secondaryRole)}`}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {moveMode?.shiftId === shift.id ? (
-                            <Select
-                              value=""
-                              onValueChange={(newStationId) => {
-                                handleMoveStaff(shift.id, newStationId);
-                              }}
-                            >
-                              <SelectTrigger className="bg-slate-700 border-slate-600 text-white h-8 w-32 text-xs">
-                                <SelectValue placeholder="Move to..." />
-                              </SelectTrigger>
-                              <SelectContent className="bg-slate-700 border-slate-600">
-                                {stations.filter(s => s.id !== station.id).map(s => (
-                                  <SelectItem key={s.id} value={s.id} className="text-xs">
-                                    Station {s.number}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-8 px-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => setMoveMode({ shiftId: shift.id, fromStation: station.id })}
-                            >
-                              <ArrowRight className="w-3 h-3" />
-                            </Button>
-                          )}
-                          {!shift.is_auto_generated && (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-8 px-2 text-red-400 hover:text-red-300 hover:bg-red-500/10"
-                              onClick={() => deleteShiftMutation.mutate(shift.id)}
-                            >
-                              <X className="w-3 h-3" />
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div className="text-center text-slate-500 py-4 text-sm">No staff assigned</div>
-                )}
+          <div className="space-y-4 py-4">
+            {/* Add Staff Section */}
+            <div className="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+              <h3 className="text-sm font-semibold mb-3">Add Staff</h3>
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+                <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue placeholder="Select employee" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-700 border-slate-600 max-h-60">
+                    {availableUsers.map(user => (
+                      <SelectItem key={user.email} value={user.email}>{user.full_name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={selectedStation} onValueChange={setSelectedStation}>
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue placeholder="Select station" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-700 border-slate-600">
+                    {stations.map(station => (
+                      <SelectItem key={station.id} value={station.id}>Station {station.number}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={selectedRole} onValueChange={setSelectedRole}>
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue placeholder="Select role" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-700 border-slate-600">
+                    <SelectItem value="captain">Captain</SelectItem>
+                    <SelectItem value="engineer">Engineer</SelectItem>
+                    <SelectItem value="firefighter">Firefighter</SelectItem>
+                    <SelectItem value="paramedic">Paramedic</SelectItem>
+                    <SelectItem value="emt">EMT</SelectItem>
+                  </SelectContent>
+                </Select>
+                <div className="flex gap-2">
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={startTime} 
+                    onChange={(e) => setStartTime(e.target.value)} 
+                    className="bg-slate-700 border-slate-600 text-white text-xs"
+                    placeholder="Start"
+                  />
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={endTime} 
+                    onChange={(e) => setEndTime(e.target.value)} 
+                    className="bg-slate-700 border-slate-600 text-white text-xs"
+                    placeholder="End"
+                  />
+                </div>
+                <Button onClick={handleAddStaff} className="bg-indigo-600 hover:bg-indigo-700">
+                  Assign
+                </Button>
               </div>
             </div>
-          ))}
-        </div>
-      </DialogContent>
-    </Dialog>
+
+            {/* Current Staffing - Drag and Drop */}
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold">Current Staffing (Drag to Move)</h3>
+              
+              {/* All Stations + Unassigned */}
+              {[...stations, { id: 'unassigned', number: 'N/A' }].map(station => {
+                const stationShifts = shiftsByStation[station.id] || [];
+                const stationData = stations.find(s => s.id === station.id);
+                const minStaffing = stationData?.min_staffing 
+                  ? Object.values(stationData.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
+                  : 0;
+                const currentStaffing = stationShifts.length;
+                const meetsMin = station.id === 'unassigned' || currentStaffing >= minStaffing;
+
+                return (
+                  <div 
+                    key={station.id}
+                    className={`bg-slate-800/50 p-3 rounded-lg border-2 transition-colors ${
+                      draggedShift ? 'border-blue-500/50 bg-slate-800/70' : 'border-slate-700'
+                    }`}
+                    onDragOver={handleDragOver}
+                    onDrop={(e) => handleDrop(e, station.id)}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-semibold text-white">
+                        {getStationName(station.id)}
+                      </h4>
+                      {station.id !== 'unassigned' && (
+                        <span className={`text-xs px-2 py-1 rounded ${
+                          meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
+                        }`}>
+                          {currentStaffing}/{minStaffing}
+                        </span>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      {stationShifts.length === 0 ? (
+                        <p className="text-slate-500 text-xs py-2">Drop staff here or add above</p>
+                      ) : (
+                        stationShifts.map(shift => (
+                          <div 
+                            key={shift.id}
+                            draggable
+                            onDragStart={(e) => handleDragStart(e, shift)}
+                            className="flex items-center gap-2 bg-slate-700/50 p-2 rounded border border-slate-600/50 cursor-move hover:bg-slate-700/70 transition-colors"
+                          >
+                            <GripVertical className="w-4 h-4 text-slate-500" />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-white text-sm font-medium truncate">
+                                  {shift.employee_name}
+                                </span>
+                                <span className="text-xs text-slate-400 capitalize">
+                                  • {getRoleLabel(shift.role)}
+                                </span>
+                              </div>
+                              {shift.start_time && shift.end_time && (
+                                <div className="text-xs text-slate-500">
+                                  {shift.start_time} - {shift.end_time}
+                                </div>
+                              )}
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-8 w-8 p-0 hover:bg-red-500/20"
+                              onClick={() => deleteShiftMutation.mutate(shift.id)}
+                            >
+                              <X className="w-4 h-4 text-red-400" />
+                            </Button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Move Confirmation Dialog */}
+      <Dialog open={showMoveDialog} onOpenChange={setShowMoveDialog}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
+          <DialogHeader>
+            <DialogTitle>Set Hours for Move</DialogTitle>
+          </DialogHeader>
+          {moveData && (
+            <div className="space-y-4 py-4">
+              <p className="text-sm text-slate-300">
+                Moving <span className="font-semibold text-white">{moveData.shift.employee_name}</span> to{' '}
+                <span className="font-semibold text-white">{getStationName(moveData.targetStation)}</span>
+              </p>
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">Start Time (24h)</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={startTime} 
+                    onChange={(e) => setStartTime(e.target.value)} 
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">End Time (24h)</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={endTime} 
+                    onChange={(e) => setEndTime(e.target.value)} 
+                    className="bg-slate-700 border-slate-600 text-white"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button onClick={handleConfirmMove} className="flex-1 bg-indigo-600 hover:bg-indigo-700">
+                  Confirm Move
+                </Button>
+                <Button 
+                  onClick={() => {
+                    setShowMoveDialog(false);
+                    setMoveData(null);
+                    setStartTime('07:00');
+                    setEndTime('19:00');
+                  }} 
+                  variant="outline" 
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
