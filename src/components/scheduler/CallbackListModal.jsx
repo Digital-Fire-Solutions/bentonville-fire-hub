@@ -116,7 +116,9 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
       if (u.hidden) return false;
       if (roleFilter === 'all') return true;
       const userRecord = users.find(usr => usr.email === u.email);
-      return userRecord?.assigned_role === roleFilter || u.role === roleFilter;
+      return userRecord?.assigned_role === roleFilter || 
+             userRecord?.secondary_role === roleFilter || 
+             u.role === roleFilter;
     });
     const hidden = list.user_order.filter(u => u.hidden);
 
@@ -140,13 +142,17 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
         {visible.map((user, idx) => {
           const userRecord = users.find(usr => usr.email === user.email);
           const displayRole = userRecord?.assigned_role || user.role;
+          const secondaryRole = userRecord?.secondary_role;
           return (
             <div key={user.email} className="flex items-center gap-2 p-2 bg-slate-800/50 rounded border border-slate-700">
               <GripVertical className="w-4 h-4 text-slate-500 flex-shrink-0" />
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-medium text-white truncate">{user.name}</span>
                   <span className="text-xs px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 capitalize">{displayRole}</span>
+                  {secondaryRole && (
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-600 text-slate-400 capitalize">{secondaryRole}</span>
+                  )}
                 </div>
               </div>
               <div className="text-xs text-slate-500 mr-2">#{idx + 1}</div>
