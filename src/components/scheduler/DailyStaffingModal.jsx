@@ -71,15 +71,22 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   if (!date) return null;
 
   const dateStr = format(date, 'yyyy-MM-dd');
-  const dayShifts = shifts.filter(s => s.start_date === dateStr);
   
   // Filter time-off and swaps for this date
   const dayTimeOff = timeOffRequests.filter(request => {
     const startDate = new Date(request.start_date);
     const endDate = new Date(request.end_date);
     const checkDate = new Date(dateStr);
-    return checkDate >= startDate && checkDate <= endDate;
+    return checkDate >= startDate && checkDate <= endDate && request.status === 'approved';
   });
+  
+  // Get emails of people on approved time off
+  const timeOffEmails = dayTimeOff.map(req => req.employee_email);
+  
+  // Filter out shifts for people on approved time off
+  const dayShifts = shifts.filter(s => 
+    s.start_date === dateStr && !timeOffEmails.includes(s.employee_email)
+  );
   
   const daySwaps = shiftSwaps.filter(swap => 
     swap.my_shift_date === dateStr || swap.their_shift_date === dateStr
