@@ -218,7 +218,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   
   // Get expected shift type for this date
   const getShiftForDate = (date) => {
-    const baseDate = new Date('2025-12-12');
+    const baseDate = new Date('2025-12-07'); // Dec 7-8 = A, Dec 9-10 = B, Dec 11-12 = C
     const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
     const cycleDay = ((daysDiff % 6) + 6) % 6;
     

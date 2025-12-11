@@ -116,8 +116,8 @@ export default function EmployeeScheduler() {
 
   // Generate automatic shifts based on 48/96 rotation
   const getShiftForDate = (date) => {
-    // Dec 12, 2025 is A shift (day 0-1), B shift (day 2-3), C shift (day 4-5)
-    const baseDate = new Date('2025-12-12');
+    // Dec 7-8 = A, Dec 9-10 = B, Dec 11-12 = C (AABBCC pattern)
+    const baseDate = new Date('2025-12-07');
     const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
     const cycleDay = ((daysDiff % 6) + 6) % 6;
 
