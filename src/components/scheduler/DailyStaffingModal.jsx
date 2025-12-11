@@ -96,11 +96,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     mutationFn: (shiftData) => base44.entities.EmployeeShift.create(shiftData),
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
-      setSelectedEmployee('');
-      setSelectedStation('');
-      setSelectedRole('');
-      setStartTime('07:00');
-      setEndTime('19:00');
     }
   });
 
