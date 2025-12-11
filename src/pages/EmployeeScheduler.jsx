@@ -363,10 +363,10 @@ export default function EmployeeScheduler() {
   const calendarDays = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
 
   const getShiftsForDay = (day) => {
+    const dayStr = format(day, 'yyyy-MM-dd');
     return shifts.filter(shift => {
-      const shiftStart = parseISO(shift.start_date);
-      const shiftEnd = parseISO(shift.end_date);
-      return isWithinInterval(day, { start: shiftStart, end: shiftEnd });
+      // Check if this day falls within the shift's date range (start_date to end_date)
+      return dayStr >= shift.start_date && dayStr <= shift.end_date;
     });
   };
 
