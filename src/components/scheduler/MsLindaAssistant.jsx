@@ -125,7 +125,7 @@ export default function MsLindaAssistant() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-24 right-6 z-[10001] rounded-full shadow-2xl shadow-pink-500/50 transition-all hover:scale-105 border-4 border-white/30 overflow-hidden w-20 h-20 bg-white"
+            className="fixed bottom-6 right-6 z-[10001] rounded-full shadow-2xl shadow-pink-500/50 transition-all hover:scale-105 border-4 border-pink-400 overflow-hidden w-20 h-20 bg-white"
           >
             <img 
               src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/bd9daf8d8_unnamed.jpg" 
