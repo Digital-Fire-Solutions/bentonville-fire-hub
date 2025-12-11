@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Flame, Star, Search, HardDrive } from 'lucide-react';
+import { Flame, Star, Search, HardDrive, Shield } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import SectionCard from '../components/protocols/SectionCard';
@@ -15,6 +15,7 @@ import FavoriteButton from '../components/protocols/FavoriteButton';
 import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
 import OfflineManager, { OfflineStatusBanner, useOfflineProtocols } from '../components/protocols/OfflineManager';
 import OfflineJarvis from '../components/protocols/OfflineJarvis';
+import UploadProtocolModal from '../components/protocols/UploadProtocolModal';
 
 const DEFAULT_FIRE_SECTIONS = [
   { name: 'Operations', icon: '🚒', color: 'from-orange-600 to-orange-700' },
@@ -33,6 +34,7 @@ export default function FireSOGs() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showOfflineManager, setShowOfflineManager] = useState(false);
+  const [showHazMatUpload, setShowHazMatUpload] = useState(false);
   const queryClient = useQueryClient();
   const { isOnline, offlineIndex } = useOfflineProtocols();
 
@@ -159,6 +161,17 @@ export default function FireSOGs() {
         icon={Flame}
         iconColor="bg-gradient-to-br from-orange-500 to-red-600"
         iconGlow="bg-orange-500/40"
+        rightContent={
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setShowHazMatUpload(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-yellow-600/20 hover:bg-yellow-600/30 border border-yellow-500/40 rounded-xl text-yellow-400 transition-all shadow-lg shadow-yellow-500/10"
+          >
+            <Shield className="w-5 h-5" />
+            <span className="hidden sm:inline font-semibold">HazMat</span>
+          </motion.button>
+        }
       />
 
       <ContentContainer>
@@ -244,6 +257,14 @@ export default function FireSOGs() {
       />
 
       <OfflineJarvis protocolType="Fire" />
+
+      <UploadProtocolModal
+        isOpen={showHazMatUpload}
+        onClose={() => setShowHazMatUpload(false)}
+        type="Fire"
+        defaultSection="HazMat"
+        defaultSubcategory="Reference Materials"
+      />
     </PageContainer>
   );
 }
