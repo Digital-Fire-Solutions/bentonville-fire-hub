@@ -38,31 +38,48 @@ export default function MsLindaAssistant({ isOpen, onClose, embedded = false }) 
   }, [messages]);
 
   const initConversation = async () => {
-    const conversation = await base44.agents.createConversation({
-      agent_name: 'ms_linda',
-      metadata: {
-        name: 'Scheduler Chat',
-        description: 'Chat with Ms. Linda about scheduling'
-      }
-    });
-    setConversationId(conversation.id);
+    try {
+      const conversation = await base44.agents.createConversation({
+        agent_name: 'ms_linda',
+        metadata: {
+          name: 'Scheduler Chat',
+          description: 'Chat with Ms. Linda about scheduling'
+        }
+      });
+      setConversationId(conversation.id);
+      
+      // Set initial greeting
+      setMessages([{
+        role: 'assistant',
+        content: "Good morning, dear! I'm Ms. Linda, your scheduling secretary. I've been handling shift schedules around here for longer than I care to admit! *adjusts reading glasses*\n\nI can help you with:\n- **Managing shifts** and assignments\n- **Checking coverage** for specific dates\n- **Creating and moving personnel**\n- **Time-off requests** and approvals\n- **Shift swaps** and standby lists\n- **Sending coverage alerts**\n- **Managing events**\n\nWhat can I do for you today, hon?"
+      }]);
+    } catch (error) {
+      console.error('Error initializing conversation:', error);
+    }
   };
 
   const handleSend = async () => {
     if (!input.trim() || !conversationId || sending) return;
     
+    const userMessage = input.trim();
+    setInput('');
+    
+    // Add user message immediately to UI
+    setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
+    
     setSending(true);
     try {
-      await base44.agents.addMessage(
-        { id: conversationId },
-        {
-          role: 'user',
-          content: input
-        }
-      );
-      setInput('');
+      const conversation = await base44.agents.getConversation(conversationId);
+      await base44.agents.addMessage(conversation, {
+        role: 'user',
+        content: userMessage
+      });
     } catch (error) {
       console.error('Error sending message:', error);
+      setMessages(prev => [...prev, { 
+        role: 'assistant', 
+        content: 'Oh my, something went wrong there, dear. Could you try that again for me?' 
+      }]);
     } finally {
       setSending(false);
     }
