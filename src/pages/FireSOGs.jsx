@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Flame, Star, Search, HardDrive } from 'lucide-react';
+import { Flame, Star, Search, HardDrive, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
 import SectionCard from '../components/protocols/SectionCard';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
@@ -270,12 +271,24 @@ export default function FireSOGs() {
 
       <OfflineJarvis protocolType="Fire" />
 
-      {selectedHazMatPDF && (
-        <PDFViewer
-          protocol={selectedHazMatPDF}
-          onClose={() => setSelectedHazMatPDF(null)}
-        />
-      )}
+      <Dialog open={!!selectedHazMatPDF} onOpenChange={() => setSelectedHazMatPDF(null)}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-7xl h-[90vh] !p-0">
+          <button
+            onClick={() => setSelectedHazMatPDF(null)}
+            className="absolute top-4 right-4 z-50 p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          {selectedHazMatPDF && (
+            <div className="p-6 h-full overflow-y-auto">
+              <PDFViewer
+                protocol={selectedHazMatPDF}
+                isAdmin={currentUser?.role === 'admin'}
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </PageContainer>
   );
 }
