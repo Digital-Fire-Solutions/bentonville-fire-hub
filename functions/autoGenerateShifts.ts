@@ -61,6 +61,9 @@ Deno.serve(async (req) => {
           end_time: '07:00',
           status: 'scheduled'
         });
+        
+        // Skip the next day since we already covered it
+        d.setDate(d.getDate() + 1);
       }
     }
 
