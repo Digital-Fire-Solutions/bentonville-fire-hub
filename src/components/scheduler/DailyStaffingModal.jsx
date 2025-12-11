@@ -216,10 +216,33 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   // Get emails of people on approved time off
   const timeOffEmails = dayTimeOff.map(req => req.employee_email);
   
-  // Filter out shifts for people on approved time off
-  const dayShifts = shifts.filter(s => 
-    s.start_date === dateStr && !timeOffEmails.includes(s.employee_email)
-  );
+  // Get expected shift type for this date
+  const getShiftForDate = (date) => {
+    const baseDate = new Date('2025-12-12');
+    const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
+    const cycleDay = ((daysDiff % 6) + 6) % 6;
+    
+    if (cycleDay === 0 || cycleDay === 1) return 'A';
+    if (cycleDay === 2 || cycleDay === 3) return 'B';
+    return 'C';
+  };
+
+  const expectedShift = getShiftForDate(date);
+  
+  // Filter shifts: show those that match this date's shift type OR manual overrides for this specific date
+  // AND exclude people on approved time off
+  const dayShifts = shifts.filter(s => {
+    // Must not be on time off
+    if (timeOffEmails.includes(s.employee_email)) return false;
+    
+    // Include if it's a manual shift for this exact date
+    if (s.start_date === dateStr && !s.is_auto_generated) return true;
+    
+    // Include if it's the expected shift type for this date and covers this date
+    if (s.shift_type === expectedShift && s.start_date <= dateStr && s.end_date >= dateStr) return true;
+    
+    return false;
+  });
   
   const daySwaps = shiftSwaps.filter(swap => 
     swap.my_shift_date === dateStr || swap.their_shift_date === dateStr
