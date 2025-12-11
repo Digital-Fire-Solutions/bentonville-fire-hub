@@ -148,11 +148,17 @@ export default function MsLindaAssistant() {
     if (!conversationId) return;
 
     const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
-      setMessages(data.messages || []);
-      // Turn off loading when assistant responds
       if (data.messages && data.messages.length > 0) {
+        setMessages(data.messages);
+        
+        // Check if we should turn off loading
         const lastMessage = data.messages[data.messages.length - 1];
-        if (lastMessage.role === 'assistant' && !lastMessage.tool_calls?.some(tc => tc.status === 'running' || tc.status === 'in_progress')) {
+        const hasActiveTools = lastMessage.tool_calls?.some(tc => 
+          tc.status === 'running' || tc.status === 'in_progress' || tc.status === 'pending'
+        );
+        
+        // Turn off loading if assistant has responded and no tools are running
+        if (lastMessage.role === 'assistant' && !hasActiveTools) {
           setIsLoading(false);
         }
       }
@@ -181,7 +187,6 @@ export default function MsLindaAssistant() {
 
     const userMessage = input.trim();
     setInput('');
-    setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setIsLoading(true);
 
     try {
@@ -190,11 +195,23 @@ export default function MsLindaAssistant() {
         role: 'user',
         content: userMessage
       });
+      
+      // Wait a moment for the subscription to pick up the message
+      setTimeout(() => {
+        // If still loading after 30 seconds, something went wrong
+        setTimeout(() => {
+          if (isLoading) {
+            setIsLoading(false);
+          }
+        }, 30000);
+      }, 100);
     } catch (error) {
       console.error('Error sending message:', error);
+      const conversation = await base44.agents.getConversation(conversationId);
+      setMessages(conversation.messages || []);
       setMessages(prev => [...prev, { 
         role: 'assistant', 
-        content: "Oh my, something went wrong there, dear. Could you try that again for me?" 
+        content: "Oh dear, I seem to be having trouble. The error was: " + (error.message || "Unknown error") 
       }]);
       setIsLoading(false);
     }
