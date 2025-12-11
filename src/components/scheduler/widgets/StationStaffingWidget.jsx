@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { GripVertical, Trash2, ChevronDown, ChevronUp, ArrowRight, GripHorizontal } from 'lucide-react';
+import { GripVertical, Trash2, ChevronDown, ChevronUp, ArrowRight, GripHorizontal, StickyNote } from 'lucide-react';
 import UserSearchSelect from '../../ui/UserSearchSelect';
+import ShiftHandoverModal from '../ShiftHandoverModal';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 
 const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
@@ -37,6 +40,14 @@ export default function StationStaffingWidget({
   const [selectedRole, setSelectedRole] = useState('');
   const [startTime, setStartTime] = useState('07:00');
   const [endTime, setEndTime] = useState('19:00');
+  const [showHandoverModal, setShowHandoverModal] = useState(false);
+  const [selectedHandoverStation, setSelectedHandoverStation] = useState(null);
+
+  const { data: handovers = [] } = useQuery({
+    queryKey: ['shift-handovers-all', dateStr],
+    queryFn: () => base44.entities.ShiftHandover.filter({ date: dateStr }),
+    enabled: !!dateStr
+  });
 
   const shiftsByStation = shifts.reduce((acc, shift) => {
     const stationId = shift.station || 'unassigned';
@@ -93,7 +104,12 @@ export default function StationStaffingWidget({
     return station ? `Station ${station.number}` : 'Unknown';
   };
 
+  const hasHandoverNotes = (stationId) => {
+    return handovers.some(h => h.station_id === stationId);
+  };
+
   return (
+    <>
     <div className="bg-slate-800/50 rounded-lg border border-slate-700 h-full flex flex-col">
       <div className="p-2 border-b border-slate-700/50 flex items-center justify-between flex-shrink-0">
         <h3 className="text-sm font-semibold">Station Staffing</h3>
@@ -177,13 +193,30 @@ export default function StationStaffingWidget({
                   <h4 className="font-semibold text-white text-xs">
                     {getStationName(station.id)}
                   </h4>
-                  {station.id !== 'unassigned' && (
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${
-                      meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-                    }`}>
-                      {currentStaffing}/{minStaffing}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-1">
+                    {station.id !== 'unassigned' && (
+                      <>
+                        <button
+                          onClick={() => {
+                            setSelectedHandoverStation(station);
+                            setShowHandoverModal(true);
+                          }}
+                          className="relative p-1 hover:bg-slate-700/50 rounded transition-colors"
+                          title="Shift Handover Notes"
+                        >
+                          <StickyNote className={`w-3.5 h-3.5 ${hasHandoverNotes(station.id) ? 'text-amber-400 fill-amber-400/30' : 'text-slate-500'}`} />
+                          {hasHandoverNotes(station.id) && (
+                            <div className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-amber-400 rounded-full" />
+                          )}
+                        </button>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${
+                          meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
+                        }`}>
+                          {currentStaffing}/{minStaffing}
+                        </span>
+                      </>
+                    )}
+                  </div>
                 </div>
                 <div className="space-y-1">
                   {stationShifts.length === 0 ? (
@@ -256,7 +289,19 @@ export default function StationStaffingWidget({
             );
           })}
         </div>
-      )}
-    </div>
+      </div>
+
+      <ShiftHandoverModal
+        isOpen={showHandoverModal}
+        onClose={() => {
+          setShowHandoverModal(false);
+          setSelectedHandoverStation(null);
+        }}
+        stationId={selectedHandoverStation?.id}
+        stationName={getStationName(selectedHandoverStation?.id)}
+        date={dateStr ? new Date(dateStr) : null}
+        currentUser={currentUser}
+      />
+    </>
   );
 }
