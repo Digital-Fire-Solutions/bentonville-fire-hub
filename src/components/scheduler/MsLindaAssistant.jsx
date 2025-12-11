@@ -125,9 +125,13 @@ export default function MsLindaAssistant() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-24 right-6 z-[10000] p-4 rounded-full bg-gradient-to-br from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white shadow-2xl shadow-pink-500/40 transition-all hover:scale-105 border-2 border-white/20"
+            className="fixed bottom-24 right-6 z-[10001] rounded-full shadow-2xl shadow-pink-500/50 transition-all hover:scale-105 border-4 border-white/30 overflow-hidden w-20 h-20 bg-white"
           >
-            <span className="text-2xl">👵</span>
+            <img 
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/bd9daf8d8_unnamed.jpg" 
+              alt="Ms. Linda"
+              className="w-full h-full object-cover"
+            />
           </motion.button>
         )}
       </AnimatePresence>
@@ -139,7 +143,7 @@ export default function MsLindaAssistant() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={`fixed z-[10000] bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-pink-500/30 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
+            className={`fixed z-[10001] bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-pink-500/30 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
               isExpanded 
                 ? 'inset-4 md:inset-8' 
                 : 'bottom-6 right-6 w-[400px] h-[550px] max-h-[80vh]'
@@ -148,8 +152,12 @@ export default function MsLindaAssistant() {
             {/* Header */}
             <div className="p-4 border-b border-pink-500/30 flex items-center justify-between bg-gradient-to-r from-pink-600 to-rose-600">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-                  <span className="text-2xl">👵</span>
+                <div className="w-12 h-12 rounded-full bg-white overflow-hidden shadow-lg border-2 border-white/50">
+                  <img 
+                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/bd9daf8d8_unnamed.jpg" 
+                    alt="Ms. Linda"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div>
                   <h3 className="font-bold text-white text-lg">Ms. Linda</h3>
