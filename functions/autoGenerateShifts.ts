@@ -39,15 +39,9 @@ Deno.serve(async (req) => {
     const shiftsToCreate = [];
     
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-      const baseDate = new Date('2025-12-10');
-      const daysDiff = Math.floor((d - baseDate) / (1000 * 60 * 60 * 24));
-      const cycleDay = ((daysDiff % 6) + 6) % 6;
       const shiftType = getShiftForDate(d);
       
-      // Only create shift on the FIRST day of the 48-hour period
-      const isFirstDayOfShift = (cycleDay === 0 || cycleDay === 2 || cycleDay === 4);
-      
-      if (shiftType === shift && isFirstDayOfShift) {
+      if (shiftType === shift) {
         const dateStr = d.toISOString().split('T')[0];
         
         // 48-hour shift spans two days
