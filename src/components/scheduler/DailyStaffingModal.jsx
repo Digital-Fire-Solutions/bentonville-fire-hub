@@ -235,13 +235,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     // Must not be on time off
     if (timeOffEmails.includes(s.employee_email)) return false;
     
-    // Include if it's a manual shift for this exact date
-    if (s.start_date === dateStr && !s.is_auto_generated) return true;
-    
-    // Include if it's the expected shift type for this date and covers this date
-    if (s.shift_type === expectedShift && s.start_date <= dateStr && s.end_date >= dateStr) return true;
-    
-    return false;
+    // A shift should be displayed if the current date falls within its start and end date (inclusive)
+    const shiftStart = new Date(s.start_date);
+    const shiftEnd = new Date(s.end_date);
+    const currentDay = new Date(dateStr);
+
+    return currentDay >= shiftStart && currentDay <= shiftEnd;
   });
   
   const daySwaps = shiftSwaps.filter(swap => 
