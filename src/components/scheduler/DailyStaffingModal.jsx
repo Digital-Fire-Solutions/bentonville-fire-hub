@@ -421,7 +421,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     createShiftMutation.mutate({
       employee_email: currentUser.email,
       employee_name: currentUser.full_name,
-      shift_type: 'A',
+      shift_type: getShiftForDate(date),
       station: openShiftStation,
       role: openShiftRole,
       start_date: dateStr,
@@ -491,6 +491,17 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       emt: 'EMT'
     };
     return labels[role] || role;
+  };
+
+  const getShiftForDate = (date) => {
+    // Dec 10, 2025 is C shift (day 0) - Pattern: CCAABB
+    const baseDate = new Date('2025-12-10');
+    const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
+    const cycleDay = ((daysDiff % 6) + 6) % 6;
+    
+    if (cycleDay === 0 || cycleDay === 1) return 'C';
+    if (cycleDay === 2 || cycleDay === 3) return 'A';
+    return 'B';
   };
 
 
