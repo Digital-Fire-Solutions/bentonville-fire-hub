@@ -240,7 +240,21 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     const shiftEnd = new Date(s.end_date);
     const currentDay = new Date(dateStr);
 
-    return currentDay >= shiftStart && currentDay <= shiftEnd;
+    const result = currentDay >= shiftStart && currentDay <= shiftEnd;
+    
+    // Debug logging
+    if (result) {
+      console.log('✅ Including shift:', {
+        employee: s.employee_name,
+        shiftType: s.shift_type,
+        startDate: s.start_date,
+        endDate: s.end_date,
+        currentDate: dateStr,
+        station: s.station
+      });
+    }
+    
+    return result;
   });
   
   const daySwaps = shiftSwaps.filter(swap => 
