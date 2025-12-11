@@ -28,7 +28,6 @@ import CallbackManager from '../components/scheduler/CallbackManager';
 import ShiftBiddingSystem from '../components/scheduler/ShiftBiddingSystem';
 import DailyStaffingModal from '../components/scheduler/DailyStaffingModal';
 import UserSearchSelect from '../components/ui/UserSearchSelect';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
