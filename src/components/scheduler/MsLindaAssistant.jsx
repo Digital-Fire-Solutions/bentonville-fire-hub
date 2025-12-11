@@ -20,6 +20,10 @@ export default function MsLindaAssistant({ isOpen, onClose, embedded = false }) 
   }, [isOpen]);
 
   useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  useEffect(() => {
     if (!conversationId) return;
     
     const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
