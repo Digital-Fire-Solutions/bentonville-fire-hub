@@ -153,11 +153,6 @@ export default function EmployeeScheduler() {
           const key = `${user.email}-${dateStr}`;
           // Only generate auto shift if there's no manual override
           if (!manualShiftMap.has(key)) {
-            // Calculate the next day for the 48-hour tour
-            const nextDate = new Date(d);
-            nextDate.setDate(nextDate.getDate() + 1);
-            const endDateStr = format(nextDate, 'yyyy-MM-dd');
-            
             autoShifts.push({
               id: `auto-${user.email}-${dateStr}`,
               employee_email: user.email,
@@ -166,7 +161,7 @@ export default function EmployeeScheduler() {
               station: user.assigned_station,
               role: user.assigned_role,
               start_date: dateStr,
-              end_date: endDateStr,
+              end_date: dateStr,
               start_time: '07:00',
               end_time: '07:00',
               status: 'scheduled',
