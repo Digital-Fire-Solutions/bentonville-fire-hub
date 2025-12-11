@@ -110,7 +110,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     mutationFn: (id) => base44.entities.EmployeeShift.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
-      toast.success('Staff removed');
     }
   });
 
@@ -279,7 +278,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     return duration / 60;
   };
 
-  const handleConfirmMove = () => {
+  const handleConfirmMove = async () => {
     if (!moveData) return;
 
     const { shift, targetStation } = moveData;
@@ -287,70 +286,53 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     const duration = calculateShiftDuration(moveStartTime, moveEndTime);
     const isManualShift = shift.id && !shift.id.toString().startsWith('auto-');
 
-    // Create the new shift at target station
-    const newShiftData = {
-      employee_email: shift.employee_email,
-      employee_name: shift.employee_name,
-      shift_type: shift.shift_type,
-      station: targetStation,
-      role: shift.role,
-      start_date: shift.start_date,
-      end_date: shift.end_date,
-      start_time: moveStartTime,
-      end_time: moveEndTime,
-      status: 'scheduled'
-    };
-
-    // Delete original manual shift first if it exists
-    const performMove = () => {
-      if (duration < 24) {
-        // Create moved shift
-        createShiftMutation.mutate(newShiftData, {
-          onSuccess: () => {
-            // Create remaining shift at original station with opposite hours
-            const remainingShiftData = {
-              employee_email: shift.employee_email,
-              employee_name: shift.employee_name,
-              shift_type: shift.shift_type,
-              station: shift.station,
-              role: shift.role,
-              start_date: shift.start_date,
-              end_date: shift.end_date,
-              start_time: moveEndTime,
-              end_time: moveStartTime,
-              status: 'scheduled'
-            };
-            
-            createShiftMutation.mutate(remainingShiftData, {
-              onSuccess: () => {
-                toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
-              }
-            });
-          }
-        });
-      } else {
-        // Full 24h move
-        createShiftMutation.mutate(newShiftData, {
-          onSuccess: () => {
-            toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
-          }
-        });
-      }
-    };
-
-    if (isManualShift) {
-      deleteShiftMutation.mutate(shift.id, {
-        onSuccess: performMove
-      });
-    } else {
-      performMove();
-    }
-
     setShowMoveDialog(false);
     setMoveData(null);
+
+    try {
+      // Delete original manual shift if exists
+      if (isManualShift) {
+        await deleteShiftMutation.mutateAsync(shift.id);
+      }
+
+      // Create new shift at target station
+      await createShiftMutation.mutateAsync({
+        employee_email: shift.employee_email,
+        employee_name: shift.employee_name,
+        shift_type: shift.shift_type,
+        station: targetStation,
+        role: shift.role,
+        start_date: shift.start_date,
+        end_date: shift.end_date,
+        start_time: moveStartTime,
+        end_time: moveEndTime,
+        status: 'scheduled'
+      });
+
+      // Create remaining shift at original station if partial move
+      if (duration < 24) {
+        await createShiftMutation.mutateAsync({
+          employee_email: shift.employee_email,
+          employee_name: shift.employee_name,
+          shift_type: shift.shift_type,
+          station: shift.station,
+          role: shift.role,
+          start_date: shift.start_date,
+          end_date: shift.end_date,
+          start_time: moveEndTime,
+          end_time: moveStartTime,
+          status: 'scheduled'
+        });
+        toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
+      } else {
+        toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
+      }
+    } catch (error) {
+      toast.error('Failed to move staff');
+    }
   };
 
-  const handleConfirmManualMove = () => {
+  const handleConfirmManualMove = async () => {
     if (!manualMoveShift || !manualMoveStation) {
       toast.error('Please select a station');
       return;
@@ -361,63 +343,48 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     const duration = calculateShiftDuration(manualMoveStartTime, manualMoveEndTime);
     const isManualShift = manualMoveShift.id && !manualMoveShift.id.toString().startsWith('auto-');
 
-    const newShiftData = {
-      employee_email: manualMoveShift.employee_email,
-      employee_name: manualMoveShift.employee_name,
-      shift_type: manualMoveShift.shift_type,
-      station: targetStation,
-      role: manualMoveShift.role,
-      start_date: manualMoveShift.start_date,
-      end_date: manualMoveShift.end_date,
-      start_time: manualMoveStartTime,
-      end_time: manualMoveEndTime,
-      status: 'scheduled'
-    };
+    setManualMoveShift(null);
 
-    const performMove = () => {
-      if (duration < 24) {
-        // Create moved shift
-        createShiftMutation.mutate(newShiftData, {
-          onSuccess: () => {
-            // Create remaining shift at original station with opposite hours
-            const remainingShiftData = {
-              employee_email: manualMoveShift.employee_email,
-              employee_name: manualMoveShift.employee_name,
-              shift_type: manualMoveShift.shift_type,
-              station: manualMoveShift.station,
-              role: manualMoveShift.role,
-              start_date: manualMoveShift.start_date,
-              end_date: manualMoveShift.end_date,
-              start_time: manualMoveEndTime,
-              end_time: manualMoveStartTime,
-              status: 'scheduled'
-            };
-            
-            createShiftMutation.mutate(remainingShiftData, {
-              onSuccess: () => {
-                setManualMoveShift(null);
-                toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
-              }
-            });
-          }
-        });
-      } else {
-        // Full 24h move
-        createShiftMutation.mutate(newShiftData, {
-          onSuccess: () => {
-            setManualMoveShift(null);
-            toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
-          }
-        });
+    try {
+      // Delete original manual shift if exists
+      if (isManualShift) {
+        await deleteShiftMutation.mutateAsync(manualMoveShift.id);
       }
-    };
 
-    if (isManualShift) {
-      deleteShiftMutation.mutate(manualMoveShift.id, {
-        onSuccess: performMove
+      // Create new shift at target station
+      await createShiftMutation.mutateAsync({
+        employee_email: manualMoveShift.employee_email,
+        employee_name: manualMoveShift.employee_name,
+        shift_type: manualMoveShift.shift_type,
+        station: targetStation,
+        role: manualMoveShift.role,
+        start_date: manualMoveShift.start_date,
+        end_date: manualMoveShift.end_date,
+        start_time: manualMoveStartTime,
+        end_time: manualMoveEndTime,
+        status: 'scheduled'
       });
-    } else {
-      performMove();
+
+      // Create remaining shift at original station if partial move
+      if (duration < 24) {
+        await createShiftMutation.mutateAsync({
+          employee_email: manualMoveShift.employee_email,
+          employee_name: manualMoveShift.employee_name,
+          shift_type: manualMoveShift.shift_type,
+          station: manualMoveShift.station,
+          role: manualMoveShift.role,
+          start_date: manualMoveShift.start_date,
+          end_date: manualMoveShift.end_date,
+          start_time: manualMoveEndTime,
+          end_time: manualMoveStartTime,
+          status: 'scheduled'
+        });
+        toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
+      } else {
+        toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
+      }
+    } catch (error) {
+      toast.error('Failed to move staff');
     }
   };
 
