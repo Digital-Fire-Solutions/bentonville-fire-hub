@@ -44,6 +44,11 @@ Deno.serve(async (req) => {
       if (shiftType === shift) {
         const dateStr = d.toISOString().split('T')[0];
         
+        // 48-hour shift spans two days
+        const endDateObj = new Date(d);
+        endDateObj.setDate(endDateObj.getDate() + 1);
+        const endDateStr = endDateObj.toISOString().split('T')[0];
+        
         shiftsToCreate.push({
           employee_email: userEmail,
           employee_name: user.full_name,
@@ -51,7 +56,7 @@ Deno.serve(async (req) => {
           station: station,
           role: role,
           start_date: dateStr,
-          end_date: dateStr,
+          end_date: endDateStr,
           start_time: '07:00',
           end_time: '07:00',
           status: 'scheduled'
