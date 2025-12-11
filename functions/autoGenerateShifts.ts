@@ -37,17 +37,13 @@ Deno.serve(async (req) => {
     endDate.setMonth(endDate.getMonth() + 6);
 
     const shiftsToCreate = [];
-    const processedDates = new Set();
     
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-      const dateStr = d.toISOString().split('T')[0];
-      
-      // Skip if already processed
-      if (processedDates.has(dateStr)) continue;
-      
       const shiftType = getShiftForDate(d);
       
       if (shiftType === shift) {
+        const dateStr = d.toISOString().split('T')[0];
+        
         // 48-hour shift spans two days
         const endDateObj = new Date(d);
         endDateObj.setDate(endDateObj.getDate() + 1);
@@ -66,9 +62,8 @@ Deno.serve(async (req) => {
           status: 'scheduled'
         });
         
-        // Mark both days as processed
-        processedDates.add(dateStr);
-        processedDates.add(endDateStr);
+        // Skip the next day since we already covered it
+        d.setDate(d.getDate() + 1);
       }
     }
 

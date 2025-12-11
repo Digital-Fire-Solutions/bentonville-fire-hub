@@ -144,23 +144,16 @@ export default function EmployeeScheduler() {
       manualShiftMap.set(key, shift);
     });
     
-    // Track which dates we've already created shifts for
-    const processedDates = new Set();
-    
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-      const dateStr = format(d, 'yyyy-MM-dd');
-      
-      // Skip if we already processed this date
-      if (processedDates.has(dateStr)) continue;
-      
       const shiftType = getShiftForDate(d);
+      const dateStr = format(d, 'yyyy-MM-dd');
       
       activeUsers.forEach(user => {
         if (user.assigned_shift === shiftType) {
           const key = `${user.email}-${dateStr}`;
           // Only generate auto shift if there's no manual override
           if (!manualShiftMap.has(key)) {
-            // Calculate end date (48 hours = next day)
+            // Calculate end date (48 hours = 2 days)
             const endDateObj = new Date(d);
             endDateObj.setDate(endDateObj.getDate() + 1);
             const endDateStr = format(endDateObj, 'yyyy-MM-dd');
@@ -179,13 +172,12 @@ export default function EmployeeScheduler() {
               status: 'scheduled',
               is_auto_generated: true
             });
-            
-            // Mark both days as processed
-            processedDates.add(dateStr);
-            processedDates.add(endDateStr);
           }
         }
       });
+      
+      // Skip the next day since we already covered it with a 48-hour shift
+      d.setDate(d.getDate() + 1);
     }
     
     return autoShifts;
