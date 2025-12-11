@@ -116,8 +116,8 @@ export default function EmployeeScheduler() {
 
   // Generate automatic shifts based on 48/96 rotation
   const getShiftForDate = (date) => {
-    // Dec 10, 2025 is C shift (day 0) - Pattern: CCAABB
-    const baseDate = new Date('2025-12-10');
+    // Dec 11, 2025 is C shift (day 0) - Pattern: CCAABB
+    const baseDate = new Date('2025-12-11');
     const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
     const cycleDay = ((daysDiff % 6) + 6) % 6;
 
