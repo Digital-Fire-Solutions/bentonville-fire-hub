@@ -28,6 +28,7 @@ import CallbackManager from '../components/scheduler/CallbackManager';
 import ShiftBiddingSystem from '../components/scheduler/ShiftBiddingSystem';
 import DailyStaffingModal from '../components/scheduler/DailyStaffingModal';
 import UserSearchSelect from '../components/ui/UserSearchSelect';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -41,6 +42,9 @@ export default function EmployeeScheduler() {
   const [showStaffingModal, setShowStaffingModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [showCallbackList, setShowCallbackList] = useState(false);
+  const [showGenerateModal, setShowGenerateModal] = useState(false);
+  const [generateMonths, setGenerateMonths] = useState(3);
+  const [isGenerating, setIsGenerating] = useState(false);
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -256,6 +260,42 @@ export default function EmployeeScheduler() {
     }
   });
 
+  const handleGenerateShifts = async () => {
+    setIsGenerating(true);
+    try {
+      const response = await base44.functions.invoke('generateAllShifts', {
+        months: generateMonths,
+        clearExisting: false
+      });
+      
+      toast.success(response.data.message);
+      queryClient.invalidateQueries(['employee-shifts']);
+      setShowGenerateModal(false);
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Failed to generate shifts');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleRegenerateShifts = async () => {
+    setIsGenerating(true);
+    try {
+      const response = await base44.functions.invoke('generateAllShifts', {
+        months: generateMonths,
+        clearExisting: true
+      });
+      
+      toast.success(response.data.message);
+      queryClient.invalidateQueries(['employee-shifts']);
+      setShowGenerateModal(false);
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Failed to regenerate shifts');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const createTimeOffMutation = useMutation({
     mutationFn: (data) => base44.entities.TimeOffRequest.create({
       ...data,
@@ -407,6 +447,14 @@ export default function EmployeeScheduler() {
         iconGlow="bg-indigo-500/40"
         rightContent={isAdmin && (
           <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              onClick={() => setShowGenerateModal(true)}
+              className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 h-7 px-2 text-xs"
+            >
+              <TrendingUp className="w-3 h-3 mr-1" />
+              Generate Shifts
+            </Button>
             <Button
               size="sm"
               onClick={() => setShowCallbackList(true)}
@@ -883,6 +931,61 @@ export default function EmployeeScheduler() {
         onClose={() => setShowCallbackList(false)}
         users={users}
       />
+
+      {/* Generate Shifts Modal */}
+      <Dialog open={showGenerateModal} onOpenChange={setShowGenerateModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
+          <DialogHeader>
+            <DialogTitle>Auto-Generate Shifts</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p className="text-sm text-slate-300">
+              Automatically generate shifts for all employees based on their assigned shift rotation (A/B/C). 
+              The system will respect time-off requests and existing manual shifts.
+            </p>
+            
+            <div className="space-y-2">
+              <Label className="text-xs">Generate for how many months?</Label>
+              <Select value={generateMonths.toString()} onValueChange={(val) => setGenerateMonths(parseInt(val))}>
+                <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-700 border-slate-600">
+                  <SelectItem value="1">1 Month</SelectItem>
+                  <SelectItem value="2">2 Months</SelectItem>
+                  <SelectItem value="3">3 Months</SelectItem>
+                  <SelectItem value="6">6 Months</SelectItem>
+                  <SelectItem value="12">12 Months</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+              <p className="text-xs text-blue-300">
+                💡 This will only create shifts where none exist. Your manual shifts will remain untouched.
+              </p>
+            </div>
+
+            <div className="flex gap-2">
+              <Button 
+                onClick={handleGenerateShifts}
+                disabled={isGenerating}
+                className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700"
+              >
+                {isGenerating ? 'Generating...' : 'Generate Shifts'}
+              </Button>
+              <Button 
+                onClick={handleRegenerateShifts}
+                disabled={isGenerating}
+                variant="outline"
+                className="flex-1 border-amber-500/50 text-amber-400 hover:bg-amber-500/10"
+              >
+                {isGenerating ? 'Regenerating...' : 'Clear & Regenerate'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Shift Swap Modal */}
       <Dialog open={showSwapModal} onOpenChange={setShowSwapModal}>
