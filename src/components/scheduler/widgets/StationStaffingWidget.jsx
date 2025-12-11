@@ -29,7 +29,8 @@ export default function StationStaffingWidget({
   handleDrop,
   getDisplayName,
   collapsed,
-  onToggleCollapse
+  onToggleCollapse,
+  currentShiftType
 }) {
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState('');
@@ -62,7 +63,7 @@ export default function StationStaffingWidget({
     onCreateShift({
       employee_email: user.email,
       employee_name: user.full_name,
-      shift_type: 'A',
+      shift_type: currentShiftType,
       station: selectedStation,
       role: selectedRole,
       start_date: dateStr,

@@ -538,6 +538,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             handleDragLeave={handleDragLeave}
             handleDrop={handleDrop}
             getDisplayName={getDisplayName}
+            currentShiftType={getShiftForDate(date)}
           />
         </div>
         <div className="space-y-3">
