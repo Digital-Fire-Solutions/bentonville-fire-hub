@@ -144,14 +144,9 @@ export default function EmployeeScheduler() {
       manualShiftMap.set(key, shift);
     });
     
-    // Generate shifts every 6 days (48/96 rotation)
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
       const shiftType = getShiftForDate(d);
       const dateStr = format(d, 'yyyy-MM-dd');
-      const cycleDay = Math.floor((d - new Date('2025-12-10')) / (1000 * 60 * 60 * 24)) % 6;
-      
-      // Only create shifts on the first day of each 48-hour tour (day 0, 2, 4 of the 6-day cycle)
-      if (cycleDay % 2 !== 0) continue;
       
       activeUsers.forEach(user => {
         if (user.assigned_shift === shiftType) {
