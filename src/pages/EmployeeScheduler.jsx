@@ -20,6 +20,7 @@ import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
 import CallbackListModal from '../components/scheduler/CallbackListModal';
+import MsLindaAssistant from '../components/scheduler/MsLindaAssistant';
 
 import ShiftSwapCard from '../components/scheduler/ShiftSwapCard';
 import LeaveBalanceCard from '../components/scheduler/LeaveBalanceCard';
@@ -869,6 +870,9 @@ export default function EmployeeScheduler() {
         onClose={() => setShowCallbackList(false)}
         users={users}
       />
+
+      {/* Ms. Linda Assistant */}
+      <MsLindaAssistant />
 
       {/* Shift Swap Modal */}
       <Dialog open={showSwapModal} onOpenChange={setShowSwapModal}>
