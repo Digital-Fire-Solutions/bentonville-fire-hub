@@ -216,46 +216,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   // Get emails of people on approved time off
   const timeOffEmails = dayTimeOff.map(req => req.employee_email);
   
-  // Get expected shift type for this date
-  const getShiftForDate = (date) => {
-    const baseDate = new Date('2025-12-06'); // Dec 10-11 = C, Dec 12-13 = A
-    const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
-    const cycleDay = ((daysDiff % 6) + 6) % 6;
-    
-    if (cycleDay === 0 || cycleDay === 1) return 'A';
-    if (cycleDay === 2 || cycleDay === 3) return 'B';
-    return 'C';
-  };
-
-  const expectedShift = getShiftForDate(date);
-  
-  // Filter shifts: show those that match this date's shift type OR manual overrides for this specific date
-  // AND exclude people on approved time off
-  const dayShifts = shifts.filter(s => {
-    // Must not be on time off
-    if (timeOffEmails.includes(s.employee_email)) return false;
-    
-    // A shift should be displayed if the current date falls within its start and end date (inclusive)
-    const shiftStart = new Date(s.start_date);
-    const shiftEnd = new Date(s.end_date);
-    const currentDay = new Date(dateStr);
-
-    const result = currentDay >= shiftStart && currentDay <= shiftEnd;
-    
-    // Debug logging
-    if (result) {
-      console.log('✅ Including shift:', {
-        employee: s.employee_name,
-        shiftType: s.shift_type,
-        startDate: s.start_date,
-        endDate: s.end_date,
-        currentDate: dateStr,
-        station: s.station
-      });
-    }
-    
-    return result;
-  });
+  // Filter out shifts for people on approved time off
+  const dayShifts = shifts.filter(s => 
+    s.start_date === dateStr && !timeOffEmails.includes(s.employee_email)
+  );
   
   const daySwaps = shiftSwaps.filter(swap => 
     swap.my_shift_date === dateStr || swap.their_shift_date === dateStr

@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import ChatBubble from './components/chat/ChatBubble';
-import MsLindaBubble from './components/scheduler/MsLindaBubble';
 
 export default function Layout({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
@@ -121,7 +120,6 @@ export default function Layout({ children }) {
         }
       `}</style>
       {children}
-      <MsLindaBubble />
       <ChatBubble />
     </div>
   );

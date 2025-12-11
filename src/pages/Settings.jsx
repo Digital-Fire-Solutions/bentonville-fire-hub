@@ -86,39 +86,15 @@ export default function Settings() {
 
   const saveMutation = useMutation({
     mutationFn: async (data) => {
-      // First update/create preferences
-      let result;
       if (preferences?.id) {
-        result = await base44.entities.UserPreferences.update(preferences.id, data);
+        return base44.entities.UserPreferences.update(preferences.id, data);
       } else {
-        result = await base44.entities.UserPreferences.create(data);
+        return base44.entities.UserPreferences.create(data);
       }
-
-      // Then update User entity if shift assignment changed
-      if (data.shift && currentUser.assigned_shift !== data.shift) {
-        await base44.auth.updateMe({
-          assigned_shift: data.shift,
-          assigned_station: currentUser.assigned_station || '',
-          assigned_role: currentUser.assigned_role || 'firefighter'
-        });
-
-        // Auto-generate shifts for this user if they have station and role
-        if (currentUser.assigned_station && currentUser.assigned_role) {
-          await base44.functions.invoke('autoGenerateShifts', {
-            userEmail: currentUser.email,
-            shift: data.shift,
-            station: currentUser.assigned_station,
-            role: currentUser.assigned_role
-          });
-        }
-      }
-
-      return result;
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['user-preferences']);
-      queryClient.invalidateQueries(['employee-shifts']);
-      toast.success('Preferences saved and shifts auto-generated!');
+      toast.success('Preferences saved');
     }
   });
 

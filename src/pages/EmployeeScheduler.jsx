@@ -41,9 +41,6 @@ export default function EmployeeScheduler() {
   const [showStaffingModal, setShowStaffingModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [showCallbackList, setShowCallbackList] = useState(false);
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
-  const [generateMonths, setGenerateMonths] = useState(3);
-  const [isGenerating, setIsGenerating] = useState(false);
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -119,14 +116,14 @@ export default function EmployeeScheduler() {
 
   // Generate automatic shifts based on 48/96 rotation
   const getShiftForDate = (date) => {
-    // Dec 10-11 = C, Dec 12-13 = A (AABBCC pattern)
-    const baseDate = new Date('2025-12-06');
+    // Dec 10, 2025 is C shift (day 0)
+    const baseDate = new Date('2025-12-10');
     const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
     const cycleDay = ((daysDiff % 6) + 6) % 6;
-
-    if (cycleDay === 0 || cycleDay === 1) return 'A';
-    if (cycleDay === 2 || cycleDay === 3) return 'B';
-    return 'C';
+    
+    if (cycleDay === 0 || cycleDay === 1) return 'C';
+    if (cycleDay === 2 || cycleDay === 3) return 'A';
+    return 'B';
   };
 
   const generateAutoShifts = () => {
@@ -147,27 +144,15 @@ export default function EmployeeScheduler() {
       manualShiftMap.set(key, shift);
     });
     
-    // Track which dates we've already created shifts for
-    const processedDates = new Set();
-    
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-      const dateStr = format(d, 'yyyy-MM-dd');
-      
-      // Skip if we already processed this date
-      if (processedDates.has(dateStr)) continue;
-      
       const shiftType = getShiftForDate(d);
+      const dateStr = format(d, 'yyyy-MM-dd');
       
       activeUsers.forEach(user => {
         if (user.assigned_shift === shiftType) {
           const key = `${user.email}-${dateStr}`;
           // Only generate auto shift if there's no manual override
           if (!manualShiftMap.has(key)) {
-            // Calculate end date (48 hours = next day)
-            const endDateObj = new Date(d);
-            endDateObj.setDate(endDateObj.getDate() + 1);
-            const endDateStr = format(endDateObj, 'yyyy-MM-dd');
-            
             autoShifts.push({
               id: `auto-${user.email}-${dateStr}`,
               employee_email: user.email,
@@ -176,16 +161,12 @@ export default function EmployeeScheduler() {
               station: user.assigned_station,
               role: user.assigned_role,
               start_date: dateStr,
-              end_date: endDateStr,
+              end_date: dateStr,
               start_time: '07:00',
               end_time: '07:00',
               status: 'scheduled',
               is_auto_generated: true
             });
-            
-            // Mark both days as processed
-            processedDates.add(dateStr);
-            processedDates.add(endDateStr);
           }
         }
       });
@@ -258,42 +239,6 @@ export default function EmployeeScheduler() {
       toast.success('Shift deleted');
     }
   });
-
-  const handleGenerateShifts = async () => {
-    setIsGenerating(true);
-    try {
-      const response = await base44.functions.invoke('generateAllShifts', {
-        months: generateMonths,
-        clearExisting: false
-      });
-      
-      toast.success(response.data.message);
-      queryClient.invalidateQueries(['employee-shifts']);
-      setShowGenerateModal(false);
-    } catch (error) {
-      toast.error(error.response?.data?.error || 'Failed to generate shifts');
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const handleRegenerateShifts = async () => {
-    setIsGenerating(true);
-    try {
-      const response = await base44.functions.invoke('generateAllShifts', {
-        months: generateMonths,
-        clearExisting: true
-      });
-      
-      toast.success(response.data.message);
-      queryClient.invalidateQueries(['employee-shifts']);
-      setShowGenerateModal(false);
-    } catch (error) {
-      toast.error(error.response?.data?.error || 'Failed to regenerate shifts');
-    } finally {
-      setIsGenerating(false);
-    }
-  };
 
   const createTimeOffMutation = useMutation({
     mutationFn: (data) => base44.entities.TimeOffRequest.create({
@@ -418,10 +363,10 @@ export default function EmployeeScheduler() {
   const calendarDays = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
 
   const getShiftsForDay = (day) => {
-    const dayStr = format(day, 'yyyy-MM-dd');
     return shifts.filter(shift => {
-      // Check if this day falls within the shift's date range (start_date to end_date)
-      return dayStr >= shift.start_date && dayStr <= shift.end_date;
+      const shiftStart = parseISO(shift.start_date);
+      const shiftEnd = parseISO(shift.end_date);
+      return isWithinInterval(day, { start: shiftStart, end: shiftEnd });
     });
   };
 
@@ -446,14 +391,6 @@ export default function EmployeeScheduler() {
         iconGlow="bg-indigo-500/40"
         rightContent={isAdmin && (
           <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => setShowGenerateModal(true)}
-              className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 h-7 px-2 text-xs"
-            >
-              <TrendingUp className="w-3 h-3 mr-1" />
-              Generate Shifts
-            </Button>
             <Button
               size="sm"
               onClick={() => setShowCallbackList(true)}
@@ -930,61 +867,6 @@ export default function EmployeeScheduler() {
         onClose={() => setShowCallbackList(false)}
         users={users}
       />
-
-      {/* Generate Shifts Modal */}
-      <Dialog open={showGenerateModal} onOpenChange={setShowGenerateModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
-          <DialogHeader>
-            <DialogTitle>Auto-Generate Shifts</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <p className="text-sm text-slate-300">
-              Automatically generate shifts for all employees based on their assigned shift rotation (A/B/C). 
-              The system will respect time-off requests and existing manual shifts.
-            </p>
-            
-            <div className="space-y-2">
-              <Label className="text-xs">Generate for how many months?</Label>
-              <Select value={generateMonths.toString()} onValueChange={(val) => setGenerateMonths(parseInt(val))}>
-                <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-700 border-slate-600">
-                  <SelectItem value="1">1 Month</SelectItem>
-                  <SelectItem value="2">2 Months</SelectItem>
-                  <SelectItem value="3">3 Months</SelectItem>
-                  <SelectItem value="6">6 Months</SelectItem>
-                  <SelectItem value="12">12 Months</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
-              <p className="text-xs text-blue-300">
-                💡 This will only create shifts where none exist. Your manual shifts will remain untouched.
-              </p>
-            </div>
-
-            <div className="flex gap-2">
-              <Button 
-                onClick={handleGenerateShifts}
-                disabled={isGenerating}
-                className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700"
-              >
-                {isGenerating ? 'Generating...' : 'Generate Shifts'}
-              </Button>
-              <Button 
-                onClick={handleRegenerateShifts}
-                disabled={isGenerating}
-                variant="outline"
-                className="flex-1 border-amber-500/50 text-amber-400 hover:bg-amber-500/10"
-              >
-                {isGenerating ? 'Regenerating...' : 'Clear & Regenerate'}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
 
       {/* Shift Swap Modal */}
       <Dialog open={showSwapModal} onOpenChange={setShowSwapModal}>
