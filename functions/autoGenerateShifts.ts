@@ -20,15 +20,15 @@ Deno.serve(async (req) => {
     const user = users[0];
 
     // Calculate shift rotation based on 48/96 schedule
-    // Dec 10, 2025 is C shift (day 0)
+    // Dec 12, 2025 is A shift (day 0-1), B shift (day 2-3), C shift (day 4-5)
     const getShiftForDate = (date) => {
-      const baseDate = new Date('2025-12-10');
+      const baseDate = new Date('2025-12-12');
       const daysDiff = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
       const cycleDay = ((daysDiff % 6) + 6) % 6;
       
-      if (cycleDay === 0 || cycleDay === 1) return 'C';
-      if (cycleDay === 2 || cycleDay === 3) return 'A';
-      return 'B';
+      if (cycleDay === 0 || cycleDay === 1) return 'A';
+      if (cycleDay === 2 || cycleDay === 3) return 'B';
+      return 'C';
     };
 
     // Generate shifts for next 6 months
