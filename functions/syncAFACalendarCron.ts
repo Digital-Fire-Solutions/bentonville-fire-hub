@@ -1,9 +1,12 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { createClient } from 'npm:@base44/sdk@0.8.4';
 
 // This function runs automatically every 24 hours via Deno Deploy cron
 Deno.cron("Sync AFA Calendar", "0 0 * * *", async () => {
   try {
-    const base44 = await createClientFromRequest(new Request("http://localhost"));
+    const base44 = createClient({
+      serviceRoleKey: Deno.env.get('BASE44_SERVICE_ROLE_KEY'),
+      appId: Deno.env.get('BASE44_APP_ID')
+    });
 
     // Use LLM with internet access to browse the live calendar
     const response = await base44.integrations.Core.InvokeLLM({
@@ -49,16 +52,16 @@ Return ALL events from all 12 months.`,
     const events = response.events || [];
 
     // Get existing AFA events
-    const existingEvents = await base44.asServiceRole.entities.Event.filter({ type: 'afa' });
+    const existingEvents = await base44.entities.Event.filter({ type: 'afa' });
     
     // Delete old AFA events
     for (const event of existingEvents) {
-      await base44.asServiceRole.entities.Event.delete(event.id);
+      await base44.entities.Event.delete(event.id);
     }
 
     // Create new AFA events
     for (const event of events) {
-      await base44.asServiceRole.entities.Event.create({
+      await base44.entities.Event.create({
         title: event.title,
         date: event.date,
         time: event.time || '',
