@@ -52,14 +52,14 @@ export default function ChatBubble() {
     queryFn: async () => {
       if (!shift) return [];
       const groups = getGroupsForShift(shift);
-      const groupIds = groups.map(g => g.id);
+      const groupIds = groups.map((g) => g.id);
       const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
-      
+
       // Fetch messages for all groups
       const allMsgs = await base44.entities.Message.filter({}, '-created_date', 200);
-      return allMsgs.filter(m => 
-        groupIds.includes(m.group_id) && 
-        new Date(m.created_date) > fortyEightHoursAgo
+      return allMsgs.filter((m) =>
+      groupIds.includes(m.group_id) &&
+      new Date(m.created_date) > fortyEightHoursAgo
       );
     },
     enabled: !!shift && isOpen,
@@ -70,7 +70,7 @@ export default function ChatBubble() {
   const getGroupsForShift = (shift) => {
     if (!shift) return [];
     const stations = ['Station 1', 'Station 2', 'Station 3', 'Station 4', 'Station 5', 'Station 6', 'Station 7'];
-    const groups = stations.map(station => ({
+    const groups = stations.map((station) => ({
       id: `${shift}-${station}`,
       name: station,
       shift: shift
@@ -84,19 +84,19 @@ export default function ChatBubble() {
   };
 
   const groups = getGroupsForShift(shift);
-  const visibleGroups = groups.filter(g => !hiddenGroups.includes(g.id));
+  const visibleGroups = groups.filter((g) => !hiddenGroups.includes(g.id));
 
   // Calculate total unread count
   const getTotalUnreadCount = () => {
     if (!shift || !currentUser) return 0;
     let count = 0;
     for (const group of visibleGroups) {
-      const status = chatStatuses.find(s => s.group_id === group.id);
+      const status = chatStatuses.find((s) => s.group_id === group.id);
       const lastRead = status?.last_read_date ? new Date(status.last_read_date) : new Date(0);
-      const unreadMessages = allMessages.filter(m => 
-        m.group_id === group.id && 
-        new Date(m.created_date) > lastRead &&
-        m.sender_email !== currentUser.email
+      const unreadMessages = allMessages.filter((m) =>
+      m.group_id === group.id &&
+      new Date(m.created_date) > lastRead &&
+      m.sender_email !== currentUser.email
       );
       count += unreadMessages.length;
     }
@@ -111,59 +111,59 @@ export default function ChatBubble() {
     <>
       {/* Chat Bubble Button */}
       <motion.button
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-40 w-14 h-14 bg-blue-600 hover:bg-blue-700 rounded-full shadow-lg flex items-center justify-center transition-colors"
+        onClick={() => setIsOpen(!isOpen)} className="bg-blue-600 mx-2 my-2 rounded-full fixed bottom-6 right-6 z-40 w-14 h-14 hover:bg-blue-700 shadow-lg flex items-center justify-center transition-colors"
+
         whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-      >
-        {isOpen ? (
-          <X className="w-6 h-6 text-white" />
-        ) : (
-          <MessageCircle className="w-6 h-6 text-white" />
-        )}
+        whileTap={{ scale: 0.95 }}>
+
+        {isOpen ?
+        <X className="w-6 h-6 text-white" /> :
+
+        <MessageCircle className="w-6 h-6 text-white" />
+        }
       </motion.button>
 
       {/* Chat Panel */}
       <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-24 right-6 z-40 w-80 sm:w-96 h-[500px] bg-slate-800 rounded-xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col"
-          >
-            {!shift ? (
-              <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+        {isOpen &&
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.95 }}
+          className="fixed bottom-24 right-6 z-40 w-80 sm:w-96 h-[500px] bg-slate-800 rounded-xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col">
+
+            {!shift ?
+          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
                 <MessageCircle className="w-12 h-12 text-slate-500 mb-4" />
                 <h3 className="text-white font-semibold mb-2">No Shift Selected</h3>
                 <p className="text-slate-400 text-sm">Please select your shift in Settings to access the messaging center.</p>
-              </div>
-            ) : selectedGroup ? (
-              <ChatWindow
-                group={selectedGroup}
-                currentUser={currentUser}
-                preferences={preferences}
-                allPreferences={allPreferences}
-                onBack={() => {
-                  setSelectedGroup(null);
-                }}
-              />
-            ) : (
-              <ChatGroupList
-                groups={groups}
-                hiddenGroups={hiddenGroups}
-                preferences={preferences}
-                currentUser={currentUser}
-                messages={allMessages}
-                chatStatuses={chatStatuses}
-                onSelectGroup={(group) => {
-                  setSelectedGroup(group);
-                }}
-              />
-            )}
+              </div> :
+          selectedGroup ?
+          <ChatWindow
+            group={selectedGroup}
+            currentUser={currentUser}
+            preferences={preferences}
+            allPreferences={allPreferences}
+            onBack={() => {
+              setSelectedGroup(null);
+            }} /> :
+
+
+          <ChatGroupList
+            groups={groups}
+            hiddenGroups={hiddenGroups}
+            preferences={preferences}
+            currentUser={currentUser}
+            messages={allMessages}
+            chatStatuses={chatStatuses}
+            onSelectGroup={(group) => {
+              setSelectedGroup(group);
+            }} />
+
+          }
           </motion.div>
-        )}
+        }
       </AnimatePresence>
-    </>
-  );
+    </>);
+
 }
