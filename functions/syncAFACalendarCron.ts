@@ -7,18 +7,23 @@ Deno.cron("Sync AFA Calendar", "0 0 * * *", async () => {
 
     // Use LLM with internet access to browse the live calendar
     const response = await base44.integrations.Core.InvokeLLM({
-      prompt: `Go to https://www.nwatoa.site/training-calendar/ and look at the monthly calendar view on that page.
+      prompt: `Go to https://www.nwatoa.site/training-calendar/ and navigate through the calendar to extract ALL events from the next 12 months.
 
-Extract ONLY the events that are actually shown on the calendar (ignore "No events" days).
+The calendar has navigation arrows - use them to browse through each month and collect all events.
 
-For each event on the calendar, extract:
-- title: The exact event name shown
+IMPORTANT:
+- Navigate through ALL 12 months starting from the current month
+- Extract every single event you find (ignore "No events" days)
+- Make sure you get events from December 2025, January 2026, February 2026, etc. through November 2026
+
+For each event found, extract:
+- title: The exact event name shown on the calendar
 - date: In YYYY-MM-DD format (like 2025-12-10)
 - time: The time shown (like "10am to 11:30am")
 - location: The location/address if shown
-- description: Any additional details
+- description: Any additional details shown
 
-Be precise and only return events that are actually displayed on the calendar. The calendar shows events month by month.`,
+Return ALL events from all 12 months.`,
       add_context_from_internet: true,
       response_json_schema: {
         type: "object",
