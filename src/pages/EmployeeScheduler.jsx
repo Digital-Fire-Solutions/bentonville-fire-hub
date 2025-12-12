@@ -108,7 +108,7 @@ export default function EmployeeScheduler() {
   });
 
   // Get shifts and auto-generate for users with assigned shifts
-  const { data: manualShifts = [] } = useQuery({
+  const { data: manualShifts = [], isLoading: isLoadingShifts } = useQuery({
     queryKey: ['employee-shifts'],
     queryFn: () => base44.entities.EmployeeShift.list('-start_date', 500),
     staleTime: 10 * 60 * 1000,
@@ -181,14 +181,14 @@ export default function EmployeeScheduler() {
   const autoShifts = generateAutoShifts();
   const shifts = [...manualShifts, ...autoShifts];
 
-  const { data: timeOffRequests = [] } = useQuery({
+  const { data: timeOffRequests = [], isLoading: isLoadingTimeOff } = useQuery({
     queryKey: ['time-off-requests'],
     queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200),
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000
   });
 
-  const { data: shiftSwaps = [] } = useQuery({
+  const { data: shiftSwaps = [], isLoading: isLoadingSwaps } = useQuery({
     queryKey: ['shift-swaps'],
     queryFn: () => base44.entities.ShiftSwap.list('-created_date', 100),
     staleTime: 10 * 60 * 1000,
@@ -382,7 +382,31 @@ export default function EmployeeScheduler() {
     'Other': 'bg-slate-500/20 border-slate-500/40 text-slate-300'
   };
 
+  const isLoading = isLoadingShifts || isLoadingTimeOff || isLoadingSwaps;
+
   if (!currentUser) return null;
+
+  if (isLoading) {
+    return (
+      <PageContainer>
+        <PageHeader
+          title="Staff Scheduler"
+          subtitle="Shift management"
+          icon={Calendar}
+          iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
+          iconGlow="bg-indigo-500/40"
+        />
+        <ContentContainer maxWidth="7xl">
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <div className="text-center">
+              <div className="w-16 h-16 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-4"></div>
+              <p className="text-slate-400">Loading schedule...</p>
+            </div>
+          </div>
+        </ContentContainer>
+      </PageContainer>
+    );
+  }
 
   return (
     <PageContainer {...swipeHandlers}>
