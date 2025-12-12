@@ -95,16 +95,20 @@ function EmployeeSchedulerContent() {
   const { data: stations = [] } = useQuery({
     queryKey: ['stations'],
     queryFn: () => base44.entities.Station.filter({ is_active: true }, 'number'),
-    staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   const { data: users = [], isLoading: isLoadingUsers } = useQuery({
     queryKey: ['users-list'],
     queryFn: () => base44.entities.User.list(),
     enabled: isAdmin,
-    staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   // Get shifts and auto-generate for users with assigned shifts
@@ -129,14 +133,14 @@ function EmployeeSchedulerContent() {
     return 'B';
   };
 
-  const generateAutoShifts = () => {
+  const generateAutoShifts = React.useCallback(() => {
     if (!users.length) return [];
 
     const autoShifts = [];
     const startDate = new Date(currentMonth);
     startDate.setDate(1);
     const endDate = new Date(currentMonth);
-    endDate.setMonth(endDate.getMonth() + 2);
+    endDate.setMonth(endDate.getMonth() + 1); // Reduced from +2 to +1 month
 
     const activeUsers = users.filter((u) => u.assigned_shift && u.assigned_station && u.assigned_role && u.is_active !== false);
 
@@ -176,9 +180,9 @@ function EmployeeSchedulerContent() {
     }
 
     return autoShifts;
-  };
+  }, [users, manualShifts, currentMonth]);
 
-  const autoShifts = React.useMemo(() => generateAutoShifts(), [users, manualShifts, currentMonth]);
+  const autoShifts = React.useMemo(() => generateAutoShifts(), [generateAutoShifts]);
   const shifts = React.useMemo(() => [...manualShifts, ...autoShifts], [manualShifts, autoShifts]);
 
   const { data: timeOffRequests = [], isLoading: isLoadingTimeOff } = useQuery({
@@ -212,7 +216,9 @@ function EmployeeSchedulerContent() {
     queryKey: ['employee-roles'],
     queryFn: () => base44.entities.EmployeeRole.filter({ is_active: true }),
     enabled: isAdmin,
-    staleTime: 30 * 60 * 1000
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   const createShiftMutation = useMutation({
@@ -312,25 +318,35 @@ function EmployeeSchedulerContent() {
     });
   };
 
-  const myShifts = shifts.filter((s) =>
-  s.employee_email === currentUser?.email &&
-  new Date(s.end_date) >= new Date()
-  ).sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
+  const myShifts = React.useMemo(() => 
+    shifts.filter((s) =>
+      s.employee_email === currentUser?.email &&
+      new Date(s.end_date) >= new Date()
+    ).sort((a, b) => new Date(a.start_date) - new Date(b.start_date))
+  , [shifts, currentUser?.email]);
 
-  const myTimeOffRequests = timeOffRequests.filter((r) =>
-  r.employee_email === currentUser?.email
-  ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+  const myTimeOffRequests = React.useMemo(() =>
+    timeOffRequests.filter((r) =>
+      r.employee_email === currentUser?.email
+    ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
+  , [timeOffRequests, currentUser?.email]);
 
-  const pendingRequests = timeOffRequests.filter((r) =>
-  r.status === 'pending'
-  ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+  const pendingRequests = React.useMemo(() =>
+    timeOffRequests.filter((r) =>
+      r.status === 'pending'
+    ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
+  , [timeOffRequests]);
 
-  const mySwaps = shiftSwaps.filter((s) =>
-  s.requesting_employee_email === currentUser?.email ||
-  s.target_employee_email === currentUser?.email
-  );
+  const mySwaps = React.useMemo(() =>
+    shiftSwaps.filter((s) =>
+      s.requesting_employee_email === currentUser?.email ||
+      s.target_employee_email === currentUser?.email
+    )
+  , [shiftSwaps, currentUser?.email]);
 
-  const pendingSwaps = shiftSwaps.filter((s) => s.status === 'pending' || s.status === 'accepted');
+  const pendingSwaps = React.useMemo(() =>
+    shiftSwaps.filter((s) => s.status === 'pending' || s.status === 'accepted')
+  , [shiftSwaps]);
 
   const handleEditShift = (shift) => {
     setEditingShift(shift);
@@ -365,13 +381,13 @@ function EmployeeSchedulerContent() {
   calendarEnd.setDate(calendarEnd.getDate() + (6 - monthEnd.getDay()));
   const calendarDays = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
 
-  const getShiftsForDay = (day) => {
+  const getShiftsForDay = React.useCallback((day) => {
     return shifts.filter((shift) => {
       const shiftStart = parseISO(shift.start_date);
       const shiftEnd = parseISO(shift.end_date);
       return isWithinInterval(day, { start: shiftStart, end: shiftEnd });
     });
-  };
+  }, [shifts]);
 
   const shiftColors = {
     'A': 'bg-blue-500/20 border-blue-500/40 text-blue-300',
