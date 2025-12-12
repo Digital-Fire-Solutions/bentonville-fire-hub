@@ -557,11 +557,11 @@ export default function EmployeeScheduler() {
 
               <div className="space-y-2">
                   {myTimeOffRequests.map((request) =>
-                <div key={request.id} className={`p-3 border rounded-lg ${
-                request.status === 'approved' ? 'bg-green-500/10 border-green-500/30' :
-                request.status === 'denied' ? 'bg-red-500/10 border-red-500/30' :
-                'bg-amber-500/10 border-amber-500/30'}`
-                }>
+                <div key={request.id} className="bg-green-500/10 text-slate-300 p-3 rounded-lg border border-green-500/30">
+
+
+
+
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-semibold capitalize text-sm">{request.status}</span>
                         <span className="text-xs text-slate-400">{request.leave_type}</span>
