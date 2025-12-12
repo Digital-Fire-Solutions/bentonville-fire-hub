@@ -332,6 +332,10 @@ export default function EmployeeScheduler() {
 
   const pendingSwaps = shiftSwaps.filter(s => s.status === 'pending' || s.status === 'accepted');
 
+  const myPendingRequests = isAdmin ? pendingRequests : timeOffRequests.filter(r => 
+    r.employee_email === currentUser?.email && r.status === 'pending'
+  );
+
   const handleEditShift = (shift) => {
     setEditingShift(shift);
     setShiftForm({
@@ -410,7 +414,7 @@ export default function EmployeeScheduler() {
         <Tabs defaultValue={isAdmin ? "calendar" : "my-schedule"} className="space-y-4">
           <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 inline-flex sm:w-full min-w-max">
-              {isAdmin && <TabsTrigger value="calendar" className="text-xs sm:text-sm whitespace-nowrap">Calendar</TabsTrigger>}
+              <TabsTrigger value="calendar" className="text-xs sm:text-sm whitespace-nowrap">Calendar</TabsTrigger>
               <TabsTrigger value="my-schedule" className="text-xs sm:text-sm whitespace-nowrap">My Shifts</TabsTrigger>
               <TabsTrigger value="time-off" className="text-xs sm:text-sm whitespace-nowrap">Time Off</TabsTrigger>
               <TabsTrigger value="swaps" className="text-xs sm:text-sm whitespace-nowrap">
@@ -421,22 +425,19 @@ export default function EmployeeScheduler() {
                   </span>
                 )}
               </TabsTrigger>
-              {isAdmin && (
-                <TabsTrigger value="requests" className="text-xs sm:text-sm whitespace-nowrap">
-                  Requests
-                  {pendingRequests.length > 0 && (
-                    <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
-                      {pendingRequests.length}
-                    </span>
-                  )}
-                </TabsTrigger>
-              )}
+              <TabsTrigger value="requests" className="text-xs sm:text-sm whitespace-nowrap">
+                Requests
+                {myPendingRequests.length > 0 && (
+                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
+                    {myPendingRequests.length}
+                  </span>
+                )}
+              </TabsTrigger>
               {isAdmin && <TabsTrigger value="staffing" className="text-xs sm:text-sm whitespace-nowrap">Staffing</TabsTrigger>}
             </TabsList>
           </div>
 
-          {isAdmin && (
-            <TabsContent value="calendar" className="space-y-4">
+          <TabsContent value="calendar" className="space-y-4">
               <div className="flex justify-center">
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
@@ -504,7 +505,6 @@ export default function EmployeeScheduler() {
                   </div>
                   </GlassCard>
                   </TabsContent>
-                  )}
 
           <TabsContent value="my-schedule" className="space-y-4">
             <div className="grid lg:grid-cols-3 gap-4">
@@ -628,15 +628,14 @@ export default function EmployeeScheduler() {
             )}
           </TabsContent>
 
-          {isAdmin && (
-            <TabsContent value="requests" className="space-y-4">
+          <TabsContent value="requests" className="space-y-4">
               <GlassCard className="p-4">
-                <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Time Off Requests</h3>
-                {pendingRequests.length === 0 ? (
+                <h3 className="text-base sm:text-lg font-semibold text-white mb-3">{isAdmin ? 'Pending Time Off Requests' : 'My Pending Requests'}</h3>
+                {myPendingRequests.length === 0 ? (
                   <p className="text-slate-400 text-center py-8 text-sm">No pending requests</p>
                 ) : (
                   <div className="space-y-2">
-                    {pendingRequests.map(request => (
+                    {myPendingRequests.map(request => (
                       <div key={request.id} className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                           <div>
@@ -648,16 +647,21 @@ export default function EmployeeScheduler() {
                           <span className="text-xs text-slate-500 capitalize">{request.leave_type}</span>
                         </div>
                         <p className="text-xs text-slate-300 mb-2">{request.reason}</p>
-                        <div className="flex gap-2">
-                          <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => approveTimeOffMutation.mutate(request)}>
-                            <Check className="w-3 h-3 mr-1" />
-                            Approve
-                          </Button>
-                          <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => denyTimeOffMutation.mutate(request)}>
-                            <X className="w-3 h-3 mr-1" />
-                            Deny
-                          </Button>
-                        </div>
+                        {isAdmin && (
+                          <div className="flex gap-2">
+                            <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => approveTimeOffMutation.mutate(request)}>
+                              <Check className="w-3 h-3 mr-1" />
+                              Approve
+                            </Button>
+                            <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => denyTimeOffMutation.mutate(request)}>
+                              <X className="w-3 h-3 mr-1" />
+                              Deny
+                            </Button>
+                          </div>
+                        )}
+                        {!isAdmin && request.status === 'pending' && (
+                          <p className="text-xs text-amber-400 mt-2">⏳ Awaiting admin approval</p>
+                        )}
                       </div>
                     ))}
                   </div>
