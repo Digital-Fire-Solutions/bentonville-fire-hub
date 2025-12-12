@@ -271,7 +271,7 @@ export default function StationStaffingWidget({
                       </div>
                     ))
                   )}
-                  {!meetsMin && station.id !== 'unassigned' && !isAdmin && (
+                  {!meetsMin && station.id !== 'unassigned' && (
                     <Button
                       size="sm"
                       onClick={() => onOpenShift(station.id)}
