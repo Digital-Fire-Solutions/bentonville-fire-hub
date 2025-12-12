@@ -222,28 +222,56 @@ export default function StationStaffingWidget({
                             </div>
                           )}
                         </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-6 w-6 p-0 hover:bg-blue-500/20 flex-shrink-0"
-                          onClick={() => onManualMove(shift)}
-                        >
-                          <ArrowRight className="w-3 h-3 text-blue-400" />
-                        </Button>
                         {isAdmin && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-6 w-6 p-0 hover:bg-red-500/20 flex-shrink-0"
-                            onClick={() => onDeleteShift(shift.id)}
-                          >
-                            <Trash2 className="w-3 h-3 text-red-400" />
-                          </Button>
+                          <>
+                            <Select
+                              value=""
+                              onValueChange={(value) => {
+                                if (value === 'delete') {
+                                  onDeleteShift(shift.id);
+                                } else {
+                                  onCreateShift({
+                                    employee_email: shift.employee_email,
+                                    employee_name: shift.employee_name,
+                                    shift_type: value,
+                                    station: shift.station,
+                                    role: shift.role,
+                                    start_date: dateStr,
+                                    end_date: dateStr,
+                                    start_time: shift.start_time || '07:00',
+                                    end_time: shift.end_time || '19:00',
+                                    status: 'scheduled'
+                                  });
+                                  onDeleteShift(shift.id);
+                                }
+                              }}
+                            >
+                              <SelectTrigger className="h-6 w-6 p-0 border-0 hover:bg-slate-600/50 flex-shrink-0">
+                                <GripHorizontal className="w-3 h-3 text-slate-400" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-slate-700 border-slate-600">
+                                <SelectItem value="move" disabled className="text-xs font-semibold">Change To:</SelectItem>
+                                <SelectItem value="Vacation" className="text-xs">Vacation</SelectItem>
+                                <SelectItem value="Training" className="text-xs">Training</SelectItem>
+                                <SelectItem value="Kelly Day" className="text-xs">Kelly Day</SelectItem>
+                                <SelectItem value="Other" className="text-xs">Sick Leave</SelectItem>
+                                <SelectItem value="delete" className="text-xs text-red-400">Remove</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-6 w-6 p-0 hover:bg-blue-500/20 flex-shrink-0"
+                              onClick={() => onManualMove(shift)}
+                            >
+                              <ArrowRight className="w-3 h-3 text-blue-400" />
+                            </Button>
+                          </>
                         )}
                       </div>
                     ))
                   )}
-                  {!meetsMin && station.id !== 'unassigned' && (
+                  {!meetsMin && station.id !== 'unassigned' && !isAdmin && (
                     <Button
                       size="sm"
                       onClick={() => onOpenShift(station.id)}
