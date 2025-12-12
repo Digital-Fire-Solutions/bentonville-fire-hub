@@ -4,20 +4,28 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Fetch the calendar data using LLM with internet context
+    // Fetch the calendar webpage
+    const calendarResponse = await fetch('https://www.nwatoa.site/training-calendar/');
+    const html = await calendarResponse.text();
+    
+    // Use LLM to parse the HTML and extract all events
     const response = await base44.integrations.Core.InvokeLLM({
-      prompt: `Visit https://www.nwatoa.site/training-calendar/ and extract all training events/classes from the calendar.
+      prompt: `Parse this HTML from the NWA TOA training calendar and extract ALL training events/classes.
       
-      For each event, extract:
-      - title (event name)
-      - date (in YYYY-MM-DD format)
-      - time (if available)
-      - location (if available)
-      - description (any additional details)
-      
-      Return ONLY events that are scheduled (not "No events" entries).
-      Format the output as a JSON array of event objects.`,
-      add_context_from_internet: true,
+The calendar is a monthly view that contains events. Look for event entries with titles, dates, times, and locations.
+Skip any entries that say "No events".
+
+For each event found, extract:
+- title: The event name/title
+- date: Convert to YYYY-MM-DD format (the HTML shows dates like "December 10, 2025" or similar)
+- time: Extract the time if shown (like "10am to 11:30am")
+- location: The location/address if provided
+- description: Any additional details
+
+Return ALL events you find across all months visible in the calendar.
+
+HTML Content:
+${html}`,
       response_json_schema: {
         type: "object",
         properties: {
