@@ -4,23 +4,40 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
-    // Use LLM with internet access to browse the calendar and extract events
+    // Download the 2025 and 2026 PDF schedules
+    const pdf2025Url = 'https://www.nwatoa.site/wp-content/uploads/2025/08/2025-TOA-Open-Class-Schedule-AUG122025.pdf';
+    const pdf2026Url = 'https://www.nwatoa.site/wp-content/uploads/2025/10/2026-TOA-Open-Class-Schedule-OCT102025.pdf';
+    
+    // Fetch PDFs
+    const [pdf2025Response, pdf2026Response] = await Promise.all([
+      fetch(pdf2025Url),
+      fetch(pdf2026Url)
+    ]);
+    
+    const [pdf2025Blob, pdf2026Blob] = await Promise.all([
+      pdf2025Response.blob(),
+      pdf2026Response.blob()
+    ]);
+    
+    // Upload PDFs to get file URLs for LLM processing
+    const [upload2025, upload2026] = await Promise.all([
+      base44.integrations.Core.UploadFile({ file: pdf2025Blob }),
+      base44.integrations.Core.UploadFile({ file: pdf2026Blob })
+    ]);
+    
+    // Extract events from both PDFs
     const response = await base44.integrations.Core.InvokeLLM({
-      prompt: `Go to https://www.nwatoa.site/training-calendar/ and extract ALL training events/classes from the calendar.
+      prompt: `Parse these NWA TOA training class schedule PDFs and extract ALL training classes and events listed.
 
-IMPORTANT: 
-- The calendar shows a monthly view. You need to look at the ENTIRE calendar page.
-- Extract ONLY real events that are listed (skip "No events" entries)
-- Look for event titles, dates, times, and locations on the calendar
-- For each real event you find, extract:
-  * title: The exact event name shown
-  * date: In YYYY-MM-DD format 
-  * time: The time shown (e.g., "10am to 11:30am")
-  * location: The venue/address if provided
-  * description: Any additional details
+For each class/event in the PDFs, extract:
+- title: The exact class name/title from the PDF
+- date: The date in YYYY-MM-DD format
+- time: The time if listed
+- location: The location/venue/department
+- description: The class type or description
 
-Return every single event you can find on that page. Be thorough and check all months visible.`,
-      add_context_from_internet: true,
+Extract EVERY SINGLE class from BOTH PDF files. Be thorough and don't skip any entries.`,
+      file_urls: [upload2025.file_url, upload2026.file_url],
       response_json_schema: {
         type: "object",
         properties: {
@@ -68,7 +85,7 @@ Return every single event you can find on that page. Be thorough and check all m
 
     return Response.json({
       success: true,
-      message: `Synced ${created.length} AFA/IFSTA training events`,
+      message: `Synced ${created.length} AFA/IFSTA training events from PDFs`,
       events: created
     });
 
