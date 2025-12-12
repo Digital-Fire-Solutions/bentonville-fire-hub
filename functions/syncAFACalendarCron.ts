@@ -5,40 +5,21 @@ Deno.cron("Sync AFA Calendar", "0 0 * * *", async () => {
   try {
     const base44 = await createClientFromRequest(new Request("http://localhost"));
 
-    // Download the 2025 and 2026 PDF schedules
-    const pdf2025Url = 'https://www.nwatoa.site/wp-content/uploads/2025/08/2025-TOA-Open-Class-Schedule-AUG122025.pdf';
-    const pdf2026Url = 'https://www.nwatoa.site/wp-content/uploads/2025/10/2026-TOA-Open-Class-Schedule-OCT102025.pdf';
-    
-    // Fetch PDFs
-    const [pdf2025Response, pdf2026Response] = await Promise.all([
-      fetch(pdf2025Url),
-      fetch(pdf2026Url)
-    ]);
-    
-    const [pdf2025Blob, pdf2026Blob] = await Promise.all([
-      pdf2025Response.blob(),
-      pdf2026Response.blob()
-    ]);
-    
-    // Upload PDFs to get file URLs for LLM processing
-    const [upload2025, upload2026] = await Promise.all([
-      base44.integrations.Core.UploadFile({ file: pdf2025Blob }),
-      base44.integrations.Core.UploadFile({ file: pdf2026Blob })
-    ]);
-    
-    // Extract events from both PDFs
+    // Use LLM with internet access to browse the live calendar
     const response = await base44.integrations.Core.InvokeLLM({
-      prompt: `Parse these NWA TOA training class schedule PDFs and extract ALL training classes and events listed.
+      prompt: `Go to https://www.nwatoa.site/training-calendar/ and look at the monthly calendar view on that page.
 
-For each class/event in the PDFs, extract:
-- title: The exact class name/title from the PDF
-- date: The date in YYYY-MM-DD format
-- time: The time if listed
-- location: The location/venue/department
-- description: The class type or description
+Extract ONLY the events that are actually shown on the calendar (ignore "No events" days).
 
-Extract EVERY SINGLE class from BOTH PDF files. Be thorough and don't skip any entries.`,
-      file_urls: [upload2025.file_url, upload2026.file_url],
+For each event on the calendar, extract:
+- title: The exact event name shown
+- date: In YYYY-MM-DD format (like 2025-12-10)
+- time: The time shown (like "10am to 11:30am")
+- location: The location/address if shown
+- description: Any additional details
+
+Be precise and only return events that are actually displayed on the calendar. The calendar shows events month by month.`,
+      add_context_from_internet: true,
       response_json_schema: {
         type: "object",
         properties: {
@@ -82,7 +63,7 @@ Extract EVERY SINGLE class from BOTH PDF files. Be thorough and don't skip any e
       });
     }
 
-    console.log(`AFA Calendar synced from PDFs: ${events.length} events`);
+    console.log(`AFA Calendar synced: ${events.length} events`);
 
   } catch (error) {
     console.error('Error syncing AFA calendar:', error);
