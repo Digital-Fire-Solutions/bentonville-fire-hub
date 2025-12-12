@@ -122,7 +122,7 @@ export default function EmployeeScheduler() {
     const checkDate = new Date(date);
     checkDate.setHours(0, 0, 0, 0);
     const daysDiff = Math.floor((checkDate - baseDate) / (1000 * 60 * 60 * 24));
-    const cycleDay = ((daysDiff % 6) + 6) % 6;
+    const cycleDay = (daysDiff % 6 + 6) % 6;
 
     if (cycleDay === 0 || cycleDay === 1) return 'C';
     if (cycleDay === 2 || cycleDay === 3) return 'A';
@@ -131,27 +131,27 @@ export default function EmployeeScheduler() {
 
   const generateAutoShifts = () => {
     if (!users.length) return [];
-    
+
     const autoShifts = [];
     const startDate = new Date(currentMonth);
     startDate.setDate(1);
     const endDate = new Date(currentMonth);
     endDate.setMonth(endDate.getMonth() + 2);
-    
-    const activeUsers = users.filter(u => u.assigned_shift && u.assigned_station && u.assigned_role && u.is_active !== false);
-    
+
+    const activeUsers = users.filter((u) => u.assigned_shift && u.assigned_station && u.assigned_role && u.is_active !== false);
+
     // Create a map of manual shifts by employee+date for quick lookup
     const manualShiftMap = new Map();
-    manualShifts.forEach(shift => {
+    manualShifts.forEach((shift) => {
       const key = `${shift.employee_email}-${shift.start_date}`;
       manualShiftMap.set(key, shift);
     });
-    
+
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
       const shiftType = getShiftForDate(d);
       const dateStr = format(d, 'yyyy-MM-dd');
-      
-      activeUsers.forEach(user => {
+
+      activeUsers.forEach((user) => {
         if (user.assigned_shift === shiftType) {
           const key = `${user.email}-${dateStr}`;
           // Only generate auto shift if there's no manual override
@@ -174,7 +174,7 @@ export default function EmployeeScheduler() {
         }
       });
     }
-    
+
     return autoShifts;
   };
 
@@ -199,7 +199,7 @@ export default function EmployeeScheduler() {
     queryKey: ['leave-balance', currentUser?.email],
     queryFn: async () => {
       if (!currentUser) return null;
-      const balances = await base44.entities.LeaveBalance.filter({ 
+      const balances = await base44.entities.LeaveBalance.filter({
         employee_email: currentUser.email,
         year: new Date().getFullYear()
       });
@@ -312,29 +312,25 @@ export default function EmployeeScheduler() {
     });
   };
 
-  const myShifts = shifts.filter(s => 
-    s.employee_email === currentUser?.email && 
-    new Date(s.end_date) >= new Date()
+  const myShifts = shifts.filter((s) =>
+  s.employee_email === currentUser?.email &&
+  new Date(s.end_date) >= new Date()
   ).sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
 
-  const myTimeOffRequests = timeOffRequests.filter(r => 
-    r.employee_email === currentUser?.email
+  const myTimeOffRequests = timeOffRequests.filter((r) =>
+  r.employee_email === currentUser?.email
   ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
 
-  const pendingRequests = timeOffRequests.filter(r => 
-    r.status === 'pending'
+  const pendingRequests = timeOffRequests.filter((r) =>
+  r.status === 'pending'
   ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
 
-  const mySwaps = shiftSwaps.filter(s => 
-    s.requesting_employee_email === currentUser?.email || 
-    s.target_employee_email === currentUser?.email
+  const mySwaps = shiftSwaps.filter((s) =>
+  s.requesting_employee_email === currentUser?.email ||
+  s.target_employee_email === currentUser?.email
   );
 
-  const pendingSwaps = shiftSwaps.filter(s => s.status === 'pending' || s.status === 'accepted');
-
-  const myPendingRequests = isAdmin ? pendingRequests : timeOffRequests.filter(r => 
-    r.employee_email === currentUser?.email && r.status === 'pending'
-  );
+  const pendingSwaps = shiftSwaps.filter((s) => s.status === 'pending' || s.status === 'accepted');
 
   const handleEditShift = (shift) => {
     setEditingShift(shift);
@@ -370,7 +366,7 @@ export default function EmployeeScheduler() {
   const calendarDays = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
 
   const getShiftsForDay = (day) => {
-    return shifts.filter(shift => {
+    return shifts.filter((shift) => {
       const shiftStart = parseISO(shift.start_date);
       const shiftEnd = parseISO(shift.end_date);
       return isWithinInterval(day, { start: shiftStart, end: shiftEnd });
@@ -396,47 +392,50 @@ export default function EmployeeScheduler() {
         icon={Calendar}
         iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
         iconGlow="bg-indigo-500/40"
-        rightContent={isAdmin && (
-          <div className="flex items-center gap-2">
+        rightContent={isAdmin &&
+        <div className="flex items-center gap-2">
             <Button
-              size="sm"
-              onClick={() => setShowCallbackList(true)}
-              className="bg-indigo-600 hover:bg-indigo-700 h-7 px-2 text-xs"
-            >
+            size="sm"
+            onClick={() => setShowCallbackList(true)}
+            className="bg-indigo-600 hover:bg-indigo-700 h-7 px-2 text-xs">
+
               Call Back List
             </Button>
             <CoverageAlertButton />
           </div>
-        )}
-      />
+        } />
+
 
       <ContentContainer maxWidth="7xl">
         <Tabs defaultValue={isAdmin ? "calendar" : "my-schedule"} className="space-y-4">
           <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 inline-flex sm:w-full min-w-max">
-              <TabsTrigger value="calendar" className="text-xs sm:text-sm whitespace-nowrap">Calendar</TabsTrigger>
+              {isAdmin && <TabsTrigger value="calendar" className="text-xs sm:text-sm whitespace-nowrap">Calendar</TabsTrigger>}
               <TabsTrigger value="my-schedule" className="text-xs sm:text-sm whitespace-nowrap">My Shifts</TabsTrigger>
               <TabsTrigger value="time-off" className="text-xs sm:text-sm whitespace-nowrap">Time Off</TabsTrigger>
               <TabsTrigger value="swaps" className="text-xs sm:text-sm whitespace-nowrap">
                 Swaps
-                {mySwaps.length > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-purple-500 text-white text-[10px] font-bold">
+                {mySwaps.length > 0 &&
+                <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-purple-500 text-white text-[10px] font-bold">
                     {mySwaps.length}
                   </span>
-                )}
+                }
               </TabsTrigger>
+              {isAdmin &&
               <TabsTrigger value="requests" className="text-xs sm:text-sm whitespace-nowrap">
-                Requests
-                {myPendingRequests.length > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
-                    {myPendingRequests.length}
-                  </span>
-                )}
-              </TabsTrigger>
+                  Requests
+                  {pendingRequests.length > 0 &&
+                <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
+                      {pendingRequests.length}
+                    </span>
+                }
+                </TabsTrigger>
+              }
               {isAdmin && <TabsTrigger value="staffing" className="text-xs sm:text-sm whitespace-nowrap">Staffing</TabsTrigger>}
             </TabsList>
           </div>
 
+          {isAdmin &&
           <TabsContent value="calendar" className="space-y-4">
               <div className="flex justify-center">
                 <div className="flex gap-2">
@@ -454,40 +453,40 @@ export default function EmployeeScheduler() {
 
               <GlassCard className="p-2 sm:p-4">
                 <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
-                  {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
-                    <div key={idx} className="text-center text-slate-400 text-[10px] sm:text-sm font-medium p-1">
+                  {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) =>
+                <div key={idx} className="text-center text-slate-400 text-[10px] sm:text-sm font-medium p-1">
                       <span className="hidden sm:inline">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][idx]}</span>
                       <span className="sm:hidden">{day}</span>
                     </div>
-                  ))}
+                )}
                   {calendarDays.map((day, idx) => {
-                    const dayShifts = getShiftsForDay(day);
-                    const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
-                    const expectedShift = getShiftForDate(day);
-                    const dayStr = format(day, 'yyyy-MM-dd');
+                  const dayShifts = getShiftsForDay(day);
+                  const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
+                  const expectedShift = getShiftForDate(day);
+                  const dayStr = format(day, 'yyyy-MM-dd');
 
-                    // Calculate total minimum staffing needed
-                    const totalMinStaffing = stations.reduce((sum, station) => {
-                      return sum + (station.min_staffing 
-                        ? Object.values(station.min_staffing).reduce((s, v) => s + (v || 0), 0) 
-                        : 0);
-                    }, 0);
+                  // Calculate total minimum staffing needed
+                  const totalMinStaffing = stations.reduce((sum, station) => {
+                    return sum + (station.min_staffing ?
+                    Object.values(station.min_staffing).reduce((s, v) => s + (v || 0), 0) :
+                    0);
+                  }, 0);
 
-                    const totalStaffed = dayShifts.length;
-                    const meetsRequirements = totalStaffed >= totalMinStaffing;
-                    const hasOpenShift = !meetsRequirements && isCurrentMonth;
+                  const totalStaffed = dayShifts.length;
+                  const meetsRequirements = totalStaffed >= totalMinStaffing;
+                  const hasOpenShift = !meetsRequirements && isCurrentMonth;
 
-                    return (
-                      <div
-                        key={idx}
-                        className={`relative min-h-16 sm:min-h-20 p-1 sm:p-2 border border-slate-700/50 rounded cursor-pointer hover:bg-slate-700/30 transition-colors ${
-                          isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'
-                        } ${isSameDay(day, new Date()) ? 'ring-2 ring-blue-500/50' : ''}`}
-                        onClick={() => {
-                          setSelectedDate(day);
-                          setShowStaffingModal(true);
-                        }}
-                      >
+                  return (
+                    <div
+                      key={idx}
+                      className={`relative min-h-16 sm:min-h-20 p-1 sm:p-2 border border-slate-700/50 rounded cursor-pointer hover:bg-slate-700/30 transition-colors ${
+                      isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'} ${
+                      isSameDay(day, new Date()) ? 'ring-2 ring-blue-500/50' : ''}`}
+                      onClick={() => {
+                        setSelectedDate(day);
+                        setShowStaffingModal(true);
+                      }}>
+
                         <div className="flex items-center justify-between mb-1">
                           <div className={`text-xs sm:text-sm ${isCurrentMonth ? 'text-white' : 'text-slate-600'} font-medium`}>
                             {format(day, 'd')}
@@ -496,45 +495,46 @@ export default function EmployeeScheduler() {
                             {expectedShift}
                           </div>
                         </div>
-                        {hasOpenShift && (
-                          <div className="absolute bottom-1 right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse" title="Open Shift Available" />
-                        )}
-                      </div>
-                    );
-                   })}
+                        {hasOpenShift &&
+                      <div className="absolute bottom-1 right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse" title="Open Shift Available" />
+                      }
+                      </div>);
+
+                })}
                   </div>
                   </GlassCard>
                   </TabsContent>
+          }
 
           <TabsContent value="my-schedule" className="space-y-4">
             <div className="grid lg:grid-cols-3 gap-4">
               <div className="lg:col-span-2">
                 <GlassCard className="p-4">
                   <h3 className="text-base sm:text-lg font-semibold text-white mb-3">My Upcoming Shifts</h3>
-                  {myShifts.length === 0 ? (
-                    <p className="text-slate-400 text-center py-8 text-sm">No shifts scheduled</p>
-                  ) : (
-                    <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-                      {myShifts.map(shift => (
-                        <div key={shift.id} className={`p-3 border rounded-lg ${shiftColors[shift.shift_type]}`}>
+                  {myShifts.length === 0 ?
+                  <p className="text-slate-400 text-center py-8 text-sm">No shifts scheduled</p> :
+
+                  <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+                      {myShifts.map((shift) =>
+                    <div key={shift.id} className={`p-3 border rounded-lg ${shiftColors[shift.shift_type]}`}>
                           <div className="flex flex-col gap-1">
                             <div className="flex items-center gap-2 flex-wrap text-sm sm:text-base">
                               <span className="font-semibold">{shift.shift_type}</span>
-                              {shift.station && <span className="text-xs">• {stations.find(s => s.id === shift.station)?.name || shift.station}</span>}
+                              {shift.station && <span className="text-xs">• {stations.find((s) => s.id === shift.station)?.name || shift.station}</span>}
                               {shift.role && <span className="text-xs capitalize">• {shift.role}</span>}
                             </div>
                             <div className="text-xs sm:text-sm">
                               📅 {format(new Date(shift.start_date), 'MMM d')} - {format(new Date(shift.end_date), 'MMM d')}
-                              {shift.start_time && shift.end_time && (
-                                <span className="ml-2">🕐 {shift.start_time}-{shift.end_time}</span>
-                              )}
+                              {shift.start_time && shift.end_time &&
+                          <span className="ml-2">🕐 {shift.start_time}-{shift.end_time}</span>
+                          }
                             </div>
                             {shift.notes && <p className="text-xs mt-1 opacity-80">{shift.notes}</p>}
                           </div>
                         </div>
-                      ))}
+                    )}
                     </div>
-                  )}
+                  }
                 </GlassCard>
               </div>
               <div>
@@ -552,16 +552,16 @@ export default function EmployeeScheduler() {
                   Request
                 </Button>
               </div>
-              {myTimeOffRequests.length === 0 ? (
-                <p className="text-slate-400 text-center py-8 text-sm">No time off requests</p>
-              ) : (
-                <div className="space-y-2">
-                  {myTimeOffRequests.map(request => (
-                    <div key={request.id} className={`p-3 border rounded-lg ${
-                      request.status === 'approved' ? 'bg-green-500/10 border-green-500/30' :
-                      request.status === 'denied' ? 'bg-red-500/10 border-red-500/30' :
-                      'bg-amber-500/10 border-amber-500/30'
-                    }`}>
+              {myTimeOffRequests.length === 0 ?
+              <p className="text-slate-400 text-center py-8 text-sm">No time off requests</p> :
+
+              <div className="space-y-2">
+                  {myTimeOffRequests.map((request) =>
+                <div key={request.id} className={`p-3 border rounded-lg ${
+                request.status === 'approved' ? 'bg-green-500/10 border-green-500/30' :
+                request.status === 'denied' ? 'bg-red-500/10 border-red-500/30' :
+                'bg-amber-500/10 border-amber-500/30'}`
+                }>
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-semibold capitalize text-sm">{request.status}</span>
                         <span className="text-xs text-slate-400">{request.leave_type}</span>
@@ -573,14 +573,14 @@ export default function EmployeeScheduler() {
                       <p className="text-xs mt-1 opacity-90">{request.reason}</p>
                       {request.admin_notes && <p className="text-xs mt-1 opacity-70">Admin: {request.admin_notes}</p>}
                     </div>
-                  ))}
+                )}
                 </div>
-              )}
+              }
             </GlassCard>
           </TabsContent>
 
           <TabsContent value="swaps" className="space-y-4">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4">
+            <div className="text-slate-300 mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <Select value={swapView} onValueChange={setSwapView}>
                 <SelectTrigger className="w-full sm:w-48 bg-slate-900/40 border-white/10 text-sm">
                   <SelectValue />
@@ -591,52 +591,53 @@ export default function EmployeeScheduler() {
                   <SelectItem value="bidding">Shift Bidding</SelectItem>
                 </SelectContent>
               </Select>
-              {swapView === 'mine' && (
-                <Button size="sm" onClick={() => setShowSwapModal(true)} className="bg-gradient-to-r from-purple-500 to-pink-600">
+              {swapView === 'mine' &&
+              <Button size="sm" onClick={() => setShowSwapModal(true)} className="bg-gradient-to-r from-purple-500 to-pink-600">
                   <ArrowRightLeft className="w-4 h-4 mr-2" />
                   Request Swap
                 </Button>
-              )}
+              }
             </div>
 
-            {swapView === 'mine' && (
-              <GlassCard className="p-4">
-                {mySwaps.length === 0 ? (
-                  <p className="text-slate-400 text-center py-8 text-sm">No swap requests</p>
-                ) : (
-                  <div className="space-y-3">
-                    {mySwaps.map(swap => (
-                      <ShiftSwapCard 
-                        key={swap.id} 
-                        swap={swap} 
-                        shifts={shifts}
-                        isAdmin={isAdmin}
-                        currentUser={currentUser}
-                      />
-                    ))}
-                  </div>
+            {swapView === 'mine' &&
+            <GlassCard className="p-4">
+                {mySwaps.length === 0 ?
+              <p className="text-slate-400 text-center py-8 text-sm">No swap requests</p> :
+
+              <div className="space-y-3">
+                    {mySwaps.map((swap) =>
+                <ShiftSwapCard
+                  key={swap.id}
+                  swap={swap}
+                  shifts={shifts}
+                  isAdmin={isAdmin}
+                  currentUser={currentUser} />
+
                 )}
+                  </div>
+              }
               </GlassCard>
-            )}
+            }
 
-            {swapView === 'callback' && (
-              <CallbackManager stations={stations} currentUser={currentUser} />
-            )}
+            {swapView === 'callback' &&
+            <CallbackManager stations={stations} currentUser={currentUser} />
+            }
 
-            {swapView === 'bidding' && (
-              <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
-            )}
+            {swapView === 'bidding' &&
+            <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
+            }
           </TabsContent>
 
+          {isAdmin &&
           <TabsContent value="requests" className="space-y-4">
               <GlassCard className="p-4">
-                <h3 className="text-base sm:text-lg font-semibold text-white mb-3">{isAdmin ? 'Pending Time Off Requests' : 'My Pending Requests'}</h3>
-                {myPendingRequests.length === 0 ? (
-                  <p className="text-slate-400 text-center py-8 text-sm">No pending requests</p>
-                ) : (
-                  <div className="space-y-2">
-                    {myPendingRequests.map(request => (
-                      <div key={request.id} className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
+                <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Time Off Requests</h3>
+                {pendingRequests.length === 0 ?
+              <p className="text-slate-400 text-center py-8 text-sm">No pending requests</p> :
+
+              <div className="space-y-2">
+                    {pendingRequests.map((request) =>
+                <div key={request.id} className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                           <div>
                             <span className="font-semibold text-white text-sm">{request.employee_name}</span>
@@ -647,58 +648,53 @@ export default function EmployeeScheduler() {
                           <span className="text-xs text-slate-500 capitalize">{request.leave_type}</span>
                         </div>
                         <p className="text-xs text-slate-300 mb-2">{request.reason}</p>
-                        {isAdmin && (
-                          <div className="flex gap-2">
-                            <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => approveTimeOffMutation.mutate(request)}>
-                              <Check className="w-3 h-3 mr-1" />
-                              Approve
-                            </Button>
-                            <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => denyTimeOffMutation.mutate(request)}>
-                              <X className="w-3 h-3 mr-1" />
-                              Deny
-                            </Button>
-                          </div>
-                        )}
-                        {!isAdmin && request.status === 'pending' && (
-                          <p className="text-xs text-amber-400 mt-2">⏳ Awaiting admin approval</p>
-                        )}
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => approveTimeOffMutation.mutate(request)}>
+                            <Check className="w-3 h-3 mr-1" />
+                            Approve
+                          </Button>
+                          <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => denyTimeOffMutation.mutate(request)}>
+                            <X className="w-3 h-3 mr-1" />
+                            Deny
+                          </Button>
+                        </div>
                       </div>
-                    ))}
-                  </div>
                 )}
+                  </div>
+              }
               </GlassCard>
 
-              {pendingSwaps.length > 0 && (
-                <GlassCard className="p-4">
+              {pendingSwaps.length > 0 &&
+            <GlassCard className="p-4">
                   <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Shift Swaps</h3>
                   <div className="space-y-3">
-                    {pendingSwaps.map(swap => (
-                      <ShiftSwapCard 
-                        key={swap.id} 
-                        swap={swap} 
-                        shifts={shifts}
-                        isAdmin={isAdmin}
-                        currentUser={currentUser}
-                      />
-                    ))}
+                    {pendingSwaps.map((swap) =>
+                <ShiftSwapCard
+                  key={swap.id}
+                  swap={swap}
+                  shifts={shifts}
+                  isAdmin={isAdmin}
+                  currentUser={currentUser} />
+
+                )}
                   </div>
                 </GlassCard>
-              )}
+            }
             </TabsContent>
-          )}
+          }
 
 
 
-          {isAdmin && (
-            <TabsContent value="staffing" className="space-y-4">
-              <StaffingMatrix 
-                date={new Date()} 
-                shifts={shifts}
-                stations={stations}
-                roles={employeeRoles}
-              />
+          {isAdmin &&
+          <TabsContent value="staffing" className="space-y-4">
+              <StaffingMatrix
+              date={new Date()}
+              shifts={shifts}
+              stations={stations}
+              roles={employeeRoles} />
+
             </TabsContent>
-          )}
+          }
         </Tabs>
       </ContentContainer>
 
@@ -716,12 +712,12 @@ export default function EmployeeScheduler() {
                   users={users}
                   value={shiftForm.employee_email}
                   onValueChange={(value) => {
-                    const user = users.find(u => u.email === value);
+                    const user = users.find((u) => u.email === value);
                     setShiftForm({ ...shiftForm, employee_email: value, employee_name: user?.full_name || '' });
                   }}
                   placeholder="Select employee"
-                  className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9 w-full"
-                />
+                  className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9 w-full" />
+
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Shift Type</Label>
@@ -748,11 +744,11 @@ export default function EmployeeScheduler() {
                     <SelectValue placeholder="Select station" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-700 border-slate-600">
-                    {stations.map(station => (
-                      <SelectItem key={station.id} value={station.id} className="text-xs sm:text-sm">
+                    {stations.map((station) =>
+                    <SelectItem key={station.id} value={station.id} className="text-xs sm:text-sm">
                         Station {station.number}
                       </SelectItem>
-                    ))}
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -800,15 +796,15 @@ export default function EmployeeScheduler() {
               <Button onClick={handleSubmitShift} className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600 h-9 text-xs sm:text-sm">
                 {editingShift ? 'Update' : 'Create'}
               </Button>
-              {editingShift && (
-                <Button variant="outline" size="sm" className="border-red-500/50 text-red-400 px-3" onClick={() => {
-                  deleteShiftMutation.mutate(editingShift.id);
-                  setShowShiftModal(false);
-                  resetShiftForm();
-                }}>
+              {editingShift &&
+              <Button variant="outline" size="sm" className="border-red-500/50 text-red-400 px-3" onClick={() => {
+                deleteShiftMutation.mutate(editingShift.id);
+                setShowShiftModal(false);
+                resetShiftForm();
+              }}>
                   <Trash2 className="w-4 h-4" />
                 </Button>
-              )}
+              }
             </div>
           </div>
         </DialogContent>
@@ -859,21 +855,21 @@ export default function EmployeeScheduler() {
       </Dialog>
 
       {/* Daily Staffing Modal */}
-      <DailyStaffingModal 
+      <DailyStaffingModal
         isOpen={showStaffingModal}
         onClose={() => setShowStaffingModal(false)}
         date={selectedDate}
         stations={stations}
         shifts={shifts}
-        users={users}
-      />
+        users={users} />
+
 
       {/* Callback List Modal */}
       <CallbackListModal
         isOpen={showCallbackList}
         onClose={() => setShowCallbackList(false)}
-        users={users}
-      />
+        users={users} />
+
 
       {/* Ms. Linda Assistant */}
       <MsLindaAssistant />
@@ -887,55 +883,55 @@ export default function EmployeeScheduler() {
           <div className="space-y-3">
             <div className="space-y-1">
               <Label className="text-xs">Your Shift Date (giving away)</Label>
-              <Input 
-                type="date" 
-                value={swapForm.my_shift_date} 
-                onChange={(e) => setSwapForm({ ...swapForm, my_shift_date: e.target.value })} 
-                className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" 
-              />
+              <Input
+                type="date"
+                value={swapForm.my_shift_date}
+                onChange={(e) => setSwapForm({ ...swapForm, my_shift_date: e.target.value })}
+                className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" />
+
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Swap With Employee</Label>
               <UserSearchSelect
-                users={users.filter(u => u.email !== currentUser.email)}
+                users={users.filter((u) => u.email !== currentUser.email)}
                 value={swapForm.target_employee_email}
                 onValueChange={(value) => {
-                  const user = users.find(u => u.email === value);
+                  const user = users.find((u) => u.email === value);
                   setSwapForm({ ...swapForm, target_employee_email: value, target_employee_name: user?.full_name || '' });
                 }}
                 placeholder="Select employee"
-                className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9 w-full"
-              />
+                className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9 w-full" />
+
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Their Shift Date (working for them)</Label>
-              <Input 
-                type="date" 
-                value={swapForm.their_shift_date} 
-                onChange={(e) => setSwapForm({ ...swapForm, their_shift_date: e.target.value })} 
-                className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" 
-              />
+              <Input
+                type="date"
+                value={swapForm.their_shift_date}
+                onChange={(e) => setSwapForm({ ...swapForm, their_shift_date: e.target.value })}
+                className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" />
+
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label className="text-xs">Start Time (24h)</Label>
-                <Input 
-                  type="time" 
+                <Input
+                  type="time"
                   step="3600"
-                  value={swapForm.start_time || '07:00'} 
-                  onChange={(e) => setSwapForm({ ...swapForm, start_time: e.target.value })} 
-                  className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" 
-                />
+                  value={swapForm.start_time || '07:00'}
+                  onChange={(e) => setSwapForm({ ...swapForm, start_time: e.target.value })}
+                  className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" />
+
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">End Time (24h)</Label>
-                <Input 
-                  type="time" 
+                <Input
+                  type="time"
                   step="3600"
-                  value={swapForm.end_time || '07:00'} 
-                  onChange={(e) => setSwapForm({ ...swapForm, end_time: e.target.value })} 
-                  className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" 
-                />
+                  value={swapForm.end_time || '07:00'}
+                  onChange={(e) => setSwapForm({ ...swapForm, end_time: e.target.value })}
+                  className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9" />
+
               </div>
             </div>
             <div className="space-y-1">
@@ -948,6 +944,6 @@ export default function EmployeeScheduler() {
           </div>
         </DialogContent>
       </Dialog>
-    </PageContainer>
-  );
+    </PageContainer>);
+
 }
