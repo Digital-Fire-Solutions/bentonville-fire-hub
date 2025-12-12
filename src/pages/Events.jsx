@@ -23,7 +23,9 @@ export default function Events() {
 
   const { data: events = [] } = useQuery({
     queryKey: ['events'],
-    queryFn: () => base44.entities.Event.list()
+    queryFn: () => base44.entities.Event.list(),
+    retry: 1,
+    staleTime: 5 * 60 * 1000
   });
 
   const addEventMutation = useMutation({
