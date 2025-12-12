@@ -5,28 +5,23 @@ Deno.cron("Sync AFA Calendar", "0 0 * * *", async () => {
   try {
     const base44 = await createClientFromRequest(new Request("http://localhost"));
 
-    // Fetch the calendar webpage
-    const calendarResponse = await fetch('https://www.nwatoa.site/training-calendar/');
-    const html = await calendarResponse.text();
-    
-    // Use LLM to parse the HTML and extract all events
+    // Use LLM with internet access to browse the calendar and extract events
     const response = await base44.integrations.Core.InvokeLLM({
-      prompt: `Parse this HTML from the NWA TOA training calendar and extract ALL training events/classes.
-      
-The calendar is a monthly view that contains events. Look for event entries with titles, dates, times, and locations.
-Skip any entries that say "No events".
+      prompt: `Go to https://www.nwatoa.site/training-calendar/ and extract ALL training events/classes from the calendar.
 
-For each event found, extract:
-- title: The event name/title
-- date: Convert to YYYY-MM-DD format (the HTML shows dates like "December 10, 2025" or similar)
-- time: Extract the time if shown (like "10am to 11:30am")
-- location: The location/address if provided
-- description: Any additional details
+IMPORTANT: 
+- The calendar shows a monthly view. You need to look at the ENTIRE calendar page.
+- Extract ONLY real events that are listed (skip "No events" entries)
+- Look for event titles, dates, times, and locations on the calendar
+- For each real event you find, extract:
+  * title: The exact event name shown
+  * date: In YYYY-MM-DD format 
+  * time: The time shown (e.g., "10am to 11:30am")
+  * location: The venue/address if provided
+  * description: Any additional details
 
-Return ALL events you find across all months visible in the calendar.
-
-HTML Content:
-${html}`,
+Return every single event you can find on that page. Be thorough and check all months visible.`,
+      add_context_from_internet: true,
       response_json_schema: {
         type: "object",
         properties: {
