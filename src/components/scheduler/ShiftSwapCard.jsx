@@ -9,6 +9,14 @@ import { toast } from 'sonner';
 export default function ShiftSwapCard({ swap, shifts, isAdmin, currentUser }) {
   const queryClient = useQueryClient();
 
+  const deleteSwapMutation = useMutation({
+    mutationFn: (id) => base44.entities.ShiftSwap.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['shift-swaps']);
+      toast.success('Swap request cancelled');
+    }
+  });
+
   const respondToSwapMutation = useMutation({
     mutationFn: ({ id, status, response }) =>
     base44.entities.ShiftSwap.update(id, {
@@ -173,6 +181,21 @@ export default function ShiftSwapCard({ swap, shifts, isAdmin, currentUser }) {
           </Button>
         </div>
       }
+
+      {swap.requesting_employee_email === currentUser?.email && (swap.status === 'pending' || swap.status === 'accepted') && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="w-full mt-2 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs sm:text-sm"
+          onClick={() => {
+            if (confirm('Cancel this swap request?')) {
+              deleteSwapMutation.mutate(swap.id);
+            }
+          }}
+        >
+          Cancel Request
+        </Button>
+      )}
     </div>);
 
 }
