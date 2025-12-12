@@ -164,7 +164,7 @@ const BulletinBoard = React.memo(function BulletinBoard({ isAdmin, notifications
       </div>
 
       <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md shadow-2xl">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md shadow-2xl !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold">Add Announcement</DialogTitle>
           </DialogHeader>
