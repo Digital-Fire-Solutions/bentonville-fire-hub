@@ -70,6 +70,9 @@ export default function FireSOGs() {
   const handleHazMatClick = () => {
     if (hazMatProtocols.length > 0) {
       setSelectedHazMatPDF(hazMatProtocols[0]);
+    } else {
+      // If no HazMat protocols yet, go to HazMat section
+      window.location.href = createPageUrl('ProtocolSection') + '?type=Fire&section=HazMat';
     }
   };
 
