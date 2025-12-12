@@ -30,7 +30,7 @@ import ShiftBiddingSystem from '../components/scheduler/ShiftBiddingSystem';
 import DailyStaffingModal from '../components/scheduler/DailyStaffingModal';
 import UserSearchSelect from '../components/ui/UserSearchSelect';
 
-export default function EmployeeScheduler() {
+function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
@@ -99,7 +99,7 @@ export default function EmployeeScheduler() {
     gcTime: 60 * 60 * 1000
   });
 
-  const { data: users = [] } = useQuery({
+  const { data: users = [], isLoading: isLoadingUsers } = useQuery({
     queryKey: ['users-list'],
     queryFn: () => base44.entities.User.list(),
     enabled: isAdmin,
@@ -178,8 +178,8 @@ export default function EmployeeScheduler() {
     return autoShifts;
   };
 
-  const autoShifts = generateAutoShifts();
-  const shifts = [...manualShifts, ...autoShifts];
+  const autoShifts = React.useMemo(() => generateAutoShifts(), [users, manualShifts, currentMonth]);
+  const shifts = React.useMemo(() => [...manualShifts, ...autoShifts], [manualShifts, autoShifts]);
 
   const { data: timeOffRequests = [], isLoading: isLoadingTimeOff } = useQuery({
     queryKey: ['time-off-requests'],
@@ -382,7 +382,7 @@ export default function EmployeeScheduler() {
     'Other': 'bg-slate-500/20 border-slate-500/40 text-slate-300'
   };
 
-  const isLoading = isLoadingShifts || isLoadingTimeOff || isLoadingSwaps;
+  const isLoading = isLoadingShifts || isLoadingTimeOff || isLoadingSwaps || (isAdmin && isLoadingUsers);
 
   if (!currentUser) return null;
 
@@ -970,4 +970,21 @@ export default function EmployeeScheduler() {
       </Dialog>
     </PageContainer>);
 
+}
+
+export default function EmployeeScheduler() {
+  return (
+    <React.Suspense fallback={
+      <PageContainer>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="w-16 h-16 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-slate-400">Loading...</p>
+          </div>
+        </div>
+      </PageContainer>
+    }>
+      <EmployeeSchedulerContent />
+    </React.Suspense>
+  );
 }
