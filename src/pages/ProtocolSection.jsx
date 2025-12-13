@@ -3,15 +3,17 @@ import { useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Upload, FileText, MoreVertical, Activity, Flame } from 'lucide-react';
+import { Upload, FileText, MoreVertical, Activity, Flame, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import UploadProtocolModal from '../components/protocols/UploadProtocolModal';
 import ProtocolCard from '../components/protocols/ProtocolCard';
 import PDFViewer from '../components/protocols/PDFViewer';
 import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
 import FavoriteButton from '../components/protocols/FavoriteButton';
+import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
@@ -125,15 +127,17 @@ export default function ProtocolSection() {
     ? `${createPageUrl('SectionSubcategories')}?type=${type}&section=${encodeURIComponent(section)}`
     : (type === 'EMS' ? createPageUrl('EMSProtocols') : createPageUrl('FireSOGs'));
   const typeColor = type === 'EMS' ? 'red' : 'orange';
+  
+  const isHazMat = section === 'HazMat';
 
   return (
     <PageContainer>
       <PageHeader
         title={subcategory || section}
         subtitle={subcategory ? `${section} • ${type}` : `${type} Protocols`}
-        icon={type === 'EMS' ? Activity : Flame}
-        iconColor={type === 'EMS' ? 'bg-gradient-to-br from-blue-500 to-blue-700' : 'bg-gradient-to-br from-orange-500 to-red-600'}
-        iconGlow={type === 'EMS' ? 'bg-blue-500/40' : 'bg-orange-500/40'}
+        icon={isHazMat ? () => <span className="text-3xl">☢️</span> : (type === 'EMS' ? Activity : Flame)}
+        iconColor={isHazMat ? 'bg-gradient-to-br from-yellow-500 to-yellow-600' : (type === 'EMS' ? 'bg-gradient-to-br from-blue-500 to-blue-700' : 'bg-gradient-to-br from-orange-500 to-red-600')}
+        iconGlow={isHazMat ? 'bg-yellow-500/40' : (type === 'EMS' ? 'bg-blue-500/40' : 'bg-orange-500/40')}
         showBack={true}
         backUrl={backUrl}
         rightContent={
@@ -163,7 +167,21 @@ export default function ProtocolSection() {
       />
 
       <ContentContainer>
-        {protocols.length > 1 && (
+        {isHazMat && (
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search keywords in 2024 ERG..."
+                className="pl-12 bg-slate-900/40 backdrop-blur-sm border-white/10 text-white placeholder:text-slate-400 focus:border-yellow-500/50 h-12 text-base"
+              />
+            </div>
+          </div>
+        )}
+        
+        {!isHazMat && protocols.length > 1 && (
           <ProtocolSearchFilter
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
@@ -240,6 +258,9 @@ export default function ProtocolSection() {
         subcategory={subcategory}
         typeColor={typeColor}
       />
+      
+      {/* Captain Query for HazMat */}
+      {isHazMat && <ProtocolAssistant protocolType="Fire" />}
     </PageContainer>
   );
 }
