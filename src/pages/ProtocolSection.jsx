@@ -259,8 +259,8 @@ export default function ProtocolSection() {
         typeColor={typeColor}
       />
       
-      {/* Captain Query for HazMat */}
-      {isHazMat && <ProtocolAssistant protocolType="Fire" />}
+      {/* Captain Cold for HazMat */}
+      {isHazMat && <ProtocolAssistant protocolType="Fire" isHazMat={true} />}
     </PageContainer>
   );
 }
