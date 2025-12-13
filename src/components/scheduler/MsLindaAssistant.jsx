@@ -58,36 +58,27 @@ export default function MsLindaAssistant() {
 
     try {
       const conversation = await base44.agents.getConversation(conversationId);
-      let responseComplete = false;
       
+      // Subscribe to updates for streaming
       const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
         if (data.messages && data.messages.length > 0) {
-          const allMessages = data.messages;
-          const lastMessage = allMessages[allMessages.length - 1];
-          
-          // Check if this is a new assistant message
-          if (lastMessage.role === 'assistant' && lastMessage.content) {
+          const assistantMessages = data.messages.filter(m => m.role === 'assistant');
+          if (assistantMessages.length > 0) {
+            const latestAssistant = assistantMessages[assistantMessages.length - 1];
             setMessages(prev => {
-              // Remove any streaming messages
               const withoutStreaming = prev.filter(m => !m.isStreaming);
+              const existingAssistant = withoutStreaming.filter(m => m.role === 'assistant' && !m.isStreaming);
               
-              // Check if we already have this message
-              const lastAssistantMsg = withoutStreaming.filter(m => m.role === 'assistant').pop();
-              if (lastAssistantMsg?.content !== lastMessage.content) {
-                return [...withoutStreaming, { 
+              // Check if this is a new message
+              if (latestAssistant.content && latestAssistant.content !== existingAssistant[existingAssistant.length - 1]?.content) {
+                return [...prev.filter(m => !m.isStreaming), { 
                   role: 'assistant', 
-                  content: lastMessage.content,
-                  tool_calls: lastMessage.tool_calls,
+                  content: latestAssistant.content,
                   isStreaming: true 
                 }];
               }
               return prev;
             });
-            
-            // Check if message is complete (no pending tool calls)
-            if (!lastMessage.tool_calls || lastMessage.tool_calls.every(tc => tc.status === 'completed' || tc.status === 'success' || tc.status === 'failed' || tc.status === 'error')) {
-              responseComplete = true;
-            }
           }
         }
       });
@@ -97,23 +88,12 @@ export default function MsLindaAssistant() {
         content: userMessage
       });
 
-      // Wait for response to complete
-      const checkComplete = setInterval(() => {
-        if (responseComplete) {
-          clearInterval(checkComplete);
-          unsubscribe();
-          setMessages(prev => prev.map(m => ({ ...m, isStreaming: false })));
-          setIsLoading(false);
-        }
-      }, 300);
-      
-      // Timeout after 30 seconds
+      // Wait a moment then unsubscribe and finalize
       setTimeout(() => {
-        clearInterval(checkComplete);
         unsubscribe();
         setMessages(prev => prev.map(m => ({ ...m, isStreaming: false })));
         setIsLoading(false);
-      }, 30000);
+      }, 3000);
 
     } catch (error) {
       console.error('Error sending message:', error);
