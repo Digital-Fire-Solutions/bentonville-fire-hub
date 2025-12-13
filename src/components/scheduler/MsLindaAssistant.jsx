@@ -56,30 +56,20 @@ export default function MsLindaAssistant() {
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setIsLoading(true);
 
+    let unsubscribe = null;
+
     try {
       const conversation = await base44.agents.getConversation(conversationId);
       
       // Subscribe to updates for streaming
-      const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
+      unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
         if (data.messages && data.messages.length > 0) {
-          const assistantMessages = data.messages.filter(m => m.role === 'assistant');
-          if (assistantMessages.length > 0) {
-            const latestAssistant = assistantMessages[assistantMessages.length - 1];
-            setMessages(prev => {
-              const withoutStreaming = prev.filter(m => !m.isStreaming);
-              const existingAssistant = withoutStreaming.filter(m => m.role === 'assistant' && !m.isStreaming);
-              
-              // Check if this is a new message
-              if (latestAssistant.content && latestAssistant.content !== existingAssistant[existingAssistant.length - 1]?.content) {
-                return [...prev.filter(m => !m.isStreaming), { 
-                  role: 'assistant', 
-                  content: latestAssistant.content,
-                  isStreaming: true 
-                }];
-              }
-              return prev;
-            });
-          }
+          setMessages(data.messages.map(m => ({
+            role: m.role,
+            content: m.content,
+            isStreaming: false
+          })));
+          setIsLoading(false);
         }
       });
 
@@ -88,15 +78,14 @@ export default function MsLindaAssistant() {
         content: userMessage
       });
 
-      // Wait a moment then unsubscribe and finalize
+      // Wait for response then cleanup
       setTimeout(() => {
-        unsubscribe();
-        setMessages(prev => prev.map(m => ({ ...m, isStreaming: false })));
-        setIsLoading(false);
-      }, 3000);
+        if (unsubscribe) unsubscribe();
+      }, 5000);
 
     } catch (error) {
       console.error('Error sending message:', error);
+      if (unsubscribe) unsubscribe();
       setMessages(prev => [...prev, { 
         role: 'assistant', 
         content: 'Oh dear, I seem to be having some technical difficulties. Could you try that again, sweetie?' 
