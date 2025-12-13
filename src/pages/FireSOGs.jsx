@@ -35,7 +35,6 @@ export default function FireSOGs() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showOfflineManager, setShowOfflineManager] = useState(false);
-  const [selectedHazMatPDF, setSelectedHazMatPDF] = useState(null);
   const queryClient = useQueryClient();
   const { isOnline, offlineIndex } = useOfflineProtocols();
 
@@ -62,18 +61,8 @@ export default function FireSOGs() {
     queryFn: () => base44.entities.Protocol.filter({ type: 'Fire' })
   });
 
-  const { data: hazMatProtocols = [] } = useQuery({
-    queryKey: ['hazmat-protocols'],
-    queryFn: () => base44.entities.Protocol.filter({ type: 'Fire', section: 'HazMat' })
-  });
-
   const handleHazMatClick = () => {
-    if (hazMatProtocols.length > 0) {
-      setSelectedHazMatPDF(hazMatProtocols[0]);
-    } else {
-      // If no HazMat protocols yet, go to HazMat section
-      window.location.href = createPageUrl('ProtocolSection') + '?type=Fire&section=HazMat';
-    }
+    window.location.href = createPageUrl('ProtocolSection') + '?type=Fire&section=HazMat';
   };
 
   const { data: customSections = [], isLoading: isLoadingSections } = useQuery({
@@ -181,8 +170,7 @@ export default function FireSOGs() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={handleHazMatClick}
-            disabled={hazMatProtocols.length === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-yellow-600/20 hover:bg-yellow-600/30 border border-yellow-500/40 rounded-xl text-yellow-400 transition-all shadow-lg shadow-yellow-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 bg-yellow-600/20 hover:bg-yellow-600/30 border border-yellow-500/40 rounded-xl text-yellow-400 transition-all shadow-lg shadow-yellow-500/10"
           >
             <span className="text-xl">☢️</span>
             <span className="hidden sm:inline font-semibold">HazMat</span>
@@ -273,25 +261,6 @@ export default function FireSOGs() {
       />
 
       <OfflineJarvis protocolType="Fire" />
-
-      <Dialog open={!!selectedHazMatPDF} onOpenChange={() => setSelectedHazMatPDF(null)}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-7xl h-[90vh] !p-0">
-          <button
-            onClick={() => setSelectedHazMatPDF(null)}
-            className="absolute top-4 right-4 z-50 p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          {selectedHazMatPDF && (
-            <div className="p-6 h-full overflow-y-auto">
-              <PDFViewer
-                protocol={selectedHazMatPDF}
-                isAdmin={currentUser?.role === 'admin'}
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </PageContainer>
   );
 }
