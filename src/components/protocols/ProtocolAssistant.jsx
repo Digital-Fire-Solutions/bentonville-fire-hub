@@ -40,16 +40,24 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
   const initConversation = async () => {
     try {
       const conversation = await base44.agents.createConversation({
-        agent_name: 'protocol_assistant',
+        agent_name: agentName,
         metadata: {
-          name: `${protocolType} Protocol Help`,
-          type: protocolType
+          name: assistantName,
+          protocol_type: protocolType
         }
       });
       setConversationId(conversation.id);
+      
+      let greeting;
+      if (isHazMat) {
+        greeting = `Captain Cold here. Former Marine, 30 years in the fire service, specializing in HazMat operations.\n\nI can help you with:\n\n- **ERG lookups** - Guide numbers, isolation distances, protective actions\n- **Chemical identification** - Placard numbers, UN/NA codes, material properties\n- **Tactical operations** - Approach routes, decon procedures, PPE requirements\n- **Incident command** - Scene size-up, resource needs, safety zones\n\nI reference the 2024 ERG first, then our SOGs, then pull from my 30 years of experience. What's the situation, Marine?`;
+      } else {
+        greeting = `Good day! I'm Jarvis, your ${protocolType} protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nHow may I be of service?`;
+      }
+      
       setMessages([{
         role: 'assistant',
-        content: `Good day! I'm Jarvis, your ${protocolType} protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nHow may I be of service?`
+        content: greeting
       }]);
     } catch (error) {
       console.error('Error creating conversation:', error);
@@ -127,8 +135,6 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
     initConversation();
   };
 
-  const accentColor = protocolType === 'EMS' ? 'blue' : 'orange';
-
   return (
     <>
       {/* Floating Button */}
@@ -139,10 +145,13 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className={`fixed bottom-6 right-6 z-[100] p-4 rounded-full bg-${accentColor}-600 hover:bg-${accentColor}-700 text-white shadow-lg shadow-${accentColor}-500/30 transition-all hover:scale-105`}
-            style={{ backgroundColor: protocolType === 'EMS' ? '#2563eb' : '#ea580c' }}
+            className={`fixed bottom-6 right-6 z-[9999] w-16 h-16 rounded-full bg-gradient-to-br ${assistantColor} shadow-2xl ${isHazMat ? 'shadow-yellow-500/50' : 'shadow-blue-500/50'} flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20`}
           >
-            <span className="text-2xl">🎩</span>
+            <img 
+              src={assistantImage}
+              alt={assistantName}
+              className="w-14 h-14 rounded-full object-cover"
+            />
           </motion.button>
         )}
       </AnimatePresence>
@@ -161,17 +170,18 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
             }`}
           >
             {/* Header */}
-            <div 
-              className="p-4 border-b border-slate-700 flex items-center justify-between"
-              style={{ backgroundColor: protocolType === 'EMS' ? '#1e40af' : '#c2410c' }}
-            >
+            <div className={`p-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r ${assistantColor}`}>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                  <span className="text-xl">🧐</span>
+                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                  <img 
+                    src={assistantImage}
+                    alt={assistantName}
+                    className="w-10 h-10 rounded-full object-cover"
+                  />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-white">Jarvis</h3>
-                  <p className="text-xs text-white/70">{protocolType} Protocol Assistant</p>
+                  <h3 className="font-bold text-white">{assistantName}</h3>
+                  <p className="text-xs text-white/80">{assistantTitle}</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -240,15 +250,14 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Ask about protocols..."
+                  placeholder={isHazMat ? "Ask about HazMat..." : "Ask about protocols..."}
                   className="flex-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
                   disabled={isLoading}
                 />
                 <Button
                   onClick={handleSend}
                   disabled={!inputValue.trim() || isLoading}
-                  className="px-3"
-                  style={{ backgroundColor: protocolType === 'EMS' ? '#2563eb' : '#ea580c' }}
+                  className={`px-4 bg-gradient-to-r ${assistantColor} ${isHazMat ? 'hover:from-yellow-700 hover:to-yellow-800' : 'hover:from-blue-700 hover:to-indigo-800'}`}
                 >
                   <Send className="w-4 h-4" />
                 </Button>
