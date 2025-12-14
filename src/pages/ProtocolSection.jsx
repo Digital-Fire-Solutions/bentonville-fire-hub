@@ -32,6 +32,7 @@ export default function ProtocolSection() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [ergSearchResults, setErgSearchResults] = useState([]);
   
   const queryClient = useQueryClient();
 
