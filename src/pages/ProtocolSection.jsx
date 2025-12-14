@@ -129,6 +129,40 @@ export default function ProtocolSection() {
   const typeColor = type === 'EMS' ? 'red' : 'orange';
   
   const isHazMat = section === 'HazMat';
+  
+  // Search ERG indexed content for HazMat
+  const searchERG = async (query) => {
+    if (!query.trim()) {
+      setErgSearchResults([]);
+      return;
+    }
+    
+    try {
+      const ergProtocol = protocols.find(p => p.title?.includes('2024 ERG'));
+      if (!ergProtocol) return;
+      
+      const searchIndexResults = await base44.entities.ProtocolSearchIndex.filter({
+        protocol_id: ergProtocol.id
+      });
+      
+      const results = searchIndexResults.filter(item => 
+        item.content?.toLowerCase().includes(query.toLowerCase())
+      );
+      
+      setErgSearchResults(results);
+    } catch (error) {
+      console.error('Error searching ERG:', error);
+    }
+  };
+  
+  useEffect(() => {
+    if (isHazMat && searchQuery) {
+      const debounce = setTimeout(() => searchERG(searchQuery), 300);
+      return () => clearTimeout(debounce);
+    } else {
+      setErgSearchResults([]);
+    }
+  }, [searchQuery, isHazMat]);
 
   return (
     <PageContainer>
@@ -178,6 +212,20 @@ export default function ProtocolSection() {
                 className="pl-12 bg-slate-900/40 backdrop-blur-sm border-white/10 text-white placeholder:text-slate-400 focus:border-yellow-500/50 h-12 text-base"
               />
             </div>
+            
+            {ergSearchResults.length > 0 && (
+              <div className="mt-4 space-y-2">
+                <p className="text-sm text-slate-400">Found {ergSearchResults.length} results in 2024 ERG:</p>
+                {ergSearchResults.slice(0, 10).map((result, idx) => (
+                  <div key={idx} className="bg-slate-900/60 backdrop-blur-sm border border-yellow-500/20 rounded-lg p-4 hover:border-yellow-500/40 transition-colors">
+                    <p className="text-sm text-slate-300 line-clamp-3">{result.content}</p>
+                    {result.page_number && (
+                      <p className="text-xs text-yellow-500 mt-2">Page {result.page_number}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
         
