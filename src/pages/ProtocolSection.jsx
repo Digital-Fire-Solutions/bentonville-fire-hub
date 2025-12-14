@@ -14,6 +14,7 @@ import PDFViewer from '../components/protocols/PDFViewer';
 import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
+import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
@@ -32,7 +33,7 @@ export default function ProtocolSection() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [ergSearchResults, setErgSearchResults] = useState([]);
+  const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
   
   const queryClient = useQueryClient();
 
@@ -130,38 +131,6 @@ export default function ProtocolSection() {
   const typeColor = type === 'EMS' ? 'red' : 'orange';
   
   const isHazMat = section === 'HazMat';
-  
-  // Search ERG indexed content for HazMat
-  const searchERG = async (query) => {
-    if (!query.trim()) {
-      setErgSearchResults([]);
-      return;
-    }
-    
-    try {
-      const allIndexedContent = await base44.entities.ProtocolSearchIndex.list();
-      
-      // Filter for HazMat section content matching the query
-      const results = allIndexedContent.filter(item => {
-        const matchesQuery = item.content?.toLowerCase().includes(query.toLowerCase());
-        const matchesSection = item.section === 'HazMat' || item.section === section;
-        return matchesQuery && matchesSection;
-      });
-      
-      setErgSearchResults(results.slice(0, 20));
-    } catch (error) {
-      console.error('Error searching ERG:', error);
-    }
-  };
-  
-  useEffect(() => {
-    if (isHazMat && searchQuery) {
-      const debounce = setTimeout(() => searchERG(searchQuery), 300);
-      return () => clearTimeout(debounce);
-    } else {
-      setErgSearchResults([]);
-    }
-  }, [searchQuery, isHazMat]);
 
   return (
     <PageContainer>
@@ -202,29 +171,13 @@ export default function ProtocolSection() {
       <ContentContainer>
         {isHazMat && (
           <div className="mb-6">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search keywords in 2024 ERG..."
-                className="pl-12 bg-slate-900/40 backdrop-blur-sm border-white/10 text-white placeholder:text-slate-400 focus:border-yellow-500/50 h-12 text-base"
-              />
-            </div>
-            
-            {ergSearchResults.length > 0 && (
-              <div className="mt-4 space-y-2">
-                <p className="text-sm text-slate-400">Found {ergSearchResults.length} results in 2024 ERG:</p>
-                {ergSearchResults.slice(0, 10).map((result, idx) => (
-                  <div key={idx} className="bg-slate-900/60 backdrop-blur-sm border border-yellow-500/20 rounded-lg p-4 hover:border-yellow-500/40 transition-colors">
-                    <p className="text-sm text-slate-300 line-clamp-3">{result.content}</p>
-                    {result.page_number && (
-                      <p className="text-xs text-yellow-500 mt-2">Page {result.page_number}</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+            <Button
+              onClick={() => setShowAdvancedSearch(true)}
+              className="w-full bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 text-white h-12 text-base"
+            >
+              <Search className="w-5 h-5 mr-2" />
+              Search 2024 ERG & HazMat Protocols
+            </Button>
           </div>
         )}
         
@@ -308,6 +261,16 @@ export default function ProtocolSection() {
       
       {/* Captain Cold for HazMat */}
       {isHazMat && <ProtocolAssistant protocolType="Fire" isHazMat={true} />}
+      
+      {/* Advanced Search Modal for HazMat */}
+      {isHazMat && (
+        <AdvancedSearchModal
+          isOpen={showAdvancedSearch}
+          onClose={() => setShowAdvancedSearch(false)}
+          protocolType="Fire"
+          sectionFilter="HazMat"
+        />
+      )}
     </PageContainer>
   );
 }
