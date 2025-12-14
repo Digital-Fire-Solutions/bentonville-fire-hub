@@ -139,18 +139,16 @@ export default function ProtocolSection() {
     }
     
     try {
-      const ergProtocol = protocols.find(p => p.title?.includes('2024 ERG'));
-      if (!ergProtocol) return;
+      const allIndexedContent = await base44.entities.ProtocolSearchIndex.list();
       
-      const searchIndexResults = await base44.entities.ProtocolSearchIndex.filter({
-        protocol_id: ergProtocol.id
+      // Filter for HazMat section content matching the query
+      const results = allIndexedContent.filter(item => {
+        const matchesQuery = item.content?.toLowerCase().includes(query.toLowerCase());
+        const matchesSection = item.section === 'HazMat' || item.section === section;
+        return matchesQuery && matchesSection;
       });
       
-      const results = searchIndexResults.filter(item => 
-        item.content?.toLowerCase().includes(query.toLowerCase())
-      );
-      
-      setErgSearchResults(results);
+      setErgSearchResults(results.slice(0, 20));
     } catch (error) {
       console.error('Error searching ERG:', error);
     }
