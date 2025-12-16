@@ -97,6 +97,19 @@ export default function ProtocolSection() {
 
   const availableTags = [...new Set(protocols.flatMap(p => p.tags || []))];
 
+  const isHazMat = section === 'HazMat';
+
+  // HazMat-specific keywords for enhanced search
+  const hazmatKeywords = [
+    'placard', 'un number', 'na number', 'guide number', 'erg', 'emergency response',
+    'isolation', 'evacuation', 'protective action', 'distance', 'spill', 'leak',
+    'chemical', 'hazmat', 'hazardous material', 'toxic', 'flammable', 'corrosive',
+    'explosive', 'oxidizer', 'poison', 'radioactive', 'infectious', 'inhalation',
+    'decontamination', 'decon', 'ppe', 'protective equipment', 'containment',
+    'absorption', 'neutralization', 'vapor', 'gas', 'liquid', 'solid',
+    'initial isolation zone', 'protective action distance', 'downwind', 'upwind'
+  ];
+
   const filteredProtocols = protocols.filter(p => {
     const query = searchQuery.toLowerCase();
     
@@ -148,19 +161,6 @@ export default function ProtocolSection() {
     ? `${createPageUrl('SectionSubcategories')}?type=${type}&section=${encodeURIComponent(section)}`
     : (type === 'EMS' ? createPageUrl('EMSProtocols') : createPageUrl('FireSOGs'));
   const typeColor = type === 'EMS' ? 'red' : 'orange';
-  
-  const isHazMat = section === 'HazMat';
-
-  // HazMat-specific keywords for enhanced search
-  const hazmatKeywords = [
-    'placard', 'un number', 'na number', 'guide number', 'erg', 'emergency response',
-    'isolation', 'evacuation', 'protective action', 'distance', 'spill', 'leak',
-    'chemical', 'hazmat', 'hazardous material', 'toxic', 'flammable', 'corrosive',
-    'explosive', 'oxidizer', 'poison', 'radioactive', 'infectious', 'inhalation',
-    'decontamination', 'decon', 'ppe', 'protective equipment', 'containment',
-    'absorption', 'neutralization', 'vapor', 'gas', 'liquid', 'solid',
-    'initial isolation zone', 'protective action distance', 'downwind', 'upwind'
-  ];
 
   return (
     <PageContainer>
