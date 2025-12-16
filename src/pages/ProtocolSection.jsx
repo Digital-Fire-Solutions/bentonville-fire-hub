@@ -14,7 +14,6 @@ import PDFViewer from '../components/protocols/PDFViewer';
 import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
-import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
@@ -33,7 +32,7 @@ export default function ProtocolSection() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   
   const queryClient = useQueryClient();
 
@@ -132,6 +131,17 @@ export default function ProtocolSection() {
   
   const isHazMat = section === 'HazMat';
 
+  // HazMat-specific keywords for enhanced search
+  const hazmatKeywords = [
+    'placard', 'un number', 'na number', 'guide number', 'erg', 'emergency response',
+    'isolation', 'evacuation', 'protective action', 'distance', 'spill', 'leak',
+    'chemical', 'hazmat', 'hazardous material', 'toxic', 'flammable', 'corrosive',
+    'explosive', 'oxidizer', 'poison', 'radioactive', 'infectious', 'inhalation',
+    'decontamination', 'decon', 'ppe', 'protective equipment', 'containment',
+    'absorption', 'neutralization', 'vapor', 'gas', 'liquid', 'solid',
+    'initial isolation zone', 'protective action distance', 'downwind', 'upwind'
+  ];
+
   return (
     <PageContainer>
       <PageHeader
@@ -170,14 +180,30 @@ export default function ProtocolSection() {
 
       <ContentContainer>
         {isHazMat && (
-          <div className="mb-6">
-            <Button
-              onClick={() => setShowAdvancedSearch(true)}
-              className="w-full bg-gradient-to-r from-yellow-600 to-yellow-700 hover:from-yellow-700 hover:to-yellow-800 text-white h-12 text-base"
-            >
-              <Search className="w-5 h-5 mr-2" />
-              Search 2024 ERG & HazMat Protocols
-            </Button>
+          <div className="mb-6 space-y-3">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-yellow-400" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search HazMat protocols (UN/NA numbers, guide numbers, chemical names, placards...)"
+                className="pl-12 pr-4 bg-slate-900/60 backdrop-blur-sm border-yellow-600/30 text-white placeholder:text-slate-400 focus:border-yellow-500/50 h-14 text-base rounded-xl shadow-lg shadow-yellow-900/20"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-4 top-1/2 transform -translate-y-1/2 p-1 hover:bg-slate-700 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5 text-slate-400" />
+                </button>
+              )}
+            </div>
+            {searchQuery && (
+              <p className="text-sm text-yellow-400/80 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" />
+                Showing {filteredProtocols.length} result{filteredProtocols.length !== 1 ? 's' : ''} for "{searchQuery}"
+              </p>
+            )}
           </div>
         )}
         
@@ -261,16 +287,6 @@ export default function ProtocolSection() {
       
       {/* Captain Cold for HazMat */}
       {isHazMat && <ProtocolAssistant protocolType="Fire" isHazMat={true} />}
-      
-      {/* Advanced Search Modal for HazMat */}
-      {isHazMat && (
-        <AdvancedSearchModal
-          isOpen={showAdvancedSearch}
-          onClose={() => setShowAdvancedSearch(false)}
-          protocolType="Fire"
-          sectionFilter="HazMat"
-        />
-      )}
     </PageContainer>
   );
 }
