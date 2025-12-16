@@ -68,6 +68,15 @@ export default function UploadProtocolModal({ isOpen, onClose, type, section, su
       
       const protocol = await uploadMutation.mutateAsync(protocolData);
       
+      // If HazMat protocol, trigger indexing
+      if (section === 'HazMat') {
+        try {
+          await base44.functions.invoke('indexPdfPages', { protocol_id: protocol.id });
+        } catch (error) {
+          console.error('Error indexing PDF:', error);
+        }
+      }
+      
       // Send notification to subscribed users
       await NotificationService.sendProtocolUpdateNotification(
         'New Protocol Added',
