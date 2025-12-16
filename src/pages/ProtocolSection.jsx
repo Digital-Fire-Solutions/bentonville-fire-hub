@@ -32,6 +32,8 @@ export default function ProtocolSection() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [pdfSearchResults, setPdfSearchResults] = useState([]);
+  const [isSearchingPdf, setIsSearchingPdf] = useState(false);
   
   const queryClient = useQueryClient();
 
@@ -98,6 +100,33 @@ export default function ProtocolSection() {
   const availableTags = [...new Set(protocols.flatMap(p => p.tags || []))];
 
   const isHazMat = section === 'HazMat';
+
+  // Search PDF pages for HazMat
+  useEffect(() => {
+    const searchPdfPages = async () => {
+      if (!isHazMat || !searchQuery.trim()) {
+        setPdfSearchResults([]);
+        return;
+      }
+
+      setIsSearchingPdf(true);
+      try {
+        const response = await base44.functions.invoke('searchPdfPages', {
+          query: searchQuery,
+          section: section
+        });
+        setPdfSearchResults(response.data.results || []);
+      } catch (error) {
+        console.error('Error searching PDF pages:', error);
+        setPdfSearchResults([]);
+      } finally {
+        setIsSearchingPdf(false);
+      }
+    };
+
+    const timeoutId = setTimeout(searchPdfPages, 500);
+    return () => clearTimeout(timeoutId);
+  }, [searchQuery, isHazMat, section]);
 
   // HazMat-specific keywords for enhanced search
   const hazmatKeywords = [
@@ -219,10 +248,54 @@ export default function ProtocolSection() {
               )}
             </div>
             {searchQuery && (
-              <p className="text-sm text-yellow-400/80 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4" />
-                Showing {filteredProtocols.length} result{filteredProtocols.length !== 1 ? 's' : ''} for "{searchQuery}"
-              </p>
+              <div className="space-y-2">
+                <p className="text-sm text-yellow-400/80 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4" />
+                  {isSearchingPdf ? 'Searching PDF content...' : `Found ${filteredProtocols.length} protocol${filteredProtocols.length !== 1 ? 's' : ''} and ${pdfSearchResults.length} page${pdfSearchResults.length !== 1 ? 's' : ''} matching "${searchQuery}"`}
+                </p>
+                
+                {/* PDF Search Results */}
+                {pdfSearchResults.length > 0 && (
+                  <div className="mt-4 space-y-2">
+                    <h4 className="text-sm font-semibold text-yellow-300">Pages in ERG:</h4>
+                    <div className="grid gap-2 max-h-64 overflow-y-auto">
+                      {pdfSearchResults.map((result, idx) => (
+                        <motion.a
+                          key={idx}
+                          href={`${result.protocol_file_url}#page=${result.page_number}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: idx * 0.05 }}
+                          className="bg-slate-800/60 backdrop-blur-sm border border-yellow-600/30 rounded-lg p-3 hover:border-yellow-500/50 hover:bg-slate-800/80 transition-all cursor-pointer group"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-yellow-400 font-semibold">Page {result.page_number}</span>
+                                <span className="text-slate-500">•</span>
+                                <span className="text-slate-400 text-xs truncate">{result.protocol_title}</span>
+                              </div>
+                              <p className="text-sm text-slate-300 line-clamp-2">{result.snippet}</p>
+                              {result.keywords.length > 0 && (
+                                <div className="flex flex-wrap gap-1 mt-2">
+                                  {result.keywords.slice(0, 4).map((kw, i) => (
+                                    <span key={i} className="text-xs px-2 py-0.5 bg-yellow-900/30 text-yellow-300 rounded">
+                                      {kw}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            <FileText className="w-5 h-5 text-yellow-400 opacity-50 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+                          </div>
+                        </motion.a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         )}
