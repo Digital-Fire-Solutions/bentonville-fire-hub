@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Upload, FileText, MoreVertical, Activity, Flame, Search } from 'lucide-react';
+import { Upload, FileText, MoreVertical, Activity, Flame, Search, X, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,7 +32,6 @@ export default function ProtocolSection() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
   
   const queryClient = useQueryClient();
 
@@ -100,6 +99,27 @@ export default function ProtocolSection() {
 
   const filteredProtocols = protocols.filter(p => {
     const query = searchQuery.toLowerCase();
+    
+    // Enhanced HazMat search
+    if (isHazMat && query) {
+      const titleMatch = p.title.toLowerCase().includes(query);
+      const descMatch = p.description && p.description.toLowerCase().includes(query);
+      const tagsMatch = p.tags && p.tags.some(tag => tag.toLowerCase().includes(query));
+      
+      // Check HazMat-specific keywords
+      const keywordMatch = hazmatKeywords.some(keyword => 
+        keyword.toLowerCase().includes(query) || query.includes(keyword.toLowerCase())
+      );
+      
+      const matchesSearch = titleMatch || descMatch || tagsMatch || keywordMatch;
+      const matchesTags = selectedTags.length === 0 || 
+        (p.tags && selectedTags.every(tag => p.tags.includes(tag)));
+      const matchesFavorites = !showFavoritesOnly || favoriteProtocols.includes(p.id);
+      
+      return matchesSearch && matchesTags && matchesFavorites;
+    }
+    
+    // Standard search for non-HazMat
     const matchesSearch = !query || 
       p.title.toLowerCase().includes(query) ||
       (p.description && p.description.toLowerCase().includes(query)) ||
