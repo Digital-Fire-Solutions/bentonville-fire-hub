@@ -139,28 +139,20 @@ export default function AdminDashboard() {
               <ThemeManager defaultCollapsed={true} />
               <FeatureToggleManager defaultCollapsed={true} />
               
-              {/* Section Management */}
+              {/* Protocol Section Management */}
               <div className="bg-slate-900/50 backdrop-blur-sm border border-white/10 rounded-xl overflow-hidden shadow-lg">
                 <div className="p-6 border-b border-white/10 bg-gradient-to-r from-purple-500/10 to-indigo-500/10">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
                       <Layers className="w-5 h-5 text-white" />
                     </div>
-                    <h4 className="text-white font-bold text-lg">Section Management</h4>
+                    <h4 className="text-white font-bold text-lg">Protocol Sections</h4>
                   </div>
                 </div>
-                <div className="p-6 space-y-6">
+                <div className="p-6">
                   <div className="grid md:grid-cols-2 gap-6">
                     <SectionManager type="EMS" />
                     <SectionManager type="Fire" />
-                  </div>
-                  <div className="border-t border-white/10 pt-6">
-                    <h5 className="text-white font-semibold mb-4">Inspection Checklist Sections</h5>
-                    <div className="grid md:grid-cols-3 gap-6">
-                      <SectionManager type="Station" entityType="ChecklistSection" />
-                      <SectionManager type="Apparatus" entityType="ChecklistSection" />
-                      <SectionManager type="Equipment" entityType="ChecklistSection" />
-                    </div>
                   </div>
                 </div>
               </div>
@@ -179,6 +171,25 @@ export default function AdminDashboard() {
             <div className="p-6 space-y-6">
               <ChecklistAlertManager collapsed={true} onToggle={() => {}} />
               <ChecklistManager collapsed={true} onToggle={() => {}} />
+              
+              {/* Inspection Checklist Sections */}
+              <div className="bg-slate-900/50 backdrop-blur-sm border border-white/10 rounded-xl overflow-hidden shadow-lg">
+                <div className="p-6 border-b border-white/10 bg-gradient-to-r from-green-500/10 to-emerald-500/10">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+                      <Layers className="w-5 h-5 text-white" />
+                    </div>
+                    <h4 className="text-white font-bold text-lg">Inspection Checklist Sections</h4>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <div className="grid md:grid-cols-3 gap-6">
+                    <SectionManager type="Station" entityType="ChecklistSection" />
+                    <SectionManager type="Apparatus" entityType="ChecklistSection" />
+                    <SectionManager type="Equipment" entityType="ChecklistSection" />
+                  </div>
+                </div>
+              </div>
             </div>
           </CategoryCard>
 

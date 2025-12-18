@@ -34,6 +34,7 @@ function ReportCard({ icon: Icon, title, value, subtitle, color }) {
 export default function ScheduleReports() {
   const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'yyyy-MM'));
   const [selectedUser, setSelectedUser] = useState('all');
+  const [employeeFilter, setEmployeeFilter] = useState('');
 
   const monthStart = startOfMonth(parseISO(selectedMonth + '-01'));
   const monthEnd = endOfMonth(parseISO(selectedMonth + '-01'));
@@ -235,14 +236,7 @@ export default function ScheduleReports() {
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <ReportCard
-          icon={Clock}
-          title="Total Hours Worked"
-          value={totalHoursWorked.toLocaleString()}
-          subtitle={`${filteredShifts.length} shifts`}
-          color="text-blue-400"
-        />
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         <ReportCard
           icon={TrendingUp}
           title="Overtime Hours"
@@ -286,11 +280,21 @@ export default function ScheduleReports() {
       {/* Employee Summary Table */}
       {selectedUser === 'all' && (
         <div className="bg-slate-900/50 border border-slate-700/50 rounded-xl overflow-hidden">
-          <div className="p-4 border-b border-slate-700/50">
+          <div className="p-4 border-b border-slate-700/50 flex items-center justify-between gap-4">
             <h4 className="text-white font-semibold flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-indigo-400" />
               Employee Summary
             </h4>
+            <div className="flex items-center gap-2 flex-1 max-w-xs">
+              <Filter className="w-4 h-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Filter employees..."
+                value={employeeFilter}
+                onChange={(e) => setEmployeeFilter(e.target.value)}
+                className="flex-1 bg-slate-700/50 border border-slate-600/50 text-white placeholder:text-slate-500 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -304,7 +308,12 @@ export default function ScheduleReports() {
                 </tr>
               </thead>
               <tbody>
-                {users.map(user => {
+                {users.filter(user => {
+                  if (!employeeFilter) return true;
+                  const searchTerm = employeeFilter.toLowerCase();
+                  return (user.full_name?.toLowerCase().includes(searchTerm) || 
+                          user.email.toLowerCase().includes(searchTerm));
+                }).map(user => {
                   const userShifts = shifts.filter(s => s.employee_email === user.email);
                   const userTimeOff = timeOffRequests.filter(r => r.employee_email === user.email);
                   
