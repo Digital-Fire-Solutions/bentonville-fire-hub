@@ -254,20 +254,18 @@ export default function ProtocolSection() {
       />
 
       <ContentContainer>
-        {protocols.length > 1 && (
-          <ProtocolSearchFilter
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            selectedTags={selectedTags}
-            setSelectedTags={setSelectedTags}
-            availableTags={availableTags}
-            showFavoritesOnly={showFavoritesOnly}
-            setShowFavoritesOnly={setShowFavoritesOnly}
-            favoritesCount={favoriteProtocols.filter(id => protocols.some(p => p.id === id)).length}
-          />
-        )}
+        <ProtocolSearchFilter
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          sortBy={sortBy}
+          setSortBy={setSortBy}
+          selectedTags={selectedTags}
+          setSelectedTags={setSelectedTags}
+          availableTags={availableTags}
+          showFavoritesOnly={showFavoritesOnly}
+          setShowFavoritesOnly={setShowFavoritesOnly}
+          favoritesCount={favoriteProtocols.filter(id => protocols.some(p => p.id === id)).length}
+        />
 
         {/* HazMat PDF Search Results */}
         {isHazMat && searchQuery && pdfSearchResults.length > 0 && (
