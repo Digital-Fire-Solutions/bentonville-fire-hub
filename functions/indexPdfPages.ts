@@ -1,5 +1,4 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
-import { getDocument } from 'npm:pdfjs-dist@4.0.269';
 
 Deno.serve(async (req) => {
   try {
@@ -24,55 +23,35 @@ Deno.serve(async (req) => {
     
     const protocol = protocols[0];
     
-    // Fetch the PDF
-    const pdfResponse = await fetch(protocol.file_url);
-    if (!pdfResponse.ok) {
-      return Response.json({ error: 'Failed to fetch PDF' }, { status: 500 });
-    }
-    
-    const pdfBuffer = await pdfResponse.arrayBuffer();
-    
-    // Load PDF with pdfjs-dist
-    const loadingTask = getDocument({ data: pdfBuffer });
-    const pdfDoc = await loadingTask.promise;
-    
-    const totalPages = pdfDoc.numPages;
-    const pages = [];
-
-    // Extract text from each page
-    for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-      const page = await pdfDoc.getPage(pageNum);
-      const textContent = await page.getTextContent();
-      
-      // Combine all text items
-      const pageText = textContent.items
-        .map(item => item.str)
-        .join(' ')
-        .trim();
-      
-      if (pageText) {
-        // Extract keywords using LLM for better accuracy
-        const keywordResult = await base44.asServiceRole.integrations.Core.InvokeLLM({
-          prompt: `Extract key terms and keywords from this text. Focus on: chemical names, UN/NA numbers, guide numbers, hazard classes, emergency procedures, and important safety terms. Return as a JSON array of strings.
-
-Text: ${pageText.substring(0, 2000)}`,
-          response_json_schema: {
-            type: "object",
-            properties: {
-              keywords: {
-                type: "array",
-                items: { type: "string" }
+    // Use ExtractDataFromUploadedFile which handles PDFs efficiently
+    const extractionResult = await base44.asServiceRole.integrations.Core.ExtractDataFromUploadedFile({
+      file_url: protocol.file_url,
+      json_schema: {
+        type: "object",
+        properties: {
+          pages: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                page_number: { type: "number" },
+                content: { type: "string" },
+                keywords: { 
+                  type: "array",
+                  items: { type: "string" }
+                }
               }
             }
           }
-        });
-
-        pages.push({
-          page_number: pageNum,
-          content: pageText,
-          keywords: keywordResult.keywords || []
-        });
+        }
       }
+    });
+
+    if (extractionResult.status === 'error') {
+      return Response.json({ 
+        error: 'Failed to extract PDF content',
+        details: extractionResult.details 
+      }, { status: 500 });
     }
 
     // Delete existing index entries for this protocol
@@ -85,6 +64,7 @@ Text: ${pageText.substring(0, 2000)}`,
     }
 
     // Create new index entries
+    const pages = extractionResult.output?.pages || [];
     const createdEntries = [];
     
     for (const page of pages) {
