@@ -267,52 +267,80 @@ export default function ProtocolSection() {
           </motion.button>
         </div>
 
-        {/* HazMat PDF Search Results */}
-        {isHazMat && searchQuery && !isSearchingPdf && pdfSearchResults.length > 0 && (
-          <div className="mb-6 space-y-2">
-            <div className="flex items-center gap-2 text-sm text-yellow-400/80">
-              <AlertTriangle className="w-4 h-4" />
-              <span>{isSearchingPdf ? 'Searching PDF content...' : `Found ${pdfSearchResults.length} page${pdfSearchResults.length !== 1 ? 's' : ''} in ERG matching "${searchQuery}"`}</span>
-            </div>
-            <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-yellow-300">Pages in ERG:</h4>
-              <div className="grid gap-2 max-h-64 overflow-y-auto">
-                {pdfSearchResults.map((result, idx) => (
-                  <motion.a
-                    key={idx}
-                    href={`${result.protocol_file_url}#page=${result.page_number}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                    className="bg-slate-800/60 backdrop-blur-sm border border-yellow-600/30 rounded-lg p-3 hover:border-yellow-500/50 hover:bg-slate-800/80 transition-all cursor-pointer group"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-yellow-400 font-semibold">Page {result.page_number}</span>
-                          <span className="text-slate-500">•</span>
-                          <span className="text-slate-400 text-xs truncate">{result.protocol_title}</span>
-                        </div>
-                        <p className="text-sm text-slate-300 line-clamp-2">{result.snippet}</p>
-                        {result.keywords.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {result.keywords.slice(0, 4).map((kw, i) => (
-                              <span key={i} className="text-xs px-2 py-0.5 bg-yellow-900/30 text-yellow-300 rounded">
-                                {kw}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                      <FileText className="w-5 h-5 text-yellow-400 opacity-50 group-hover:opacity-100 transition-opacity flex-shrink-0" />
-                    </div>
-                  </motion.a>
-                ))}
+        {/* HazMat ERG PDF Search - Real-time search through 2024 ERG */}
+        {isHazMat && searchQuery && (
+          <GlassCard className="mb-6 border-l-4 border-yellow-500">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 text-yellow-400">
+                  <span className="text-2xl">☢️</span>
+                  <span className="font-semibold">2024 ERG Search Results</span>
+                </div>
+                {isSearchingPdf && (
+                  <div className="flex items-center gap-2 text-sm text-slate-400">
+                    <div className="w-4 h-4 border-2 border-yellow-500/30 border-t-yellow-500 rounded-full animate-spin" />
+                    <span>Searching...</span>
+                  </div>
+                )}
               </div>
+              
+              {!isSearchingPdf && pdfSearchResults.length > 0 && (
+                <>
+                  <p className="text-sm text-yellow-300/80">
+                    Found {pdfSearchResults.length} page{pdfSearchResults.length !== 1 ? 's' : ''} in Emergency Response Guidebook matching "{searchQuery}"
+                  </p>
+                  <div className="grid gap-2 max-h-96 overflow-y-auto pr-2">
+                    {pdfSearchResults.map((result, idx) => (
+                      <motion.a
+                        key={idx}
+                        href={`${result.protocol_file_url}#page=${result.page_number}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.05 }}
+                        className="bg-slate-900/60 backdrop-blur-sm border border-yellow-600/30 rounded-lg p-4 hover:border-yellow-500/60 hover:bg-slate-900/80 hover:shadow-lg hover:shadow-yellow-500/10 transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-2">
+                              <FileText className="w-4 h-4 text-yellow-400" />
+                              <span className="text-yellow-400 font-bold text-lg">Page {result.page_number}</span>
+                              <span className="text-slate-500">•</span>
+                              <span className="text-slate-400 text-sm truncate">{result.protocol_title}</span>
+                            </div>
+                            <p className="text-sm text-slate-300 line-clamp-3 leading-relaxed">{result.snippet}</p>
+                            {result.keywords.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 mt-3">
+                                {result.keywords.slice(0, 5).map((kw, i) => (
+                                  <span key={i} className="text-xs px-2 py-1 bg-yellow-900/40 text-yellow-300 rounded-md border border-yellow-700/30 font-medium">
+                                    {kw}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-shrink-0">
+                            <div className="p-2 bg-yellow-500/10 rounded-lg group-hover:bg-yellow-500/20 transition-colors">
+                              <AlertTriangle className="w-5 h-5 text-yellow-400" />
+                            </div>
+                          </div>
+                        </div>
+                      </motion.a>
+                    ))}
+                  </div>
+                </>
+              )}
+              
+              {!isSearchingPdf && pdfSearchResults.length === 0 && (
+                <div className="text-center py-6">
+                  <AlertTriangle className="w-12 h-12 text-yellow-600/40 mx-auto mb-3" />
+                  <p className="text-slate-400 text-sm">No pages found in ERG for "{searchQuery}"</p>
+                  <p className="text-slate-500 text-xs mt-1">Try different keywords like UN numbers, chemical names, or guide numbers</p>
+                </div>
+              )}
             </div>
-          </div>
+          </GlassCard>
         )}
 
         {sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly ? (
