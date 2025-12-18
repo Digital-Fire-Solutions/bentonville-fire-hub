@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { getDocument } from 'npm:pdfjs-dist@4.0.269';
 
 Deno.serve(async (req) => {
   try {
@@ -31,47 +32,48 @@ Deno.serve(async (req) => {
     
     const pdfBuffer = await pdfResponse.arrayBuffer();
     
-    // Create a File object from the buffer
-    const file = new File([pdfBuffer], protocol.file_name || 'document.pdf', { 
-      type: 'application/pdf' 
-    });
+    // Load PDF with pdfjs-dist
+    const loadingTask = getDocument({ data: pdfBuffer });
+    const pdfDoc = await loadingTask.promise;
     
-    // Upload the file first
-    const uploadResponse = await base44.asServiceRole.integrations.Core.UploadFile({ 
-      file: file 
-    });
-    
-    const fileUrl = uploadResponse.file_url;
-    
-    // Extract content with page information using LLM
-    const extractionResult = await base44.asServiceRole.integrations.Core.InvokeLLM({
-      prompt: `Extract ALL text content from this PDF document. For each page, provide:
-1. Page number
-2. Full text content from that page
-3. Key terms/keywords (chemical names, UN/NA numbers, guide numbers, hazard classes)
+    const totalPages = pdfDoc.numPages;
+    const pages = [];
 
-Format as JSON array where each element has: page_number, content, keywords`,
-      file_urls: [fileUrl],
-      response_json_schema: {
-        type: "object",
-        properties: {
-          pages: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                page_number: { type: "number" },
-                content: { type: "string" },
-                keywords: { 
-                  type: "array",
-                  items: { type: "string" }
-                }
+    // Extract text from each page
+    for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+      const page = await pdfDoc.getPage(pageNum);
+      const textContent = await page.getTextContent();
+      
+      // Combine all text items
+      const pageText = textContent.items
+        .map(item => item.str)
+        .join(' ')
+        .trim();
+      
+      if (pageText) {
+        // Extract keywords using LLM for better accuracy
+        const keywordResult = await base44.asServiceRole.integrations.Core.InvokeLLM({
+          prompt: `Extract key terms and keywords from this text. Focus on: chemical names, UN/NA numbers, guide numbers, hazard classes, emergency procedures, and important safety terms. Return as a JSON array of strings.
+
+Text: ${pageText.substring(0, 2000)}`,
+          response_json_schema: {
+            type: "object",
+            properties: {
+              keywords: {
+                type: "array",
+                items: { type: "string" }
               }
             }
           }
-        }
+        });
+
+        pages.push({
+          page_number: pageNum,
+          content: pageText,
+          keywords: keywordResult.keywords || []
+        });
       }
-    });
+    }
 
     // Delete existing index entries for this protocol
     const existingEntries = await base44.asServiceRole.entities.ProtocolPageIndex.filter({ 
@@ -83,7 +85,6 @@ Format as JSON array where each element has: page_number, content, keywords`,
     }
 
     // Create new index entries
-    const pages = extractionResult.pages || [];
     const createdEntries = [];
     
     for (const page of pages) {
