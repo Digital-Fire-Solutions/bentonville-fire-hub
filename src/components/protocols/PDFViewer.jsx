@@ -14,7 +14,7 @@ import { OfflineDownloadButton, useOfflineProtocols } from './OfflineManager';
 import OfflinePDFViewer from './OfflinePDFViewer';
 import FeedbackModal from './FeedbackModal';
 
-export default function PDFViewer({ protocol, onDelete, isAdmin }) {
+export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) {
   const [showCollaboration, setShowCollaboration] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);

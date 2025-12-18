@@ -25,6 +25,8 @@ export default function ProtocolSection() {
   const type = urlParams.get('type') || 'EMS';
   const section = urlParams.get('section') || '';
   const subcategory = urlParams.get('subcategory') || '';
+  const selectedProtocolId = urlParams.get('protocol');
+  const pageNumber = urlParams.get('page');
   
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('name-asc');
@@ -291,11 +293,12 @@ export default function ProtocolSection() {
                   </p>
                   <div className="grid gap-2 max-h-96 overflow-y-auto pr-2">
                     {pdfSearchResults.map((result, idx) => (
-                      <motion.a
+                      <motion.div
                         key={idx}
-                        href={`${result.protocol_file_url}#page=${result.page_number}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        onClick={() => {
+                          const url = `${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory || '')}&protocol=${result.protocol_id}&page=${result.page_number}`;
+                          window.location.href = url;
+                        }}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: idx * 0.05 }}
@@ -326,7 +329,7 @@ export default function ProtocolSection() {
                             </div>
                           </div>
                         </div>
-                      </motion.a>
+                        </motion.div>
                     ))}
                   </div>
                 </>
@@ -343,12 +346,13 @@ export default function ProtocolSection() {
           </GlassCard>
         )}
 
-        {sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly ? (
+        {(sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly) || selectedProtocolId ? (
           <PDFViewer 
-            key={sortedProtocols[0].id}
-            protocol={sortedProtocols[0]} 
-            onDelete={() => deleteProtocolMutation.mutate(sortedProtocols[0].id)}
+            key={selectedProtocolId || sortedProtocols[0].id}
+            protocol={selectedProtocolId ? protocols.find(p => p.id === selectedProtocolId) : sortedProtocols[0]} 
+            onDelete={() => deleteProtocolMutation.mutate(selectedProtocolId || sortedProtocols[0].id)}
             isAdmin={isAdmin}
+            initialPage={pageNumber ? parseInt(pageNumber) : undefined}
           />
           ) : sortedProtocols.length === 0 ? (
           <GlassCard className="text-center py-16">
