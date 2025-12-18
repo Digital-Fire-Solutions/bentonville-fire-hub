@@ -45,34 +45,44 @@ Deno.serve(async (req) => {
       await base44.asServiceRole.entities.ProtocolPageIndex.delete(entry.id);
     }
 
-    // Extract text from each page
+    // Extract text from each page in batches to avoid timeout
     const numPages = pdfDoc.numPages;
-    const createdEntries = [];
+    const batchSize = 50;
+    let totalIndexed = 0;
     
-    for (let pageNum = 1; pageNum <= numPages; pageNum++) {
-      const page = await pdfDoc.getPage(pageNum);
-      const textContent = await page.getTextContent();
-      const pageText = textContent.items.map(item => item.str).join(' ');
+    for (let batchStart = 1; batchStart <= numPages; batchStart += batchSize) {
+      const batchEnd = Math.min(batchStart + batchSize - 1, numPages);
+      const batchEntries = [];
       
-      // Extract keywords (simple approach - get meaningful words)
-      const words = pageText.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
-      const uniqueWords = [...new Set(words)].slice(0, 20);
+      for (let pageNum = batchStart; pageNum <= batchEnd; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map(item => item.str).join(' ');
+        
+        // Extract keywords (simple approach - get meaningful words)
+        const words = pageText.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
+        const uniqueWords = [...new Set(words)].slice(0, 20);
+        
+        batchEntries.push({
+          protocol_id: protocol_id,
+          page_number: pageNum,
+          content: pageText.substring(0, 5000),
+          keywords: uniqueWords
+        });
+      }
       
-      // Create index entry
-      const entry = await base44.asServiceRole.entities.ProtocolPageIndex.create({
-        protocol_id: protocol_id,
-        page_number: pageNum,
-        content: pageText.substring(0, 5000), // Limit to 5000 chars
-        keywords: uniqueWords
-      });
+      // Bulk create entries for this batch
+      for (const entry of batchEntries) {
+        await base44.asServiceRole.entities.ProtocolPageIndex.create(entry);
+      }
       
-      createdEntries.push(entry);
+      totalIndexed += batchEntries.length;
     }
 
     return Response.json({ 
       success: true, 
-      indexed_pages: createdEntries.length,
-      message: `Successfully indexed ${createdEntries.length} pages`
+      indexed_pages: totalIndexed,
+      message: `Successfully indexed ${totalIndexed} pages`
     });
 
   } catch (error) {
