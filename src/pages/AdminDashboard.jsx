@@ -16,6 +16,7 @@ import HomeLayoutEditor from '../components/admin/HomeLayoutEditor';
 import ThemeManager from '../components/admin/ThemeManager';
 import SectionManager from '../components/admin/SectionManager';
 import FeatureToggleManager from '../components/admin/FeatureToggleManager';
+import PdfIndexManager from '../components/admin/PdfIndexManager';
 import ITGuyAssistant from '../components/admin/ITGuyAssistant';
 import { motion } from 'framer-motion';
 import PageHeader from '../components/layout/PageHeader';
@@ -138,6 +139,21 @@ export default function AdminDashboard() {
               <HomeLayoutEditor defaultCollapsed={true} />
               <ThemeManager defaultCollapsed={true} />
               <FeatureToggleManager defaultCollapsed={true} />
+              
+              {/* PDF Indexing */}
+              <div className="bg-slate-900/50 backdrop-blur-sm border border-white/10 rounded-xl overflow-hidden shadow-lg">
+                <div className="p-6 border-b border-white/10 bg-gradient-to-r from-blue-500/10 to-cyan-500/10">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center">
+                      <Database className="w-5 h-5 text-white" />
+                    </div>
+                    <h4 className="text-white font-bold text-lg">PDF Indexing</h4>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <PdfIndexManager />
+                </div>
+              </div>
               
               {/* Protocol Section Management */}
               <div className="bg-slate-900/50 backdrop-blur-sm border border-white/10 rounded-xl overflow-hidden shadow-lg">
