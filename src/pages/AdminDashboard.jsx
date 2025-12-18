@@ -28,22 +28,30 @@ function CategoryCard({ icon: Icon, title, description, isExpanded, onToggle, ch
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-slate-800/50 border border-slate-700/50 rounded-2xl overflow-hidden"
+      className="group bg-slate-800/50 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300 hover:border-white/20"
     >
       <button 
         onClick={onToggle}
-        className="w-full p-6 flex items-center justify-between hover:bg-slate-700/30 transition-colors"
+        className="w-full p-6 flex items-center justify-between hover:bg-white/5 transition-all duration-300"
       >
         <div className="flex items-center gap-4">
-          <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center shadow-lg`}>
-            <Icon className="w-6 h-6 text-white" />
+          <div className="relative">
+            <div className={`absolute inset-0 ${color} rounded-xl blur-lg opacity-50 group-hover:opacity-70 transition-opacity`} />
+            <div className={`relative w-14 h-14 ${color} rounded-xl flex items-center justify-center shadow-lg border border-white/20`}>
+              <Icon className="w-7 h-7 text-white" />
+            </div>
           </div>
           <div className="text-left">
-            <h3 className="text-white font-bold text-lg">{title}</h3>
-            <p className="text-slate-400 text-sm">{description}</p>
+            <h3 className="text-white font-bold text-xl bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">{title}</h3>
+            <p className="text-slate-400 text-sm mt-0.5">{description}</p>
           </div>
         </div>
-        {isExpanded ? <ChevronDown className="w-5 h-5 text-slate-400" /> : <ChevronRight className="w-5 h-5 text-slate-400" />}
+        <motion.div
+          animate={{ rotate: isExpanded ? 180 : 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <ChevronDown className="w-6 h-6 text-slate-400 group-hover:text-slate-300 transition-colors" />
+        </motion.div>
       </button>
       
       {isExpanded && (
@@ -51,7 +59,8 @@ function CategoryCard({ icon: Icon, title, description, isExpanded, onToggle, ch
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          className="border-t border-slate-700/50"
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className="border-t border-white/10 bg-slate-900/30"
         >
           {children}
         </motion.div>
@@ -64,7 +73,7 @@ export default function AdminDashboard() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [expandedSections, setExpandedSections] = useState({
-    general: false,
+    general: true,
     checks: false,
     scheduler: false,
     users: false
@@ -131,20 +140,22 @@ export default function AdminDashboard() {
               <FeatureToggleManager defaultCollapsed={true} />
               
               {/* Section Management */}
-              <div className="bg-slate-900/50 border border-slate-700/50 rounded-xl overflow-hidden">
-                <div className="p-5 border-b border-slate-700/50">
+              <div className="bg-slate-900/50 backdrop-blur-sm border border-white/10 rounded-xl overflow-hidden shadow-lg">
+                <div className="p-6 border-b border-white/10 bg-gradient-to-r from-purple-500/10 to-indigo-500/10">
                   <div className="flex items-center gap-3">
-                    <Layers className="w-5 h-5 text-purple-400" />
-                    <h4 className="text-white font-semibold">Section Management</h4>
+                    <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                      <Layers className="w-5 h-5 text-white" />
+                    </div>
+                    <h4 className="text-white font-bold text-lg">Section Management</h4>
                   </div>
                 </div>
-                <div className="p-5 space-y-6">
+                <div className="p-6 space-y-6">
                   <div className="grid md:grid-cols-2 gap-6">
                     <SectionManager type="EMS" />
                     <SectionManager type="Fire" />
                   </div>
-                  <div className="border-t border-slate-700 pt-6">
-                    <h5 className="text-white font-medium mb-4">Inspection Checklist Sections</h5>
+                  <div className="border-t border-white/10 pt-6">
+                    <h5 className="text-white font-semibold mb-4">Inspection Checklist Sections</h5>
                     <div className="grid md:grid-cols-3 gap-6">
                       <SectionManager type="Station" entityType="ChecklistSection" />
                       <SectionManager type="Apparatus" entityType="ChecklistSection" />
