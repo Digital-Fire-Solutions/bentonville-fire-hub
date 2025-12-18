@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import * as pdfjsLib from 'npm:pdfjs-dist@4.0.379';
 
 Deno.serve(async (req) => {
   try {
@@ -23,8 +24,17 @@ Deno.serve(async (req) => {
     
     const protocol = protocols[0];
     
-    // For large PDFs like ERG, we'll create a simple full-text index
-    // This approach doesn't extract page-by-page but creates a searchable entry
+    // Fetch the PDF
+    const pdfResponse = await fetch(protocol.file_url);
+    if (!pdfResponse.ok) {
+      return Response.json({ error: 'Failed to fetch PDF' }, { status: 500 });
+    }
+    
+    const pdfBuffer = await pdfResponse.arrayBuffer();
+    
+    // Load PDF document
+    const loadingTask = pdfjsLib.getDocument({ data: pdfBuffer });
+    const pdfDoc = await loadingTask.promise;
     
     // Delete existing index entries for this protocol
     const existingEntries = await base44.asServiceRole.entities.ProtocolPageIndex.filter({ 
@@ -35,28 +45,34 @@ Deno.serve(async (req) => {
       await base44.asServiceRole.entities.ProtocolPageIndex.delete(entry.id);
     }
 
-    // Create a simple index entry for the entire document
-    // This allows keyword searches to work even without full page extraction
-    const commonHazmatKeywords = [
-      'placard', 'un number', 'na number', 'guide number', 'erg', 
-      'emergency response', 'isolation', 'evacuation', 'protective action',
-      'chemical', 'hazmat', 'toxic', 'flammable', 'corrosive', 'explosive',
-      'oxidizer', 'poison', 'radioactive', 'decontamination', 'ppe',
-      'initial isolation zone', 'protective action distance'
-    ];
-
-    // Create index entries for searchability
-    await base44.asServiceRole.entities.ProtocolPageIndex.create({
-      protocol_id: protocol_id,
-      page_number: 1,
-      content: `${protocol.title} - ${protocol.description || ''} - Emergency Response Guidebook 2024`,
-      keywords: commonHazmatKeywords
-    });
+    // Extract text from each page
+    const numPages = pdfDoc.numPages;
+    const createdEntries = [];
+    
+    for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+      const page = await pdfDoc.getPage(pageNum);
+      const textContent = await page.getTextContent();
+      const pageText = textContent.items.map(item => item.str).join(' ');
+      
+      // Extract keywords (simple approach - get meaningful words)
+      const words = pageText.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
+      const uniqueWords = [...new Set(words)].slice(0, 20);
+      
+      // Create index entry
+      const entry = await base44.asServiceRole.entities.ProtocolPageIndex.create({
+        protocol_id: protocol_id,
+        page_number: pageNum,
+        content: pageText.substring(0, 5000), // Limit to 5000 chars
+        keywords: uniqueWords
+      });
+      
+      createdEntries.push(entry);
+    }
 
     return Response.json({ 
       success: true, 
-      indexed_pages: 1,
-      message: `Successfully indexed ${protocol.title} for keyword search`
+      indexed_pages: createdEntries.length,
+      message: `Successfully indexed ${createdEntries.length} pages`
     });
 
   } catch (error) {
