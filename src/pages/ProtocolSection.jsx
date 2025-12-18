@@ -191,32 +191,6 @@ export default function ProtocolSection() {
     : (type === 'EMS' ? createPageUrl('EMSProtocols') : createPageUrl('FireSOGs'));
   const typeColor = type === 'EMS' ? 'red' : 'orange';
 
-  // Show loading state to prevent white screen
-  if (isLoading) {
-    return (
-      <PageContainer>
-        <PageHeader
-          title={subcategory || section}
-          subtitle={subcategory ? `${section} • ${type}` : `${type} Protocols`}
-          icon={isHazMat ? () => <span className="text-3xl">☢️</span> : (type === 'EMS' ? Activity : Flame)}
-          iconColor={isHazMat ? 'bg-gradient-to-br from-yellow-500 to-yellow-600' : (type === 'EMS' ? 'bg-gradient-to-br from-blue-500 to-blue-700' : 'bg-gradient-to-br from-orange-500 to-red-600')}
-          iconGlow={isHazMat ? 'bg-yellow-500/40' : (type === 'EMS' ? 'bg-blue-500/40' : 'bg-orange-500/40')}
-          showBack={true}
-          backUrl={backUrl}
-        />
-        <ContentContainer>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="animate-pulse">
-                <div className="bg-slate-800/50 rounded-xl h-48"></div>
-              </div>
-            ))}
-          </div>
-        </ContentContainer>
-      </PageContainer>
-    );
-  }
-
   return (
     <PageContainer>
       <PageHeader
@@ -254,21 +228,23 @@ export default function ProtocolSection() {
       />
 
       <ContentContainer>
-        <ProtocolSearchFilter
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          sortBy={sortBy}
-          setSortBy={setSortBy}
-          selectedTags={selectedTags}
-          setSelectedTags={setSelectedTags}
-          availableTags={availableTags}
-          showFavoritesOnly={showFavoritesOnly}
-          setShowFavoritesOnly={setShowFavoritesOnly}
-          favoritesCount={favoriteProtocols.filter(id => protocols.some(p => p.id === id)).length}
-        />
+        {(protocols.length > 1 || isHazMat) && (
+          <ProtocolSearchFilter
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            sortBy={sortBy}
+            setSortBy={setSortBy}
+            selectedTags={selectedTags}
+            setSelectedTags={setSelectedTags}
+            availableTags={availableTags}
+            showFavoritesOnly={showFavoritesOnly}
+            setShowFavoritesOnly={setShowFavoritesOnly}
+            favoritesCount={favoriteProtocols.filter(id => protocols.some(p => p.id === id)).length}
+          />
+        )}
 
         {/* HazMat PDF Search Results */}
-        {isHazMat && searchQuery && pdfSearchResults.length > 0 && (
+        {isHazMat && searchQuery && !isSearchingPdf && pdfSearchResults.length > 0 && (
           <div className="mb-6 space-y-2">
             <div className="flex items-center gap-2 text-sm text-yellow-400/80">
               <AlertTriangle className="w-4 h-4" />
