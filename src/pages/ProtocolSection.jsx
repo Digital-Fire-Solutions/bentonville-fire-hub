@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Upload, FileText, MoreVertical, Activity, Flame, Search, X, AlertTriangle } from 'lucide-react';
+import { Upload, FileText, MoreVertical, Activity, Flame, Search, X, AlertTriangle, Star } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -228,20 +228,44 @@ export default function ProtocolSection() {
       />
 
       <ContentContainer>
-        {(protocols.length > 1 || isHazMat) && (
-          <ProtocolSearchFilter
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            selectedTags={selectedTags}
-            setSelectedTags={setSelectedTags}
-            availableTags={availableTags}
-            showFavoritesOnly={showFavoritesOnly}
-            setShowFavoritesOnly={setShowFavoritesOnly}
-            favoritesCount={favoriteProtocols.filter(id => protocols.some(p => p.id === id)).length}
-          />
-        )}
+        {/* Search bar and favorites filter */}
+        <div className="mb-6 flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex-1 min-w-[200px] relative">
+            <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={isHazMat ? "Search HazMat protocols, keywords, UN numbers..." : "Search protocols, keywords, content..."}
+              className="w-full pl-12 pr-10 py-3 bg-slate-900/40 backdrop-blur-sm border-white/10 text-white placeholder:text-slate-400 hover:border-white/20 focus:border-white/30 rounded-xl shadow-lg"
+            />
+            {searchQuery && (
+              <motion.button
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-700/50 rounded-lg transition-colors"
+              >
+                <X className="w-4 h-4 text-slate-400" />
+              </motion.button>
+            )}
+          </div>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+            className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all shadow-lg ${
+              showFavoritesOnly 
+                ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 shadow-amber-500/10' 
+                : 'bg-slate-900/40 backdrop-blur-sm border-white/10 text-slate-400 hover:border-white/20'
+            }`}
+          >
+            <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
+            <span className="hidden sm:inline">Favorites</span>
+            {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
+          </motion.button>
+        </div>
 
         {/* HazMat PDF Search Results */}
         {isHazMat && searchQuery && !isSearchingPdf && pdfSearchResults.length > 0 && (
