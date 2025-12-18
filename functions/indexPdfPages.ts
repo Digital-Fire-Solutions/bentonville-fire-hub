@@ -31,14 +31,14 @@ Deno.serve(async (req) => {
     
     const pdfBuffer = await pdfResponse.arrayBuffer();
     
-    // Use InvokeLLM with file to extract page-by-page content
-    const fileBlob = new Blob([pdfBuffer], { type: 'application/pdf' });
-    const formData = new FormData();
-    formData.append('file', fileBlob, protocol.file_name || 'document.pdf');
+    // Create a File object from the buffer
+    const file = new File([pdfBuffer], protocol.file_name || 'document.pdf', { 
+      type: 'application/pdf' 
+    });
     
     // Upload the file first
     const uploadResponse = await base44.asServiceRole.integrations.Core.UploadFile({ 
-      file: fileBlob 
+      file: file 
     });
     
     const fileUrl = uploadResponse.file_url;
