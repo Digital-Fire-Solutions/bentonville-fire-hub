@@ -65,44 +65,29 @@ const PageHeader = React.memo(function PageHeader({
   const themeStyles = HEADER_THEME_STYLES[themeId];
   
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className={`relative backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 sticky top-0 z-10 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
-    >
+    <div className={`relative backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 sticky top-0 z-10 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="flex items-center gap-1">
               <Link to={createPageUrl('Home')}>
-                <motion.button 
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
-                >
+                <button className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10">
                   <Home className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
-                </motion.button>
+                </button>
               </Link>
               {showBack && (
                 onBackClick ? (
-                  <motion.button 
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                  <button 
                     onClick={onBackClick}
                     className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
                   >
                     <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
-                  </motion.button>
+                  </button>
                 ) : backUrl ? (
                   <Link to={backUrl}>
-                    <motion.button 
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
-                    >
+                    <button className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10">
                       <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
-                    </motion.button>
+                    </button>
                   </Link>
                 ) : null
               )}
@@ -305,7 +290,7 @@ const PageHeader = React.memo(function PageHeader({
           `}</style>
         </>
       )}
-    </motion.div>
+    </div>
   );
 });
 

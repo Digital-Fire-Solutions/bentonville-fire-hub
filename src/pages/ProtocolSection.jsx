@@ -207,13 +207,9 @@ export default function ProtocolSection() {
           isAdmin && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-800/50 hover:bg-white/5 border border-white/10 hover:border-white/20 transition-all"
-                >
+                <button className="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-800/50 hover:bg-white/5 border border-white/10 hover:border-white/20 transition-all">
                   <MoreVertical className="w-4 h-4 text-slate-400" />
-                </motion.button>
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700">
                 <DropdownMenuItem 
@@ -241,21 +237,15 @@ export default function ProtocolSection() {
               className="w-full pl-12 pr-10 py-3 bg-slate-900/40 backdrop-blur-sm border-white/10 text-white placeholder:text-slate-400 hover:border-white/20 focus:border-white/30 rounded-xl shadow-lg"
             />
             {searchQuery && (
-              <motion.button
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
+              <button
                 onClick={() => setSearchQuery('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-700/50 rounded-lg transition-colors"
               >
                 <X className="w-4 h-4 text-slate-400" />
-              </motion.button>
+              </button>
             )}
           </div>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+          <button
             onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
             className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all shadow-lg ${
               showFavoritesOnly 
@@ -266,7 +256,7 @@ export default function ProtocolSection() {
             <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
             <span className="hidden sm:inline">Favorites</span>
             {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
-          </motion.button>
+          </button>
         </div>
 
         {/* HazMat ERG PDF Search - Real-time search through 2024 ERG */}
@@ -293,15 +283,12 @@ export default function ProtocolSection() {
                   </p>
                   <div className="grid gap-2 max-h-96 overflow-y-auto pr-2">
                     {pdfSearchResults.map((result, idx) => (
-                      <motion.div
+                      <div
                         key={idx}
                         onClick={() => {
                           const url = `${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory || '')}&protocol=${result.protocol_id}&page=${result.page_number}`;
                           window.location.href = url;
                         }}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: idx * 0.05 }}
                         className="bg-slate-900/60 backdrop-blur-sm border border-yellow-600/30 rounded-lg p-4 hover:border-yellow-500/60 hover:bg-slate-900/80 hover:shadow-lg hover:shadow-yellow-500/10 transition-all cursor-pointer group"
                       >
                         <div className="flex items-start justify-between gap-3">
@@ -329,7 +316,7 @@ export default function ProtocolSection() {
                             </div>
                           </div>
                         </div>
-                        </motion.div>
+                        </div>
                     ))}
                   </div>
                 </>
@@ -362,34 +349,29 @@ export default function ProtocolSection() {
               {searchQuery ? 'Try a different search term' : 'Upload your first protocol to get started'}
             </p>
             {!searchQuery && isAdmin && (
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                <Button
-                  onClick={() => setShowUploadModal(true)}
-                  size="sm"
-                  className="bg-gradient-to-r from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/25"
-                >
-                  <Upload className="w-4 h-4 mr-2" />
-                  Upload
-                </Button>
-              </motion.div>
+              <Button
+                onClick={() => setShowUploadModal(true)}
+                size="sm"
+                className="bg-gradient-to-r from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/25"
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                Upload
+              </Button>
             )}
           </GlassCard>
           ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <AnimatePresence>
-              {sortedProtocols.map((protocol, index) => (
-                <ProtocolCard
-                  key={protocol.id}
-                  protocol={protocol}
-                  index={index}
-                  onDelete={() => deleteProtocolMutation.mutate(protocol.id)}
-                  typeColor={typeColor}
-                  isAdmin={isAdmin}
-                />
-              ))}
-            </AnimatePresence>
+            {sortedProtocols.map((protocol) => (
+              <ProtocolCard
+                key={protocol.id}
+                protocol={protocol}
+                onDelete={() => deleteProtocolMutation.mutate(protocol.id)}
+                typeColor={typeColor}
+                isAdmin={isAdmin}
+              />
+            ))}
           </div>
-        )}
+          )}
       </ContentContainer>
 
       {/* Upload Modal */}
