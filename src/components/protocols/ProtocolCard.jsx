@@ -56,13 +56,7 @@ export default function ProtocolCard({ protocol, onDelete, typeColor, isAdmin })
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="group relative overflow-hidden rounded-xl bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-all duration-300"
-    >
+    <div className="group relative overflow-hidden rounded-xl bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-all duration-300">
       <div className="p-6">
         {/* Icon and Actions */}
         <div className="flex items-start justify-between mb-4">
@@ -118,6 +112,6 @@ export default function ProtocolCard({ protocol, onDelete, typeColor, isAdmin })
 
       {/* Hover Effect */}
       <div className="absolute inset-0 border-2 border-transparent group-hover:border-slate-600 rounded-xl pointer-events-none transition-all duration-300"></div>
-    </motion.div>
+    </div>
   );
 }
