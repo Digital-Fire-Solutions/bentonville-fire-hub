@@ -62,7 +62,7 @@ export default function FireSOGs() {
   });
 
   const handleHazMatClick = () => {
-    window.location.href = createPageUrl('ProtocolSection') + '?type=Fire&section=HazMat';
+    window.location.href = createPageUrl('ProtocolSection') + '?type=Fire&section=HazMat&subcategory=';
   };
 
   const { data: customSections = [], isLoading: isLoadingSections } = useQuery({
