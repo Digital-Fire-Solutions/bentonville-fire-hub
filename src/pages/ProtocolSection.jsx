@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -21,6 +21,7 @@ import GlassCard from '../components/ui/GlassCard';
 
 export default function ProtocolSection() {
   const location = useLocation();
+  const navigate = useNavigate();
   const urlParams = new URLSearchParams(location.search);
   const type = urlParams.get('type') || 'EMS';
   const section = urlParams.get('section') || '';
@@ -286,8 +287,7 @@ export default function ProtocolSection() {
                       <div
                         key={idx}
                         onClick={() => {
-                          const url = `${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory || '')}&protocol=${result.protocol_id}&page=${result.page_number}`;
-                          window.location.href = url;
+                          navigate(`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory || '')}&protocol=${result.protocol_id}&page=${result.page_number}`);
                         }}
                         className="bg-slate-900/60 backdrop-blur-sm border border-yellow-600/30 rounded-lg p-4 hover:border-yellow-500/60 hover:bg-slate-900/80 hover:shadow-lg hover:shadow-yellow-500/10 transition-all cursor-pointer group"
                       >
