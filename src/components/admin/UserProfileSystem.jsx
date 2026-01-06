@@ -61,7 +61,7 @@ function UserProfileCard({ user, onClick }) {
 }
 
 function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(true);
   const [editedUser, setEditedUser] = useState(user);
   const queryClient = useQueryClient();
 
