@@ -526,6 +526,30 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             getDisplayName={getDisplayName}
             currentShiftType={getShiftForDate(date)}
           />
+          
+          {/* Administration Section - Monday to Friday only */}
+          {date.getDay() >= 1 && date.getDay() <= 5 && (
+            <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
+              <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+                <span className="text-purple-400">📋</span> Administration
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {users
+                  .filter(u => u.assigned_shift === 'Administration' && !timeOffEmails.includes(u.email))
+                  .map(user => (
+                    <div 
+                      key={user.id}
+                      className="bg-purple-900/30 border border-purple-600/50 rounded-lg px-3 py-2 text-sm text-white"
+                    >
+                      {getDisplayName(user.email, user.full_name)}
+                    </div>
+                  ))}
+                {users.filter(u => u.assigned_shift === 'Administration').length === 0 && (
+                  <p className="text-slate-500 text-sm">No administration staff assigned</p>
+                )}
+              </div>
+            </div>
+          )}
         </div>
         <div className="space-y-3">
           <DailyNotesWidget

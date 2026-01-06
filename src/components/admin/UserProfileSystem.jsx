@@ -226,6 +226,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                     <SelectItem value="A">A-Shift</SelectItem>
                     <SelectItem value="B">B-Shift</SelectItem>
                     <SelectItem value="C">C-Shift</SelectItem>
+                    <SelectItem value="Administration">Administration</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
