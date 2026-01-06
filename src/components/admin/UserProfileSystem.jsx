@@ -208,96 +208,77 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Assigned Shift</label>
-                {isEditing ? (
-                  <Select
-                    value={editedUser.assigned_shift || 'none'}
-                    onValueChange={(value) => setEditedUser({ ...editedUser, assigned_shift: value === 'none' ? null : value })}
-                  >
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                      <SelectValue placeholder="Select shift" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="none">No Shift</SelectItem>
-                      <SelectItem value="A">A-Shift</SelectItem>
-                      <SelectItem value="B">B-Shift</SelectItem>
-                      <SelectItem value="C">C-Shift</SelectItem>
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <p className="text-white">{user?.assigned_shift ? `${user.assigned_shift}-Shift` : 'Not assigned'}</p>
-                )}
+                <Select
+                  value={editedUser.assigned_shift || 'none'}
+                  onValueChange={(value) => setEditedUser({ ...editedUser, assigned_shift: value === 'none' ? null : value })}
+                >
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue placeholder="Select shift" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="none">No Shift</SelectItem>
+                    <SelectItem value="A">A-Shift</SelectItem>
+                    <SelectItem value="B">B-Shift</SelectItem>
+                    <SelectItem value="C">C-Shift</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Home Station</label>
-                {isEditing ? (
-                  <Select
-                    value={editedUser?.assigned_station || 'none'}
-                    onValueChange={(value) => setEditedUser({ ...editedUser, assigned_station: value === 'none' ? null : value })}
-                  >
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                      <SelectValue placeholder="Select station" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="none">No Station</SelectItem>
-                      {stations.map(station => (
-                        <SelectItem key={station.id} value={station.id}>
-                          Station {station.number}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <p className="text-white flex items-center gap-2">
-                    <Building className="w-4 h-4 text-slate-400" />
-                    {user?.assigned_station ? `Station ${stations.find(s => s.id === user?.assigned_station)?.number || user?.assigned_station}` : 'Not assigned'}
-                  </p>
-                )}
+                <Select
+                  value={editedUser?.assigned_station || 'none'}
+                  onValueChange={(value) => setEditedUser({ ...editedUser, assigned_station: value === 'none' ? null : value })}
+                >
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue placeholder="Select station" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="none">No Station</SelectItem>
+                    {stations.map(station => (
+                      <SelectItem key={station.id} value={station.id}>
+                        Station {station.number}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Primary Role</label>
-                {isEditing ? (
-                  <Select
-                    value={editedUser.assigned_role || 'none'}
-                    onValueChange={(value) => setEditedUser({ ...editedUser, assigned_role: value === 'none' ? null : value })}
-                  >
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="none">No Role</SelectItem>
-                      <SelectItem value="captain">Captain</SelectItem>
-                      <SelectItem value="engineer">Engineer</SelectItem>
-                      <SelectItem value="firefighter">Firefighter</SelectItem>
-                      <SelectItem value="paramedic">Paramedic</SelectItem>
-                      <SelectItem value="emt">EMT</SelectItem>
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <p className="text-white">{user?.assigned_role ? user.assigned_role.charAt(0).toUpperCase() + user.assigned_role.slice(1) : 'Not assigned'}</p>
-                )}
+                <Select
+                  value={editedUser.assigned_role || 'none'}
+                  onValueChange={(value) => setEditedUser({ ...editedUser, assigned_role: value === 'none' ? null : value })}
+                >
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue placeholder="Select role" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="none">No Role</SelectItem>
+                    <SelectItem value="captain">Captain</SelectItem>
+                    <SelectItem value="engineer">Engineer</SelectItem>
+                    <SelectItem value="firefighter">Firefighter</SelectItem>
+                    <SelectItem value="paramedic">Paramedic</SelectItem>
+                    <SelectItem value="emt">EMT</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Secondary Role</label>
-                {isEditing ? (
-                  <Select
-                    value={editedUser?.assigned_role_secondary || 'none'}
-                    onValueChange={(value) => setEditedUser({ ...editedUser, assigned_role_secondary: value === 'none' ? null : value })}
-                  >
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="none">No Role</SelectItem>
-                      <SelectItem value="captain">Captain</SelectItem>
-                      <SelectItem value="engineer">Engineer</SelectItem>
-                      <SelectItem value="firefighter">Firefighter</SelectItem>
-                      <SelectItem value="paramedic">Paramedic</SelectItem>
-                      <SelectItem value="emt">EMT</SelectItem>
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <p className="text-white">{user?.assigned_role_secondary ? user.assigned_role_secondary.charAt(0).toUpperCase() + user.assigned_role_secondary.slice(1) : 'Not assigned'}</p>
-                )}
+                <Select
+                  value={editedUser?.assigned_role_secondary || 'none'}
+                  onValueChange={(value) => setEditedUser({ ...editedUser, assigned_role_secondary: value === 'none' ? null : value })}
+                >
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue placeholder="Select role" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="none">No Role</SelectItem>
+                    <SelectItem value="captain">Captain</SelectItem>
+                    <SelectItem value="engineer">Engineer</SelectItem>
+                    <SelectItem value="firefighter">Firefighter</SelectItem>
+                    <SelectItem value="paramedic">Paramedic</SelectItem>
+                    <SelectItem value="emt">EMT</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>
