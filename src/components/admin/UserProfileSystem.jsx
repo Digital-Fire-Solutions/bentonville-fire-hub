@@ -104,43 +104,26 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
       <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-3xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
-            <span>User Profile</span>
+            <span>Edit User Profile</span>
             <div className="flex gap-2">
-              {!isEditing ? (
-                <Button
-                  size="sm"
-                  onClick={() => setIsEditing(true)}
-                  disabled={isCurrentUser}
-                  className="bg-indigo-600 hover:bg-indigo-700"
-                >
-                  <Edit2 className="w-4 h-4 mr-2" />
-                  Edit
-                </Button>
-              ) : (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setEditedUser(user);
-                      setIsEditing(false);
-                    }}
-                    className="border-slate-600 text-slate-300"
-                  >
-                    <X className="w-4 h-4 mr-2" />
-                    Cancel
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={handleSave}
-                    disabled={updateUserMutation.isPending}
-                    className="bg-green-600 hover:bg-green-700"
-                  >
-                    <Save className="w-4 h-4 mr-2" />
-                    {updateUserMutation.isPending ? 'Saving...' : 'Save'}
-                  </Button>
-                </>
-              )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onClose()}
+                className="border-slate-600 text-slate-300"
+              >
+                <X className="w-4 h-4 mr-2" />
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleSave}
+                disabled={updateUserMutation.isPending || isCurrentUser}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                <Save className="w-4 h-4 mr-2" />
+                {updateUserMutation.isPending ? 'Saving...' : 'Save'}
+              </Button>
             </div>
           </DialogTitle>
         </DialogHeader>
