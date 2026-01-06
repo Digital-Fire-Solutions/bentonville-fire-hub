@@ -330,13 +330,12 @@ export default function ProtocolSection() {
           </GlassCard>
         )}
 
-        {(sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly) || selectedProtocolId ? (
+        {sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly ? (
           <PDFViewer 
-            key={selectedProtocolId || sortedProtocols[0].id}
-            protocol={selectedProtocolId ? protocols.find(p => p.id === selectedProtocolId) : sortedProtocols[0]} 
-            onDelete={() => deleteProtocolMutation.mutate(selectedProtocolId || sortedProtocols[0].id)}
+            key={sortedProtocols[0].id}
+            protocol={sortedProtocols[0]} 
+            onDelete={() => deleteProtocolMutation.mutate(sortedProtocols[0].id)}
             isAdmin={isAdmin}
-            initialPage={pageNumber ? parseInt(pageNumber) : undefined}
           />
           ) : sortedProtocols.length === 0 ? (
           <GlassCard className="text-center py-16">
