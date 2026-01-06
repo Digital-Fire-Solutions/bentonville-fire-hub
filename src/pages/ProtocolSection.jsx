@@ -286,10 +286,7 @@ export default function ProtocolSection() {
                     {pdfSearchResults.map((result, idx) => (
                       <div
                         key={idx}
-                        onClick={() => {
-                          navigate(`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory || '')}&protocol=${result.protocol_id}&page=${result.page_number}`);
-                        }}
-                        className="bg-slate-900/60 backdrop-blur-sm border border-yellow-600/30 rounded-lg p-4 hover:border-yellow-500/60 hover:bg-slate-900/80 hover:shadow-lg hover:shadow-yellow-500/10 transition-all cursor-pointer group"
+                        className="bg-slate-900/60 backdrop-blur-sm border border-yellow-600/30 rounded-lg p-4"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 min-w-0">
@@ -311,7 +308,7 @@ export default function ProtocolSection() {
                             )}
                           </div>
                           <div className="flex-shrink-0">
-                            <div className="p-2 bg-yellow-500/10 rounded-lg group-hover:bg-yellow-500/20 transition-colors">
+                            <div className="p-2 bg-yellow-500/10 rounded-lg">
                               <AlertTriangle className="w-5 h-5 text-yellow-400" />
                             </div>
                           </div>
