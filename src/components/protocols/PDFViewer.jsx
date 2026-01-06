@@ -212,7 +212,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
             )}
             <iframe
               key={iframeKey}
-              src={`${protocol.file_url}${initialPage ? `#page=${initialPage}` : ''}`}
+              src={`https://docs.google.com/gview?url=${encodeURIComponent(protocol.file_url)}${initialPage ? `%23page=${initialPage}` : ''}&embedded=true`}
               className="w-full h-full"
               title={protocol.title}
               style={{ border: 'none' }}

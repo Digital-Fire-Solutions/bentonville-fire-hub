@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -25,6 +25,8 @@ export default function ProtocolSection() {
   const type = urlParams.get('type') || 'EMS';
   const section = urlParams.get('section') || '';
   const subcategory = urlParams.get('subcategory') || '';
+  const selectedProtocolId = urlParams.get('protocol');
+  const pageNumber = urlParams.get('page');
   
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('name-asc');
@@ -283,7 +285,11 @@ export default function ProtocolSection() {
                     {pdfSearchResults.map((result, idx) => (
                       <div
                         key={idx}
-                        className="bg-slate-900/60 backdrop-blur-sm border border-yellow-600/30 rounded-lg p-4"
+                        onClick={() => {
+                          const url = `${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory || '')}&protocol=${result.protocol_id}&page=${result.page_number}`;
+                          window.location.href = url;
+                        }}
+                        className="bg-slate-900/60 backdrop-blur-sm border border-yellow-600/30 rounded-lg p-4 hover:border-yellow-500/60 hover:bg-slate-900/80 hover:shadow-lg hover:shadow-yellow-500/10 transition-all cursor-pointer group"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 min-w-0">
@@ -305,7 +311,7 @@ export default function ProtocolSection() {
                             )}
                           </div>
                           <div className="flex-shrink-0">
-                            <div className="p-2 bg-yellow-500/10 rounded-lg">
+                            <div className="p-2 bg-yellow-500/10 rounded-lg group-hover:bg-yellow-500/20 transition-colors">
                               <AlertTriangle className="w-5 h-5 text-yellow-400" />
                             </div>
                           </div>
@@ -327,12 +333,13 @@ export default function ProtocolSection() {
           </GlassCard>
         )}
 
-        {sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly ? (
+        {(sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly) || selectedProtocolId ? (
           <PDFViewer 
-            key={sortedProtocols[0].id}
-            protocol={sortedProtocols[0]} 
-            onDelete={() => deleteProtocolMutation.mutate(sortedProtocols[0].id)}
+            key={selectedProtocolId || sortedProtocols[0].id}
+            protocol={selectedProtocolId ? protocols.find(p => p.id === selectedProtocolId) : sortedProtocols[0]} 
+            onDelete={() => deleteProtocolMutation.mutate(selectedProtocolId || sortedProtocols[0].id)}
             isAdmin={isAdmin}
+            initialPage={pageNumber ? parseInt(pageNumber) : undefined}
           />
           ) : sortedProtocols.length === 0 ? (
           <GlassCard className="text-center py-16">
