@@ -259,14 +259,14 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                     </SelectContent>
                   </Select>
                 ) : (
-                  <p className="text-white">{user.assigned_shift ? `${user.assigned_shift}-Shift` : 'Not assigned'}</p>
+                  <p className="text-white">{user?.assigned_shift ? `${user.assigned_shift}-Shift` : 'Not assigned'}</p>
                 )}
               </div>
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Home Station</label>
                 {isEditing ? (
                   <Select
-                    value={editedUser.assigned_station || 'none'}
+                    value={editedUser?.assigned_station || 'none'}
                     onValueChange={(value) => setEditedUser({ ...editedUser, assigned_station: value === 'none' ? null : value })}
                   >
                     <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
@@ -284,7 +284,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                 ) : (
                   <p className="text-white flex items-center gap-2">
                     <Building className="w-4 h-4 text-slate-400" />
-                    {user.assigned_station ? `Station ${stations.find(s => s.id === user.assigned_station)?.number || user.assigned_station}` : 'Not assigned'}
+                    {user?.assigned_station ? `Station ${stations.find(s => s.id === user?.assigned_station)?.number || user?.assigned_station}` : 'Not assigned'}
                   </p>
                 )}
               </div>
