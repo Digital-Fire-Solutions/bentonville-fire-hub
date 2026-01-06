@@ -62,8 +62,14 @@ function UserProfileCard({ user, onClick }) {
 
 function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
   const [isEditing, setIsEditing] = useState(true);
-  const [editedUser, setEditedUser] = useState(user);
+  const [editedUser, setEditedUser] = useState(user || {});
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (user) {
+      setEditedUser(user);
+    }
+  }, [user]);
 
   const { data: stations = [] } = useQuery({
     queryKey: ['stations-profiles'],
