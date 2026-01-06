@@ -154,13 +154,13 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
               {user?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || '?'}
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-white">{user.full_name || 'No name'}</h3>
-              <p className="text-slate-400">{user.email}</p>
+              <h3 className="text-2xl font-bold text-white">{user?.full_name || 'No name'}</h3>
+              <p className="text-slate-400">{user?.email}</p>
               <div className="flex gap-2 mt-1">
-                {user.role === 'admin' && (
+                {user?.role === 'admin' && (
                   <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded">Admin</span>
                 )}
-                {user.is_active === false && (
+                {user?.is_active === false && (
                   <span className="text-xs bg-red-500/20 text-red-300 px-2 py-1 rounded">Inactive</span>
                 )}
               </div>
