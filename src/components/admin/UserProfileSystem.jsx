@@ -149,9 +149,9 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
           {/* Header */}
           <div className="flex items-center gap-4">
             <div className={`w-20 h-20 rounded-full flex items-center justify-center text-white font-bold text-2xl ${
-              user.role === 'admin' ? 'bg-gradient-to-br from-purple-500 to-purple-600' : 'bg-gradient-to-br from-blue-500 to-blue-600'
+              user?.role === 'admin' ? 'bg-gradient-to-br from-purple-500 to-purple-600' : 'bg-gradient-to-br from-blue-500 to-blue-600'
             }`}>
-              {user.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || '?'}
+              {user?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || '?'}
             </div>
             <div>
               <h3 className="text-2xl font-bold text-white">{user.full_name || 'No name'}</h3>
