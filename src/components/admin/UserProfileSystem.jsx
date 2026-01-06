@@ -215,7 +215,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Assigned Shift</label>
                 <Select
-                  value={editedUser.assigned_shift || 'none'}
+                  value={editedUser?.assigned_shift || 'none'}
                   onValueChange={(value) => setEditedUser({ ...editedUser, assigned_shift: value === 'none' ? null : value })}
                 >
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
