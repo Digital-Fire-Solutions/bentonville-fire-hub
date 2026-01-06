@@ -16,6 +16,8 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 
 function UserProfileCard({ user, onClick }) {
+  if (!user) return null;
+  
   const initials = user.full_name
     ?.split(' ')
     .map(n => n[0])
