@@ -166,7 +166,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Full Name</label>
                 <Input
-                  value={editedUser.full_name || ''}
+                  value={editedUser?.full_name || ''}
                   onChange={(e) => setEditedUser({ ...editedUser, full_name: e.target.value })}
                   className="bg-slate-700 border-slate-600 text-white"
                 />
