@@ -159,60 +159,42 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Full Name</label>
-                {isEditing ? (
-                  <Input
-                    value={editedUser.full_name || ''}
-                    onChange={(e) => setEditedUser({ ...editedUser, full_name: e.target.value })}
-                    className="bg-slate-700 border-slate-600 text-white"
-                  />
-                ) : (
-                  <p className="text-white">{user?.full_name || 'Not set'}</p>
-                )}
+                <Input
+                  value={editedUser.full_name || ''}
+                  onChange={(e) => setEditedUser({ ...editedUser, full_name: e.target.value })}
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
               </div>
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Email</label>
-                <p className="text-white flex items-center gap-2">
+                <p className="text-white flex items-center gap-2 py-2">
                   <Mail className="w-4 h-4 text-slate-400" />
                   {user?.email}
                 </p>
               </div>
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Phone Number</label>
-                {isEditing ? (
-                  <Input
-                    value={editedUser?.phone_number || ''}
-                    onChange={(e) => setEditedUser({ ...editedUser, phone_number: e.target.value })}
-                    placeholder="+1 (555) 000-0000"
-                    className="bg-slate-700 border-slate-600 text-white"
-                  />
-                ) : (
-                  <p className="text-white flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-slate-400" />
-                    {user?.phone_number || 'Not set'}
-                  </p>
-                )}
+                <Input
+                  value={editedUser?.phone_number || ''}
+                  onChange={(e) => setEditedUser({ ...editedUser, phone_number: e.target.value })}
+                  placeholder="+1 (555) 000-0000"
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
               </div>
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Role</label>
-                {isEditing ? (
-                  <Select
-                    value={editedUser.role || 'user'}
-                    onValueChange={(value) => setEditedUser({ ...editedUser, role: value })}
-                  >
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="user">User</SelectItem>
-                      <SelectItem value="admin">Admin</SelectItem>
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <p className="text-white flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-slate-400" />
-                    {user?.role === 'admin' ? 'Admin' : 'User'}
-                  </p>
-                )}
+                <Select
+                  value={editedUser.role || 'user'}
+                  onValueChange={(value) => setEditedUser({ ...editedUser, role: value })}
+                >
+                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="user">User</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>
