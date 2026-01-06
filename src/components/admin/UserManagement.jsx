@@ -375,7 +375,7 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
       )}
 
       <Dialog open={confirmDialog.open} onOpenChange={(open) => setConfirmDialog({ ...confirmDialog, open })}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-md mx-auto">
           <DialogHeader>
             <DialogTitle>
               {confirmDialog.action === 'role' ? 'Change User Role' : confirmDialog.action === 'delete' ? 'Delete User' : 'Change Account Status'}
