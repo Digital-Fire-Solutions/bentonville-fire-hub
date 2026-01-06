@@ -374,16 +374,16 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
             <div className="grid md:grid-cols-2 gap-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-slate-400">Created:</span>
-                <span className="text-white">{format(new Date(user.created_date), 'MMM d, yyyy')}</span>
+                <span className="text-white">{user?.created_date ? format(new Date(user.created_date), 'MMM d, yyyy') : 'N/A'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Last Updated:</span>
-                <span className="text-white">{format(new Date(user.updated_date), 'MMM d, yyyy')}</span>
+                <span className="text-white">{user?.updated_date ? format(new Date(user.updated_date), 'MMM d, yyyy') : 'N/A'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Account Status:</span>
-                <span className={user.is_active === false ? 'text-red-400' : 'text-green-400'}>
-                  {user.is_active === false ? 'Inactive' : 'Active'}
+                <span className={user?.is_active === false ? 'text-red-400' : 'text-green-400'}>
+                  {user?.is_active === false ? 'Inactive' : 'Active'}
                 </span>
               </div>
             </div>
