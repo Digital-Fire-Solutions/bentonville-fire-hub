@@ -308,14 +308,14 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                     </SelectContent>
                   </Select>
                 ) : (
-                  <p className="text-white">{user.assigned_role ? user.assigned_role.charAt(0).toUpperCase() + user.assigned_role.slice(1) : 'Not assigned'}</p>
+                  <p className="text-white">{user?.assigned_role ? user.assigned_role.charAt(0).toUpperCase() + user.assigned_role.slice(1) : 'Not assigned'}</p>
                 )}
               </div>
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Secondary Role</label>
                 {isEditing ? (
                   <Select
-                    value={editedUser.assigned_role_secondary || 'none'}
+                    value={editedUser?.assigned_role_secondary || 'none'}
                     onValueChange={(value) => setEditedUser({ ...editedUser, assigned_role_secondary: value === 'none' ? null : value })}
                   >
                     <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
@@ -331,7 +331,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                     </SelectContent>
                   </Select>
                 ) : (
-                  <p className="text-white">{user.assigned_role_secondary ? user.assigned_role_secondary.charAt(0).toUpperCase() + user.assigned_role_secondary.slice(1) : 'Not assigned'}</p>
+                  <p className="text-white">{user?.assigned_role_secondary ? user.assigned_role_secondary.charAt(0).toUpperCase() + user.assigned_role_secondary.slice(1) : 'Not assigned'}</p>
                 )}
               </div>
             </div>
