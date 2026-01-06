@@ -21,13 +21,10 @@ import GlassCard from '../components/ui/GlassCard';
 
 export default function ProtocolSection() {
   const location = useLocation();
-  const navigate = useNavigate();
   const urlParams = new URLSearchParams(location.search);
   const type = urlParams.get('type') || 'EMS';
   const section = urlParams.get('section') || '';
   const subcategory = urlParams.get('subcategory') || '';
-  const selectedProtocolId = urlParams.get('protocol');
-  const pageNumber = urlParams.get('page');
   
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('name-asc');
