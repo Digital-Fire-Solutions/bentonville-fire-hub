@@ -227,7 +227,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                 ) : (
                   <p className="text-white flex items-center gap-2">
                     <Shield className="w-4 h-4 text-slate-400" />
-                    {user.role === 'admin' ? 'Admin' : 'User'}
+                    {user?.role === 'admin' ? 'Admin' : 'User'}
                   </p>
                 )}
               </div>
