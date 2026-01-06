@@ -190,7 +190,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Role</label>
                 <Select
-                  value={editedUser.role || 'user'}
+                  value={editedUser?.role || 'user'}
                   onValueChange={(value) => setEditedUser({ ...editedUser, role: value })}
                 >
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
