@@ -1,86 +1,64 @@
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calculator, Droplets, Activity } from 'lucide-react';
-
-const MEDICATIONS = {
-  dopamine: { name: 'Dopamine', concentrations: [400, 800], unit: 'mg', volume: 250, doseRange: '2-20 mcg/kg/min' },
-  dobutamine: { name: 'Dobutamine', concentrations: [500, 1000], unit: 'mg', volume: 250, doseRange: '2-20 mcg/kg/min' },
-  epinephrine: { name: 'Epinephrine', concentrations: [1, 4], unit: 'mg', volume: 250, doseRange: '0.01-0.1 mcg/kg/min' },
-  norepinephrine: { name: 'Norepinephrine', concentrations: [4, 8], unit: 'mg', volume: 250, doseRange: '0.01-0.3 mcg/kg/min' },
-  lidocaine: { name: 'Lidocaine', concentrations: [1000, 2000], unit: 'mg', volume: 250, doseRange: '1-4 mg/min' },
-  amiodarone: { name: 'Amiodarone', concentrations: [150, 450], unit: 'mg', volume: 250, doseRange: '1 mg/min' },
-  heparin: { name: 'Heparin', concentrations: [25000], unit: 'units', volume: 250, doseRange: '12-18 units/kg/hr' }
-};
-
-const WEIGHT_BASED_MEDS = {
-  epinephrine_cardiac: { name: 'Epinephrine (Cardiac)', dose: 0.01, unit: 'mg/kg', concentration: '1:10,000 (0.1 mg/mL)' },
-  epinephrine_anaphylaxis: { name: 'Epinephrine (Anaphylaxis)', dose: 0.3, unit: 'mg', concentration: '1:1,000 (1 mg/mL)', note: 'Adult: 0.3-0.5 mg' },
-  atropine: { name: 'Atropine', dose: 0.02, unit: 'mg/kg', concentration: '1 mg/mL', min: 0.1, max: 0.5 },
-  adenosine_first: { name: 'Adenosine (1st dose)', dose: 0.1, unit: 'mg/kg', concentration: '3 mg/mL', max: 6 },
-  adenosine_second: { name: 'Adenosine (2nd dose)', dose: 0.2, unit: 'mg/kg', concentration: '3 mg/mL', max: 12 },
-  amiodarone_cardiac: { name: 'Amiodarone (Cardiac)', dose: 5, unit: 'mg/kg', concentration: '50 mg/mL', max: 300 },
-  lidocaine_cardiac: { name: 'Lidocaine (Cardiac)', dose: 1, unit: 'mg/kg', concentration: '10 mg/mL or 20 mg/mL', max: 100 },
-  versed: { name: 'Versed (Midazolam)', dose: 0.1, unit: 'mg/kg', concentration: '5 mg/mL', max: 10 },
-  ketamine: { name: 'Ketamine', dose: 2, unit: 'mg/kg', concentration: '100 mg/mL', note: 'IM: 4 mg/kg' },
-  fentanyl: { name: 'Fentanyl', dose: 1, unit: 'mcg/kg', concentration: '50 mcg/mL', max: 100 }
-};
+import { Calculator, Droplets, Syringe } from 'lucide-react';
 
 export default function MedicationCalculator({ isOpen, onClose }) {
   const [activeTab, setActiveTab] = useState('drip');
   
   // Drip calculator state
-  const [selectedMed, setSelectedMed] = useState('dopamine');
-  const [concentration, setConcentration] = useState('');
+  const [dripConcentration, setDripConcentration] = useState('');
+  const [dripVolume, setDripVolume] = useState('250');
   const [weight, setWeight] = useState('');
   const [desiredDose, setDesiredDose] = useState('');
+  const [dripSet, setDripSet] = useState('15');
   
-  // Bolus calculator state
-  const [selectedBolus, setSelectedBolus] = useState('epinephrine_cardiac');
-  const [bolusWeight, setBolusWeight] = useState('');
+  // Bolus calculator state (Need/Have)
+  const [needDose, setNeedDose] = useState('');
+  const [haveConcentration, setHaveConcentration] = useState('');
 
   const calculateDripRate = () => {
-    if (!concentration || !weight || !desiredDose) return null;
+    if (!dripConcentration || !dripVolume || !weight || !desiredDose) return null;
     
-    const med = MEDICATIONS[selectedMed];
-    const concMg = parseFloat(concentration);
+    const concMg = parseFloat(dripConcentration);
+    const volMl = parseFloat(dripVolume);
     const weightKg = parseFloat(weight);
     const doseMcg = parseFloat(desiredDose);
+    const gttFactor = parseFloat(dripSet);
     
     // Convert concentration to mcg/mL
     const concMcg = concMg * 1000;
+    const concPerMl = concMcg / volMl;
     
     // Calculate mL/hr
     // (dose mcg/kg/min) × (weight kg) × (60 min/hr) / (concentration mcg/mL)
-    const mlPerHr = (doseMcg * weightKg * 60) / concMcg;
+    const mlPerHr = (doseMcg * weightKg * 60) / concPerMl;
+    
+    // Calculate gtts/min
+    // (mL/hr × gtt factor) / 60 min
+    const gttsPerMin = (mlPerHr * gttFactor) / 60;
     
     return {
-      rate: mlPerHr.toFixed(1),
-      concentration: `${concMg} ${med.unit} in ${med.volume} mL`,
-      concPerMl: `${(concMcg / med.volume).toFixed(2)} mcg/mL`
+      mlPerHr: mlPerHr.toFixed(1),
+      gttsPerMin: gttsPerMin.toFixed(0),
+      concentration: `${concMg} mg in ${volMl} mL`,
+      concPerMl: concPerMl.toFixed(2)
     };
   };
 
   const calculateBolusDose = () => {
-    if (!bolusWeight) return null;
+    if (!needDose || !haveConcentration) return null;
     
-    const med = WEIGHT_BASED_MEDS[selectedBolus];
-    const weightKg = parseFloat(bolusWeight);
+    const need = parseFloat(needDose);
+    const have = parseFloat(haveConcentration);
     
-    let dose = med.dose * weightKg;
-    
-    // Apply min/max if defined
-    if (med.min && dose < med.min) dose = med.min;
-    if (med.max && dose > med.max) dose = med.max;
+    const volumeToGive = need / have;
     
     return {
-      dose: dose.toFixed(2),
-      unit: med.unit.split('/')[0],
-      note: med.note
+      volume: volumeToGive.toFixed(2)
     };
   };
 
@@ -101,50 +79,42 @@ export default function MedicationCalculator({ isOpen, onClose }) {
           <TabsList className="grid w-full grid-cols-2 bg-slate-800">
             <TabsTrigger value="drip" className="data-[state=active]:bg-slate-700">
               <Droplets className="w-4 h-4 mr-2" />
-              IV Drip Rates
+              IV Drip Calculator
             </TabsTrigger>
             <TabsTrigger value="bolus" className="data-[state=active]:bg-slate-700">
-              <Activity className="w-4 h-4 mr-2" />
-              Bolus Doses
+              <Syringe className="w-4 h-4 mr-2" />
+              Need/Have Calculator
             </TabsTrigger>
           </TabsList>
 
           {/* IV Drip Calculator */}
           <TabsContent value="drip" className="space-y-4 mt-4">
             <div className="bg-slate-800/50 rounded-lg p-4 space-y-4">
-              <div className="space-y-2">
-                <Label>Medication</Label>
-                <Select value={selectedMed} onValueChange={setSelectedMed}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    {Object.entries(MEDICATIONS).map(([key, med]) => (
-                      <SelectItem key={key} value={key}>
-                        {med.name} ({med.doseRange})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Drug Concentration (mg)</Label>
+                  <Input
+                    type="number"
+                    value={dripConcentration}
+                    onChange={(e) => setDripConcentration(e.target.value)}
+                    placeholder="400"
+                    className="bg-slate-700 border-slate-600"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Bag Volume (mL)</Label>
+                  <Input
+                    type="number"
+                    value={dripVolume}
+                    onChange={(e) => setDripVolume(e.target.value)}
+                    placeholder="250"
+                    className="bg-slate-700 border-slate-600"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Concentration ({MEDICATIONS[selectedMed].unit})</Label>
-                  <Select value={concentration} onValueChange={setConcentration}>
-                    <SelectTrigger className="bg-slate-700 border-slate-600">
-                      <SelectValue placeholder="Select..." />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      {MEDICATIONS[selectedMed].concentrations.map(conc => (
-                        <SelectItem key={conc} value={conc.toString()}>
-                          {conc} {MEDICATIONS[selectedMed].unit} / {MEDICATIONS[selectedMed].volume} mL
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
                 <div className="space-y-2">
                   <Label>Patient Weight (kg)</Label>
                   <Input
@@ -154,6 +124,19 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                     placeholder="70"
                     className="bg-slate-700 border-slate-600"
                   />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Drip Set</Label>
+                  <Select value={dripSet} onValueChange={setDripSet}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      <SelectItem value="15">15 gtt/mL</SelectItem>
+                      <SelectItem value="60">60 gtt/mL</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
@@ -167,69 +150,62 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                   placeholder="5"
                   className="bg-slate-700 border-slate-600"
                 />
-                <p className="text-xs text-slate-400">
-                  Typical range: {MEDICATIONS[selectedMed].doseRange}
-                </p>
               </div>
 
               {dripResult && (
-                <div className="bg-gradient-to-br from-blue-600/20 to-cyan-600/20 border border-blue-500/30 rounded-lg p-4 space-y-2">
+                <div className="bg-gradient-to-br from-blue-600/20 to-cyan-600/20 border border-blue-500/30 rounded-lg p-4 space-y-3">
                   <h4 className="font-semibold text-blue-300">Calculated Rate:</h4>
-                  <div className="text-3xl font-bold text-white">
-                    {dripResult.rate} <span className="text-xl text-blue-300">mL/hr</span>
+                  <div className="space-y-2">
+                    <div>
+                      <div className="text-3xl font-bold text-white">
+                        {dripResult.gttsPerMin} <span className="text-xl text-blue-300">gtts/min</span>
+                      </div>
+                      <p className="text-slate-400 text-sm mt-1">({dripResult.mlPerHr} mL/hr)</p>
+                    </div>
                   </div>
-                  <div className="text-sm text-slate-300 space-y-1">
+                  <div className="text-sm text-slate-300 space-y-1 pt-2 border-t border-blue-500/20">
                     <p>Concentration: {dripResult.concentration}</p>
-                    <p>({dripResult.concPerMl})</p>
+                    <p>{dripResult.concPerMl} mcg/mL</p>
                   </div>
                 </div>
               )}
             </div>
           </TabsContent>
 
-          {/* Bolus Dose Calculator */}
+          {/* Need/Have Calculator */}
           <TabsContent value="bolus" className="space-y-4 mt-4">
             <div className="bg-slate-800/50 rounded-lg p-4 space-y-4">
               <div className="space-y-2">
-                <Label>Medication</Label>
-                <Select value={selectedBolus} onValueChange={setSelectedBolus}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 max-h-[300px]">
-                    {Object.entries(WEIGHT_BASED_MEDS).map(([key, med]) => (
-                      <SelectItem key={key} value={key}>
-                        {med.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-slate-400">
-                  Dose: {WEIGHT_BASED_MEDS[selectedBolus].dose} {WEIGHT_BASED_MEDS[selectedBolus].unit}
-                  {WEIGHT_BASED_MEDS[selectedBolus].max && ` (max: ${WEIGHT_BASED_MEDS[selectedBolus].max})`}
-                </p>
+                <Label>Dose Needed (mg or mcg)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={needDose}
+                  onChange={(e) => setNeedDose(e.target.value)}
+                  placeholder="0.5"
+                  className="bg-slate-700 border-slate-600"
+                />
+                <p className="text-xs text-slate-400">Amount you need to give</p>
               </div>
 
               <div className="space-y-2">
-                <Label>Patient Weight (kg)</Label>
+                <Label>Concentration Available (mg/mL or mcg/mL)</Label>
                 <Input
                   type="number"
-                  value={bolusWeight}
-                  onChange={(e) => setBolusWeight(e.target.value)}
-                  placeholder="70"
+                  step="0.01"
+                  value={haveConcentration}
+                  onChange={(e) => setHaveConcentration(e.target.value)}
+                  placeholder="1"
                   className="bg-slate-700 border-slate-600"
                 />
+                <p className="text-xs text-slate-400">What you have on hand</p>
               </div>
 
               {bolusResult && (
                 <div className="bg-gradient-to-br from-emerald-600/20 to-teal-600/20 border border-emerald-500/30 rounded-lg p-4 space-y-2">
-                  <h4 className="font-semibold text-emerald-300">Calculated Dose:</h4>
+                  <h4 className="font-semibold text-emerald-300">Volume to Administer:</h4>
                   <div className="text-3xl font-bold text-white">
-                    {bolusResult.dose} <span className="text-xl text-emerald-300">{bolusResult.unit}</span>
-                  </div>
-                  <div className="text-sm text-slate-300 space-y-1">
-                    <p>Concentration: {WEIGHT_BASED_MEDS[selectedBolus].concentration}</p>
-                    {bolusResult.note && <p className="text-amber-300">{bolusResult.note}</p>}
+                    {bolusResult.volume} <span className="text-xl text-emerald-300">mL</span>
                   </div>
                 </div>
               )}
