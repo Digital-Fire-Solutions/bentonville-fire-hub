@@ -136,10 +136,10 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                     <SelectTrigger className="bg-slate-700 border-slate-600">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="mcg">mcg</SelectItem>
-                      <SelectItem value="mg">mg</SelectItem>
-                      <SelectItem value="g">g</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="mcg" className="text-white">mcg</SelectItem>
+                      <SelectItem value="mg" className="text-white">mg</SelectItem>
+                      <SelectItem value="g" className="text-white">g</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -159,9 +159,9 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                     <SelectTrigger className="bg-slate-700 border-slate-600">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="mL">mL</SelectItem>
-                      <SelectItem value="L">L</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="mL" className="text-white">mL</SelectItem>
+                      <SelectItem value="L" className="text-white">L</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -246,10 +246,10 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                     <SelectTrigger className="bg-slate-700 border-slate-600">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="mcg">mcg</SelectItem>
-                      <SelectItem value="mg">mg</SelectItem>
-                      <SelectItem value="g">g</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="mcg" className="text-white">mcg</SelectItem>
+                      <SelectItem value="mg" className="text-white">mg</SelectItem>
+                      <SelectItem value="g" className="text-white">g</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -294,9 +294,9 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                     <SelectTrigger className="bg-slate-700 border-slate-600">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="mL">mL</SelectItem>
-                      <SelectItem value="L">L</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="mL" className="text-white">mL</SelectItem>
+                      <SelectItem value="L" className="text-white">L</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
