@@ -52,8 +52,8 @@ export default function WeatherWidget({ isAdmin = false }) {
       const response = await base44.functions.invoke('getHourlyWeather');
       return response.data;
     },
-    staleTime: 30 * 60 * 1000,
-    refetchInterval: 30 * 60 * 1000
+    staleTime: 6 * 60 * 60 * 1000,
+    refetchInterval: 6 * 60 * 60 * 1000
   });
 
   // Filter out expired alerts
