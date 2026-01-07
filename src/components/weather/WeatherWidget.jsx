@@ -160,9 +160,21 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
     if (!hourlyWeather?.forecast) return null;
     
     const threshold = preferences?.burn_threshold || 10;
+    
+    console.log('Burn Status Check:', {
+      threshold,
+      forecast: hourlyWeather.forecast.map(h => ({
+        time: h.time,
+        wind_speed: h.wind_speed,
+        wind_gust_speed: h.wind_gust_speed
+      }))
+    });
+    
     const hasHighWinds = hourlyWeather.forecast.some(hour => 
       hour.wind_speed > threshold || hour.wind_gust_speed > threshold
     );
+    
+    console.log('Has High Winds:', hasHighWinds, 'Burn Status:', !hasHighWinds);
     
     return !hasHighWinds;
   }, [hourlyWeather, preferences?.burn_threshold]);
