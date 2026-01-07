@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Activity, Star, Search, HardDrive } from 'lucide-react';
+import { Activity, Star, Search, Calculator } from 'lucide-react';
 import { motion } from 'framer-motion';
 import SectionCard from '../components/protocols/SectionCard';
 import PageHeader from '../components/layout/PageHeader';
@@ -14,7 +14,7 @@ import GlassCard from '../components/ui/GlassCard';
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import PediatricWeightModal from '../components/protocols/PediatricWeightModal';
 import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
-import OfflineManager, { OfflineStatusBanner, useOfflineProtocols } from '../components/protocols/OfflineManager';
+import MedicationCalculator from '../components/protocols/MedicationCalculator';
 import OfflineJarvis from '../components/protocols/OfflineJarvis';
 
 const DEFAULT_EMS_SECTIONS = [
@@ -48,9 +48,8 @@ export default function EMSProtocols() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showPediatricModal, setShowPediatricModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
-  const [showOfflineManager, setShowOfflineManager] = useState(false);
+  const [showMedicationCalc, setShowMedicationCalc] = useState(false);
   const queryClient = useQueryClient();
-  const { isOnline, offlineIndex } = useOfflineProtocols();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -247,11 +246,11 @@ export default function EMSProtocols() {
                                 <motion.button
                                   whileHover={{ scale: 1.02 }}
                                   whileTap={{ scale: 0.98 }}
-                                  onClick={() => setShowOfflineManager(true)}
-                                  className="flex items-center gap-2 px-4 py-3 rounded-xl border bg-slate-900/40 backdrop-blur-sm border-white/10 text-slate-400 hover:border-white/20 transition-all shadow-lg"
+                                  onClick={() => setShowMedicationCalc(true)}
+                                  className="flex items-center gap-2 px-4 py-3 rounded-xl border bg-gradient-to-br from-blue-600/20 to-cyan-600/20 border-blue-500/30 text-blue-400 hover:border-blue-500/50 transition-all shadow-lg shadow-blue-500/10"
                                 >
-                                  <HardDrive className={`w-4 h-4 ${isOnline ? 'text-emerald-400' : 'text-red-400'}`} />
-                                  <span className="hidden sm:inline">Offline</span>
+                                  <Calculator className="w-4 h-4" />
+                                  <span className="hidden sm:inline">Med Calc</span>
                                 </motion.button>
                               </div>
 
@@ -348,10 +347,9 @@ export default function EMSProtocols() {
         defaultType="EMS"
       />
 
-      <OfflineManager
-        isOpen={showOfflineManager}
-        onClose={() => setShowOfflineManager(false)}
-        protocolType="EMS"
+      <MedicationCalculator
+        isOpen={showMedicationCalc}
+        onClose={() => setShowMedicationCalc(false)}
       />
 
       <OfflineJarvis protocolType="EMS" />
