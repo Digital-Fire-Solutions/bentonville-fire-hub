@@ -11,54 +11,83 @@ export default function MedicationCalculator({ isOpen, onClose }) {
   
   // Drip calculator state
   const [dripConcentration, setDripConcentration] = useState('');
+  const [dripConcentrationUnit, setDripConcentrationUnit] = useState('mg');
   const [dripVolume, setDripVolume] = useState('250');
-  const [weight, setWeight] = useState('');
+  const [dripVolumeUnit, setDripVolumeUnit] = useState('mL');
   const [desiredDose, setDesiredDose] = useState('');
+  const [desiredDoseUnit, setDesiredDoseUnit] = useState('mcg/min');
   const [dripSet, setDripSet] = useState('15');
   
   // Bolus calculator state (Need/Have)
   const [needDose, setNeedDose] = useState('');
+  const [needDoseUnit, setNeedDoseUnit] = useState('mg');
   const [haveConcentration, setHaveConcentration] = useState('');
+  const [haveConcentrationUnit, setHaveConcentrationUnit] = useState('mg/mL');
+  const [volumeOnHand, setVolumeOnHand] = useState('');
+  const [volumeOnHandUnit, setVolumeOnHandUnit] = useState('mL');
 
   const calculateDripRate = () => {
-    if (!dripConcentration || !dripVolume || !weight || !desiredDose) return null;
+    if (!dripConcentration || !dripVolume || !desiredDose) return null;
     
-    const concMg = parseFloat(dripConcentration);
-    const volMl = parseFloat(dripVolume);
-    const weightKg = parseFloat(weight);
-    const doseMcg = parseFloat(desiredDose);
+    const conc = parseFloat(dripConcentration);
+    const vol = parseFloat(dripVolume);
+    const dose = parseFloat(desiredDose);
     const gttFactor = parseFloat(dripSet);
     
-    // Convert concentration to mcg/mL
-    const concMcg = concMg * 1000;
+    // Convert concentration to mcg
+    let concMcg = conc;
+    if (dripConcentrationUnit === 'mg') concMcg = conc * 1000;
+    else if (dripConcentrationUnit === 'g') concMcg = conc * 1000000;
+    
+    // Convert volume to mL
+    let volMl = vol;
+    if (dripVolumeUnit === 'L') volMl = vol * 1000;
+    
+    // Convert dose to mcg/min
+    let doseMcgMin = dose;
+    if (desiredDoseUnit === 'mg/min') doseMcgMin = dose * 1000;
+    else if (desiredDoseUnit === 'g/min') doseMcgMin = dose * 1000000;
+    else if (desiredDoseUnit === 'mcg/hr') doseMcgMin = dose / 60;
+    else if (desiredDoseUnit === 'mg/hr') doseMcgMin = (dose * 1000) / 60;
+    
     const concPerMl = concMcg / volMl;
     
-    // Calculate mL/hr
-    // (dose mcg/kg/min) × (weight kg) × (60 min/hr) / (concentration mcg/mL)
-    const mlPerHr = (doseMcg * weightKg * 60) / concPerMl;
+    // Calculate mL/hr: (dose mcg/min × 60 min/hr) / (concentration mcg/mL)
+    const mlPerHr = (doseMcgMin * 60) / concPerMl;
     
     // Calculate gtts/min
-    // (mL/hr × gtt factor) / 60 min
     const gttsPerMin = (mlPerHr * gttFactor) / 60;
     
     return {
       mlPerHr: mlPerHr.toFixed(1),
       gttsPerMin: gttsPerMin.toFixed(0),
-      concentration: `${concMg} mg in ${volMl} mL`,
+      concentration: `${conc} ${dripConcentrationUnit} in ${vol} ${dripVolumeUnit}`,
       concPerMl: concPerMl.toFixed(2)
     };
   };
 
   const calculateBolusDose = () => {
-    if (!needDose || !haveConcentration) return null;
+    if (!needDose || !haveConcentration || !volumeOnHand) return null;
     
-    const need = parseFloat(needDose);
+    // Convert need to same base unit
+    let needAmount = parseFloat(needDose);
+    if (needDoseUnit === 'mg' && haveConcentrationUnit.includes('mcg')) needAmount = needAmount * 1000;
+    else if (needDoseUnit === 'mcg' && haveConcentrationUnit.includes('mg')) needAmount = needAmount / 1000;
+    else if (needDoseUnit === 'g' && haveConcentrationUnit.includes('mg')) needAmount = needAmount * 1000;
+    else if (needDoseUnit === 'g' && haveConcentrationUnit.includes('mcg')) needAmount = needAmount * 1000000;
+    
     const have = parseFloat(haveConcentration);
+    const volOnHand = parseFloat(volumeOnHand);
     
-    const volumeToGive = need / have;
+    // Total amount available = concentration × volume
+    const totalAvailable = have * volOnHand;
+    
+    // Volume to give = (need / total available) × volume on hand
+    const volumeToGive = (needAmount / have);
     
     return {
-      volume: volumeToGive.toFixed(2)
+      volume: volumeToGive.toFixed(2),
+      totalAvailable: totalAvailable.toFixed(2)
     };
   };
 
@@ -83,16 +112,16 @@ export default function MedicationCalculator({ isOpen, onClose }) {
             </TabsTrigger>
             <TabsTrigger value="bolus" className="data-[state=active]:bg-slate-700">
               <Syringe className="w-4 h-4 mr-2" />
-              Need/Have Calculator
+              Bolus Calculator
             </TabsTrigger>
           </TabsList>
 
           {/* IV Drip Calculator */}
           <TabsContent value="drip" className="space-y-4 mt-4">
             <div className="bg-slate-800/50 rounded-lg p-4 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Drug Concentration (mg)</Label>
+              <div className="space-y-2">
+                <Label>Drug Concentration</Label>
+                <div className="grid grid-cols-2 gap-2">
                   <Input
                     type="number"
                     value={dripConcentration}
@@ -100,10 +129,22 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                     placeholder="400"
                     className="bg-slate-700 border-slate-600"
                   />
+                  <Select value={dripConcentrationUnit} onValueChange={setDripConcentrationUnit}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      <SelectItem value="mcg">mcg</SelectItem>
+                      <SelectItem value="mg">mg</SelectItem>
+                      <SelectItem value="g">g</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
+              </div>
 
-                <div className="space-y-2">
-                  <Label>Bag Volume (mL)</Label>
+              <div className="space-y-2">
+                <Label>Bag Volume</Label>
+                <div className="grid grid-cols-2 gap-2">
                   <Input
                     type="number"
                     value={dripVolume}
@@ -111,45 +152,55 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                     placeholder="250"
                     className="bg-slate-700 border-slate-600"
                   />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Patient Weight (kg)</Label>
-                  <Input
-                    type="number"
-                    value={weight}
-                    onChange={(e) => setWeight(e.target.value)}
-                    placeholder="70"
-                    className="bg-slate-700 border-slate-600"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Drip Set</Label>
-                  <Select value={dripSet} onValueChange={setDripSet}>
+                  <Select value={dripVolumeUnit} onValueChange={setDripVolumeUnit}>
                     <SelectTrigger className="bg-slate-700 border-slate-600">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="15">15 gtt/mL</SelectItem>
-                      <SelectItem value="60">60 gtt/mL</SelectItem>
+                      <SelectItem value="mL">mL</SelectItem>
+                      <SelectItem value="L">L</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label>Desired Dose (mcg/kg/min)</Label>
-                <Input
-                  type="number"
-                  step="0.1"
-                  value={desiredDose}
-                  onChange={(e) => setDesiredDose(e.target.value)}
-                  placeholder="5"
-                  className="bg-slate-700 border-slate-600"
-                />
+                <Label>Drip Set</Label>
+                <Select value={dripSet} onValueChange={setDripSet}>
+                  <SelectTrigger className="bg-slate-700 border-slate-600">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    <SelectItem value="15">15 gtt/mL</SelectItem>
+                    <SelectItem value="60">60 gtt/mL</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Desired Dose</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    step="0.1"
+                    value={desiredDose}
+                    onChange={(e) => setDesiredDose(e.target.value)}
+                    placeholder="5"
+                    className="bg-slate-700 border-slate-600"
+                  />
+                  <Select value={desiredDoseUnit} onValueChange={setDesiredDoseUnit}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      <SelectItem value="mcg/min">mcg/min</SelectItem>
+                      <SelectItem value="mg/min">mg/min</SelectItem>
+                      <SelectItem value="g/min">g/min</SelectItem>
+                      <SelectItem value="mcg/hr">mcg/hr</SelectItem>
+                      <SelectItem value="mg/hr">mg/hr</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               {dripResult && (
@@ -172,41 +223,87 @@ export default function MedicationCalculator({ isOpen, onClose }) {
             </div>
           </TabsContent>
 
-          {/* Need/Have Calculator */}
+          {/* Bolus Calculator */}
           <TabsContent value="bolus" className="space-y-4 mt-4">
             <div className="bg-slate-800/50 rounded-lg p-4 space-y-4">
               <div className="space-y-2">
-                <Label>Dose Needed (mg or mcg)</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  value={needDose}
-                  onChange={(e) => setNeedDose(e.target.value)}
-                  placeholder="0.5"
-                  className="bg-slate-700 border-slate-600"
-                />
-                <p className="text-xs text-slate-400">Amount you need to give</p>
+                <Label>Dose Needed</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={needDose}
+                    onChange={(e) => setNeedDose(e.target.value)}
+                    placeholder="0.5"
+                    className="bg-slate-700 border-slate-600"
+                  />
+                  <Select value={needDoseUnit} onValueChange={setNeedDoseUnit}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      <SelectItem value="mcg">mcg</SelectItem>
+                      <SelectItem value="mg">mg</SelectItem>
+                      <SelectItem value="g">g</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               <div className="space-y-2">
-                <Label>Concentration Available (mg/mL or mcg/mL)</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  value={haveConcentration}
-                  onChange={(e) => setHaveConcentration(e.target.value)}
-                  placeholder="1"
-                  className="bg-slate-700 border-slate-600"
-                />
-                <p className="text-xs text-slate-400">What you have on hand</p>
+                <Label>Concentration Available</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={haveConcentration}
+                    onChange={(e) => setHaveConcentration(e.target.value)}
+                    placeholder="1"
+                    className="bg-slate-700 border-slate-600"
+                  />
+                  <Select value={haveConcentrationUnit} onValueChange={setHaveConcentrationUnit}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      <SelectItem value="mcg/mL">mcg/mL</SelectItem>
+                      <SelectItem value="mg/mL">mg/mL</SelectItem>
+                      <SelectItem value="g/mL">g/mL</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Volume On Hand</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    step="0.1"
+                    value={volumeOnHand}
+                    onChange={(e) => setVolumeOnHand(e.target.value)}
+                    placeholder="10"
+                    className="bg-slate-700 border-slate-600"
+                  />
+                  <Select value={volumeOnHandUnit} onValueChange={setVolumeOnHandUnit}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700">
+                      <SelectItem value="mL">mL</SelectItem>
+                      <SelectItem value="L">L</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               {bolusResult && (
                 <div className="bg-gradient-to-br from-emerald-600/20 to-teal-600/20 border border-emerald-500/30 rounded-lg p-4 space-y-2">
                   <h4 className="font-semibold text-emerald-300">Volume to Administer:</h4>
                   <div className="text-3xl font-bold text-white">
-                    {bolusResult.volume} <span className="text-xl text-emerald-300">mL</span>
+                    {bolusResult.volume} <span className="text-xl text-emerald-300">{volumeOnHandUnit}</span>
                   </div>
+                  <p className="text-sm text-slate-300">Total available: {bolusResult.totalAvailable} {needDoseUnit}</p>
                 </div>
               )}
             </div>
