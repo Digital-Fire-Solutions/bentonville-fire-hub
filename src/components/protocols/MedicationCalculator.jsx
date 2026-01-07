@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calculator, Droplets, Syringe } from 'lucide-react';
 
 export default function MedicationCalculator({ isOpen, onClose }) {
-  const [activeTab, setActiveTab] = useState('drip');
+  const [activeTab, setActiveTab] = useState('bolus');
   
   // Drip calculator state
   const [dripConcentration, setDripConcentration] = useState('');
@@ -109,13 +109,13 @@ export default function MedicationCalculator({ isOpen, onClose }) {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
           <TabsList className="grid w-full grid-cols-2 bg-slate-800">
-            <TabsTrigger value="drip" className="data-[state=active]:bg-slate-700">
-              <Droplets className="w-4 h-4 mr-2" />
-              IV Drip Calculator
-            </TabsTrigger>
             <TabsTrigger value="bolus" className="data-[state=active]:bg-slate-700">
               <Syringe className="w-4 h-4 mr-2" />
               Bolus Calculator
+            </TabsTrigger>
+            <TabsTrigger value="drip" className="data-[state=active]:bg-slate-700">
+              <Droplets className="w-4 h-4 mr-2" />
+              IV Drip Calculator
             </TabsTrigger>
           </TabsList>
 
@@ -173,9 +173,9 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                   <SelectTrigger className="bg-slate-700 border-slate-600">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="15">15 gtt/mL</SelectItem>
-                    <SelectItem value="60">60 gtt/mL</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="15" className="text-white">15 gtt/mL</SelectItem>
+                    <SelectItem value="60" className="text-white">60 gtt/mL</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -195,12 +195,12 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                     <SelectTrigger className="bg-slate-700 border-slate-600">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="mcg/min">mcg/min</SelectItem>
-                      <SelectItem value="mg/min">mg/min</SelectItem>
-                      <SelectItem value="g/min">g/min</SelectItem>
-                      <SelectItem value="mcg/hr">mcg/hr</SelectItem>
-                      <SelectItem value="mg/hr">mg/hr</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="mcg/min" className="text-white">mcg/min</SelectItem>
+                      <SelectItem value="mg/min" className="text-white">mg/min</SelectItem>
+                      <SelectItem value="g/min" className="text-white">g/min</SelectItem>
+                      <SelectItem value="mcg/hr" className="text-white">mcg/hr</SelectItem>
+                      <SelectItem value="mg/hr" className="text-white">mg/hr</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
