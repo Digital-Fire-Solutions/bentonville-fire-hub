@@ -22,7 +22,7 @@ export default function MedicationCalculator({ isOpen, onClose }) {
   const [needDose, setNeedDose] = useState('');
   const [needDoseUnit, setNeedDoseUnit] = useState('mg');
   const [haveConcentration, setHaveConcentration] = useState('');
-  const [haveConcentrationUnit, setHaveConcentrationUnit] = useState('mg/mL');
+  const [haveConcentrationUnit, setHaveConcentrationUnit] = useState('mg');
   const [volumeOnHand, setVolumeOnHand] = useState('');
   const [volumeOnHandUnit, setVolumeOnHandUnit] = useState('mL');
 
@@ -58,9 +58,13 @@ export default function MedicationCalculator({ isOpen, onClose }) {
     // Calculate gtts/min
     const gttsPerMin = (mlPerHr * gttFactor) / 60;
     
+    // Calculate gtts/sec
+    const gttsPerSec = gttsPerMin / 60;
+    
     return {
       mlPerHr: mlPerHr.toFixed(1),
       gttsPerMin: gttsPerMin.toFixed(0),
+      gttsPerSec: gttsPerSec.toFixed(1),
       concentration: `${conc} ${dripConcentrationUnit} in ${vol} ${dripVolumeUnit}`,
       concPerMl: concPerMl.toFixed(2)
     };
@@ -69,25 +73,24 @@ export default function MedicationCalculator({ isOpen, onClose }) {
   const calculateBolusDose = () => {
     if (!needDose || !haveConcentration || !volumeOnHand) return null;
     
-    // Convert need to same base unit
+    // Convert need to same base unit as have
     let needAmount = parseFloat(needDose);
-    if (needDoseUnit === 'mg' && haveConcentrationUnit.includes('mcg')) needAmount = needAmount * 1000;
-    else if (needDoseUnit === 'mcg' && haveConcentrationUnit.includes('mg')) needAmount = needAmount / 1000;
-    else if (needDoseUnit === 'g' && haveConcentrationUnit.includes('mg')) needAmount = needAmount * 1000;
-    else if (needDoseUnit === 'g' && haveConcentrationUnit.includes('mcg')) needAmount = needAmount * 1000000;
+    const haveAmount = parseFloat(haveConcentration);
     
-    const have = parseFloat(haveConcentration);
+    if (needDoseUnit === 'mg' && haveConcentrationUnit === 'mcg') needAmount = needAmount * 1000;
+    else if (needDoseUnit === 'mcg' && haveConcentrationUnit === 'mg') needAmount = needAmount / 1000;
+    else if (needDoseUnit === 'g' && haveConcentrationUnit === 'mg') needAmount = needAmount * 1000;
+    else if (needDoseUnit === 'g' && haveConcentrationUnit === 'mcg') needAmount = needAmount * 1000000;
+    else if (needDoseUnit === 'mg' && haveConcentrationUnit === 'g') needAmount = needAmount / 1000;
+    else if (needDoseUnit === 'mcg' && haveConcentrationUnit === 'g') needAmount = needAmount / 1000000;
+    
     const volOnHand = parseFloat(volumeOnHand);
     
-    // Total amount available = concentration × volume
-    const totalAvailable = have * volOnHand;
-    
-    // Volume to give = (need / total available) × volume on hand
-    const volumeToGive = (needAmount / have);
+    // Volume to give = (need / have) × volume on hand
+    const volumeToGive = (needAmount / haveAmount) * volOnHand;
     
     return {
-      volume: volumeToGive.toFixed(2),
-      totalAvailable: totalAvailable.toFixed(2)
+      volume: volumeToGive.toFixed(2)
     };
   };
 
@@ -211,7 +214,9 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                       <div className="text-3xl font-bold text-white">
                         {dripResult.gttsPerMin} <span className="text-xl text-blue-300">gtts/min</span>
                       </div>
-                      <p className="text-slate-400 text-sm mt-1">({dripResult.mlPerHr} mL/hr)</p>
+                      <p className="text-slate-400 text-sm mt-1">
+                        {dripResult.gttsPerSec} gtts/sec • {dripResult.mlPerHr} mL/hr
+                      </p>
                     </div>
                   </div>
                   <div className="text-sm text-slate-300 space-y-1 pt-2 border-t border-blue-500/20">
@@ -251,14 +256,14 @@ export default function MedicationCalculator({ isOpen, onClose }) {
               </div>
 
               <div className="space-y-2">
-                <Label>Concentration Available</Label>
+                <Label>Amount Available</Label>
                 <div className="grid grid-cols-2 gap-2">
                   <Input
                     type="number"
                     step="0.01"
                     value={haveConcentration}
                     onChange={(e) => setHaveConcentration(e.target.value)}
-                    placeholder="1"
+                    placeholder="10"
                     className="bg-slate-700 border-slate-600"
                   />
                   <Select value={haveConcentrationUnit} onValueChange={setHaveConcentrationUnit}>
@@ -266,9 +271,9 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700">
-                      <SelectItem value="mcg/mL">mcg/mL</SelectItem>
-                      <SelectItem value="mg/mL">mg/mL</SelectItem>
-                      <SelectItem value="g/mL">g/mL</SelectItem>
+                      <SelectItem value="mcg">mcg</SelectItem>
+                      <SelectItem value="mg">mg</SelectItem>
+                      <SelectItem value="g">g</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -303,7 +308,6 @@ export default function MedicationCalculator({ isOpen, onClose }) {
                   <div className="text-3xl font-bold text-white">
                     {bolusResult.volume} <span className="text-xl text-emerald-300">{volumeOnHandUnit}</span>
                   </div>
-                  <p className="text-sm text-slate-300">Total available: {bolusResult.totalAvailable} {needDoseUnit}</p>
                 </div>
               )}
             </div>
