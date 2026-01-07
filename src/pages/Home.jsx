@@ -125,42 +125,26 @@ export default function Home() {
 
   const getWidget = (id) => widgets.find(w => w.id === id) || DEFAULT_WIDGETS.find(w => w.id === id);
 
-  // Query weather data to get burn status
-  const { data: weatherData } = useQuery({
-    queryKey: ['weather-burn-status', preferences?.location],
+  // Query hourly weather data for burn status
+  const { data: hourlyWeather } = useQuery({
+    queryKey: ['hourly-weather'],
     queryFn: async () => {
-      const location = preferences?.location || 'Bentonville, Arkansas';
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Get the CURRENT and FORECASTED wind conditions for ${location} from AccuWeather.
-
-What is the CURRENT wind speed and wind gust speed RIGHT NOW, and what is the MAXIMUM wind speed and wind gust forecasted for the REST OF TODAY (from now until midnight)?
-
-Return the HIGHEST value between current conditions and the remaining forecast.
-
-Use ONLY AccuWeather data.`,
-        add_context_from_internet: true,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            max_wind_speed: { type: "number", description: "Highest current or forecasted sustained wind speed in mph for today" },
-            max_gust_speed: { type: "number", description: "Highest current or forecasted wind gust in mph for today" }
-          }
-        }
-      });
-      return result;
+      const response = await base44.functions.invoke('getHourlyWeather');
+      return response.data;
     },
-    enabled: !!preferences?.location,
-    staleTime: 4 * 60 * 60 * 1000, // 4 hours
-    gcTime: 6 * 60 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    retry: 1
+    staleTime: 6 * 60 * 60 * 1000,
+    refetchInterval: 6 * 60 * 60 * 1000
   });
 
   const burnStatus = React.useMemo(() => {
-    if (!weatherData) return { canBurn: null, loading: !weatherData };
-    const maxWind = Math.max(weatherData.max_wind_speed || 0, weatherData.max_gust_speed || 0);
-    return { canBurn: maxWind <= burnThreshold, loading: false };
-  }, [weatherData, burnThreshold]);
+    if (!hourlyWeather?.forecast) return { canBurn: null, loading: !hourlyWeather };
+    
+    const hasHighWinds = hourlyWeather.forecast.some(hour => 
+      hour.wind_speed > burnThreshold || hour.wind_gust_speed > burnThreshold
+    );
+    
+    return { canBurn: !hasHighWinds, loading: false };
+  }, [hourlyWeather, burnThreshold]);
 
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
