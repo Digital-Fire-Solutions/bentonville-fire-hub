@@ -248,25 +248,26 @@ export default function ProtocolSection() {
               </button>
             )}
           </div>
-          <button
-            onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-            className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all shadow-lg ${
-              showFavoritesOnly 
-                ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 shadow-amber-500/10' 
-                : 'bg-slate-900/40 backdrop-blur-sm border-white/10 text-slate-400 hover:border-white/20'
-            }`}
-          >
-            <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
-            <span className="hidden sm:inline">Favorites</span>
-            {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
-          </button>
-          {isMedicationsSection && (
+          {isMedicationsSection ? (
             <button
               onClick={() => setShowMedicationCalc(true)}
               className="flex items-center gap-2 px-4 py-3 rounded-xl border bg-gradient-to-br from-blue-600 to-cyan-600 border-blue-400/50 text-white hover:from-blue-500 hover:to-cyan-500 transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30"
             >
               <Calculator className="w-4 h-4" />
               <span className="hidden sm:inline">Calculator</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+              className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all shadow-lg ${
+                showFavoritesOnly 
+                  ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 shadow-amber-500/10' 
+                  : 'bg-slate-900/40 backdrop-blur-sm border-white/10 text-slate-400 hover:border-white/20'
+              }`}
+            >
+              <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
+              <span className="hidden sm:inline">Favorites</span>
+              {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
             </button>
           )}
         </div>
