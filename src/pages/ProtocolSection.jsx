@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Upload, FileText, MoreVertical, Activity, Flame, Search, X, AlertTriangle, Star } from 'lucide-react';
+import { Upload, FileText, MoreVertical, Activity, Flame, Search, X, AlertTriangle, Star, Calculator } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ import PDFViewer from '../components/protocols/PDFViewer';
 import ProtocolSearchFilter from '../components/protocols/ProtocolSearchFilter';
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
+import MedicationCalculator from '../components/protocols/MedicationCalculator';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
@@ -36,6 +37,7 @@ export default function ProtocolSection() {
   const [currentUser, setCurrentUser] = useState(null);
   const [pdfSearchResults, setPdfSearchResults] = useState([]);
   const [isSearchingPdf, setIsSearchingPdf] = useState(false);
+  const [showMedicationCalc, setShowMedicationCalc] = useState(false);
   
   const queryClient = useQueryClient();
 
@@ -192,6 +194,7 @@ export default function ProtocolSection() {
     ? `${createPageUrl('SectionSubcategories')}?type=${type}&section=${encodeURIComponent(section)}`
     : (type === 'EMS' ? createPageUrl('EMSProtocols') : createPageUrl('FireSOGs'));
   const typeColor = type === 'EMS' ? 'red' : 'orange';
+  const isMedicationsSection = section === 'Medications';
 
   return (
     <PageContainer>
@@ -257,6 +260,15 @@ export default function ProtocolSection() {
             <span className="hidden sm:inline">Favorites</span>
             {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
           </button>
+          {isMedicationsSection && (
+            <button
+              onClick={() => setShowMedicationCalc(true)}
+              className="flex items-center gap-2 px-4 py-3 rounded-xl border bg-gradient-to-br from-blue-600 to-cyan-600 border-blue-400/50 text-white hover:from-blue-500 hover:to-cyan-500 transition-all shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30"
+            >
+              <Calculator className="w-4 h-4" />
+              <span className="hidden sm:inline">Calculator</span>
+            </button>
+          )}
         </div>
 
         {/* HazMat ERG PDF Search - Real-time search through 2024 ERG */}
@@ -386,6 +398,12 @@ export default function ProtocolSection() {
       
       {/* Captain Cold for HazMat */}
       {isHazMat && <ProtocolAssistant protocolType="Fire" isHazMat={true} />}
+      
+      {/* Medication Calculator */}
+      <MedicationCalculator
+        isOpen={showMedicationCalc}
+        onClose={() => setShowMedicationCalc(false)}
+      />
     </PageContainer>
   );
 }
