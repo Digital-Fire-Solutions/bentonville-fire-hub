@@ -155,6 +155,18 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
 
   const radarUrl = "https://www.accuweather.com/en/us/bentonville/72712/weather-radar/331850";
 
+  // Calculate burn status based on hourly forecast
+  const burnStatus = React.useMemo(() => {
+    if (!hourlyWeather?.forecast) return null;
+    
+    const threshold = preferences?.burn_threshold || 10;
+    const hasHighWinds = hourlyWeather.forecast.some(hour => 
+      hour.wind_speed > threshold || hour.wind_gust_speed > threshold
+    );
+    
+    return !hasHighWinds;
+  }, [hourlyWeather, preferences?.burn_threshold]);
+
   if (loading && !weather) {
     return (
       <div className="bg-gradient-to-br from-slate-900/80 via-slate-800/60 to-slate-900/80 backdrop-blur-xl rounded-2xl border border-white/10 p-12 flex flex-col items-center justify-center shadow-2xl">
@@ -355,10 +367,21 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
       {hourlyWeather?.forecast && (
         <div className="px-6 pb-4">
           <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 backdrop-blur-sm rounded-xl p-4 border border-white/5">
-            <h3 className="text-sm font-medium text-slate-400 mb-4 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-sky-400" />
-              Hourly Forecast
-            </h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-medium text-slate-400 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-sky-400" />
+                Hourly Forecast
+              </h3>
+              {burnStatus !== null && (
+                <div className={`px-3 py-1 rounded-lg font-semibold text-sm ${
+                  burnStatus 
+                    ? 'bg-green-600/20 text-green-400 border border-green-500/30' 
+                    : 'bg-red-600/20 text-red-400 border border-red-500/30'
+                }`}>
+                  Burn: {burnStatus ? 'YES' : 'NO'}
+                </div>
+              )}
+            </div>
             <div className="overflow-x-auto">
               <div className="flex gap-3 pb-2">
                 {hourlyWeather.forecast.map((hour, idx) => {
