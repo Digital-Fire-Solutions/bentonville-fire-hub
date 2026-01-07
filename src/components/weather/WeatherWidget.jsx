@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Thermometer, Loader2, AlertTriangle, X, Plus, ExternalLink, Radar, Eye, RefreshCw } from 'lucide-react';
+import { Cloud, Sun, CloudRain, CloudSnow, Wind, Droplets, Thermometer, Loader2, AlertTriangle, X, Plus, ExternalLink, Radar, Eye, RefreshCw, Clock } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { addHours, isPast } from 'date-fns';
+import { addHours, isPast, format } from 'date-fns';
 import { motion } from 'framer-motion';
 import NotificationService from '../notifications/NotificationService';
 
@@ -44,6 +44,16 @@ export default function WeatherWidget({ isAdmin = false }) {
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
     queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true })
+  });
+
+  const { data: hourlyWeather } = useQuery({
+    queryKey: ['hourly-weather'],
+    queryFn: async () => {
+      const response = await base44.functions.invoke('getHourlyWeather');
+      return response.data;
+    },
+    staleTime: 30 * 60 * 1000,
+    refetchInterval: 30 * 60 * 1000
   });
 
   // Filter out expired alerts
@@ -340,6 +350,61 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
           <p className="text-white/90 leading-relaxed">{weather.forecast}</p>
         </div>
       </div>
+
+      {/* Hourly Forecast */}
+      {hourlyWeather?.forecast && (
+        <div className="px-6 pb-4">
+          <div className="bg-gradient-to-br from-slate-800/60 to-slate-800/30 backdrop-blur-sm rounded-xl p-4 border border-white/5">
+            <h3 className="text-sm font-medium text-slate-400 mb-4 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-sky-400" />
+              Hourly Forecast
+            </h3>
+            <div className="overflow-x-auto">
+              <div className="flex gap-3 pb-2">
+                {hourlyWeather.forecast.map((hour, idx) => {
+                  const hourTime = new Date(hour.time);
+                  return (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      className="flex-shrink-0 bg-slate-700/30 rounded-lg p-3 border border-white/5 min-w-[100px]"
+                    >
+                      <p className="text-xs text-slate-400 text-center mb-2">
+                        {format(hourTime, 'ha')}
+                      </p>
+                      <p className="text-2xl font-bold text-white text-center mb-2">
+                        {tempUnit === 'celsius' ? Math.round((hour.temperature - 32) * 5/9) : hour.temperature}°
+                      </p>
+                      <div className="space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1 text-blue-400">
+                            <Droplets className="w-3 h-3" />
+                            <span>{hour.rain_probability}%</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1 text-slate-300">
+                            <Wind className="w-3 h-3" />
+                            <span>{speedUnit === 'kph' ? Math.round(hour.wind_speed * 1.60934) : hour.wind_speed}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1 text-amber-400">
+                            <Wind className="w-3 h-3" />
+                            <span>{speedUnit === 'kph' ? Math.round(hour.wind_gust_speed * 1.60934) : hour.wind_gust_speed}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Live Radar Link */}
       <div className="px-6 pb-4">
