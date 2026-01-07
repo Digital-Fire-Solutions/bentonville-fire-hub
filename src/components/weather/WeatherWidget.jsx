@@ -153,7 +153,7 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
     return <Sun className={`${sizeClass} text-yellow-400 drop-shadow-lg`} />;
   };
 
-  const radarUrl = "https://radar.weather.gov/?settings=v1_eyJhZ2VuZGEiOnsiaWQiOiJsb2NhbCIsImNlbnRlciI6Wy05NC4yMDksNjMuNDAyXSwibG9jYXRpb24iOlstOTQuMjA5LDM2LjM3M10sInpvb20iOjgsImxheWVyIjoiYnJlZl9xY2QifSwiYW5pbWF0aW5nIjpmYWxzZSwiYmFzZSI6InN0YW5kYXJkIiwiYXJ0Y2MiOmZhbHNlLCJjb3VudHkiOmZhbHNlLCJjd2EiOmZhbHNlLCJyZmMiOmZhbHNlLCJzdGF0ZSI6ZmFsc2UsIm1lbnUiOnRydWUsInNob3J0RnVzZWRPbmx5IjpmYWxzZSwib3BhY2l0eSI6eyJhbGVydHMiOjAuOCwibG9jYWwiOjAuNiwibG9jYWxTdGF0aW9ucyI6MC44LCJuYXRpb25hbCI6MC42fX0%3D";
+  const radarUrl = "https://www.accuweather.com/en/us/bentonville/72712/weather-radar/331850";
 
   if (loading && !weather) {
     return (
@@ -425,7 +425,7 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
             </div>
             <div>
               <p className="text-white font-semibold">Live Radar</p>
-              <p className="text-emerald-300/70 text-sm">NOAA Weather Radar - NWA</p>
+              <p className="text-emerald-300/70 text-sm">AccuWeather Radar - Bentonville</p>
             </div>
           </div>
           <ExternalLink className="w-5 h-5 text-emerald-400 group-hover:translate-x-1 transition-transform" />
