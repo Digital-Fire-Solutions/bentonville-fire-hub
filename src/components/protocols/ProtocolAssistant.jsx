@@ -144,7 +144,8 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0, opacity: 0 }}
-          onClick={() => setIsOpen(true)} className="bg-gradient-to-br mx-1 my-1 rounded-full fixed bottom-6 right-6 z-[9999] w-16 h-16 from-yellow-600 to-yellow-700 shadow-2xl shadow-yellow-500/50 flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20">
+          onClick={() => setIsOpen(true)} 
+          className={`bg-gradient-to-br mx-1 my-1 rounded-full fixed bottom-6 right-6 z-[9999] w-16 h-16 ${assistantColor} shadow-2xl ${isHazMat ? 'shadow-yellow-500/50' : 'shadow-blue-500/50'} flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20`}>
 
 
             <img
