@@ -54,6 +54,16 @@ export default function StationChecksView({ stations, currentUser }) {
     staleTime: 1 * 60 * 1000
   });
 
+  // Set initial category when station or categories change
+  React.useEffect(() => {
+    if (selectedStation && categories.length > 0 && !selectedCategory) {
+      const stationCategories = categories.filter(c => c.station_id === selectedStation.id);
+      if (stationCategories.length > 0) {
+        setSelectedCategory(stationCategories[0].id);
+      }
+    }
+  }, [selectedStation, categories, selectedCategory]);
+
   const calculateCompletion = (stationId) => {
     const stationLineItems = lineItems.filter(li => li.station_id === stationId);
     if (stationLineItems.length === 0) return 0;
@@ -101,13 +111,6 @@ export default function StationChecksView({ stations, currentUser }) {
 
   if (selectedStation) {
     const stationCategories = categories.filter(c => c.station_id === selectedStation.id);
-    
-    // Set initial category if not set
-    React.useEffect(() => {
-      if (stationCategories.length > 0 && !selectedCategory) {
-        setSelectedCategory(stationCategories[0].id);
-      }
-    }, [stationCategories, selectedCategory]);
     
     return (
       <div className="space-y-4">
