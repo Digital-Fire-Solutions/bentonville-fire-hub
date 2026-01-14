@@ -173,7 +173,7 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
                   <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
                     <SelectValue placeholder="Select primary role" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value="none" className="text-slate-400 text-xs">No Role</SelectItem>
                     <SelectItem value="captain" className="text-white text-xs">Captain</SelectItem>
                     <SelectItem value="engineer" className="text-white text-xs">Engineer</SelectItem>
