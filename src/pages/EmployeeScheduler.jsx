@@ -20,7 +20,7 @@ import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
 import CallbackListModal from '../components/scheduler/CallbackListModal';
-import ScheduleAssistant from '../components/scheduler/ScheduleAssistant';
+
 
 import ShiftSwapCard from '../components/scheduler/ShiftSwapCard';
 import LeaveBalanceCard from '../components/scheduler/LeaveBalanceCard';
@@ -911,8 +911,7 @@ function EmployeeSchedulerContent() {
         users={users} />
 
 
-      {/* Schedule AI Assistant */}
-      <ScheduleAssistant />
+
 
       {/* Shift Swap Modal */}
       <Dialog open={showSwapModal} onOpenChange={setShowSwapModal}>
