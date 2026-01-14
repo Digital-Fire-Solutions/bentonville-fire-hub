@@ -10,6 +10,7 @@ import CheckItemView from './CheckItemView';
 export default function StationChecksView({ stations, currentUser }) {
   const [selectedStation, setSelectedStation] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
   const today = format(new Date(), 'yyyy-MM-dd');
 
@@ -100,7 +101,13 @@ export default function StationChecksView({ stations, currentUser }) {
 
   if (selectedStation) {
     const stationCategories = categories.filter(c => c.station_id === selectedStation.id);
-    const [selectedCategory, setSelectedCategory] = useState(stationCategories[0]?.id || null);
+    
+    // Set initial category if not set
+    React.useEffect(() => {
+      if (stationCategories.length > 0 && !selectedCategory) {
+        setSelectedCategory(stationCategories[0].id);
+      }
+    }, [stationCategories, selectedCategory]);
     
     return (
       <div className="space-y-4">
