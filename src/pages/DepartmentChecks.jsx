@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, Settings, FileText, TrendingUp, ChevronLeft } from 'lucide-react';
+import { ClipboardCheck, Settings, FileText, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
@@ -17,6 +17,7 @@ import ChecksAdmin from '../components/checks/ChecksAdmin';
 
 export default function DepartmentChecks() {
   const [currentUser, setCurrentUser] = useState(null);
+  const [activeSection, setActiveSection] = useState('checks');
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -54,73 +55,55 @@ export default function DepartmentChecks() {
       />
 
       <ContentContainer maxWidth="7xl">
-        <Tabs defaultValue="checks" className="space-y-4 sm:space-y-6">
-          <TabsList className="w-full bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1.5 grid grid-cols-2 sm:flex gap-1.5">
-            <TabsTrigger 
-              value="checks" 
-              className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500/20 data-[state=active]:to-emerald-600/20 data-[state=active]:border-green-500/50"
-            >
-              <ClipboardCheck className="w-5 h-5 sm:w-4 sm:h-4" />
-              <span className="text-xs sm:text-sm font-medium">Station Checks</span>
-            </TabsTrigger>
-            <TabsTrigger 
-              value="documents" 
-              className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500/20 data-[state=active]:to-indigo-600/20 data-[state=active]:border-blue-500/50"
-            >
-              <FileText className="w-5 h-5 sm:w-4 sm:h-4" />
-              <span className="text-xs sm:text-sm font-medium">Documents</span>
-            </TabsTrigger>
-            {isAdmin && (
-              <>
-                <TabsTrigger 
-                  value="resources" 
-                  className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-orange-600/20 data-[state=active]:border-amber-500/50"
-                >
-                  <TrendingUp className="w-5 h-5 sm:w-4 sm:h-4" />
-                  <span className="text-xs sm:text-sm font-medium">Resources</span>
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="reports" 
-                  className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500/20 data-[state=active]:to-pink-600/20 data-[state=active]:border-purple-500/50"
-                >
-                  <FileText className="w-5 h-5 sm:w-4 sm:h-4" />
-                  <span className="text-xs sm:text-sm font-medium">Reports</span>
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="admin" 
-                  className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 col-span-2 sm:col-span-1 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500/20 data-[state=active]:to-rose-600/20 data-[state=active]:border-red-500/50"
-                >
-                  <Settings className="w-5 h-5 sm:w-4 sm:h-4" />
-                  <span className="text-xs sm:text-sm font-medium">Admin</span>
-                </TabsTrigger>
-              </>
-            )}
-          </TabsList>
+        <div className="space-y-4 sm:space-y-6">
+          <Select value={activeSection} onValueChange={setActiveSection}>
+            <SelectTrigger className="w-full bg-slate-900/40 backdrop-blur-sm border-white/10 text-white h-12">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-slate-900 border-slate-700/50 text-white">
+              <SelectItem value="checks">
+                <div className="flex items-center gap-2">
+                  <ClipboardCheck className="w-4 h-4 text-green-400" />
+                  <span>Station Checks</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="documents">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-blue-400" />
+                  <span>Documents</span>
+                </div>
+              </SelectItem>
+              {isAdmin && (
+                <>
+                  <SelectItem value="resources">
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-amber-400" />
+                      <span>Resources</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="reports">
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-purple-400" />
+                      <span>Reports</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="admin">
+                    <div className="flex items-center gap-2">
+                      <Settings className="w-4 h-4 text-red-400" />
+                      <span>Admin</span>
+                    </div>
+                  </SelectItem>
+                </>
+              )}
+            </SelectContent>
+          </Select>
 
-          <TabsContent value="checks">
-            <StationChecksView stations={stations} currentUser={currentUser} />
-          </TabsContent>
-
-          <TabsContent value="documents">
-            <DocumentsView stations={stations} />
-          </TabsContent>
-
-          {isAdmin && (
-            <>
-              <TabsContent value="resources">
-                <ResourceManagement stations={stations} currentUser={currentUser} />
-              </TabsContent>
-
-              <TabsContent value="reports">
-                <ReportGenerator stations={stations} />
-              </TabsContent>
-
-              <TabsContent value="admin">
-                <ChecksAdmin stations={stations} />
-              </TabsContent>
-            </>
-          )}
-        </Tabs>
+          {activeSection === 'checks' && <StationChecksView stations={stations} currentUser={currentUser} />}
+          {activeSection === 'documents' && <DocumentsView stations={stations} />}
+          {isAdmin && activeSection === 'resources' && <ResourceManagement stations={stations} currentUser={currentUser} />}
+          {isAdmin && activeSection === 'reports' && <ReportGenerator stations={stations} />}
+          {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} />}
+        </div>
       </ContentContainer>
     </PageContainer>
   );
