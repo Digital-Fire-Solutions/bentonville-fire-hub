@@ -19,8 +19,8 @@ export default function ChecksAdmin({ stations }) {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedItem, setSelectedItem] = useState('');
   
-  const [categoryForm, setCategoryForm] = useState({ name: '', station_id: '' });
-  const [itemForm, setItemForm] = useState({ name: '', description: '', category_id: '', station_id: '' });
+  const [categoryForm, setCategoryForm] = useState({ name: '', station_id: '', check_frequency: 'daily' });
+  const [itemForm, setItemForm] = useState({ name: '', description: '', category_id: '', station_id: '', check_frequency: 'daily' });
   const [lineItemForm, setLineItemForm] = useState({ label: '', item_id: '', station_id: '' });
 
   const queryClient = useQueryClient();
@@ -48,7 +48,7 @@ export default function ChecksAdmin({ stations }) {
     onSuccess: () => {
       queryClient.invalidateQueries(['check-categories-all']);
       setShowCategoryModal(false);
-      setCategoryForm({ name: '', station_id: '' });
+      setCategoryForm({ name: '', station_id: '', check_frequency: 'daily' });
       toast.success('Category created');
     }
   });
@@ -58,7 +58,7 @@ export default function ChecksAdmin({ stations }) {
     onSuccess: () => {
       queryClient.invalidateQueries(['check-items-all']);
       setShowItemModal(false);
-      setItemForm({ name: '', description: '', category_id: '', station_id: '' });
+      setItemForm({ name: '', description: '', category_id: '', station_id: '', check_frequency: 'daily' });
       toast.success('Item created');
     }
   });
@@ -148,7 +148,12 @@ export default function ChecksAdmin({ stations }) {
                         : 'bg-slate-700/30 border-slate-600/50 hover:bg-slate-700/50'
                     }`}
                   >
-                    <span className="text-sm sm:text-base font-medium text-white">{category.name}</span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm sm:text-base font-medium text-white">{category.name}</span>
+                      {category.check_frequency === 'weekly' && (
+                        <span className="text-xs text-amber-400">📅 Mon</span>
+                      )}
+                    </div>
                   </button>
                 ))}
               </div>
@@ -183,8 +188,13 @@ export default function ChecksAdmin({ stations }) {
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <div>
-                            <span className="font-medium text-white">{item.name}</span>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-white">{item.name}</span>
+                              {item.check_frequency === 'weekly' && (
+                                <span className="text-xs text-amber-400">📅 Mon</span>
+                              )}
+                            </div>
                             {item.description && (
                               <p className="text-xs text-slate-400 mt-1">{item.description}</p>
                             )}
@@ -272,6 +282,18 @@ export default function ChecksAdmin({ stations }) {
                 className="bg-slate-800/50 border-slate-700/50 mt-1"
               />
             </div>
+            <div>
+              <Label>Check Frequency</Label>
+              <Select value={categoryForm.check_frequency} onValueChange={(value) => setCategoryForm({ ...categoryForm, check_frequency: value })}>
+                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-700">
+                  <SelectItem value="daily">Daily</SelectItem>
+                  <SelectItem value="weekly">Weekly (Mondays Only)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <Button
               onClick={() => createCategoryMutation.mutate(categoryForm)}
               disabled={!categoryForm.name}
@@ -306,6 +328,18 @@ export default function ChecksAdmin({ stations }) {
                 placeholder="Brief description..."
                 className="bg-slate-800/50 border-slate-700/50 mt-1"
               />
+            </div>
+            <div>
+              <Label>Check Frequency</Label>
+              <Select value={itemForm.check_frequency} onValueChange={(value) => setItemForm({ ...itemForm, check_frequency: value })}>
+                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-700">
+                  <SelectItem value="daily">Daily</SelectItem>
+                  <SelectItem value="weekly">Weekly (Mondays Only)</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <Button
               onClick={() => createItemMutation.mutate(itemForm)}
