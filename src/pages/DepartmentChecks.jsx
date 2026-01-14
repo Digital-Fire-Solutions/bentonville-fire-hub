@@ -55,34 +55,47 @@ export default function DepartmentChecks() {
 
       <ContentContainer maxWidth="7xl">
         <Tabs defaultValue="checks" className="space-y-4 sm:space-y-6">
-          <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-            <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 inline-flex sm:w-full min-w-max">
-              <TabsTrigger value="checks" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
-                <ClipboardCheck className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
-                <span className="hidden sm:inline">Checks</span>
-              </TabsTrigger>
-              <TabsTrigger value="documents" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
-                <FileText className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
-                <span className="hidden sm:inline">Documents</span>
-              </TabsTrigger>
-              {isAdmin && (
-                <>
-                  <TabsTrigger value="resources" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
-                    <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
-                    <span className="hidden sm:inline">Resources</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="reports" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
-                    <FileText className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
-                    <span className="hidden sm:inline">Reports</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="admin" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
-                    <Settings className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
-                    <span className="hidden sm:inline">Admin</span>
-                  </TabsTrigger>
-                </>
-              )}
-            </TabsList>
-          </div>
+          <TabsList className="w-full bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1.5 grid grid-cols-2 sm:flex gap-1.5">
+            <TabsTrigger 
+              value="checks" 
+              className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500/20 data-[state=active]:to-emerald-600/20 data-[state=active]:border-green-500/50"
+            >
+              <ClipboardCheck className="w-5 h-5 sm:w-4 sm:h-4" />
+              <span className="text-xs sm:text-sm font-medium">Station Checks</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="documents" 
+              className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500/20 data-[state=active]:to-indigo-600/20 data-[state=active]:border-blue-500/50"
+            >
+              <FileText className="w-5 h-5 sm:w-4 sm:h-4" />
+              <span className="text-xs sm:text-sm font-medium">Documents</span>
+            </TabsTrigger>
+            {isAdmin && (
+              <>
+                <TabsTrigger 
+                  value="resources" 
+                  className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500/20 data-[state=active]:to-orange-600/20 data-[state=active]:border-amber-500/50"
+                >
+                  <TrendingUp className="w-5 h-5 sm:w-4 sm:h-4" />
+                  <span className="text-xs sm:text-sm font-medium">Resources</span>
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="reports" 
+                  className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500/20 data-[state=active]:to-pink-600/20 data-[state=active]:border-purple-500/50"
+                >
+                  <FileText className="w-5 h-5 sm:w-4 sm:h-4" />
+                  <span className="text-xs sm:text-sm font-medium">Reports</span>
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="admin" 
+                  className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 col-span-2 sm:col-span-1 sm:flex-row sm:flex-1 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-500/20 data-[state=active]:to-rose-600/20 data-[state=active]:border-red-500/50"
+                >
+                  <Settings className="w-5 h-5 sm:w-4 sm:h-4" />
+                  <span className="text-xs sm:text-sm font-medium">Admin</span>
+                </TabsTrigger>
+              </>
+            )}
+          </TabsList>
 
           <TabsContent value="checks">
             <StationChecksView stations={stations} currentUser={currentUser} />
