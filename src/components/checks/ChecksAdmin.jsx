@@ -107,12 +107,12 @@ export default function ChecksAdmin({ stations }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <h3 className="text-lg sm:text-xl font-bold text-white">Station Setup</h3>
           <Select value={selectedStation} onValueChange={setSelectedStation}>
-            <SelectTrigger className="w-full sm:w-48 bg-slate-800/50 border-slate-700/50">
+            <SelectTrigger className="w-full sm:w-48 bg-slate-700 border-slate-600">
               <SelectValue placeholder="Select Station..." />
             </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-700">
+            <SelectContent className="bg-slate-800 border-slate-700 text-white">
               {stations.map(station => (
-                <SelectItem key={station.id} value={station.id}>
+                <SelectItem key={station.id} value={station.id} className="text-white">
                   Station {station.number}
                 </SelectItem>
               ))}
@@ -285,12 +285,12 @@ export default function ChecksAdmin({ stations }) {
             <div>
               <Label>Check Frequency</Label>
               <Select value={categoryForm.check_frequency} onValueChange={(value) => setCategoryForm({ ...categoryForm, check_frequency: value })}>
-                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 mt-1">
+                <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-700">
-                  <SelectItem value="daily">Daily</SelectItem>
-                  <SelectItem value="weekly">Weekly (Mondays Only)</SelectItem>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                  <SelectItem value="daily" className="text-white">Daily</SelectItem>
+                  <SelectItem value="weekly" className="text-white">Weekly (Mondays Only)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -332,12 +332,12 @@ export default function ChecksAdmin({ stations }) {
             <div>
               <Label>Check Frequency</Label>
               <Select value={itemForm.check_frequency} onValueChange={(value) => setItemForm({ ...itemForm, check_frequency: value })}>
-                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 mt-1">
+                <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-700">
-                  <SelectItem value="daily">Daily</SelectItem>
-                  <SelectItem value="weekly">Weekly (Mondays Only)</SelectItem>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                  <SelectItem value="daily" className="text-white">Daily</SelectItem>
+                  <SelectItem value="weekly" className="text-white">Weekly (Mondays Only)</SelectItem>
                 </SelectContent>
               </Select>
             </div>

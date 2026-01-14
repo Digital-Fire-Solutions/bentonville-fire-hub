@@ -60,14 +60,14 @@ export default function DepartmentChecks() {
             <SelectTrigger className="w-full bg-slate-900/40 backdrop-blur-sm border-white/10 text-white h-12">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-700/50 text-white">
-              <SelectItem value="checks">
+            <SelectContent className="bg-slate-800 border-slate-700 text-white">
+              <SelectItem value="checks" className="text-white">
                 <div className="flex items-center gap-2">
                   <ClipboardCheck className="w-4 h-4 text-green-400" />
                   <span>Station Checks</span>
                 </div>
               </SelectItem>
-              <SelectItem value="documents">
+              <SelectItem value="documents" className="text-white">
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-blue-400" />
                   <span>Documents</span>
@@ -75,19 +75,19 @@ export default function DepartmentChecks() {
               </SelectItem>
               {isAdmin && (
                 <>
-                  <SelectItem value="resources">
+                  <SelectItem value="resources" className="text-white">
                     <div className="flex items-center gap-2">
                       <TrendingUp className="w-4 h-4 text-amber-400" />
                       <span>Resources</span>
                     </div>
                   </SelectItem>
-                  <SelectItem value="reports">
+                  <SelectItem value="reports" className="text-white">
                     <div className="flex items-center gap-2">
                       <FileBarChart className="w-4 h-4 text-purple-400" />
                       <span>Reports</span>
                     </div>
                   </SelectItem>
-                  <SelectItem value="admin">
+                  <SelectItem value="admin" className="text-white">
                     <div className="flex items-center gap-2">
                       <Settings className="w-4 h-4 text-red-400" />
                       <span>Admin</span>
