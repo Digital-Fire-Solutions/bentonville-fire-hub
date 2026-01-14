@@ -12,6 +12,26 @@ export default function StationChecksView({ stations, currentUser }) {
   const [selectedItem, setSelectedItem] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
+  // Calculate the current shift cycle start date
+  const getCurrentShiftCycleStart = () => {
+    const baseDate = new Date('2025-12-10T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const daysDiff = Math.floor((today - baseDate) / (1000 * 60 * 60 * 24));
+    const cycleDay = (daysDiff % 6 + 6) % 6;
+    
+    // Calculate how many days back to the start of current 48-hour cycle
+    let daysToStart;
+    if (cycleDay === 0 || cycleDay === 1) daysToStart = cycleDay; // C shift
+    else if (cycleDay === 2 || cycleDay === 3) daysToStart = cycleDay - 2; // A shift
+    else daysToStart = cycleDay - 4; // B shift
+    
+    const cycleStart = new Date(today);
+    cycleStart.setDate(cycleStart.getDate() - daysToStart);
+    return format(cycleStart, 'yyyy-MM-dd');
+  };
+
+  const cycleStartDate = getCurrentShiftCycleStart();
   const today = format(new Date(), 'yyyy-MM-dd');
 
   const { data: categories = [] } = useQuery({
@@ -45,11 +65,14 @@ export default function StationChecksView({ stations, currentUser }) {
   });
 
   const { data: todayLogs = [] } = useQuery({
-    queryKey: ['check-logs-today', selectedStation?.id, today],
-    queryFn: () => base44.entities.CheckLog.filter({ 
-      station_id: selectedStation.id,
-      check_date: today
-    }),
+    queryKey: ['check-logs-cycle', selectedStation?.id, cycleStartDate],
+    queryFn: async () => {
+      const logs = await base44.entities.CheckLog.filter({ 
+        station_id: selectedStation.id
+      });
+      // Filter logs to only include those from current 48-hour cycle
+      return logs.filter(log => log.check_date >= cycleStartDate);
+    },
     enabled: !!selectedStation,
     staleTime: 1 * 60 * 1000
   });
