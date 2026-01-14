@@ -1,106 +1,167 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, FileText, Download, Calendar, Filter } from 'lucide-react';
-import { format, subDays } from 'date-fns';
+import { FileText, Download, AlertTriangle, Calendar } from 'lucide-react';
+import { format } from 'date-fns';
 import GlassCard from '../ui/GlassCard';
 import { Button } from '../ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 
-export default function ReportGenerator({ stationId }) {
-  const [dateRange, setDateRange] = useState('7');
-  const [selectedApparatus, setSelectedApparatus] = useState('all');
+export default function ReportGenerator({ stations }) {
+  const [selectedStation, setSelectedStation] = useState('');
+  const [selectedItem, setSelectedItem] = useState('');
+  const [generatedReport, setGeneratedReport] = useState(null);
 
-  const startDate = format(subDays(new Date(), parseInt(dateRange)), 'yyyy-MM-dd');
-
-  const { data: completions = [] } = useQuery({
-    queryKey: ['check-completions-report', stationId, startDate],
-    queryFn: async () => {
-      const allCompletions = await base44.entities.CheckCompletion.filter({ 
-        station_id: stationId 
-      }, '-completed_date');
-      return allCompletions.filter(c => c.check_date >= startDate);
-    }
+  const { data: items = [] } = useQuery({
+    queryKey: ['check-items-all'],
+    queryFn: () => base44.entities.CheckItem.filter({ is_active: true }, 'name'),
+    staleTime: 5 * 60 * 1000
   });
 
-  const { data: documents = [] } = useQuery({
-    queryKey: ['check-documents-report', stationId],
-    queryFn: () => base44.entities.CheckDocument.filter({ station_id: stationId }, '-upload_date')
+  const { data: logs = [] } = useQuery({
+    queryKey: ['check-logs-alerts'],
+    queryFn: () => base44.entities.CheckLog.filter({ status: 'alert' }, '-created_date', 500),
+    staleTime: 2 * 60 * 1000
   });
 
-  const { data: apparatuses = [] } = useQuery({
-    queryKey: ['apparatus-status-report', stationId],
-    queryFn: () => base44.entities.ApparatusStatus.filter({ station_id: stationId })
+  const { data: checkDocuments = [] } = useQuery({
+    queryKey: ['check-documents-all'],
+    queryFn: () => base44.entities.CheckDocument.list('-created_date', 500),
+    staleTime: 2 * 60 * 1000
   });
 
-  const { data: apparatusDocuments = [] } = useQuery({
-    queryKey: ['apparatus-documents-report'],
-    queryFn: () => base44.entities.ApparatusDocument.list('-upload_date', 500)
+  const { data: resourceStatuses = [] } = useQuery({
+    queryKey: ['resource-statuses-all'],
+    queryFn: () => base44.entities.ResourceStatus.list('-changed_date', 500),
+    staleTime: 2 * 60 * 1000
   });
 
-  const alerts = completions.filter(c => c.status === 'alert' || c.status === 'fail');
-  const filteredAlerts = selectedApparatus === 'all' 
-    ? alerts 
-    : alerts; // Would need to join with line items to filter by apparatus
+  const { data: resourceDocuments = [] } = useQuery({
+    queryKey: ['resource-documents-all'],
+    queryFn: () => base44.entities.ResourceDocument.list('-created_date', 500),
+    staleTime: 2 * 60 * 1000
+  });
+
+  const { data: lineItems = [] } = useQuery({
+    queryKey: ['check-line-items-all'],
+    queryFn: () => base44.entities.CheckLineItem.list(),
+    staleTime: 5 * 60 * 1000
+  });
+
+  const stationItems = selectedStation 
+    ? items.filter(i => i.station_id === selectedStation)
+    : [];
 
   const generateReport = () => {
-    const reportData = {
-      station: stationId,
-      dateRange: `${startDate} to ${format(new Date(), 'yyyy-MM-dd')}`,
-      totalChecks: completions.length,
-      alerts: alerts.length,
-      documents: documents.length,
-      alertDetails: filteredAlerts.map(a => ({
-        date: a.check_date,
-        completedBy: a.completed_by,
-        status: a.status,
-        notes: a.notes
-      }))
-    };
+    if (!selectedItem) return;
 
-    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+    const item = items.find(i => i.id === selectedItem);
+    const station = stations.find(s => s.id === item.station_id);
+    
+    const itemAlerts = logs.filter(log => log.item_id === selectedItem);
+    const itemCheckDocs = checkDocuments.filter(doc => doc.item_id === selectedItem);
+    const itemResourceStatuses = resourceStatuses.filter(status => status.item_id === selectedItem);
+    const itemResourceDocs = resourceDocuments.filter(doc => doc.item_id === selectedItem);
+    
+    setGeneratedReport({
+      item,
+      station,
+      alerts: itemAlerts,
+      checkDocuments: itemCheckDocs,
+      resourceStatuses: itemResourceStatuses,
+      resourceDocuments: itemResourceDocs
+    });
+  };
+
+  const downloadReport = () => {
+    if (!generatedReport) return;
+
+    const reportText = `
+DEPARTMENT CHECKS REPORT
+Generated: ${format(new Date(), 'PPpp')}
+
+Item: ${generatedReport.item.name}
+Station: ${generatedReport.station.number}
+
+=== ALERTS (${generatedReport.alerts.length}) ===
+${generatedReport.alerts.map(alert => {
+  const lineItem = lineItems.find(li => li.id === alert.line_item_id);
+  return `
+- ${lineItem?.label || 'Unknown'}
+  Date: ${format(new Date(alert.check_date), 'PPP')}
+  Checked by: ${alert.checked_by}
+  Notes: ${alert.notes || 'None'}
+  `;
+}).join('\n')}
+
+=== STATUS CHANGES (${generatedReport.resourceStatuses.length}) ===
+${generatedReport.resourceStatuses.map(status => `
+- Status: ${status.status.replace('_', ' ').toUpperCase()}
+  Date: ${format(new Date(status.changed_date), 'PPpp')}
+  Changed by: ${status.changed_by}
+  Notes: ${status.notes || 'None'}
+`).join('\n')}
+
+=== DOCUMENTS ===
+Check Documents: ${generatedReport.checkDocuments.length}
+${generatedReport.checkDocuments.map(doc => `  - ${doc.label || doc.file_name}`).join('\n')}
+
+Resource Documents: ${generatedReport.resourceDocuments.length}
+${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
+    `.trim();
+
+    const blob = new Blob([reportText], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `department-checks-report-${format(new Date(), 'yyyy-MM-dd')}.json`;
+    a.download = `${generatedReport.item.name}_Report_${format(new Date(), 'yyyy-MM-dd')}.txt`;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="space-y-4">
-      <GlassCard className="p-4">
-        <h3 className="text-lg font-bold text-white mb-4">Report Generator</h3>
+    <div className="space-y-6">
+      <GlassCard className="p-6">
+        <h3 className="text-lg font-semibold text-white mb-4">Generate Alert Report</h3>
         
-        <div className="grid sm:grid-cols-2 gap-4 mb-4">
+        <div className="grid md:grid-cols-2 gap-4">
           <div>
-            <Label className="text-sm text-slate-400 mb-2">Date Range</Label>
-            <Select value={dateRange} onValueChange={setDateRange}>
+            <Label className="text-sm text-slate-400 mb-2">Select Station</Label>
+            <Select value={selectedStation} onValueChange={(val) => {
+              setSelectedStation(val);
+              setSelectedItem('');
+              setGeneratedReport(null);
+            }}>
               <SelectTrigger className="bg-slate-800/50 border-slate-700/50">
-                <SelectValue />
+                <SelectValue placeholder="Choose station..." />
               </SelectTrigger>
               <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="7">Last 7 days</SelectItem>
-                <SelectItem value="14">Last 14 days</SelectItem>
-                <SelectItem value="30">Last 30 days</SelectItem>
-                <SelectItem value="90">Last 90 days</SelectItem>
+                {stations.map(station => (
+                  <SelectItem key={station.id} value={station.id}>
+                    Station {station.number}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
 
           <div>
-            <Label className="text-sm text-slate-400 mb-2">Apparatus Filter</Label>
-            <Select value={selectedApparatus} onValueChange={setSelectedApparatus}>
+            <Label className="text-sm text-slate-400 mb-2">Select Unit/Item</Label>
+            <Select 
+              value={selectedItem} 
+              onValueChange={setSelectedItem}
+              disabled={!selectedStation}
+            >
               <SelectTrigger className="bg-slate-800/50 border-slate-700/50">
-                <SelectValue />
+                <SelectValue placeholder="Choose unit..." />
               </SelectTrigger>
               <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="all">All Apparatus</SelectItem>
-                {apparatuses.map(a => (
-                  <SelectItem key={a.id} value={a.apparatus_name}>
-                    {a.apparatus_name}
+                {stationItems.map(item => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -108,78 +169,130 @@ export default function ReportGenerator({ stationId }) {
           </div>
         </div>
 
-        <Button
-          onClick={generateReport}
-          className="w-full bg-gradient-to-r from-emerald-500 to-teal-600"
-        >
-          <Download className="w-4 h-4 mr-2" />
-          Generate Report
-        </Button>
-      </GlassCard>
-
-      {/* Summary Stats */}
-      <div className="grid sm:grid-cols-3 gap-4">
-        <GlassCard className="p-4">
-          <div className="text-center">
-            <div className="text-3xl font-bold text-white mb-1">{completions.length}</div>
-            <div className="text-sm text-slate-400">Total Checks</div>
-          </div>
-        </GlassCard>
-        <GlassCard className="p-4">
-          <div className="text-center">
-            <div className="text-3xl font-bold text-amber-400 mb-1">{alerts.length}</div>
-            <div className="text-sm text-slate-400">Alerts & Failures</div>
-          </div>
-        </GlassCard>
-        <GlassCard className="p-4">
-          <div className="text-center">
-            <div className="text-3xl font-bold text-emerald-400 mb-1">{documents.length}</div>
-            <div className="text-sm text-slate-400">Documents</div>
-          </div>
-        </GlassCard>
-      </div>
-
-      {/* Alert Details */}
-      <GlassCard className="p-4">
-        <h4 className="font-semibold text-white mb-3 flex items-center gap-2">
-          <AlertTriangle className="w-5 h-5 text-amber-400" />
-          Recent Alerts & Failures
-        </h4>
-        
-        <div className="space-y-2">
-          {filteredAlerts.slice(0, 10).map(alert => {
-            const docs = documents.filter(d => d.completion_id === alert.id);
-            return (
-              <div key={alert.id} className="bg-slate-800/30 rounded-lg p-3 border border-slate-700/50">
-                <div className="flex items-start justify-between mb-2">
-                  <span className={`px-2 py-1 rounded text-xs font-medium ${
-                    alert.status === 'fail' ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'
-                  }`}>
-                    {alert.status}
-                  </span>
-                  <span className="text-xs text-slate-500">
-                    {format(new Date(alert.completed_date), 'MMM d, h:mm a')}
-                  </span>
-                </div>
-                {alert.notes && (
-                  <p className="text-sm text-slate-300 mb-2">{alert.notes}</p>
-                )}
-                <div className="text-xs text-slate-500">
-                  Checked by: {alert.completed_by}
-                </div>
-                {docs.length > 0 && (
-                  <div className="mt-2 pt-2 border-t border-slate-700/30">
-                    <div className="flex items-center gap-2 text-xs text-slate-400">
-                      <FileText className="w-3 h-3" />
-                      {docs.length} document(s) attached
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        <div className="flex gap-2 mt-4">
+          <Button
+            onClick={generateReport}
+            disabled={!selectedItem}
+            className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600"
+          >
+            <FileText className="w-4 h-4 mr-2" />
+            Generate Report
+          </Button>
+          {generatedReport && (
+            <Button
+              onClick={downloadReport}
+              variant="outline"
+              className="border-slate-600"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Download
+            </Button>
+          )}
         </div>
       </GlassCard>
+
+      {generatedReport && (
+        <GlassCard className="p-6">
+          <div className="flex items-start justify-between mb-6">
+            <div>
+              <h3 className="text-2xl font-bold text-white">{generatedReport.item.name}</h3>
+              <p className="text-slate-400 mt-1">Station {generatedReport.station.number}</p>
+            </div>
+            <div className="text-right text-sm text-slate-400">
+              Generated {format(new Date(), 'PPpp')}
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div>
+              <h4 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-amber-400" />
+                Alerts ({generatedReport.alerts.length})
+              </h4>
+              {generatedReport.alerts.length === 0 ? (
+                <p className="text-slate-400 text-sm">No alerts recorded</p>
+              ) : (
+                <div className="space-y-3">
+                  {generatedReport.alerts.map(alert => {
+                    const lineItem = lineItems.find(li => li.id === alert.line_item_id);
+                    return (
+                      <div key={alert.id} className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4">
+                        <div className="flex items-start justify-between mb-2">
+                          <h5 className="font-medium text-white">{lineItem?.label}</h5>
+                          <span className="text-xs text-slate-400">
+                            {format(new Date(alert.check_date), 'MMM d, yyyy')}
+                          </span>
+                        </div>
+                        {alert.notes && (
+                          <p className="text-sm text-slate-300 mb-2">{alert.notes}</p>
+                        )}
+                        <p className="text-xs text-slate-500">Checked by {alert.checked_by}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h4 className="text-lg font-semibold text-white mb-3">Status History</h4>
+              {generatedReport.resourceStatuses.length === 0 ? (
+                <p className="text-slate-400 text-sm">No status changes recorded</p>
+              ) : (
+                <div className="space-y-2">
+                  {generatedReport.resourceStatuses.map(status => (
+                    <div key={status.id} className="bg-slate-700/30 border border-slate-600/50 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className={`text-sm font-medium px-2 py-1 rounded ${
+                          status.status === 'in_service' ? 'bg-green-500/20 text-green-300' :
+                          status.status === 'in_progress' ? 'bg-amber-500/20 text-amber-300' :
+                          'bg-red-500/20 text-red-300'
+                        }`}>
+                          {status.status.replace('_', ' ').toUpperCase()}
+                        </span>
+                        <span className="text-xs text-slate-400">
+                          {format(new Date(status.changed_date), 'MMM d, h:mm a')}
+                        </span>
+                      </div>
+                      {status.notes && (
+                        <p className="text-sm text-slate-300 mt-2">{status.notes}</p>
+                      )}
+                      <p className="text-xs text-slate-500 mt-1">by {status.changed_by}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h4 className="text-lg font-semibold text-white mb-3">
+                Documents ({generatedReport.checkDocuments.length + generatedReport.resourceDocuments.length})
+              </h4>
+              <div className="grid md:grid-cols-2 gap-3">
+                {[...generatedReport.checkDocuments, ...generatedReport.resourceDocuments].map(doc => (
+                  <a
+                    key={doc.id}
+                    href={doc.file_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 p-3 bg-slate-700/30 hover:bg-slate-700/50 border border-slate-600/50 rounded-lg transition-colors"
+                  >
+                    <FileText className="w-8 h-8 text-blue-400 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-white font-medium truncate">
+                        {doc.label || doc.file_name}
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        {format(new Date(doc.created_date), 'MMM d, yyyy')}
+                      </p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </GlassCard>
+      )}
     </div>
   );
 }

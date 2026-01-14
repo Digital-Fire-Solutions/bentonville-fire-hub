@@ -2,280 +2,287 @@ import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import { Plus, Upload, FileText, Trash2 } from 'lucide-react';
+import { Upload, FileText, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import GlassCard from '../ui/GlassCard';
 import { Button } from '../ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Label } from '../ui/label';
 import { toast } from 'sonner';
 
-export default function ResourceManagement({ station, currentUser }) {
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showNoteModal, setShowNoteModal] = useState(false);
-  const [selectedApparatus, setSelectedApparatus] = useState(null);
-  const [apparatusName, setApparatusName] = useState('');
-  const [notes, setNotes] = useState('');
-  const [documentLabel, setDocumentLabel] = useState('');
+export default function ResourceManagement({ stations, currentUser }) {
+  const [showStatusModal, setShowStatusModal] = useState(false);
+  const [statusForm, setStatusForm] = useState({ notes: '', files: [] });
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [targetStatus, setTargetStatus] = useState(null);
+  const [uploadLabel, setUploadLabel] = useState('');
+
   const queryClient = useQueryClient();
 
-  const { data: apparatuses = [] } = useQuery({
-    queryKey: ['apparatus-status', station.id],
-    queryFn: () => base44.entities.ApparatusStatus.filter({ station_id: station.id })
+  const { data: items = [] } = useQuery({
+    queryKey: ['check-items-apparatus'],
+    queryFn: async () => {
+      const categories = await base44.entities.CheckCategory.filter({ name: 'Apparatus', is_active: true });
+      if (categories.length === 0) return [];
+      const categoryIds = categories.map(c => c.id);
+      const allItems = await base44.entities.CheckItem.filter({ is_active: true });
+      return allItems.filter(item => categoryIds.includes(item.category_id));
+    },
+    staleTime: 5 * 60 * 1000
+  });
+
+  const { data: statuses = [] } = useQuery({
+    queryKey: ['resource-statuses'],
+    queryFn: () => base44.entities.ResourceStatus.list('-changed_date', 500),
+    staleTime: 2 * 60 * 1000
   });
 
   const { data: documents = [] } = useQuery({
-    queryKey: ['apparatus-documents'],
-    queryFn: () => base44.entities.ApparatusDocument.list('-upload_date', 500)
+    queryKey: ['resource-documents'],
+    queryFn: () => base44.entities.ResourceDocument.list('-created_date', 500),
+    staleTime: 2 * 60 * 1000
   });
 
-  const createApparatusMutation = useMutation({
-    mutationFn: (data) => base44.entities.ApparatusStatus.create({
-      ...data,
-      station_id: station.id,
-      changed_by: currentUser.email,
-      changed_date: new Date().toISOString()
-    }),
+  const createStatusMutation = useMutation({
+    mutationFn: (data) => base44.entities.ResourceStatus.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries(['apparatus-status']);
-      toast.success('Apparatus added');
-      setShowAddModal(false);
-      setApparatusName('');
+      queryClient.invalidateQueries(['resource-statuses']);
     }
   });
 
-  const updateStatusMutation = useMutation({
-    mutationFn: ({ id, status, notes }) => base44.entities.ApparatusStatus.update(id, {
-      status,
-      notes,
-      changed_by: currentUser.email,
-      changed_date: new Date().toISOString()
-    }),
-    onSuccess: () => {
-      queryClient.invalidateQueries(['apparatus-status']);
-      toast.success('Status updated');
-      setShowNoteModal(false);
-      setNotes('');
-    }
-  });
-
-  const uploadDocMutation = useMutation({
-    mutationFn: async ({ file, label, apparatusName }) => {
+  const uploadDocumentMutation = useMutation({
+    mutationFn: async ({ file, statusId, itemId, stationId }) => {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      return base44.entities.ApparatusDocument.create({
-        apparatus_name: apparatusName,
+      return base44.entities.ResourceDocument.create({
+        resource_status_id: statusId,
+        item_id: itemId,
+        station_id: stationId,
         file_url,
         file_name: file.name,
-        label,
-        uploaded_by: currentUser.email,
-        upload_date: new Date().toISOString()
+        label: uploadLabel,
+        uploaded_by: currentUser.full_name,
+        uploaded_by_email: currentUser.email
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['apparatus-documents']);
-      toast.success('Document uploaded');
-      setDocumentLabel('');
+      queryClient.invalidateQueries(['resource-documents']);
     }
   });
 
   const handleDragEnd = (result) => {
     if (!result.destination) return;
-    
-    const { draggableId, destination } = result;
-    const apparatus = apparatuses.find(a => a.id === draggableId);
-    const newStatus = destination.droppableId;
 
-    if (apparatus.status !== newStatus) {
-      setSelectedApparatus({ ...apparatus, newStatus });
-      setShowNoteModal(true);
+    const sourceStatus = result.source.droppableId;
+    const destStatus = result.destination.droppableId;
+
+    if (sourceStatus === destStatus) return;
+
+    const itemId = result.draggableId;
+    const item = items.find(i => i.id === itemId);
+    
+    if (item) {
+      setDraggedItem(item);
+      setTargetStatus(destStatus);
+      setShowStatusModal(true);
     }
   };
 
-  const handleStatusUpdate = () => {
-    if (!selectedApparatus) return;
-    updateStatusMutation.mutate({
-      id: selectedApparatus.id,
-      status: selectedApparatus.newStatus,
-      notes
+  const handleConfirmStatus = async () => {
+    const newStatus = await createStatusMutation.mutateAsync({
+      item_id: draggedItem.id,
+      item_name: draggedItem.name,
+      station_id: draggedItem.station_id,
+      status: targetStatus,
+      notes: statusForm.notes,
+      changed_by: currentUser.full_name,
+      changed_by_email: currentUser.email,
+      changed_date: new Date().toISOString()
     });
+
+    for (const file of statusForm.files) {
+      await uploadDocumentMutation.mutateAsync({
+        file,
+        statusId: newStatus.id,
+        itemId: draggedItem.id,
+        stationId: draggedItem.station_id
+      });
+    }
+
+    setShowStatusModal(false);
+    setStatusForm({ notes: '', files: [] });
+    setUploadLabel('');
+    toast.success('Status updated');
   };
 
-  const getApparatusesByStatus = (status) => 
-    apparatuses.filter(a => a.status === status);
+  const getLatestStatus = (itemId) => {
+    const itemStatuses = statuses.filter(s => s.item_id === itemId);
+    if (itemStatuses.length === 0) return 'in_service';
+    return itemStatuses.sort((a, b) => new Date(b.changed_date) - new Date(a.changed_date))[0].status;
+  };
+
+  const getItemsByStatus = (status) => {
+    return items.filter(item => getLatestStatus(item.id) === status);
+  };
 
   const statusConfig = {
-    in_service: { label: 'In Service', color: 'from-green-500 to-emerald-600', border: 'border-green-500/50' },
-    in_progress: { label: 'In Progress', color: 'from-amber-500 to-orange-600', border: 'border-amber-500/50' },
-    out_of_service: { label: 'Out of Service', color: 'from-red-500 to-rose-600', border: 'border-red-500/50' }
+    in_service: { title: 'In Service', color: 'from-green-500 to-emerald-600', bg: 'bg-green-500/10', border: 'border-green-500/30' },
+    in_progress: { title: 'In Progress', color: 'from-amber-500 to-orange-600', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
+    out_of_service: { title: 'Out of Service', color: 'from-red-500 to-rose-600', bg: 'bg-red-500/10', border: 'border-red-500/30' }
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button
-          size="sm"
-          onClick={() => setShowAddModal(true)}
-          className="bg-gradient-to-r from-emerald-500 to-teal-600"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Apparatus
-        </Button>
-      </div>
-
+    <>
       <DragDropContext onDragEnd={handleDragEnd}>
-        <div className="grid lg:grid-cols-3 gap-4">
-          {Object.entries(statusConfig).map(([status, config]) => (
-            <Droppable key={status} droppableId={status}>
-              {(provided, snapshot) => (
-                <GlassCard className={`p-4 transition-all ${snapshot.isDraggingOver ? 'ring-2 ring-emerald-500' : ''}`}>
-                  <div className={`bg-gradient-to-r ${config.color} rounded-lg p-3 mb-4`}>
-                    <h3 className="font-bold text-white text-sm">{config.label}</h3>
-                    <p className="text-xs text-white/80">{getApparatusesByStatus(status).length} units</p>
-                  </div>
+        <div className="grid lg:grid-cols-3 gap-6">
+          {Object.entries(statusConfig).map(([status, config]) => {
+            const statusItems = getItemsByStatus(status);
 
+            return (
+              <Droppable key={status} droppableId={status}>
+                {(provided, snapshot) => (
                   <div
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    className="space-y-2 min-h-[200px]"
+                    className={`space-y-4 ${snapshot.isDraggingOver ? 'opacity-50' : ''}`}
                   >
-                    {getApparatusesByStatus(status).map((apparatus, index) => {
-                      const apparatusDocs = documents.filter(d => d.apparatus_name === apparatus.apparatus_name);
-                      return (
-                        <Draggable key={apparatus.id} draggableId={apparatus.id} index={index}>
-                          {(provided, snapshot) => (
-                            <div
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              {...provided.dragHandleProps}
-                              className={`bg-slate-800/50 border ${config.border} rounded-lg p-3 transition-all ${
-                                snapshot.isDragging ? 'shadow-lg ring-2 ring-emerald-500' : ''
-                              }`}
-                            >
-                              <div className="font-semibold text-white text-sm mb-1">{apparatus.apparatus_name}</div>
-                              {apparatus.notes && (
-                                <p className="text-xs text-slate-400 mb-2">{apparatus.notes}</p>
-                              )}
-                              {apparatus.changed_date && (
-                                <p className="text-xs text-slate-500">
-                                  {format(new Date(apparatus.changed_date), 'MMM d, h:mm a')}
-                                </p>
-                              )}
-                              
-                              <div className="mt-2 pt-2 border-t border-slate-700/50">
-                                <div className="flex items-center justify-between mb-2">
-                                  <span className="text-xs text-slate-400">Documents ({apparatusDocs.length})</span>
-                                  <label>
-                                    <input
-                                      type="file"
-                                      accept="application/pdf,image/*"
-                                      className="hidden"
-                                      onChange={(e) => {
-                                        if (e.target.files[0]) {
-                                          const label = prompt('Document label:');
-                                          if (label) {
-                                            uploadDocMutation.mutate({
-                                              file: e.target.files[0],
-                                              label,
-                                              apparatusName: apparatus.apparatus_name
-                                            });
-                                          }
-                                        }
-                                      }}
-                                    />
-                                    <Button size="sm" variant="outline" className="border-slate-600 text-slate-400 h-6 text-xs" asChild>
-                                      <span>
-                                        <Upload className="w-3 h-3 mr-1" />
-                                        Add
-                                      </span>
-                                    </Button>
-                                  </label>
-                                </div>
-                                {apparatusDocs.slice(0, 2).map(doc => (
-                                  <a
-                                    key={doc.id}
-                                    href={doc.file_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex items-center gap-2 text-xs text-slate-400 hover:text-emerald-400 py-1"
-                                  >
-                                    <FileText className="w-3 h-3" />
-                                    <span className="truncate">{doc.label || doc.file_name}</span>
-                                  </a>
-                                ))}
+                    <GlassCard className={`p-4 bg-gradient-to-br ${config.color}`}>
+                      <h3 className="text-xl font-bold text-white">{config.title}</h3>
+                      <p className="text-white/80 text-sm">{statusItems.length} unit{statusItems.length !== 1 ? 's' : ''}</p>
+                    </GlassCard>
+
+                    <div className="space-y-3">
+                      {statusItems.map((item, index) => {
+                        const itemStatuses = statuses.filter(s => s.item_id === item.id).sort((a, b) => new Date(b.changed_date) - new Date(a.changed_date));
+                        const latestStatus = itemStatuses[0];
+                        const itemDocs = documents.filter(d => d.item_id === item.id);
+                        const station = stations.find(s => s.id === item.station_id);
+
+                        return (
+                          <Draggable key={item.id} draggableId={item.id} index={index}>
+                            {(provided, snapshot) => (
+                              <div
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                {...provided.dragHandleProps}
+                                className={`${snapshot.isDragging ? 'opacity-50' : ''}`}
+                              >
+                                <GlassCard className={`p-4 cursor-move hover:scale-105 transition-transform ${config.bg} border ${config.border}`}>
+                                  <div className="flex items-start justify-between mb-2">
+                                    <div>
+                                      <h4 className="font-semibold text-white">{item.name}</h4>
+                                      <p className="text-xs text-slate-400">Station {station?.number}</p>
+                                    </div>
+                                    {itemDocs.length > 0 && (
+                                      <div className="flex items-center gap-1 text-xs text-slate-400">
+                                        <FileText className="w-3 h-3" />
+                                        {itemDocs.length}
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {latestStatus && (
+                                    <div className="mt-3 pt-3 border-t border-white/10">
+                                      <p className="text-xs text-slate-400 mb-1">
+                                        <Calendar className="w-3 h-3 inline mr-1" />
+                                        {format(new Date(latestStatus.changed_date), 'MMM d, h:mm a')}
+                                      </p>
+                                      {latestStatus.notes && (
+                                        <p className="text-xs text-slate-300 mt-1">{latestStatus.notes}</p>
+                                      )}
+                                      <p className="text-xs text-slate-500 mt-1">by {latestStatus.changed_by}</p>
+                                    </div>
+                                  )}
+
+                                  {itemDocs.length > 0 && (
+                                    <div className="mt-2 space-y-1">
+                                      {itemDocs.slice(0, 2).map(doc => (
+                                        <a
+                                          key={doc.id}
+                                          href={doc.file_url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="block text-xs text-blue-400 hover:text-blue-300 truncate"
+                                        >
+                                          📄 {doc.label}
+                                        </a>
+                                      ))}
+                                      {itemDocs.length > 2 && (
+                                        <p className="text-xs text-slate-500">+{itemDocs.length - 2} more</p>
+                                      )}
+                                    </div>
+                                  )}
+                                </GlassCard>
                               </div>
-                            </div>
-                          )}
-                        </Draggable>
-                      );
-                    })}
-                    {provided.placeholder}
+                            )}
+                          </Draggable>
+                        );
+                      })}
+                      {provided.placeholder}
+                    </div>
                   </div>
-                </GlassCard>
-              )}
-            </Droppable>
-          ))}
+                )}
+              </Droppable>
+            );
+          })}
         </div>
       </DragDropContext>
 
-      {/* Add Apparatus Modal */}
-      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white">
+      <Dialog open={showStatusModal} onOpenChange={setShowStatusModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Apparatus</DialogTitle>
+            <DialogTitle>Update Status: {draggedItem?.name}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label>Apparatus Name</Label>
-              <Input
-                value={apparatusName}
-                onChange={(e) => setApparatusName(e.target.value)}
-                placeholder="e.g., Engine 1, Ladder 1"
-                className="bg-slate-800/50 border-slate-700/50"
-              />
-            </div>
-            <Button
-              onClick={() => createApparatusMutation.mutate({ apparatus_name: apparatusName, status: 'in_service' })}
-              disabled={!apparatusName}
-              className="w-full bg-gradient-to-r from-emerald-500 to-teal-600"
-            >
-              Add Apparatus
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
 
-      {/* Update Status Modal */}
-      <Dialog open={showNoteModal} onOpenChange={setShowNoteModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white">
-          <DialogHeader>
-            <DialogTitle>Update Status</DialogTitle>
-          </DialogHeader>
           <div className="space-y-4">
-            <p className="text-sm text-slate-400">
-              Moving <strong>{selectedApparatus?.apparatus_name}</strong> to{' '}
-              <strong>{statusConfig[selectedApparatus?.newStatus]?.label}</strong>
-            </p>
             <div>
-              <Label>Notes (optional)</Label>
+              <Label className="text-sm">Moving to: {statusConfig[targetStatus]?.title}</Label>
+            </div>
+
+            <div>
+              <Label className="text-sm">Notes</Label>
               <Textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
+                value={statusForm.notes}
+                onChange={(e) => setStatusForm({ ...statusForm, notes: e.target.value })}
                 placeholder="Reason for status change..."
-                className="bg-slate-800/50 border-slate-700/50"
-                rows={3}
+                className="bg-slate-800/50 border-slate-700/50 mt-1"
               />
             </div>
-            <Button
-              onClick={handleStatusUpdate}
-              className="w-full bg-gradient-to-r from-emerald-500 to-teal-600"
-            >
-              Update Status
-            </Button>
+
+            <div>
+              <Label className="text-sm">Attach Documents (optional)</Label>
+              <Input
+                type="file"
+                multiple
+                accept=".pdf,image/*"
+                onChange={(e) => setStatusForm({ ...statusForm, files: Array.from(e.target.files) })}
+                className="bg-slate-800/50 border-slate-700/50 mt-1"
+              />
+              {statusForm.files.length > 0 && (
+                <div className="mt-2">
+                  <Label className="text-xs">Document Label</Label>
+                  <Input
+                    value={uploadLabel}
+                    onChange={(e) => setUploadLabel(e.target.value)}
+                    placeholder="e.g., Repair Invoice"
+                    className="bg-slate-800/50 border-slate-700/50 mt-1"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-2">
+              <Button onClick={handleConfirmStatus} className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600">
+                Confirm
+              </Button>
+              <Button variant="outline" onClick={() => setShowStatusModal(false)} className="flex-1 border-slate-600">
+                Cancel
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }
