@@ -58,13 +58,13 @@ export default function DocumentsView({ stations }) {
           <div>
             <label className="text-sm text-slate-400 mb-2 block">Filter by Station</label>
             <Select value={selectedStation} onValueChange={setSelectedStation}>
-              <SelectTrigger className="bg-slate-800/50 border-slate-700/50">
+              <SelectTrigger className="bg-slate-700 border-slate-600">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
-                <SelectItem value="all">All Stations</SelectItem>
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                <SelectItem value="all" className="text-white">All Stations</SelectItem>
                 {stations.map(station => (
-                  <SelectItem key={station.id} value={station.id}>
+                  <SelectItem key={station.id} value={station.id} className="text-white">
                     Station {station.number}
                   </SelectItem>
                 ))}

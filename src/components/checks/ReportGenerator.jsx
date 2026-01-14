@@ -135,12 +135,12 @@ ${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
               setSelectedItem('');
               setGeneratedReport(null);
             }}>
-              <SelectTrigger className="bg-slate-800/50 border-slate-700/50">
+              <SelectTrigger className="bg-slate-700 border-slate-600">
                 <SelectValue placeholder="Choose station..." />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 {stations.map(station => (
-                  <SelectItem key={station.id} value={station.id}>
+                  <SelectItem key={station.id} value={station.id} className="text-white">
                     Station {station.number}
                   </SelectItem>
                 ))}
@@ -155,12 +155,12 @@ ${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
               onValueChange={setSelectedItem}
               disabled={!selectedStation}
             >
-              <SelectTrigger className="bg-slate-800/50 border-slate-700/50">
+              <SelectTrigger className="bg-slate-700 border-slate-600">
                 <SelectValue placeholder="Choose unit..." />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700">
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 {stationItems.map(item => (
-                  <SelectItem key={item.id} value={item.id}>
+                  <SelectItem key={item.id} value={item.id} className="text-white">
                     {item.name}
                   </SelectItem>
                 ))}
