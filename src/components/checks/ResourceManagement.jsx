@@ -230,7 +230,7 @@ export default function ResourceManagement({ stations, currentUser }) {
       </DragDropContext>
 
       <Dialog open={showStatusModal} onOpenChange={setShowStatusModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
             <DialogTitle>Update Status: {draggedItem?.name}</DialogTitle>
           </DialogHeader>

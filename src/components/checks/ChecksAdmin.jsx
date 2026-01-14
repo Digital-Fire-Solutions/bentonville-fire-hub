@@ -258,7 +258,7 @@ export default function ChecksAdmin({ stations }) {
       </GlassCard>
 
       <Dialog open={showCategoryModal} onOpenChange={setShowCategoryModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
             <DialogTitle>Add Category</DialogTitle>
           </DialogHeader>
@@ -284,7 +284,7 @@ export default function ChecksAdmin({ stations }) {
       </Dialog>
 
       <Dialog open={showItemModal} onOpenChange={setShowItemModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
             <DialogTitle>Add Item</DialogTitle>
           </DialogHeader>
@@ -319,7 +319,7 @@ export default function ChecksAdmin({ stations }) {
       </Dialog>
 
       <Dialog open={showLineItemModal} onOpenChange={setShowLineItemModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
             <DialogTitle>Add Line Item</DialogTitle>
           </DialogHeader>
