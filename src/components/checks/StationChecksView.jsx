@@ -34,22 +34,40 @@ export default function StationChecksView({ stations, currentUser }) {
   const cycleStartDate = getCurrentShiftCycleStart();
   const today = format(new Date(), 'yyyy-MM-dd');
 
+  const isMonday = new Date().getDay() === 1;
+
   const { data: categories = [] } = useQuery({
-    queryKey: ['check-categories', selectedStation?.id],
-    queryFn: () => base44.entities.CheckCategory.filter({ 
-      station_id: selectedStation.id, 
-      is_active: true 
-    }, 'order'),
+    queryKey: ['check-categories', selectedStation?.id, isMonday],
+    queryFn: async () => {
+      const allCategories = await base44.entities.CheckCategory.filter({ 
+        station_id: selectedStation.id, 
+        is_active: true 
+      }, 'order');
+      
+      // Filter based on day of week
+      return allCategories.filter(cat => {
+        if (isMonday) return true; // Show all categories on Monday
+        return cat.check_frequency !== 'weekly'; // Show only daily categories on other days
+      });
+    },
     enabled: !!selectedStation,
     staleTime: 5 * 60 * 1000
   });
 
   const { data: items = [] } = useQuery({
-    queryKey: ['check-items', selectedStation?.id],
-    queryFn: () => base44.entities.CheckItem.filter({ 
-      station_id: selectedStation.id, 
-      is_active: true 
-    }, 'order'),
+    queryKey: ['check-items', selectedStation?.id, isMonday],
+    queryFn: async () => {
+      const allItems = await base44.entities.CheckItem.filter({ 
+        station_id: selectedStation.id, 
+        is_active: true 
+      }, 'order');
+      
+      // Filter based on day of week
+      return allItems.filter(item => {
+        if (isMonday) return true; // Show all items on Monday
+        return item.check_frequency !== 'weekly'; // Show only daily items on other days
+      });
+    },
     enabled: !!selectedStation,
     staleTime: 5 * 60 * 1000
   });
@@ -137,22 +155,24 @@ export default function StationChecksView({ stations, currentUser }) {
     
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between mb-4 gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setSelectedStation(null)}
-            className="border-slate-700/50 text-xs sm:text-sm"
-          >
-            ← Back
-          </Button>
-          <div className="text-right">
-            <div className="text-xl sm:text-2xl font-bold text-white">
-              {calculateCompletion(selectedStation.id)}%
+            <div className="flex items-center justify-between mb-4 gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedStation(null)}
+                className="border-slate-700/50 text-xs sm:text-sm"
+              >
+                ← Back
+              </Button>
+              <div className="text-right">
+                <div className="text-xl sm:text-2xl font-bold text-white">
+                  {calculateCompletion(selectedStation.id)}%
+                </div>
+                <div className="text-xs text-slate-400">
+                  {isMonday ? '📅 Monday - All Checks' : 'Daily Checks'}
+                </div>
+              </div>
             </div>
-            <div className="text-xs text-slate-400">Complete</div>
-          </div>
-        </div>
 
         {/* Category Navigation */}
         {stationCategories.length > 1 && (
