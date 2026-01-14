@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { X, Send, Loader2, Minimize2, Maximize2 } from 'lucide-react';
+import { X, Send, Loader2, Bot, Minimize2, Maximize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 
-export default function MsLindaAssistant() {
+export default function ScheduleAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -32,16 +32,18 @@ export default function MsLindaAssistant() {
   const initConversation = async () => {
     try {
       const conversation = await base44.agents.createConversation({
-        agent_name: 'ms_linda',
+        agent_name: 'schedule_expert',
         metadata: {
-          name: 'Ms. Linda - Scheduling Help',
-          type: 'scheduling'
+          name: 'Scheduling Assistant'
         }
       });
       setConversationId(conversation.id);
+
+      const greeting = `Hello! I'm your AI scheduling assistant.\n\nI can help you with:\n\n**Shifts & Schedules**\n- View schedules for any date or person\n- Create and modify shift assignments\n- Manage station staffing\n\n**Time Off & Leave**\n- Submit time-off requests\n- Approve/deny requests (admins)\n- Check leave balances\n\n**Shift Swaps**\n- Request shift swaps\n- Approve swap requests\n\n**Events & Calendar**\n- Create training events\n- Schedule standby assignments\n- Add daily notes\n\nWhat would you like to do?`;
+
       setMessages([{
         role: 'assistant',
-        content: `Well hello there, dear! I'm Ms. Linda, your scheduling secretary. I've been managing these schedules for more years than I care to admit! ☕\n\nI can help you with:\n\n- **Shift changes** and station assignments\n- **Time-off requests** (vacation, sick leave, personal days)\n- **Shift swaps** between employees  \n- **Staffing coverage** and open shifts\n- **Leave balances** and scheduling questions\n\nWhat can I help you with today, sweetie?\n\nxoxo, Ms. Linda 💕`
+        content: greeting
       }]);
     } catch (error) {
       console.error('Error creating conversation:', error);
@@ -53,23 +55,29 @@ export default function MsLindaAssistant() {
 
     const userMessage = inputValue.trim();
     setInputValue('');
-    setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
+    setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
     setIsLoading(true);
-
-    let unsubscribe = null;
 
     try {
       const conversation = await base44.agents.getConversation(conversationId);
-      
-      // Subscribe to updates for streaming
-      unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
+
+      const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
         if (data.messages && data.messages.length > 0) {
-          setMessages(data.messages.map(m => ({
-            role: m.role,
-            content: m.content,
-            isStreaming: false
-          })));
-          setIsLoading(false);
+          const assistantMessages = data.messages.filter((m) => m.role === 'assistant');
+          if (assistantMessages.length > 0) {
+            const latestAssistant = assistantMessages[assistantMessages.length - 1];
+            setMessages((prev) => {
+              const withoutStreaming = prev.filter((m) => !m.isStreaming);
+              if (latestAssistant.content && latestAssistant.content !== withoutStreaming[withoutStreaming.length - 1]?.content) {
+                return [...prev.filter((m) => !m.isStreaming), {
+                  role: 'assistant',
+                  content: latestAssistant.content,
+                  isStreaming: true
+                }];
+              }
+              return prev;
+            });
+          }
         }
       });
 
@@ -78,17 +86,17 @@ export default function MsLindaAssistant() {
         content: userMessage
       });
 
-      // Wait for response then cleanup
       setTimeout(() => {
-        if (unsubscribe) unsubscribe();
-      }, 5000);
+        unsubscribe();
+        setMessages((prev) => prev.map((m) => ({ ...m, isStreaming: false })));
+        setIsLoading(false);
+      }, 2000);
 
     } catch (error) {
       console.error('Error sending message:', error);
-      if (unsubscribe) unsubscribe();
-      setMessages(prev => [...prev, { 
-        role: 'assistant', 
-        content: 'Oh dear, I seem to be having some technical difficulties. Could you try that again, sweetie?' 
+      setMessages((prev) => [...prev, {
+        role: 'assistant',
+        content: 'I encountered an error processing your request. Please try again.'
       }]);
       setIsLoading(false);
     }
@@ -109,7 +117,7 @@ export default function MsLindaAssistant() {
 
   return (
     <>
-      {/* Floating Button - Higher z-index than messenger */}
+      {/* Floating Button */}
       <AnimatePresence>
         {!isOpen && (
           <motion.button
@@ -117,13 +125,9 @@ export default function MsLindaAssistant() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-[10001] rounded-full shadow-2xl shadow-pink-500/50 transition-all hover:scale-105 border-4 border-pink-400 overflow-hidden w-20 h-20 bg-white"
+            className="fixed bottom-6 right-6 z-[9999] w-16 h-16 bg-gradient-to-br from-indigo-600 to-purple-700 shadow-2xl shadow-indigo-500/50 rounded-full flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20"
           >
-            <img 
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/bd9daf8d8_unnamed.jpg" 
-              alt="Ms. Linda"
-              className="w-full h-full object-cover"
-            />
+            <Bot className="w-8 h-8 text-white" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -135,25 +139,19 @@ export default function MsLindaAssistant() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={`fixed z-[10001] bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-pink-500/30 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
-              isExpanded 
-                ? 'inset-4 md:inset-8' 
-                : 'bottom-6 right-6 w-[400px] h-[550px] max-h-[80vh]'
+            className={`fixed z-[100] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
+              isExpanded ? 'inset-4 md:inset-8' : 'bottom-6 right-6 w-[380px] h-[500px] max-h-[80vh]'
             }`}
           >
             {/* Header */}
-            <div className="p-4 border-b border-pink-500/30 flex items-center justify-between bg-gradient-to-r from-pink-600 to-rose-600">
+            <div className="p-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r from-indigo-600 to-purple-700">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-white overflow-hidden shadow-lg border-2 border-white/50">
-                  <img 
-                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/bd9daf8d8_unnamed.jpg" 
-                    alt="Ms. Linda"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                  <Bot className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white text-lg">Ms. Linda</h3>
-                  <p className="text-xs text-pink-100">Scheduling Secretary</p>
+                  <h3 className="font-bold text-white">Schedule AI</h3>
+                  <p className="text-xs text-white/80">Scheduling Assistant</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -173,45 +171,42 @@ export default function MsLindaAssistant() {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-slate-900/50 to-slate-800/50">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {messages.map((message, index) => (
                 <div
                   key={index}
                   className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 ${
+                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${
                       message.role === 'user'
-                        ? 'bg-gradient-to-br from-pink-600 to-rose-600 text-white shadow-lg'
-                        : 'bg-white/95 border-2 border-pink-200 text-slate-800 shadow-lg'
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-slate-800 border border-slate-700 text-slate-200'
                     }`}
                   >
                     {message.role === 'assistant' ? (
-                      <ReactMarkdown 
-                        className="text-sm prose prose-sm prose-slate max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                      <ReactMarkdown
+                        className="text-sm prose prose-sm prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
                         components={{
-                          p: ({ children }) => <p className="my-1.5 leading-relaxed">{children}</p>,
-                          ul: ({ children }) => <ul className="my-2 ml-4 list-disc space-y-1">{children}</ul>,
-                          ol: ({ children }) => <ol className="my-2 ml-4 list-decimal space-y-1">{children}</ol>,
+                          p: ({ children }) => <p className="my-1">{children}</p>,
+                          ul: ({ children }) => <ul className="my-1 ml-4 list-disc">{children}</ul>,
+                          ol: ({ children }) => <ol className="my-1 ml-4 list-decimal">{children}</ol>,
                           li: ({ children }) => <li className="my-0.5">{children}</li>,
-                          strong: ({ children }) => <strong className="font-bold text-pink-700">{children}</strong>,
+                          strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>
                         }}
                       >
                         {message.content}
                       </ReactMarkdown>
                     ) : (
-                      <p className="text-sm leading-relaxed">{message.content}</p>
+                      <p className="text-sm">{message.content}</p>
                     )}
                   </div>
                 </div>
               ))}
               {isLoading && (
                 <div className="flex justify-start">
-                  <div className="bg-white/95 border-2 border-pink-200 rounded-2xl px-4 py-3 shadow-lg">
-                    <div className="flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 text-pink-600 animate-spin" />
-                      <span className="text-xs text-slate-600 italic">Ms. Linda is typing...</span>
-                    </div>
+                  <div className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3">
+                    <Loader2 className="w-5 h-5 text-slate-400 animate-spin" />
                   </div>
                 </div>
               )}
@@ -219,29 +214,29 @@ export default function MsLindaAssistant() {
             </div>
 
             {/* Input */}
-            <div className="p-4 border-t border-pink-500/30 bg-gradient-to-r from-slate-800 to-slate-900">
+            <div className="p-4 border-t border-slate-700 bg-slate-800/50">
               <div className="flex gap-2">
                 <Input
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Ask Ms. Linda about scheduling..."
-                  className="flex-1 bg-slate-700 border-pink-500/30 text-white placeholder:text-slate-400 focus:border-pink-500"
+                  placeholder="Ask about scheduling..."
+                  className="flex-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
                   disabled={isLoading}
                 />
                 <Button
                   onClick={handleSend}
                   disabled={!inputValue.trim() || isLoading}
-                  className="px-4 bg-gradient-to-br from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700"
+                  className="px-4 bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800"
                 >
                   <Send className="w-4 h-4" />
                 </Button>
               </div>
               <button
                 onClick={resetChat}
-                className="mt-2 text-xs text-pink-400 hover:text-pink-300 transition-colors"
+                className="mt-2 text-xs text-slate-500 hover:text-slate-400 transition-colors"
               >
-                Start fresh conversation
+                Start new conversation
               </button>
             </div>
           </motion.div>
