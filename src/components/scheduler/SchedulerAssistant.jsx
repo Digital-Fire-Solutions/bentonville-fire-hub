@@ -24,7 +24,7 @@ export default function SchedulerAssistant() {
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      const greeting = `Hi! I'm your scheduling assistant.\n\nI can:\n- View schedules and assignments\n- Approve time-off requests\n- Move people between shifts\n- Create time off and leaves\n- Manage events and standby\n\nWhat do you need?`;
+      const greeting = `Hi! I can answer questions about schedules, shifts, and time-off.\n\nWhat do you need to know?`;
       
       setMessages([{
         role: 'assistant',
