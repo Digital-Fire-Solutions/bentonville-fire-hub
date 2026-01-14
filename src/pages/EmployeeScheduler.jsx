@@ -20,7 +20,6 @@ import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
 import CallbackListModal from '../components/scheduler/CallbackListModal';
-import SchedulerAssistant from '../components/scheduler/SchedulerAssistant';
 
 
 import ShiftSwapCard from '../components/scheduler/ShiftSwapCard';
@@ -984,9 +983,6 @@ function EmployeeSchedulerContent() {
           </div>
         </DialogContent>
       </Dialog>
-
-      {/* Scheduler Assistant */}
-      <SchedulerAssistant />
       </PageContainer>);
 
       }
