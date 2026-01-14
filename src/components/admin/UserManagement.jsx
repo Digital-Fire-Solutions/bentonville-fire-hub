@@ -63,7 +63,7 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
             <SelectTrigger className={`w-28 h-8 text-xs ${user.role === 'admin' ? 'border-purple-500/50 text-purple-300' : 'border-blue-500/50 text-blue-300'} bg-transparent`}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700">
+            <SelectContent className="bg-slate-800 border-slate-700 text-white">
               {ROLES.map(role => (
                 <SelectItem key={role.value} value={role.value} className="text-white">
                   <div className="flex items-center gap-2">
@@ -135,7 +135,7 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
                   <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
                     <SelectValue placeholder="Select shift" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value="none" className="text-slate-400 text-xs">No Shift</SelectItem>
                     <SelectItem value="A" className="text-white text-xs">A-Shift</SelectItem>
                     <SelectItem value="B" className="text-white text-xs">B-Shift</SelectItem>
@@ -152,7 +152,7 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
                   <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
                     <SelectValue placeholder="Select station" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value="none" className="text-slate-400 text-xs">No Station</SelectItem>
                     {stations.map(station => (
                       <SelectItem key={station.id} value={station.id} className="text-white text-xs">
@@ -340,7 +340,7 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
             <SelectTrigger className="w-32 bg-slate-700/50 border-slate-600/50 text-white">
               <SelectValue placeholder="Filter role" />
             </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700">
+            <SelectContent className="bg-slate-800 border-slate-700 text-white">
               <SelectItem value="all" className="text-white">All Roles</SelectItem>
               <SelectItem value="admin" className="text-white">Admins</SelectItem>
               <SelectItem value="user" className="text-white">Users</SelectItem>

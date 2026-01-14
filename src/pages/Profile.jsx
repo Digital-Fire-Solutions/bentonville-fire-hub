@@ -253,10 +253,10 @@ export default function Profile() {
                   <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
                     <SelectValue placeholder="Select shift" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="A">A-Shift</SelectItem>
-                    <SelectItem value="B">B-Shift</SelectItem>
-                    <SelectItem value="C">C-Shift</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="A" className="text-white">A-Shift</SelectItem>
+                    <SelectItem value="B" className="text-white">B-Shift</SelectItem>
+                    <SelectItem value="C" className="text-white">C-Shift</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-slate-500 text-sm">Required for accessing shift chat groups</p>

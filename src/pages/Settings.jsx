@@ -136,10 +136,10 @@ export default function Settings() {
                   <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-32">
                     <SelectValue placeholder="Select shift" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="A">A-Shift</SelectItem>
-                    <SelectItem value="B">B-Shift</SelectItem>
-                    <SelectItem value="C">C-Shift</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="A" className="text-white">A-Shift</SelectItem>
+                    <SelectItem value="B" className="text-white">B-Shift</SelectItem>
+                    <SelectItem value="C" className="text-white">C-Shift</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-slate-500 text-sm">Select your shift to access shift-specific chat groups</p>
@@ -192,9 +192,9 @@ export default function Settings() {
                     <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="fahrenheit">Fahrenheit (°F)</SelectItem>
-                      <SelectItem value="celsius">Celsius (°C)</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="fahrenheit" className="text-white">Fahrenheit (°F)</SelectItem>
+                      <SelectItem value="celsius" className="text-white">Celsius (°C)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -207,9 +207,9 @@ export default function Settings() {
                     <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="mph">Miles per hour (mph)</SelectItem>
-                      <SelectItem value="kph">Kilometers per hour (kph)</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="mph" className="text-white">Miles per hour (mph)</SelectItem>
+                      <SelectItem value="kph" className="text-white">Kilometers per hour (kph)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -253,11 +253,11 @@ export default function Settings() {
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Home">Home</SelectItem>
-                    <SelectItem value="EMSProtocols">EMS Protocols</SelectItem>
-                    <SelectItem value="FireSOGs">Fire SOGs</SelectItem>
-                    <SelectItem value="Training">Training</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="Home" className="text-white">Home</SelectItem>
+                    <SelectItem value="EMSProtocols" className="text-white">EMS Protocols</SelectItem>
+                    <SelectItem value="FireSOGs" className="text-white">Fire SOGs</SelectItem>
+                    <SelectItem value="Training" className="text-white">Training</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-slate-500 text-sm">Choose which page to see when you open the app</p>
@@ -280,9 +280,9 @@ export default function Settings() {
                     <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="dark">Dark</SelectItem>
-                      <SelectItem value="light">Light</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="dark" className="text-white">Dark</SelectItem>
+                      <SelectItem value="light" className="text-white">Light</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -295,9 +295,9 @@ export default function Settings() {
                     <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="comfortable">Comfortable</SelectItem>
-                      <SelectItem value="compact">Compact</SelectItem>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="comfortable" className="text-white">Comfortable</SelectItem>
+                      <SelectItem value="compact" className="text-white">Compact</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -406,10 +406,10 @@ export default function Settings() {
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white w-48">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="5">Every 5 minutes</SelectItem>
-                    <SelectItem value="10">Every 10 minutes</SelectItem>
-                    <SelectItem value="15">Every 15 minutes</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="5" className="text-white">Every 5 minutes</SelectItem>
+                    <SelectItem value="10" className="text-white">Every 10 minutes</SelectItem>
+                    <SelectItem value="15" className="text-white">Every 15 minutes</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-slate-500 text-sm">How often weather data automatically refreshes</p>

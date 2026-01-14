@@ -117,9 +117,9 @@ function WidgetItem({ widget, index, onUpdate }) {
                         <SelectTrigger className="bg-slate-700 border-slate-600">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-slate-800 border-slate-700 text-white">
                           {SIZE_OPTIONS.map(option => (
-                            <SelectItem key={option.value} value={option.value}>
+                            <SelectItem key={option.value} value={option.value} className="text-white">
                               <div className="flex items-center gap-2">
                                 <option.icon className="w-4 h-4" />
                                 {option.label}
@@ -136,9 +136,9 @@ function WidgetItem({ widget, index, onUpdate }) {
                         <SelectTrigger className="bg-slate-700 border-slate-600">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-slate-800 border-slate-700 text-white">
                           {DESIGN_OPTIONS.map(option => (
-                            <SelectItem key={option.value} value={option.value}>
+                            <SelectItem key={option.value} value={option.value} className="text-white">
                               {option.label}
                             </SelectItem>
                           ))}
