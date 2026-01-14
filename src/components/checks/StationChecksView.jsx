@@ -100,6 +100,7 @@ export default function StationChecksView({ stations, currentUser }) {
 
   if (selectedStation) {
     const stationCategories = categories.filter(c => c.station_id === selectedStation.id);
+    const [selectedCategory, setSelectedCategory] = useState(stationCategories[0]?.id || null);
     
     return (
       <div className="space-y-4">
@@ -120,7 +121,52 @@ export default function StationChecksView({ stations, currentUser }) {
           </div>
         </div>
 
-        {stationCategories.map(category => {
+        {/* Category Navigation */}
+        {stationCategories.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
+            {stationCategories.map(category => {
+              const categoryItems = items.filter(i => i.category_id === category.id);
+              const categoryLineItems = lineItems.filter(li => 
+                categoryItems.some(item => item.id === li.item_id)
+              );
+              const categoryLogs = todayLogs.filter(log => 
+                categoryItems.some(item => item.id === log.item_id)
+              );
+              const categoryCompletion = categoryLineItems.length > 0
+                ? Math.round((categoryLogs.length / categoryLineItems.length) * 100)
+                : 0;
+              const isActive = selectedCategory === category.id;
+
+              return (
+                <button
+                  key={category.id}
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`flex-shrink-0 px-4 py-3 rounded-xl border-2 transition-all ${
+                    isActive
+                      ? 'bg-indigo-500/20 border-indigo-500 shadow-lg shadow-indigo-500/20'
+                      : 'bg-slate-800/30 border-slate-700/50 hover:border-slate-600 hover:bg-slate-800/50'
+                  }`}
+                >
+                  <div className="text-left">
+                    <div className={`text-sm font-semibold ${isActive ? 'text-indigo-300' : 'text-white'}`}>
+                      {category.name}
+                    </div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <div className={`text-xs ${isActive ? 'text-indigo-400' : 'text-slate-400'}`}>
+                        {categoryCompletion}% complete
+                      </div>
+                      {categoryCompletion === 100 && (
+                        <CheckCircle2 className="w-3 h-3 text-green-400" />
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {stationCategories.filter(c => !selectedCategory || c.id === selectedCategory).map(category => {
           const categoryItems = items.filter(i => i.category_id === category.id);
           
           return (
