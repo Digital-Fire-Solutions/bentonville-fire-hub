@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, ChevronLeft, Settings } from 'lucide-react';
+import { ClipboardCheck, Settings, FileText, TrendingUp, ChevronLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
@@ -9,16 +9,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
-import StationSelector from '../components/checks/StationSelector';
-import ChecklistViewer from '../components/checks/ChecklistViewer';
+import StationChecksView from '../components/checks/StationChecksView';
+import DocumentsView from '../components/checks/DocumentsView';
 import ResourceManagement from '../components/checks/ResourceManagement';
-import ChecklistEditor from '../components/checks/ChecklistEditor';
-import DocumentsTab from '../components/checks/DocumentsTab';
 import ReportGenerator from '../components/checks/ReportGenerator';
+import ChecksAdmin from '../components/checks/ChecksAdmin';
 
 export default function DepartmentChecks() {
   const [currentUser, setCurrentUser] = useState(null);
-  const [selectedStation, setSelectedStation] = useState(null);
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -38,8 +36,8 @@ export default function DepartmentChecks() {
   const isAdmin = currentUser?.role === 'admin';
 
   const { data: stations = [] } = useQuery({
-    queryKey: ['check-stations'],
-    queryFn: () => base44.entities.CheckStation.filter({ is_active: true }, 'order'),
+    queryKey: ['stations'],
+    queryFn: () => base44.entities.Station.filter({ is_active: true }, 'number'),
     staleTime: 5 * 60 * 1000
   });
 
@@ -49,73 +47,65 @@ export default function DepartmentChecks() {
     <PageContainer {...swipeHandlers}>
       <PageHeader
         title="Department Checks"
-        subtitle="Daily inspections & resource management"
+        subtitle="Equipment & Station Inspections"
         icon={ClipboardCheck}
-        iconColor="bg-gradient-to-br from-emerald-500 to-teal-600"
-        iconGlow="bg-emerald-500/40"
+        iconColor="bg-gradient-to-br from-green-500 to-emerald-600"
+        iconGlow="bg-green-500/40"
       />
 
       <ContentContainer maxWidth="7xl">
-        {!selectedStation ? (
-          <StationSelector 
-            stations={stations} 
-            onSelect={setSelectedStation}
-            isAdmin={isAdmin}
-          />
-        ) : (
-          <Tabs defaultValue="checklist" className="space-y-4">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setSelectedStation(null)}
-                className="p-2 hover:bg-slate-700/50 rounded-lg transition-colors"
-              >
-                <ChevronLeft className="w-5 h-5 text-slate-400" />
-              </button>
-              <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 flex-1">
-                <TabsTrigger value="checklist" className="text-sm">Daily Checks</TabsTrigger>
-                <TabsTrigger value="documents" className="text-sm">Documents</TabsTrigger>
-                {isAdmin && <TabsTrigger value="resources" className="text-sm">Resources</TabsTrigger>}
-                {isAdmin && <TabsTrigger value="reports" className="text-sm">Reports</TabsTrigger>}
-                {isAdmin && <TabsTrigger value="settings" className="text-sm"><Settings className="w-4 h-4" /></TabsTrigger>}
-              </TabsList>
-            </div>
-
-            <TabsContent value="checklist">
-              <ChecklistViewer 
-                station={selectedStation}
-                currentUser={currentUser}
-              />
-            </TabsContent>
-
-            <TabsContent value="documents">
-              <DocumentsTab stationId={selectedStation.id} />
-            </TabsContent>
-
+        <Tabs defaultValue="checks" className="space-y-6">
+          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full">
+            <TabsTrigger value="checks" className="flex-1">
+              <ClipboardCheck className="w-4 h-4 mr-2" />
+              Checks
+            </TabsTrigger>
+            <TabsTrigger value="documents" className="flex-1">
+              <FileText className="w-4 h-4 mr-2" />
+              Documents
+            </TabsTrigger>
             {isAdmin && (
+              <>
+                <TabsTrigger value="resources" className="flex-1">
+                  <TrendingUp className="w-4 h-4 mr-2" />
+                  Resources
+                </TabsTrigger>
+                <TabsTrigger value="reports" className="flex-1">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Reports
+                </TabsTrigger>
+                <TabsTrigger value="admin" className="flex-1">
+                  <Settings className="w-4 h-4 mr-2" />
+                  Admin
+                </TabsTrigger>
+              </>
+            )}
+          </TabsList>
+
+          <TabsContent value="checks">
+            <StationChecksView stations={stations} currentUser={currentUser} />
+          </TabsContent>
+
+          <TabsContent value="documents">
+            <DocumentsView stations={stations} />
+          </TabsContent>
+
+          {isAdmin && (
+            <>
               <TabsContent value="resources">
-                <ResourceManagement 
-                  station={selectedStation}
-                  currentUser={currentUser}
-                />
+                <ResourceManagement stations={stations} currentUser={currentUser} />
               </TabsContent>
-            )}
 
-            {isAdmin && (
               <TabsContent value="reports">
-                <ReportGenerator stationId={selectedStation.id} />
+                <ReportGenerator stations={stations} />
               </TabsContent>
-            )}
 
-            {isAdmin && (
-              <TabsContent value="settings">
-                <ChecklistEditor 
-                  station={selectedStation}
-                  currentUser={currentUser}
-                />
+              <TabsContent value="admin">
+                <ChecksAdmin stations={stations} />
               </TabsContent>
-            )}
-          </Tabs>
-        )}
+            </>
+          )}
+        </Tabs>
       </ContentContainer>
     </PageContainer>
   );
