@@ -24,7 +24,7 @@ export default function SchedulerAssistant() {
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      const greeting = `Good day. I am your scheduling assistant, here to help you manage shifts, time-off requests, swaps, and all scheduling operations.\n\nI can assist with:\n\n**Schedules & Shifts**\n- View who's working when\n- Check shift assignments\n- Find coverage gaps\n\n**Time Off & Leave**\n- Check time-off requests\n- View leave balances\n- Find coverage for absences\n\n**Shift Operations**\n- Review shift swaps\n- Check callback lists\n- View standby assignments\n\n**Events & Calendar**\n- Review scheduled events\n- Check training dates\n- View important dates\n\nHow may I assist you today?`;
+      const greeting = `Hi! I'm your scheduling assistant.\n\nI can:\n- View schedules and assignments\n- Approve time-off requests\n- Move people between shifts\n- Create time off and leaves\n- Manage events and standby\n\nWhat do you need?`;
       
       setMessages([{
         role: 'assistant',
@@ -33,8 +33,28 @@ export default function SchedulerAssistant() {
     }
   }, [isOpen]);
 
+  const [conversationId, setConversationId] = useState(null);
+
+  useEffect(() => {
+    if (isOpen && !conversationId) {
+      initConversation();
+    }
+  }, [isOpen, conversationId]);
+
+  const initConversation = async () => {
+    try {
+      const conversation = await base44.agents.createConversation({
+        agent_name: 'scheduler_ai',
+        metadata: { name: 'Scheduling Assistant' }
+      });
+      setConversationId(conversation.id);
+    } catch (error) {
+      console.error('Error creating conversation:', error);
+    }
+  };
+
   const handleSend = async () => {
-    if (!inputValue.trim() || isLoading) return;
+    if (!inputValue.trim() || isLoading || !conversationId) return;
 
     const userMessage = inputValue.trim();
     setInputValue('');
@@ -42,73 +62,45 @@ export default function SchedulerAssistant() {
     setIsLoading(true);
 
     try {
-      // Fetch relevant scheduling data for context
-      const [shifts, stations, timeOff, events, users] = await Promise.all([
-        base44.entities.EmployeeShift.list('-start_date', 100),
-        base44.entities.Station.filter({ is_active: true }),
-        base44.entities.TimeOffRequest.list('-created_date', 50),
-        base44.entities.Event.list('-date', 20),
-        base44.entities.User.list()
-      ]);
+      const conversation = await base44.agents.getConversation(conversationId);
 
-      const contextData = {
-        shifts: shifts.map(s => ({
-          employee: s.employee_name,
-          shift_type: s.shift_type,
-          station: stations.find(st => st.id === s.station)?.name || s.station,
-          date: s.start_date,
-          role: s.role
-        })),
-        timeOff: timeOff.filter(t => t.status === 'pending' || t.status === 'approved').map(t => ({
-          employee: t.employee_name,
-          type: t.leave_type,
-          dates: `${t.start_date} to ${t.end_date}`,
-          status: t.status
-        })),
-        events: events.map(e => ({
-          title: e.title,
-          date: e.date,
-          time: e.time,
-          location: e.location,
-          type: e.type
-        })),
-        stations: stations.map(s => ({ name: s.name, number: s.number }))
-      };
-
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are a professional scheduling assistant for a fire department. Speak in a refined, helpful manner.
-
-Current Scheduling Data:
-- Recent Shifts (last 100): ${JSON.stringify(contextData.shifts.slice(0, 30))}
-- Pending/Approved Time Off: ${JSON.stringify(contextData.timeOff)}
-- Upcoming Events: ${JSON.stringify(contextData.events)}
-- Stations: ${JSON.stringify(contextData.stations)}
-
-User Question: ${userMessage}
-
-Provide a helpful, accurate answer based on the scheduling data above. If the data doesn't fully answer the question, explain what information you have and what might be missing. Be specific about dates, names, and details. If asked about future schedules beyond what's in the data, note that limitation.
-
-Format your response clearly with:
-- Direct answers to their question
-- Relevant details from the schedule
-- Any important notes or considerations`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            answer: { type: "string", description: "The complete answer" }
+      const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
+        if (data.messages && data.messages.length > 0) {
+          const assistantMessages = data.messages.filter((m) => m.role === 'assistant');
+          if (assistantMessages.length > 0) {
+            const latestAssistant = assistantMessages[assistantMessages.length - 1];
+            setMessages((prev) => {
+              const withoutStreaming = prev.filter((m) => !m.isStreaming);
+              if (latestAssistant.content && latestAssistant.content !== withoutStreaming[withoutStreaming.length - 1]?.content) {
+                return [...prev.filter((m) => !m.isStreaming), {
+                  role: 'assistant',
+                  content: latestAssistant.content,
+                  tool_calls: latestAssistant.tool_calls,
+                  isStreaming: true
+                }];
+              }
+              return prev;
+            });
           }
         }
       });
 
-      const responseContent = result.answer || result;
-      setMessages(prev => [...prev, { role: 'assistant', content: responseContent }]);
-      setIsLoading(false);
+      await base44.agents.addMessage(conversation, {
+        role: 'user',
+        content: userMessage
+      });
+
+      setTimeout(() => {
+        unsubscribe();
+        setMessages((prev) => prev.map((m) => ({ ...m, isStreaming: false })));
+        setIsLoading(false);
+      }, 3000);
 
     } catch (error) {
       console.error('Error:', error);
       setMessages(prev => [...prev, { 
         role: 'assistant', 
-        content: 'I apologize, but I encountered an error accessing the scheduling data. Please try again.' 
+        content: 'Error processing request. Please try again.' 
       }]);
       setIsLoading(false);
     }
