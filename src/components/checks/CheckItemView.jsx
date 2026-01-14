@@ -29,6 +29,7 @@ export default function CheckItemView({ item, station, lineItems, todayLogs, cur
   const createLogMutation = useMutation({
     mutationFn: (data) => base44.entities.CheckLog.create(data),
     onSuccess: () => {
+      queryClient.invalidateQueries(['check-logs-cycle']);
       queryClient.invalidateQueries(['check-logs-today']);
       setNotes('');
       toast.success('Check recorded');

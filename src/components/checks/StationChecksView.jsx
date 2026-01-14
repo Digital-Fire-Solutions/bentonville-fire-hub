@@ -92,7 +92,8 @@ export default function StationChecksView({ stations, currentUser }) {
       return logs.filter(log => log.check_date >= cycleStartDate);
     },
     enabled: !!selectedStation,
-    staleTime: 1 * 60 * 1000
+    staleTime: 1 * 60 * 1000,
+    refetchInterval: 30000 // Auto-refresh every 30 seconds
   });
 
   // Set initial category when station or categories change
