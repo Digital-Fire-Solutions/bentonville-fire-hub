@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, Settings, FileText, TrendingUp } from 'lucide-react';
+import { ClipboardCheck, Settings, FileText, TrendingUp, FileBarChart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
@@ -83,7 +83,7 @@ export default function DepartmentChecks() {
                   </SelectItem>
                   <SelectItem value="reports">
                     <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-purple-400" />
+                      <FileBarChart className="w-4 h-4 text-purple-400" />
                       <span>Reports</span>
                     </div>
                   </SelectItem>
