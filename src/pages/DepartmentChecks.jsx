@@ -54,33 +54,35 @@ export default function DepartmentChecks() {
       />
 
       <ContentContainer maxWidth="7xl">
-        <Tabs defaultValue="checks" className="space-y-6">
-          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 w-full">
-            <TabsTrigger value="checks" className="flex-1">
-              <ClipboardCheck className="w-4 h-4 mr-2" />
-              Checks
-            </TabsTrigger>
-            <TabsTrigger value="documents" className="flex-1">
-              <FileText className="w-4 h-4 mr-2" />
-              Documents
-            </TabsTrigger>
-            {isAdmin && (
-              <>
-                <TabsTrigger value="resources" className="flex-1">
-                  <TrendingUp className="w-4 h-4 mr-2" />
-                  Resources
-                </TabsTrigger>
-                <TabsTrigger value="reports" className="flex-1">
-                  <FileText className="w-4 h-4 mr-2" />
-                  Reports
-                </TabsTrigger>
-                <TabsTrigger value="admin" className="flex-1">
-                  <Settings className="w-4 h-4 mr-2" />
-                  Admin
-                </TabsTrigger>
-              </>
-            )}
-          </TabsList>
+        <Tabs defaultValue="checks" className="space-y-4 sm:space-y-6">
+          <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+            <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 inline-flex sm:w-full min-w-max">
+              <TabsTrigger value="checks" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
+                <ClipboardCheck className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Checks</span>
+              </TabsTrigger>
+              <TabsTrigger value="documents" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
+                <FileText className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Documents</span>
+              </TabsTrigger>
+              {isAdmin && (
+                <>
+                  <TabsTrigger value="resources" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
+                    <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
+                    <span className="hidden sm:inline">Resources</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="reports" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
+                    <FileText className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
+                    <span className="hidden sm:inline">Reports</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="admin" className="flex-1 text-xs sm:text-sm whitespace-nowrap px-2 sm:px-4">
+                    <Settings className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
+                    <span className="hidden sm:inline">Admin</span>
+                  </TabsTrigger>
+                </>
+              )}
+            </TabsList>
+          </div>
 
           <TabsContent value="checks">
             <StationChecksView stations={stations} currentUser={currentUser} />

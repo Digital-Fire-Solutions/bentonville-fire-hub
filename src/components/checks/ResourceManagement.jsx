@@ -135,7 +135,7 @@ export default function ResourceManagement({ stations, currentUser }) {
   return (
     <>
       <DragDropContext onDragEnd={handleDragEnd}>
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {Object.entries(statusConfig).map(([status, config]) => {
             const statusItems = getItemsByStatus(status);
 
@@ -145,11 +145,11 @@ export default function ResourceManagement({ stations, currentUser }) {
                   <div
                     ref={provided.innerRef}
                     {...provided.droppableProps}
-                    className={`space-y-4 ${snapshot.isDraggingOver ? 'opacity-50' : ''}`}
+                    className={`space-y-3 sm:space-y-4 ${snapshot.isDraggingOver ? 'opacity-50' : ''}`}
                   >
-                    <GlassCard className={`p-4 bg-gradient-to-br ${config.color}`}>
-                      <h3 className="text-xl font-bold text-white">{config.title}</h3>
-                      <p className="text-white/80 text-sm">{statusItems.length} unit{statusItems.length !== 1 ? 's' : ''}</p>
+                    <GlassCard className={`p-3 sm:p-4 bg-gradient-to-br ${config.color}`}>
+                      <h3 className="text-base sm:text-xl font-bold text-white">{config.title}</h3>
+                      <p className="text-white/80 text-xs sm:text-sm">{statusItems.length} unit{statusItems.length !== 1 ? 's' : ''}</p>
                     </GlassCard>
 
                     <div className="space-y-3">
@@ -168,14 +168,14 @@ export default function ResourceManagement({ stations, currentUser }) {
                                 {...provided.dragHandleProps}
                                 className={`${snapshot.isDragging ? 'opacity-50' : ''}`}
                               >
-                                <GlassCard className={`p-4 cursor-move hover:scale-105 transition-transform ${config.bg} border ${config.border}`}>
-                                  <div className="flex items-start justify-between mb-2">
-                                    <div>
-                                      <h4 className="font-semibold text-white">{item.name}</h4>
+                                <GlassCard className={`p-3 sm:p-4 cursor-move hover:scale-105 transition-transform ${config.bg} border ${config.border}`}>
+                                  <div className="flex items-start justify-between mb-2 gap-2">
+                                    <div className="flex-1 min-w-0">
+                                      <h4 className="text-sm sm:text-base font-semibold text-white truncate">{item.name}</h4>
                                       <p className="text-xs text-slate-400">Station {station?.number}</p>
                                     </div>
                                     {itemDocs.length > 0 && (
-                                      <div className="flex items-center gap-1 text-xs text-slate-400">
+                                      <div className="flex items-center gap-1 text-xs text-slate-400 flex-shrink-0">
                                         <FileText className="w-3 h-3" />
                                         {itemDocs.length}
                                       </div>
@@ -189,9 +189,9 @@ export default function ResourceManagement({ stations, currentUser }) {
                                         {format(new Date(latestStatus.changed_date), 'MMM d, h:mm a')}
                                       </p>
                                       {latestStatus.notes && (
-                                        <p className="text-xs text-slate-300 mt-1">{latestStatus.notes}</p>
+                                        <p className="text-xs text-slate-300 mt-1 line-clamp-2">{latestStatus.notes}</p>
                                       )}
-                                      <p className="text-xs text-slate-500 mt-1">by {latestStatus.changed_by}</p>
+                                      <p className="text-xs text-slate-500 mt-1 truncate">by {latestStatus.changed_by}</p>
                                     </div>
                                   )}
 
@@ -230,7 +230,7 @@ export default function ResourceManagement({ stations, currentUser }) {
       </DragDropContext>
 
       <Dialog open={showStatusModal} onOpenChange={setShowStatusModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Update Status: {draggedItem?.name}</DialogTitle>
           </DialogHeader>

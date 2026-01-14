@@ -102,12 +102,12 @@ export default function ChecksAdmin({ stations }) {
     : [];
 
   return (
-    <div className="space-y-6">
-      <GlassCard className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xl font-bold text-white">Station Setup</h3>
+    <div className="space-y-4 sm:space-y-6">
+      <GlassCard className="p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h3 className="text-lg sm:text-xl font-bold text-white">Station Setup</h3>
           <Select value={selectedStation} onValueChange={setSelectedStation}>
-            <SelectTrigger className="w-48 bg-slate-800/50 border-slate-700/50">
+            <SelectTrigger className="w-full sm:w-48 bg-slate-800/50 border-slate-700/50">
               <SelectValue placeholder="Select Station..." />
             </SelectTrigger>
             <SelectContent className="bg-slate-900 border-slate-700">
@@ -137,18 +137,18 @@ export default function ChecksAdmin({ stations }) {
                   Add Category
                 </Button>
               </div>
-              <div className="grid md:grid-cols-3 gap-3">
+              <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                 {stationCategories.map(category => (
                   <button
                     key={category.id}
                     onClick={() => setSelectedCategory(category.id)}
-                    className={`p-4 rounded-lg border transition-all text-left ${
+                    className={`p-3 sm:p-4 rounded-lg border transition-all text-left ${
                       selectedCategory === category.id
                         ? 'bg-indigo-500/20 border-indigo-500/50'
                         : 'bg-slate-700/30 border-slate-600/50 hover:bg-slate-700/50'
                     }`}
                   >
-                    <span className="font-medium text-white">{category.name}</span>
+                    <span className="text-sm sm:text-base font-medium text-white">{category.name}</span>
                   </button>
                 ))}
               </div>
@@ -258,7 +258,7 @@ export default function ChecksAdmin({ stations }) {
       </GlassCard>
 
       <Dialog open={showCategoryModal} onOpenChange={setShowCategoryModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Add Category</DialogTitle>
           </DialogHeader>
@@ -284,7 +284,7 @@ export default function ChecksAdmin({ stations }) {
       </Dialog>
 
       <Dialog open={showItemModal} onOpenChange={setShowItemModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Add Item</DialogTitle>
           </DialogHeader>
@@ -319,7 +319,7 @@ export default function ChecksAdmin({ stations }) {
       </Dialog>
 
       <Dialog open={showLineItemModal} onOpenChange={setShowLineItemModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Add Line Item</DialogTitle>
           </DialogHeader>

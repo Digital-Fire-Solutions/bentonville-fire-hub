@@ -52,9 +52,9 @@ export default function DocumentsView({ stations }) {
   });
 
   return (
-    <div className="space-y-6">
-      <GlassCard className="p-4">
-        <div className="grid md:grid-cols-2 gap-4">
+    <div className="space-y-4 sm:space-y-6">
+      <GlassCard className="p-3 sm:p-4">
+        <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label className="text-sm text-slate-400 mb-2 block">Filter by Station</label>
             <Select value={selectedStation} onValueChange={setSelectedStation}>
@@ -84,12 +84,12 @@ export default function DocumentsView({ stations }) {
         </div>
       </GlassCard>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {filteredDocuments.length === 0 ? (
           <div className="col-span-full">
-            <GlassCard className="p-12 text-center">
-              <FileText className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-              <p className="text-slate-400">No documents found</p>
+            <GlassCard className="p-8 sm:p-12 text-center">
+              <FileText className="w-12 h-12 sm:w-16 sm:h-16 text-slate-600 mx-auto mb-4" />
+              <p className="text-sm sm:text-base text-slate-400">No documents found</p>
             </GlassCard>
           </div>
         ) : (
@@ -97,25 +97,25 @@ export default function DocumentsView({ stations }) {
             const station = stations.find(s => s.id === doc.station_id);
             
             return (
-              <GlassCard key={doc.id} className="p-4 hover:scale-105 transition-transform">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-5 h-5 text-blue-400" />
+              <GlassCard key={doc.id} className="p-3 sm:p-4 hover:scale-105 transition-transform">
+                <div className="flex items-start gap-2 sm:gap-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-semibold text-white truncate">
+                    <h4 className="text-sm sm:text-base font-semibold text-white line-clamp-2">
                       {doc.label || doc.file_name}
                     </h4>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-slate-400 mt-1 truncate">
                       {doc.item?.name} • Station {station?.number}
                     </p>
                     <div className="flex items-center gap-2 mt-2 text-xs text-slate-500">
                       <Calendar className="w-3 h-3" />
-                      {format(new Date(doc.created_date), 'MMM d, yyyy')}
+                      <span className="truncate">{format(new Date(doc.created_date), 'MMM d, yyyy')}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
                       <User className="w-3 h-3" />
-                      {doc.uploaded_by}
+                      <span className="truncate">{doc.uploaded_by}</span>
                     </div>
                   </div>
                 </div>
@@ -123,9 +123,9 @@ export default function DocumentsView({ stations }) {
                   href={doc.file_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition-colors"
+                  className="mt-3 sm:mt-4 w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm rounded-lg transition-colors"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-3 h-3 sm:w-4 sm:h-4" />
                   View/Download
                 </a>
               </GlassCard>

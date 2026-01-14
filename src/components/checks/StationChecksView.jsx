@@ -103,17 +103,17 @@ export default function StationChecksView({ stations, currentUser }) {
     
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-4 gap-3">
           <Button
             variant="outline"
             size="sm"
             onClick={() => setSelectedStation(null)}
-            className="border-slate-700/50"
+            className="border-slate-700/50 text-xs sm:text-sm"
           >
-            ← Back to Stations
+            ← Back
           </Button>
           <div className="text-right">
-            <div className="text-2xl font-bold text-white">
+            <div className="text-xl sm:text-2xl font-bold text-white">
               {calculateCompletion(selectedStation.id)}%
             </div>
             <div className="text-xs text-slate-400">Complete</div>
@@ -124,8 +124,8 @@ export default function StationChecksView({ stations, currentUser }) {
           const categoryItems = items.filter(i => i.category_id === category.id);
           
           return (
-            <GlassCard key={category.id} className="p-4">
-              <h3 className="text-lg font-semibold text-white mb-4">{category.name}</h3>
+            <GlassCard key={category.id} className="p-3 sm:p-4">
+              <h3 className="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">{category.name}</h3>
               <div className="space-y-2">
                 {categoryItems.map(item => {
                   const itemLineItems = lineItems.filter(li => li.item_id === item.id);
@@ -140,31 +140,31 @@ export default function StationChecksView({ stations, currentUser }) {
                     <button
                       key={item.id}
                       onClick={() => setSelectedItem(item)}
-                      className="w-full p-4 bg-slate-700/30 hover:bg-slate-700/50 border border-slate-600/50 rounded-lg transition-all text-left group"
+                      className="w-full p-3 sm:p-4 bg-slate-700/30 hover:bg-slate-700/50 border border-slate-600/50 rounded-lg transition-all text-left group"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3">
-                            <span className="text-white font-medium">{item.name}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm sm:text-base text-white font-medium">{item.name}</span>
                             {allPass && (
-                              <CheckCircle2 className="w-4 h-4 text-green-400" />
+                              <CheckCircle2 className="w-3 h-3 sm:w-4 sm:h-4 text-green-400 flex-shrink-0" />
                             )}
                             {hasItemAlerts && (
-                              <AlertTriangle className="w-4 h-4 text-amber-400 animate-pulse" />
+                              <AlertTriangle className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400 animate-pulse flex-shrink-0" />
                             )}
                           </div>
                           {item.description && (
-                            <p className="text-xs text-slate-400 mt-1">{item.description}</p>
+                            <p className="text-xs text-slate-400 mt-1 line-clamp-1">{item.description}</p>
                           )}
                         </div>
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
                           <div className="text-right">
-                            <div className="text-sm font-bold text-white">{itemCompletion}%</div>
-                            <div className="text-xs text-slate-400">
+                            <div className="text-xs sm:text-sm font-bold text-white">{itemCompletion}%</div>
+                            <div className="text-[10px] sm:text-xs text-slate-400">
                               {itemLogs.length}/{itemLineItems.length}
                             </div>
                           </div>
-                          <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-white transition-colors" />
+                          <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 group-hover:text-white transition-colors" />
                         </div>
                       </div>
                     </button>
@@ -179,7 +179,7 @@ export default function StationChecksView({ stations, currentUser }) {
   }
 
   return (
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {stations.map(station => {
         const completion = calculateCompletion(station.id);
         const stationHasAlerts = todayLogs.some(log => 
@@ -187,28 +187,28 @@ export default function StationChecksView({ stations, currentUser }) {
         );
 
         return (
-          <GlassCard key={station.id} className="p-6 hover:scale-105 transition-transform cursor-pointer">
+          <GlassCard key={station.id} className="p-4 sm:p-6 hover:scale-105 transition-transform cursor-pointer">
             <div onClick={() => setSelectedStation(station)}>
-              <div className="flex items-start justify-between mb-4">
+              <div className="flex items-start justify-between mb-3 sm:mb-4">
                 <div>
-                  <h3 className="text-xl font-bold text-white">Station {station.number}</h3>
+                  <h3 className="text-lg sm:text-xl font-bold text-white">Station {station.number}</h3>
                   {station.name && (
-                    <p className="text-sm text-slate-400 mt-1">{station.name}</p>
+                    <p className="text-xs sm:text-sm text-slate-400 mt-1">{station.name}</p>
                   )}
                 </div>
                 {stationHasAlerts && (
-                  <AlertTriangle className="w-6 h-6 text-amber-400 animate-pulse" />
+                  <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400 animate-pulse flex-shrink-0" />
                 )}
               </div>
 
               <div 
-                className="mt-6 cursor-pointer"
+                className="mt-4 sm:mt-6 cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   handlePercentageClick(station);
                 }}
               >
-                <div className="relative h-3 bg-slate-700/50 rounded-full overflow-hidden">
+                <div className="relative h-2.5 sm:h-3 bg-slate-700/50 rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all duration-500 ${
                       completion === 100 
@@ -219,8 +219,8 @@ export default function StationChecksView({ stations, currentUser }) {
                   />
                 </div>
                 <div className="flex items-center justify-between mt-2">
-                  <span className="text-sm text-slate-400">Progress</span>
-                  <span className="text-lg font-bold text-white">{completion}%</span>
+                  <span className="text-xs sm:text-sm text-slate-400">Progress</span>
+                  <span className="text-base sm:text-lg font-bold text-white">{completion}%</span>
                 </div>
               </div>
             </div>

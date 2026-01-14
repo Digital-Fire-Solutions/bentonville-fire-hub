@@ -123,11 +123,11 @@ ${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
   };
 
   return (
-    <div className="space-y-6">
-      <GlassCard className="p-6">
-        <h3 className="text-lg font-semibold text-white mb-4">Generate Alert Report</h3>
+    <div className="space-y-4 sm:space-y-6">
+      <GlassCard className="p-4 sm:p-6">
+        <h3 className="text-base sm:text-lg font-semibold text-white mb-3 sm:mb-4">Generate Alert Report</h3>
         
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
           <div>
             <Label className="text-sm text-slate-400 mb-2">Select Station</Label>
             <Select value={selectedStation} onValueChange={(val) => {
@@ -169,11 +169,11 @@ ${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
           </div>
         </div>
 
-        <div className="flex gap-2 mt-4">
+        <div className="flex flex-col sm:flex-row gap-2 mt-4">
           <Button
             onClick={generateReport}
             disabled={!selectedItem}
-            className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600"
+            className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-600 text-sm sm:text-base"
           >
             <FileText className="w-4 h-4 mr-2" />
             Generate Report
@@ -182,7 +182,7 @@ ${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
             <Button
               onClick={downloadReport}
               variant="outline"
-              className="border-slate-600"
+              className="border-slate-600 text-sm sm:text-base sm:flex-none"
             >
               <Download className="w-4 h-4 mr-2" />
               Download
@@ -192,22 +192,22 @@ ${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
       </GlassCard>
 
       {generatedReport && (
-        <GlassCard className="p-6">
-          <div className="flex items-start justify-between mb-6">
-            <div>
-              <h3 className="text-2xl font-bold text-white">{generatedReport.item.name}</h3>
-              <p className="text-slate-400 mt-1">Station {generatedReport.station.number}</p>
+        <GlassCard className="p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4 sm:mb-6">
+            <div className="flex-1 min-w-0">
+              <h3 className="text-xl sm:text-2xl font-bold text-white break-words">{generatedReport.item.name}</h3>
+              <p className="text-sm sm:text-base text-slate-400 mt-1">Station {generatedReport.station.number}</p>
             </div>
-            <div className="text-right text-sm text-slate-400">
+            <div className="text-left sm:text-right text-xs sm:text-sm text-slate-400">
               Generated {format(new Date(), 'PPpp')}
             </div>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             <div>
-              <h4 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-amber-400" />
-                Alerts ({generatedReport.alerts.length})
+              <h4 className="text-base sm:text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
+                <span>Alerts ({generatedReport.alerts.length})</span>
               </h4>
               {generatedReport.alerts.length === 0 ? (
                 <p className="text-slate-400 text-sm">No alerts recorded</p>
@@ -235,7 +235,7 @@ ${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold text-white mb-3">Status History</h4>
+              <h4 className="text-base sm:text-lg font-semibold text-white mb-3">Status History</h4>
               {generatedReport.resourceStatuses.length === 0 ? (
                 <p className="text-slate-400 text-sm">No status changes recorded</p>
               ) : (
@@ -265,10 +265,10 @@ ${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold text-white mb-3">
+              <h4 className="text-base sm:text-lg font-semibold text-white mb-3">
                 Documents ({generatedReport.checkDocuments.length + generatedReport.resourceDocuments.length})
               </h4>
-              <div className="grid md:grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-2 sm:gap-3">
                 {[...generatedReport.checkDocuments, ...generatedReport.resourceDocuments].map(doc => (
                   <a
                     key={doc.id}
