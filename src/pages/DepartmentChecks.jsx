@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, Settings, FileText, TrendingUp, FileBarChart } from 'lucide-react';
+import { ClipboardCheck, Settings, FileText, TrendingUp, FileBarChart, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
@@ -73,6 +73,12 @@ export default function DepartmentChecks() {
                   <span>Documents</span>
                 </div>
               </SelectItem>
+              <SelectItem value="narcotics" className="text-white">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-red-400" />
+                  <span>Narcotics</span>
+                </div>
+              </SelectItem>
               {isAdmin && (
                 <>
                   <SelectItem value="resources" className="text-white">
@@ -100,6 +106,7 @@ export default function DepartmentChecks() {
 
           {activeSection === 'checks' && <StationChecksView stations={stations} currentUser={currentUser} />}
           {activeSection === 'documents' && <DocumentsView stations={stations} />}
+          {activeSection === 'narcotics' && <NarcoticsManager stations={stations} currentUser={currentUser} />}
           {isAdmin && activeSection === 'resources' && <ResourceManagement stations={stations} currentUser={currentUser} />}
           {isAdmin && activeSection === 'reports' && <ReportGenerator stations={stations} />}
           {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} />}
