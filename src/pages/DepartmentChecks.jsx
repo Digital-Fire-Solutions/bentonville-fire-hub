@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, Settings, FileText, TrendingUp, FileBarChart, Shield } from 'lucide-react';
+import { ClipboardCheck, Settings, FileText, TrendingUp, FileBarChart, Shield, Package, Pill } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
@@ -75,8 +75,14 @@ export default function DepartmentChecks() {
               </SelectItem>
               <SelectItem value="narcotics" className="text-white">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-red-400" />
+                  <Pill className="w-4 h-4 text-red-400" />
                   <span>Narcotics</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="receipts" className="text-white">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-green-400" />
+                  <span>Receipts & Invoices</span>
                 </div>
               </SelectItem>
               {isAdmin && (
@@ -84,7 +90,7 @@ export default function DepartmentChecks() {
                   <SelectItem value="resources" className="text-white">
                     <div className="flex items-center gap-2">
                       <TrendingUp className="w-4 h-4 text-amber-400" />
-                      <span>Resources</span>
+                      <span>Resource Status</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="reports" className="text-white">
@@ -95,8 +101,8 @@ export default function DepartmentChecks() {
                   </SelectItem>
                   <SelectItem value="admin" className="text-white">
                     <div className="flex items-center gap-2">
-                      <Settings className="w-4 h-4 text-red-400" />
-                      <span>Admin</span>
+                      <Settings className="w-4 h-4 text-indigo-400" />
+                      <span>Admin Setup</span>
                     </div>
                   </SelectItem>
                 </>
@@ -107,6 +113,7 @@ export default function DepartmentChecks() {
           {activeSection === 'checks' && <StationChecksView stations={stations} currentUser={currentUser} />}
           {activeSection === 'documents' && <DocumentsView stations={stations} />}
           {activeSection === 'narcotics' && <NarcoticsManager stations={stations} currentUser={currentUser} />}
+          {activeSection === 'receipts' && <ApparatusDocumentManager stations={stations} currentUser={currentUser} />}
           {isAdmin && activeSection === 'resources' && <ResourceManagement stations={stations} currentUser={currentUser} />}
           {isAdmin && activeSection === 'reports' && <ReportGenerator stations={stations} />}
           {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} />}
