@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Truck, AlertCircle, CheckCircle, Wrench, Plus, Edit, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import GlassCard from '../ui/GlassCard';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -33,6 +32,8 @@ export default function ApparatusStatus() {
   const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedUnit, setSelectedUnit] = useState('');
   const [expandedStations, setExpandedStations] = useState({});
+  const [draggedItem, setDraggedItem] = useState(null);
+  const [dragOverStatus, setDragOverStatus] = useState(null);
 
   const { data: stationsData = [] } = useQuery({
     queryKey: ['stations'],
@@ -111,20 +112,39 @@ export default function ApparatusStatus() {
     ? checkCategories.filter(c => c.station_id === selectedLocation)
     : [];
 
-  const handleDragEnd = (result) => {
-    const { source, destination, draggableId } = result;
+  const handleDragStart = (e, item) => {
+    setDraggedItem(item);
+    e.dataTransfer.effectAllowed = 'move';
+  };
 
-    if (!destination) return;
-    if (source.droppableId === destination.droppableId && source.index === destination.index) return;
+  const handleDragOver = (e, status) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (draggedItem && draggedItem.current_status !== status) {
+      setDragOverStatus(status);
+    }
+  };
 
-    const category = checkCategories.find(c => c.id === draggableId);
-    if (!category) return;
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setDragOverStatus(null);
+  };
+
+  const handleDrop = (e, targetStatus) => {
+    e.preventDefault();
+    setDragOverStatus(null);
+    
+    if (!draggedItem || draggedItem.current_status === targetStatus) {
+      setDraggedItem(null);
+      return;
+    }
 
     updateCategoryStatusMutation.mutate({
-      id: draggableId,
-      status: destination.droppableId
+      id: draggedItem.id,
+      status: targetStatus
     });
-    toast.success(`${category.name} moved to ${destination.droppableId}`);
+    toast.success(`${draggedItem.name} moved to ${targetStatus}`);
+    setDraggedItem(null);
   };
 
   const handleAddUnit = () => {
@@ -156,8 +176,7 @@ export default function ApparatusStatus() {
         </div>
       </GlassCard>
 
-      <DragDropContext onDragEnd={handleDragEnd} enableMouseEvents={true}>
-        <div className="grid md:grid-cols-3 gap-6 overflow-visible">
+      <div className="grid md:grid-cols-3 gap-6 overflow-visible">
           {Object.entries(groupedByStatus).map(([status, items]) => {
             const Icon = STATUS_ICONS[status];
             const gradient = STATUS_COLORS[status];
@@ -174,17 +193,16 @@ export default function ApparatusStatus() {
                   </div>
                 </div>
 
-                <Droppable droppableId={status}>
-                  {(provided, snapshot) => (
-                    <div
-                      {...provided.droppableProps}
-                      ref={provided.innerRef}
-                      className={`min-h-[400px] space-y-3 p-4 rounded-lg border-2 border-dashed transition-all ${
-                        snapshot.isDraggingOver
-                          ? 'border-white/50 bg-white/5'
-                          : 'border-slate-600/30 bg-slate-800/20'
-                      }`}
-                    >
+                <div
+                  className={`min-h-[400px] space-y-3 p-4 rounded-lg border-2 border-dashed transition-all ${
+                    dragOverStatus === status && draggedItem?.current_status !== status
+                      ? 'border-white/50 bg-white/5'
+                      : 'border-slate-600/30 bg-slate-800/20'
+                  }`}
+                  onDragOver={(e) => handleDragOver(e, status)}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(e) => handleDrop(e, status)}
+                >
                       {status === 'In Service' ? (
                         <>
                           {sortedStationIds.map(stationId => {
@@ -192,9 +210,6 @@ export default function ApparatusStatus() {
                             const stationData = stations.find(s => s.id === stationId);
                             const stationHasAlert = stationItems.some(item => item.hasAlert);
                             const isExpanded = expandedStations[stationId] === true;
-                            
-                            // Get global index for this station's items
-                            const globalStartIndex = sortedStationIds.slice(0, sortedStationIds.indexOf(stationId)).reduce((sum, id) => sum + (items[id]?.length || 0), 0);
 
                             return (
                               <Collapsible
@@ -216,39 +231,36 @@ export default function ApparatusStatus() {
                                   </div>
                                 </CollapsibleTrigger>
                                 <CollapsibleContent className="px-3 pb-3 pt-2 space-y-2">
-                                  {stationItems.map((item, localIndex) => (
-                                    <Draggable key={item.id} draggableId={item.id} index={globalStartIndex + localIndex}>
-                                      {(provided, snapshot) => (
-                                        <div
-                                          ref={provided.innerRef}
-                                          {...provided.draggableProps}
-                                          {...provided.dragHandleProps}
-                                          className={`p-4 rounded-lg border cursor-move transition-all ${
-                                            snapshot.isDragging
-                                              ? 'bg-slate-700 border-white/50 shadow-lg'
-                                              : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
-                                          }`}
-                                        >
-                                          <div className="flex items-start justify-between gap-2">
-                                            <div className="flex-1">
-                                              <div className="flex items-center gap-2">
-                                                <h4 className="font-semibold text-white">{item.name}</h4>
-                                                {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
-                                              </div>
-                                            </div>
-                                            <button
-                                              onClick={(e) => {
-                                                e.preventDefault();
-                                                navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
-                                              }}
-                                              className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
-                                            >
-                                              <Edit className="w-4 h-4" />
-                                            </button>
+                                  {stationItems.map((item) => (
+                                    <div
+                                      key={item.id}
+                                      draggable
+                                      onDragStart={(e) => handleDragStart(e, item)}
+                                      onDragEnd={() => setDraggedItem(null)}
+                                      className={`p-4 rounded-lg border cursor-move transition-all ${
+                                        draggedItem?.id === item.id
+                                          ? 'bg-slate-700 border-white/50 shadow-lg opacity-50'
+                                          : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
+                                      }`}
+                                    >
+                                      <div className="flex items-start justify-between gap-2">
+                                        <div className="flex-1">
+                                          <div className="flex items-center gap-2">
+                                            <h4 className="font-semibold text-white">{item.name}</h4>
+                                            {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
                                           </div>
                                         </div>
-                                      )}
-                                    </Draggable>
+                                        <button
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
+                                          }}
+                                          className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
+                                        >
+                                          <Edit className="w-4 h-4" />
+                                        </button>
+                                      </div>
+                                    </div>
                                   ))}
                                 </CollapsibleContent>
                               </Collapsible>
@@ -256,56 +268,48 @@ export default function ApparatusStatus() {
                           })}
                         </>
                       ) : (
-                        items.map((item, index) => (
-                          <Draggable key={item.id} draggableId={item.id} index={index}>
-                            {(provided, snapshot) => (
-                              <div
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                {...provided.dragHandleProps}
-                                className={`p-4 rounded-lg border cursor-move transition-all ${
-                                  snapshot.isDragging
-                                    ? 'bg-slate-700 border-white/50 shadow-lg'
-                                    : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
-                                }`}
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="flex-1">
-                                    <div className="flex items-center gap-2">
-                                      <h4 className="font-semibold text-white">{item.name}</h4>
-                                      {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
-                                    </div>
-                                    <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
-                                  </div>
-                                  <button
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
-                                    }}
-                                    className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
-                                  >
-                                    <Edit className="w-4 h-4" />
-                                  </button>
+                        items.map((item) => (
+                          <div
+                            key={item.id}
+                            draggable
+                            onDragStart={(e) => handleDragStart(e, item)}
+                            onDragEnd={() => setDraggedItem(null)}
+                            className={`p-4 rounded-lg border cursor-move transition-all ${
+                              draggedItem?.id === item.id
+                                ? 'bg-slate-700 border-white/50 shadow-lg opacity-50'
+                                : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2">
+                                  <h4 className="font-semibold text-white">{item.name}</h4>
+                                  {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
                                 </div>
+                                <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
                               </div>
-                            )}
-                          </Draggable>
+                              <button
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
+                                }}
+                                className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
+                              >
+                                <Edit className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
                         ))
-                      )}
-                      {provided.placeholder}
                       {(status === 'In Service' ? Object.values(items).flat() : items).length === 0 && (
                         <div className="text-center py-8 text-slate-500">
                           <p className="text-sm">No apparatus in this status</p>
                         </div>
                       )}
-                    </div>
-                  )}
-                </Droppable>
+                      </div>
               </div>
             );
           })}
-        </div>
-      </DragDropContext>
+          </div>
 
       <Dialog open={showAddUnitModal} onOpenChange={setShowAddUnitModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
