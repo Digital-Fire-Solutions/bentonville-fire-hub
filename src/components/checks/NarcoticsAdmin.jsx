@@ -35,8 +35,8 @@ function VialCard({ vial, location, station, onViewLog, onTransfer, showMedName 
           <div className="text-xs text-slate-400">
             Exp: {format(new Date(vial.expiration_date), 'MMM d, yyyy')}
           </div>
-          <div className="text-lg font-bold text-white">
-            {vial.quantity} {vial.unit_of_measure}
+          <div className="text-sm font-semibold text-green-400">
+            1 vial
           </div>
         </div>
         <div className="flex flex-col gap-2">
@@ -129,7 +129,7 @@ export default function NarcoticsAdmin({ stations }) {
     location_id: '',
     lot_number: '',
     expiration_date: '',
-    quantity: 1
+    vial_count: 1
   });
 
   const CONTROLLED_SUBSTANCES = [
@@ -218,12 +218,18 @@ export default function NarcoticsAdmin({ stations }) {
   });
 
   const createInventoryMutation = useMutation({
-    mutationFn: (data) => base44.entities.NarcoticsInventory.create(data),
-    onSuccess: () => {
+    mutationFn: async (vials) => {
+      if (Array.isArray(vials)) {
+        return await base44.entities.NarcoticsInventory.bulkCreate(vials);
+      }
+      return await base44.entities.NarcoticsInventory.create(vials);
+    },
+    onSuccess: (_, vials) => {
       queryClient.invalidateQueries(['narcotics-inventory-all']);
       setShowAddInventoryModal(false);
-      setInventoryForm({ medication_name: '', location_id: '', lot_number: '', expiration_date: '', quantity: 1 });
-      toast.success('Vial added to inventory');
+      setInventoryForm({ medication_name: '', location_id: '', lot_number: '', expiration_date: '', vial_count: 1 });
+      const count = Array.isArray(vials) ? vials.length : 1;
+      toast.success(`${count} vial(s) added to inventory`);
     }
   });
 
@@ -233,19 +239,22 @@ export default function NarcoticsAdmin({ stations }) {
     
     if (!med || !loc) return;
     
-    createInventoryMutation.mutate({
+    // Create individual vial records
+    const vials = Array.from({ length: inventoryForm.vial_count }, () => ({
       medication_name: med.name,
       dea_schedule: med.schedule,
       location_id: inventoryForm.location_id,
       station_id: loc.station_id,
       lot_number: inventoryForm.lot_number,
       expiration_date: inventoryForm.expiration_date,
-      quantity: inventoryForm.quantity,
+      quantity: 1,
       unit_of_measure: med.unit,
       min_quantity: med.min,
       max_quantity: med.max,
       is_active: true
-    });
+    }));
+    
+    createInventoryMutation.mutate(vials);
   };
 
   const handleTransfer = () => {
@@ -704,13 +713,15 @@ export default function NarcoticsAdmin({ stations }) {
               />
             </div>
             <div>
-              <Label>Initial Quantity</Label>
+              <Label>Number of Vials to Add</Label>
               <Input
                 type="number"
-                value={inventoryForm.quantity}
-                onChange={(e) => setInventoryForm({ ...inventoryForm, quantity: parseInt(e.target.value) })}
+                min="1"
+                value={inventoryForm.vial_count}
+                onChange={(e) => setInventoryForm({ ...inventoryForm, vial_count: parseInt(e.target.value) || 1 })}
                 className="bg-slate-800/50 border-slate-700/50 mt-1"
               />
+              <p className="text-xs text-slate-400 mt-1">Each vial will be tracked individually</p>
             </div>
             <Button
               onClick={handleAddInventory}
@@ -825,7 +836,7 @@ export default function NarcoticsAdmin({ stations }) {
                 <div className="text-sm text-slate-400">Transferring:</div>
                 <div className="text-lg font-bold text-white">{vialToTransfer.medication_name}</div>
                 <div className="text-sm text-slate-300">Lot: {vialToTransfer.lot_number}</div>
-                <div className="text-sm text-slate-300">Quantity: {vialToTransfer.quantity} {vialToTransfer.unit_of_measure}</div>
+                <div className="text-sm text-slate-300">Single vial</div>
                 <div className="text-xs text-slate-400 mt-2">
                   From: {locations.find(l => l.id === vialToTransfer.location_id)?.name}
                 </div>
