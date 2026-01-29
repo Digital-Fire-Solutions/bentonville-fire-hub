@@ -161,7 +161,10 @@ export default function NarcoticsChecks({ stations, currentUser }) {
           lot_number: item.lot_number,
           quantity_expected: 0,
           quantity_actual: 0,
-          discrepancy: false
+          discrepancy: false,
+          administered: 0,
+          wasted: 0,
+          selected: false
         };
       }
       acc[key].quantity_expected += item.quantity;
@@ -222,6 +225,8 @@ export default function NarcoticsChecks({ stations, currentUser }) {
       const inventoryUpdates = [];
       
       for (const item of checkItems) {
+        if (eventType === 'used_removed' && !item.selected) continue; // Skip unselected items for used_removed
+        
         const quantityChange = item.quantity_expected - item.quantity_actual;
         
         if (quantityChange > 0) {
@@ -264,25 +269,49 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                 base44.entities.NarcoticsInventory.update(inv.id, { is_active: false })
               );
               
-              // Create transaction log
-              inventoryUpdates.push(
-                base44.entities.NarcoticsTransaction.create({
-                  inventory_id: inv.id,
-                  location_id: selectedLocation,
-                  station_id: selectedStation,
-                  medication_name: inv.medication_name,
-                  transaction_type: 'used',
-                  quantity_change: -1,
-                  quantity_before: 1,
-                  quantity_after: 0,
-                  performed_by: currentUser.full_name,
-                  performed_by_email: currentUser.email,
-                  reason: runNumber ? `Used on run #${runNumber}` : 'Used/Removed',
-                  notes: notes || '',
-                  witness_name: witnessName,
-                  transaction_date: new Date().toISOString()
-                })
-              );
+              // Create transaction log for administered
+              if (item.administered > 0) {
+                inventoryUpdates.push(
+                  base44.entities.NarcoticsTransaction.create({
+                    inventory_id: inv.id,
+                    location_id: selectedLocation,
+                    station_id: selectedStation,
+                    medication_name: inv.medication_name,
+                    transaction_type: 'administered',
+                    quantity_change: -item.administered,
+                    quantity_before: 1,
+                    quantity_after: 0,
+                    performed_by: currentUser.full_name,
+                    performed_by_email: currentUser.email,
+                    reason: runNumber ? `Administered on run #${runNumber}` : 'Administered',
+                    notes: notes || '',
+                    witness_name: witnessName,
+                    transaction_date: new Date().toISOString()
+                  })
+                );
+              }
+              
+              // Create transaction log for wasted
+              if (item.wasted > 0) {
+                inventoryUpdates.push(
+                  base44.entities.NarcoticsTransaction.create({
+                    inventory_id: inv.id,
+                    location_id: selectedLocation,
+                    station_id: selectedStation,
+                    medication_name: inv.medication_name,
+                    transaction_type: 'waste',
+                    quantity_change: -item.wasted,
+                    quantity_before: 1,
+                    quantity_after: 0,
+                    performed_by: currentUser.full_name,
+                    performed_by_email: currentUser.email,
+                    reason: runNumber ? `Wasted on run #${runNumber}` : 'Wasted',
+                    notes: notes || '',
+                    witness_name: witnessName,
+                    transaction_date: new Date().toISOString()
+                  })
+                );
+              }
             }
             
             remaining--;
@@ -339,9 +368,18 @@ export default function NarcoticsChecks({ stations, currentUser }) {
   const updateCheckItem = (index, field, value) => {
     const updated = [...checkItems];
     updated[index][field] = value;
+    
     if (field === 'quantity_actual') {
       updated[index].discrepancy = parseInt(value) !== updated[index].quantity_expected;
     }
+    
+    // For used/removed event, auto-calculate quantity_actual based on administered and wasted
+    if (eventType === 'used_removed' && (field === 'administered' || field === 'wasted')) {
+      const administered = parseFloat(updated[index].administered) || 0;
+      const wasted = parseFloat(updated[index].wasted) || 0;
+      updated[index].quantity_actual = updated[index].quantity_expected - administered - wasted;
+    }
+    
     setCheckItems(updated);
     
     // Check for any discrepancies
@@ -498,6 +536,60 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                   const prevItem = previousCheck?.items?.find(
                     p => p.medication_name === item.medication_name && p.lot_number === item.lot_number
                   );
+                  
+                  if (eventType === 'used_removed') {
+                    return (
+                      <div key={index} className={`p-4 rounded-lg border ${item.selected ? 'bg-indigo-500/10 border-indigo-500/50' : 'bg-slate-700/30 border-slate-600/50'}`}>
+                        <div className="flex items-start gap-3">
+                          <input
+                            type="checkbox"
+                            checked={item.selected}
+                            onChange={(e) => updateCheckItem(index, 'selected', e.target.checked)}
+                            className="mt-1 w-4 h-4"
+                          />
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between mb-3">
+                              <div>
+                                <div className="font-medium text-white">{item.medication_name}</div>
+                                <div className="text-xs text-slate-400">Lot: {item.lot_number} • Available: {item.quantity_expected}</div>
+                              </div>
+                            </div>
+                            
+                            {item.selected && (
+                              <div className="grid grid-cols-3 gap-3 mt-3">
+                                <div>
+                                  <Label className="text-xs">Administered</Label>
+                                  <Input
+                                    type="number"
+                                    step="0.1"
+                                    value={item.administered}
+                                    onChange={(e) => updateCheckItem(index, 'administered', e.target.value)}
+                                    className="bg-slate-800/50 border-slate-700/50 mt-1"
+                                    placeholder="0"
+                                  />
+                                </div>
+                                <div>
+                                  <Label className="text-xs">Wasted</Label>
+                                  <Input
+                                    type="number"
+                                    step="0.1"
+                                    value={item.wasted}
+                                    onChange={(e) => updateCheckItem(index, 'wasted', e.target.value)}
+                                    className="bg-slate-800/50 border-slate-700/50 mt-1"
+                                    placeholder="0"
+                                  />
+                                </div>
+                                <div>
+                                  <Label className="text-xs">Remaining</Label>
+                                  <div className="text-lg font-bold text-green-400 mt-1">{item.quantity_actual}</div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }
                   
                   return (
                     <div key={index} className={`p-4 rounded-lg border ${item.discrepancy ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/30 border-slate-600/50'}`}>
