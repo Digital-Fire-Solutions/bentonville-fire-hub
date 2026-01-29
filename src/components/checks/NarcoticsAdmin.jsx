@@ -209,14 +209,18 @@ export default function NarcoticsAdmin({ stations }) {
         reason: `Transferred from ${oldLoc?.name} to ${newLoc?.name}`,
         transaction_date: new Date().toISOString()
       });
+      
+      return vial;
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries(['narcotics-inventory-all']);
       queryClient.invalidateQueries(['narcotics-vial-transactions']);
-      setShowTransferModal(false);
-      setVialToTransfer(null);
-      setTransferDestination('');
-      toast.success('Vial transferred');
+      if (!variables.skipToast) {
+        setShowTransferModal(false);
+        setVialToTransfer(null);
+        setTransferDestination('');
+        toast.success('Vial transferred');
+      }
     }
   });
 
@@ -309,16 +313,21 @@ export default function NarcoticsAdmin({ stations }) {
     
     if (vialToTransfer.isMultiple) {
       // Transfer all vials
-      for (const vial of vialToTransfer.vials) {
-        await transferVialMutation.mutateAsync({
+      const transfers = vialToTransfer.vials.map(vial => 
+        transferVialMutation.mutateAsync({
           vial,
           newLocationId: transferDestination,
           newStationId: newLocation.station_id,
           oldLocationId: vialToTransfer.location_id,
           user
-        });
-      }
+        })
+      );
+      await Promise.all(transfers);
       setSelectedLocationView(null);
+      setShowTransferModal(false);
+      setVialToTransfer(null);
+      setTransferDestination('');
+      toast.success(`${vialToTransfer.vials.length} vials transferred`);
     } else {
       // Transfer single vial
       transferVialMutation.mutate({
