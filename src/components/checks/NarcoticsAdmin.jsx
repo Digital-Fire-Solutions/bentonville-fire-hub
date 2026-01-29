@@ -386,7 +386,7 @@ export default function NarcoticsAdmin({ stations }) {
 
       {/* Add Medication Modal */}
       <Dialog open={showMedicationModal} onOpenChange={setShowMedicationModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
             <DialogTitle>Add Controlled Substance</DialogTitle>
           </DialogHeader>
