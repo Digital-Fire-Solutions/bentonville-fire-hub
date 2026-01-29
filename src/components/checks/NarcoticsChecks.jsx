@@ -77,6 +77,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
   const [paramedicSignature, setParamedicSignature] = useState('');
   const [witnessSignature, setWitnessSignature] = useState('');
   const [notes, setNotes] = useState('');
+  const [eventType, setEventType] = useState('shift_change');
 
   const queryClient = useQueryClient();
 
@@ -124,6 +125,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
     setParamedicSignature('');
     setWitnessSignature('');
     setNotes('');
+    setEventType('shift_change');
   };
 
   const handleStartCheck = () => {
@@ -161,6 +163,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
       location_id: selectedLocation,
       location_name: location?.name || '',
       station_id: selectedStation,
+      event_type: eventType,
       check_date: new Date().toISOString(),
       checked_by: currentUser.full_name,
       checked_by_email: currentUser.email,
@@ -255,6 +258,21 @@ export default function NarcoticsChecks({ stations, currentUser }) {
           </DialogHeader>
 
           <div className="space-y-6">
+            <div>
+              <Label>Event</Label>
+              <Select value={eventType} onValueChange={setEventType}>
+                <SelectTrigger className="bg-slate-700 border-slate-600 text-white mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                  <SelectItem value="shift_change" className="text-white">Shift Change</SelectItem>
+                  <SelectItem value="used_removed" className="text-white">Used/Removed</SelectItem>
+                  <SelectItem value="waste" className="text-white">Waste</SelectItem>
+                  <SelectItem value="expiration" className="text-white">EXP</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             <div>
               <h3 className="font-semibold text-white mb-3">Items to Verify</h3>
               <div className="space-y-3">
@@ -362,8 +380,11 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                   <div key={check.id} className={`p-4 rounded-lg border ${check.has_discrepancy ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/30 border-slate-600/50'}`}>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="font-semibold text-white">{check.location_name}</h4>
+                          <span className="text-xs px-2 py-0.5 rounded bg-blue-500/30 text-blue-300 capitalize">
+                            {check.event_type?.replace('_', ' ')}
+                          </span>
                           {check.has_discrepancy && (
                             <span className="text-xs px-2 py-0.5 rounded bg-red-500/30 text-red-300">Discrepancy</span>
                           )}
