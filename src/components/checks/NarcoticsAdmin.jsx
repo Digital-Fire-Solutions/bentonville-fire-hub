@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { toast } from 'sonner';
 import UserSearchSelect from '../ui/UserSearchSelect';
 
-function VialCard({ vial, location, station, onViewLog }) {
+function VialCard({ vial, location, station, onViewLog, showMedName = false }) {
   const isExpired = new Date(vial.expiration_date) < new Date();
   const isExpiringSoon = new Date(vial.expiration_date) <= new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
   
@@ -21,6 +21,9 @@ function VialCard({ vial, location, station, onViewLog }) {
     <div className={`p-3 rounded-lg border ${isExpired ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/20 border-slate-600/30'}`}>
       <div className="flex items-start justify-between">
         <div className="flex-1 space-y-1">
+          {showMedName && (
+            <div className="text-base font-bold text-white mb-1">{vial.medication_name}</div>
+          )}
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-white">Lot: {vial.lot_number}</span>
             {isExpired && <span className="text-xs px-2 py-0.5 rounded bg-red-500/30 text-red-300">EXPIRED</span>}
@@ -315,19 +318,19 @@ export default function NarcoticsAdmin({ stations }) {
             </div>
 
             <div className="space-y-3">
-              {medications.map(med => {
-                const medInventory = allInventory.filter(inv => inv.medication_id === med.id);
+              {CONTROLLED_SUBSTANCES.map(med => {
+                const medInventory = allInventory.filter(inv => inv.medication_name === med.name);
                 const totalQuantity = medInventory.reduce((sum, inv) => sum + inv.quantity, 0);
                 
                 return (
-                  <div key={med.id} className="bg-slate-700/30 border border-slate-600/50 rounded-lg overflow-hidden">
+                  <div key={med.name} className="bg-slate-700/30 border border-slate-600/50 rounded-lg overflow-hidden">
                     <div className="p-4">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
-                            <h4 className="font-semibold text-white">{med.medication_name}</h4>
+                            <h4 className="font-semibold text-white">{med.name}</h4>
                             <span className="text-xs px-2 py-0.5 rounded bg-red-500/20 text-red-300">
-                              Schedule {med.dea_schedule}
+                              Schedule {med.schedule}
                             </span>
                             {medInventory.length > 0 && (
                               <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">
@@ -335,49 +338,10 @@ export default function NarcoticsAdmin({ stations }) {
                               </span>
                             )}
                           </div>
-                          <div className="grid grid-cols-3 gap-4 mt-3">
-                            <div>
-                              <Label className="text-xs text-slate-400">Min Quantity</Label>
-                              <Input
-                                type="number"
-                                value={med.min_quantity}
-                                onChange={(e) => updateMedicationMutation.mutate({
-                                  id: med.id,
-                                  data: { min_quantity: parseInt(e.target.value) }
-                                })}
-                                className="bg-slate-800/50 border-slate-700/50 h-8 mt-1"
-                              />
-                            </div>
-                            <div>
-                              <Label className="text-xs text-slate-400">Max Quantity</Label>
-                              <Input
-                                type="number"
-                                value={med.max_quantity}
-                                onChange={(e) => updateMedicationMutation.mutate({
-                                  id: med.id,
-                                  data: { max_quantity: parseInt(e.target.value) }
-                                })}
-                                className="bg-slate-800/50 border-slate-700/50 h-8 mt-1"
-                              />
-                            </div>
-                            <div>
-                              <Label className="text-xs text-slate-400">Unit</Label>
-                              <div className="text-sm text-white mt-2 capitalize">{med.default_unit}</div>
-                            </div>
+                          <div className="text-xs text-slate-400 mt-2">
+                            Range: {med.min}-{med.max} {med.unit}
                           </div>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => {
-                            if (confirm('Remove this medication?')) {
-                              deleteMedicationMutation.mutate(med.id);
-                            }
-                          }}
-                          className="text-red-400 hover:text-red-300 ml-4"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
                       </div>
                     </div>
                     
@@ -745,6 +709,7 @@ export default function NarcoticsAdmin({ stations }) {
                     vial={inv} 
                     location={loc} 
                     station={station}
+                    showMedName={true}
                     onViewLog={() => {
                       setSelectedInventoryForLog(inv);
                       setShowLogModal(true);
