@@ -307,13 +307,28 @@ export default function NarcoticsAdmin({ stations }) {
     
     const user = await base44.auth.me();
     
-    transferVialMutation.mutate({
-      vial: vialToTransfer,
-      newLocationId: transferDestination,
-      newStationId: newLocation.station_id,
-      oldLocationId: vialToTransfer.location_id,
-      user
-    });
+    if (vialToTransfer.isMultiple) {
+      // Transfer all vials
+      for (const vial of vialToTransfer.vials) {
+        await transferVialMutation.mutateAsync({
+          vial,
+          newLocationId: transferDestination,
+          newStationId: newLocation.station_id,
+          oldLocationId: vialToTransfer.location_id,
+          user
+        });
+      }
+      setSelectedLocationView(null);
+    } else {
+      // Transfer single vial
+      transferVialMutation.mutate({
+        vial: vialToTransfer,
+        newLocationId: transferDestination,
+        newStationId: newLocation.station_id,
+        oldLocationId: vialToTransfer.location_id,
+        user
+      });
+    }
   };
 
   const handleExportLog = () => {
@@ -831,12 +846,30 @@ export default function NarcoticsAdmin({ stations }) {
       <Dialog open={!!selectedLocationView} onOpenChange={() => setSelectedLocationView(null)}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-3xl shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
-            <DialogTitle>
-              {locations.find(l => l.id === selectedLocationView)?.name}
-              <div className="text-sm text-slate-400 font-normal mt-1">
-                Station {stations.find(s => s.id === locations.find(l => l.id === selectedLocationView)?.station_id)?.number}
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle>
+                  {locations.find(l => l.id === selectedLocationView)?.name}
+                  <div className="text-sm text-slate-400 font-normal mt-1">
+                    Station {stations.find(s => s.id === locations.find(l => l.id === selectedLocationView)?.station_id)?.number}
+                  </div>
+                </DialogTitle>
               </div>
-            </DialogTitle>
+              {allInventory.filter(inv => inv.location_id === selectedLocationView).length > 0 && (
+                <Button 
+                  onClick={() => {
+                    const vials = allInventory.filter(inv => inv.location_id === selectedLocationView);
+                    if (vials.length === 0) return;
+                    setVialToTransfer({ isMultiple: true, vials, location_id: selectedLocationView });
+                    setShowTransferModal(true);
+                  }}
+                  size="sm" 
+                  className="bg-green-600 hover:bg-green-700"
+                >
+                  Transfer All
+                </Button>
+              )}
+            </div>
           </DialogHeader>
           <div className="space-y-3">
             {allInventory.filter(inv => inv.location_id === selectedLocationView).length === 0 ? (
@@ -928,12 +961,28 @@ export default function NarcoticsAdmin({ stations }) {
             <div className="space-y-4">
               <div className="p-3 bg-slate-800/50 rounded-lg">
                 <div className="text-sm text-slate-400">Transferring:</div>
-                <div className="text-lg font-bold text-white">{vialToTransfer.medication_name}</div>
-                <div className="text-sm text-slate-300">Lot: {vialToTransfer.lot_number}</div>
-                <div className="text-sm text-slate-300">Single vial</div>
-                <div className="text-xs text-slate-400 mt-2">
-                  From: {locations.find(l => l.id === vialToTransfer.location_id)?.name}
-                </div>
+                {vialToTransfer.isMultiple ? (
+                  <>
+                    <div className="text-lg font-bold text-white">{vialToTransfer.vials.length} Vials</div>
+                    <div className="text-sm text-slate-300 mt-2 space-y-1">
+                      {vialToTransfer.vials.map((v, i) => (
+                        <div key={i}>{v.medication_name} (Lot: {v.lot_number})</div>
+                      ))}
+                    </div>
+                    <div className="text-xs text-slate-400 mt-2">
+                      From: {locations.find(l => l.id === vialToTransfer.location_id)?.name}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-lg font-bold text-white">{vialToTransfer.medication_name}</div>
+                    <div className="text-sm text-slate-300">Lot: {vialToTransfer.lot_number}</div>
+                    <div className="text-sm text-slate-300">Single vial</div>
+                    <div className="text-xs text-slate-400 mt-2">
+                      From: {locations.find(l => l.id === vialToTransfer.location_id)?.name}
+                    </div>
+                  </>
+                )}
               </div>
               <div>
                 <Label>Transfer To:</Label>
@@ -942,7 +991,7 @@ export default function NarcoticsAdmin({ stations }) {
                     <SelectValue placeholder="Select destination location" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    {locations.filter(l => l.id !== vialToTransfer.location_id).map(l => {
+                    {locations.filter(l => l.id !== (vialToTransfer.isMultiple ? vialToTransfer.location_id : vialToTransfer.location_id)).map(l => {
                       const station = stations.find(s => s.id === l.station_id);
                       return (
                         <SelectItem key={l.id} value={l.id} className="text-white">
