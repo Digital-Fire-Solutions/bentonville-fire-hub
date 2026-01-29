@@ -94,17 +94,11 @@ export default function ApparatusStatus() {
       inServiceByStation[c.station_id].push(c);
     });
 
-  // Sort stations: alerts first, then by station number descending
+  // Sort stations by station number ascending (1-7)
   const sortedStationIds = Object.keys(inServiceByStation).sort((a, b) => {
-    const aHasAlert = inServiceByStation[a].some(item => item.hasAlert);
-    const bHasAlert = inServiceByStation[b].some(item => item.hasAlert);
-    
-    if (aHasAlert && !bHasAlert) return -1;
-    if (!aHasAlert && bHasAlert) return 1;
-    
     const stationA = stations.find(s => s.id === a);
     const stationB = stations.find(s => s.id === b);
-    return (stationB?.number || 0) - (stationA?.number || 0);
+    return (stationA?.number || 0) - (stationB?.number || 0);
   });
 
   const groupedByStatus = {
