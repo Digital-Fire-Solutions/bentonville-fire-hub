@@ -63,6 +63,7 @@ export default function NarcoticsAdmin({ stations }) {
   const [selectedLocationView, setSelectedLocationView] = useState(null);
   const [vialToTransfer, setVialToTransfer] = useState(null);
   const [transferDestination, setTransferDestination] = useState('');
+  const [searchLotNumber, setSearchLotNumber] = useState('');
   
   const [locationForm, setLocationForm] = useState({
     name: '',
@@ -113,7 +114,7 @@ export default function NarcoticsAdmin({ stations }) {
 
   const { data: allInventory = [] } = useQuery({
     queryKey: ['narcotics-inventory-all'],
-    queryFn: () => base44.entities.NarcoticsInventory.filter({ is_active: true })
+    queryFn: () => base44.entities.NarcoticsInventory.list()
   });
 
   const { data: vialTransactions = [] } = useQuery({
@@ -343,11 +344,11 @@ export default function NarcoticsAdmin({ stations }) {
   const handleExportLog = () => {
     if (!selectedInventoryForLog || vialTransactions.length === 0) return;
     
-    const csvHeaders = 'Date,Time,Performed By,Reason,Notes,Witness,Patient ID\n';
+    const csvHeaders = 'Date,Time,Performed By,Transaction Type,Reason,Notes,Witness,Patient ID,Quantity Change\n';
     const csvRows = vialTransactions.map(tx => {
       const date = format(new Date(tx.transaction_date), 'MMM d, yyyy');
       const time = format(new Date(tx.transaction_date), 'h:mm a');
-      return `"${date}","${time}","${tx.performed_by}","${tx.reason || ''}","${tx.notes || ''}","${tx.witness_name || ''}","${tx.patient_identifier || ''}"`;
+      return `"${date}","${time}","${tx.performed_by}","${tx.transaction_type}","${tx.reason || ''}","${tx.notes || ''}","${tx.witness_name || ''}","${tx.patient_identifier || ''}","${tx.quantity_change || 0}"`;
     }).join('\n');
     
     const csvContent = csvHeaders + csvRows;
@@ -361,6 +362,49 @@ export default function NarcoticsAdmin({ stations }) {
     window.URL.revokeObjectURL(url);
     a.remove();
     toast.success('Log exported');
+  };
+
+  const handleDeleteLotNumber = async (medName, lotNumber) => {
+    if (!confirm(`Delete all vials for ${medName} Lot ${lotNumber}? This will export all logs first.`)) return;
+
+    // Get all vials for this lot
+    const vialsToDelete = allInventory.filter(
+      inv => inv.medication_name === medName && inv.lot_number === lotNumber
+    );
+
+    if (vialsToDelete.length === 0) return;
+
+    // Export all logs for these vials
+    const allTransactions = [];
+    for (const vial of vialsToDelete) {
+      const txs = await base44.entities.NarcoticsTransaction.filter({ inventory_id: vial.id });
+      allTransactions.push(...txs);
+    }
+
+    if (allTransactions.length > 0) {
+      const csvHeaders = 'Date,Time,Medication,Lot Number,Performed By,Transaction Type,Reason,Notes,Witness,Patient ID,Quantity Change\n';
+      const csvRows = allTransactions.map(tx => {
+        const date = format(new Date(tx.transaction_date), 'MMM d, yyyy');
+        const time = format(new Date(tx.transaction_date), 'h:mm a');
+        return `"${date}","${time}","${tx.medication_name}","${lotNumber}","${tx.performed_by}","${tx.transaction_type}","${tx.reason || ''}","${tx.notes || ''}","${tx.witness_name || ''}","${tx.patient_identifier || ''}","${tx.quantity_change || 0}"`;
+      }).join('\n');
+      
+      const csvContent = csvHeaders + csvRows;
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${medName}_Lot_${lotNumber}_Complete_Log_${format(new Date(), 'yyyy-MM-dd')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      a.remove();
+    }
+
+    // Delete all vials
+    await Promise.all(vialsToDelete.map(vial => base44.entities.NarcoticsInventory.delete(vial.id)));
+    queryClient.invalidateQueries(['narcotics-inventory-all']);
+    toast.success(`Deleted ${vialsToDelete.length} vial(s) and exported logs`);
   };
 
   return (
@@ -447,20 +491,33 @@ export default function NarcoticsAdmin({ stations }) {
           </TabsContent>
 
           <TabsContent value="medications" className="space-y-4">
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center gap-3">
               <h3 className="text-lg font-semibold text-white">Controlled Substances</h3>
-              <Button onClick={() => setShowAddInventoryModal(true)} className="bg-green-600 hover:bg-green-700">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Vials
-              </Button>
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Search by lot number..."
+                  value={searchLotNumber}
+                  onChange={(e) => setSearchLotNumber(e.target.value)}
+                  className="bg-slate-700 border-slate-600 text-white w-64"
+                />
+                <Button onClick={() => setShowAddInventoryModal(true)} className="bg-green-600 hover:bg-green-700">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Vials
+                </Button>
+              </div>
             </div>
 
             <div className="space-y-3">
               {CONTROLLED_SUBSTANCES.map(med => {
                 const medInventory = allInventory.filter(inv => inv.medication_name === med.name);
-                
+
+                // Filter by search
+                const filteredInventory = searchLotNumber
+                  ? medInventory.filter(inv => inv.lot_number.toLowerCase().includes(searchLotNumber.toLowerCase()))
+                  : medInventory;
+
                 // Group by lot number
-                const lotGroups = medInventory.reduce((acc, inv) => {
+                const lotGroups = filteredInventory.reduce((acc, inv) => {
                   if (!acc[inv.lot_number]) {
                     acc[inv.lot_number] = [];
                   }
@@ -491,24 +548,46 @@ export default function NarcoticsAdmin({ stations }) {
                       </div>
                     </div>
                     
-                    {medInventory.length > 0 && (
+                    {filteredInventory.length > 0 && (
                       <div className="bg-slate-800/30 border-t border-slate-600/50">
                         <div className="px-4 py-3 space-y-2">
-                          {Object.entries(lotGroups).map(([lotNumber, vials]) => (
-                            <details key={lotNumber} className="bg-slate-700/20 border border-slate-600/30 rounded-lg">
-                              <summary className="px-3 py-2 cursor-pointer hover:bg-slate-700/40 text-sm text-slate-300 flex items-center justify-between">
-                                <span>Lot: {lotNumber}</span>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xs px-2 py-0.5 rounded bg-green-500/20 text-green-300">
-                                    {vials.length} vial(s)
-                                  </span>
-                                  <span className="text-xs text-slate-400">
-                                    Exp: {format(new Date(vials[0].expiration_date), 'MMM d, yyyy')}
-                                  </span>
-                                </div>
-                              </summary>
+                          {Object.entries(lotGroups).map(([lotNumber, vials]) => {
+                            const activeVials = vials.filter(v => v.is_active);
+                            const inactiveVials = vials.filter(v => !v.is_active);
+
+                            return (
+                              <details key={lotNumber} className="bg-slate-700/20 border border-slate-600/30 rounded-lg">
+                                <summary className="px-3 py-2 cursor-pointer hover:bg-slate-700/40 text-sm text-slate-300 flex items-center justify-between">
+                                  <span>Lot: {lotNumber}</span>
+                                  <div className="flex items-center gap-2">
+                                    {activeVials.length > 0 && (
+                                      <span className="text-xs px-2 py-0.5 rounded bg-green-500/20 text-green-300">
+                                        {activeVials.length} active
+                                      </span>
+                                    )}
+                                    {inactiveVials.length > 0 && (
+                                      <span className="text-xs px-2 py-0.5 rounded bg-slate-500/20 text-slate-400">
+                                        {inactiveVials.length} used
+                                      </span>
+                                    )}
+                                    <span className="text-xs text-slate-400">
+                                      Exp: {format(new Date(vials[0].expiration_date), 'MMM d, yyyy')}
+                                    </span>
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleDeleteLotNumber(med.name, lotNumber);
+                                      }}
+                                      className="text-red-400 hover:text-red-300 h-6 px-2"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </Button>
+                                  </div>
+                                </summary>
                               <div className="px-3 pb-3 pt-2 space-y-2">
-                                {vials.map(inv => {
+                                {activeVials.map(inv => {
                                   const loc = locations.find(l => l.id === inv.location_id);
                                   const station = stations.find(s => s.id === inv.station_id);
                                   return (
@@ -528,9 +607,46 @@ export default function NarcoticsAdmin({ stations }) {
                                     />
                                   );
                                 })}
+                                {inactiveVials.length > 0 && (
+                                  <div className="border-t border-slate-600/30 pt-2 mt-2">
+                                    <div className="text-xs text-slate-500 mb-2 font-semibold">Used/Expired Vials:</div>
+                                    {inactiveVials.map(inv => {
+                                      const loc = locations.find(l => l.id === inv.location_id);
+                                      const station = stations.find(s => s.id === inv.station_id);
+                                      return (
+                                        <div key={inv.id} className="p-3 rounded-lg border bg-slate-800/20 border-slate-600/20 mb-2">
+                                          <div className="flex items-start justify-between">
+                                            <div className="flex-1 space-y-1">
+                                              <div className="text-xs text-slate-400">
+                                                {loc?.name} • Station {station?.number}
+                                              </div>
+                                              <div className="text-xs text-slate-500">
+                                                Exp: {format(new Date(inv.expiration_date), 'MMM d, yyyy')}
+                                              </div>
+                                              <div className="text-xs px-2 py-0.5 rounded bg-slate-600/30 text-slate-400 inline-block">
+                                                INACTIVE
+                                              </div>
+                                            </div>
+                                            <Button 
+                                              size="sm" 
+                                              onClick={() => {
+                                                setSelectedInventoryForLog(inv);
+                                                setShowLogModal(true);
+                                              }}
+                                              className="bg-indigo-600 hover:bg-indigo-700"
+                                            >
+                                              View Log
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
                               </div>
-                            </details>
-                          ))}
+                              </details>
+                              );
+                              })}
                         </div>
                       </div>
                     )}
