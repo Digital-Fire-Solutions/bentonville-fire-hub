@@ -83,7 +83,8 @@ export default function NarcoticsChecks({ stations, currentUser }) {
 
   const { data: locations = [] } = useQuery({
     queryKey: ['narcotics-locations'],
-    queryFn: () => base44.entities.NarcoticsLocation.filter({ is_active: true }, 'order')
+    queryFn: () => base44.entities.NarcoticsLocation.filter({ is_active: true }, 'order'),
+    staleTime: 30000
   });
 
   const { data: inventory = [] } = useQuery({
