@@ -50,6 +50,7 @@
 import AdminDashboard from './pages/AdminDashboard';
 import Alerts from './pages/Alerts';
 import Analytics from './pages/Analytics';
+import ApparatusDetail from './pages/ApparatusDetail';
 import DepartmentChecks from './pages/DepartmentChecks';
 import EMSProtocols from './pages/EMSProtocols';
 import EmployeeScheduler from './pages/EmployeeScheduler';
@@ -66,7 +67,7 @@ import SectionSubcategories from './pages/SectionSubcategories';
 import Settings from './pages/Settings';
 import Training from './pages/Training';
 import Weather from './pages/Weather';
-import ApparatusDetail from './pages/ApparatusDetail';
+import CategoryDetail from './pages/CategoryDetail';
 import __Layout from './Layout.jsx';
 
 
@@ -74,6 +75,7 @@ export const PAGES = {
     "AdminDashboard": AdminDashboard,
     "Alerts": Alerts,
     "Analytics": Analytics,
+    "ApparatusDetail": ApparatusDetail,
     "DepartmentChecks": DepartmentChecks,
     "EMSProtocols": EMSProtocols,
     "EmployeeScheduler": EmployeeScheduler,
@@ -90,7 +92,7 @@ export const PAGES = {
     "Settings": Settings,
     "Training": Training,
     "Weather": Weather,
-    "ApparatusDetail": ApparatusDetail,
+    "CategoryDetail": CategoryDetail,
 }
 
 export const pagesConfig = {
