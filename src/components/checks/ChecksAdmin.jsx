@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Edit2, GripVertical } from 'lucide-react';
+import { Plus, Trash2, Edit2, GripVertical, Shield, Settings } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import GlassCard from '../ui/GlassCard';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -10,6 +11,7 @@ import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { toast } from 'sonner';
+import NarcoticsAdmin from './NarcoticsAdmin';
 
 export default function ChecksAdmin({ stations }) {
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -103,7 +105,17 @@ export default function ChecksAdmin({ stations }) {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <GlassCard className="p-4 sm:p-6">
+      <Tabs defaultValue="setup" className="space-y-4">
+        <TabsList className="bg-slate-900/40 p-1">
+          <TabsTrigger value="setup">Station Setup</TabsTrigger>
+          <TabsTrigger value="narcotics">
+            <Shield className="w-4 h-4 mr-2" />
+            Narcotics Admin
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="setup">
+          <GlassCard className="p-4 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <h3 className="text-lg sm:text-xl font-bold text-white">Station Setup</h3>
           <Select value={selectedStation} onValueChange={setSelectedStation}>
@@ -265,7 +277,13 @@ export default function ChecksAdmin({ stations }) {
             )}
           </>
         )}
-      </GlassCard>
+          </GlassCard>
+        </TabsContent>
+
+        <TabsContent value="narcotics">
+          <NarcoticsAdmin stations={stations} />
+        </TabsContent>
+      </Tabs>
 
       <Dialog open={showCategoryModal} onOpenChange={setShowCategoryModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
