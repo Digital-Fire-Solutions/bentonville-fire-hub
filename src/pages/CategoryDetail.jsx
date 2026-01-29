@@ -54,6 +54,12 @@ export default function CategoryDetail() {
     enabled: !!categoryId
   });
 
+  const { data: history = [] } = useQuery({
+    queryKey: ['category-history', categoryId],
+    queryFn: () => base44.entities.CheckCategoryHistory.filter({ category_id: categoryId }, '-created_date'),
+    enabled: !!categoryId
+  });
+
   const uploadAttachmentMutation = useMutation({
     mutationFn: async (file) => {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
@@ -134,6 +140,7 @@ export default function CategoryDetail() {
           <Tabs defaultValue="details" className="space-y-4">
             <TabsList className="bg-slate-900/40 p-1">
               <TabsTrigger value="details">Details</TabsTrigger>
+              <TabsTrigger value="history">History</TabsTrigger>
               <TabsTrigger value="alerts">
                 Alerts
                 {alerts.some(a => a.resolution_status !== 'resolved') && (
@@ -176,6 +183,46 @@ export default function CategoryDetail() {
                   </div>
                 </div>
               </GlassCard>
+            </TabsContent>
+
+            <TabsContent value="history">
+             <GlassCard className="p-6 space-y-4">
+               <h2 className="text-2xl font-bold text-white mb-4">Status History & Move Reasons</h2>
+
+               {history.length === 0 ? (
+                 <div className="text-center py-8 text-slate-400">
+                   <p>No status changes recorded yet</p>
+                 </div>
+               ) : (
+                 <div className="space-y-4">
+                   {history.map(record => (
+                     <div key={record.id} className="p-4 bg-slate-800/50 rounded-lg border border-slate-700/50">
+                       <div className="flex items-start justify-between mb-2">
+                         <div>
+                           <div className="flex items-center gap-2 mb-1">
+                             <span className="px-3 py-1 rounded-full bg-red-500/20 text-red-300 text-xs font-semibold">
+                               {record.old_status}
+                             </span>
+                             <span className="text-slate-400">→</span>
+                             <span className="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-xs font-semibold">
+                               {record.new_status}
+                             </span>
+                           </div>
+                           <p className="text-xs text-slate-400">
+                             Changed by {record.changed_by_name} on {format(new Date(record.created_date), 'MMM d, yyyy h:mm a')}
+                           </p>
+                         </div>
+                       </div>
+                       {record.reason && (
+                         <div className="mt-2 p-3 bg-slate-900/50 rounded border border-slate-700/30">
+                           <p className="text-sm text-slate-300"><span className="font-semibold text-slate-200">Reason:</span> {record.reason}</p>
+                         </div>
+                       )}
+                     </div>
+                   ))}
+                 </div>
+               )}
+             </GlassCard>
             </TabsContent>
 
             <TabsContent value="alerts">
