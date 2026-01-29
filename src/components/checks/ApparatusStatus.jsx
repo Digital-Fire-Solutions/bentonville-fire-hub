@@ -29,7 +29,6 @@ const STATUS_ICONS = {
 export default function ApparatusStatus() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [equipment, setEquipment] = useState([]);
   const [showAddUnitModal, setShowAddUnitModal] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedUnit, setSelectedUnit] = useState('');
@@ -114,8 +113,6 @@ export default function ApparatusStatus() {
     'Out of Service': categoriesWithAlerts.filter(c => c.current_status === 'Out of Service')
   };
 
-  const stationSortedIds = sortedStationIds;
-
   const locationUnits = selectedLocation
     ? checkCategories.filter(c => c.station_id === selectedLocation)
     : [];
@@ -178,145 +175,139 @@ export default function ApparatusStatus() {
                     <Icon className="w-5 h-5" />
                     <h3 className="font-bold text-white">{status}</h3>
                     <span className="ml-auto px-2 py-1 rounded-full bg-white/20 text-xs text-white font-semibold">
-                      {items.length}
+                      {status === 'In Service' ? Object.values(items).flat().length : items.length}
                     </span>
                   </div>
                 </div>
 
                 <Droppable droppableId={status}>
-                   {(provided, snapshot) => (
-                     <div
-                       {...provided.droppableProps}
-                       ref={provided.innerRef}
-                       className={`min-h-[400px] space-y-3 p-4 rounded-lg border-2 border-dashed transition-all ${
-                         snapshot.isDraggingOver
-                           ? 'border-white/50 bg-white/5'
-                           : 'border-slate-600/30 bg-slate-800/20'
-                       }`}
-                     >
-                       {status === 'In Service' ? (
-                         stationSortedIds.map(stationId => {
-                           const stationItems = items[stationId] || [];
-                           const stationData = stations.find(s => s.id === stationId);
-                           const stationHasAlert = stationItems.some(item => item.hasAlert);
-                           const isExpanded = expandedStations[stationId] !== false;
+                  {(provided, snapshot) => (
+                    <div
+                      {...provided.droppableProps}
+                      ref={provided.innerRef}
+                      className={`min-h-[400px] space-y-3 p-4 rounded-lg border-2 border-dashed transition-all ${
+                        snapshot.isDraggingOver
+                          ? 'border-white/50 bg-white/5'
+                          : 'border-slate-600/30 bg-slate-800/20'
+                      }`}
+                    >
+                      {status === 'In Service' ? (
+                        sortedStationIds.map(stationId => {
+                          const stationItems = items[stationId] || [];
+                          const stationData = stations.find(s => s.id === stationId);
+                          const stationHasAlert = stationItems.some(item => item.hasAlert);
+                          const isExpanded = expandedStations[stationId] !== false;
 
-                           return (
-                             <Collapsible
-                               key={stationId}
-                               open={isExpanded}
-                               onOpenChange={(open) => setExpandedStations(prev => ({ ...prev, [stationId]: open }))}
-                               className="border border-slate-600/50 rounded-lg bg-slate-800/30 overflow-hidden"
-                             >
-                               <CollapsibleTrigger className={`w-full p-3 flex items-center justify-between hover:bg-slate-700/50 transition-colors ${
-                                 stationHasAlert ? 'bg-red-500/10' : ''
-                               }`}>
-                                 <div className="flex items-center gap-2">
-                                   <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-0' : '-rotate-90'}`} />
-                                   <span className="font-semibold text-white">Station {stationData?.number}</span>
-                                   {stationHasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
-                                   <span className="text-xs px-2 py-0.5 rounded bg-white/10 text-slate-300">
-                                     {stationItems.length}
-                                   </span>
-                                 </div>
-                               </CollapsibleTrigger>
-                               <CollapsibleContent className="px-3 pb-3 pt-2 space-y-2">
-                                 {stationItems.map((item, index) => (
-                        <Draggable key={item.id} draggableId={item.id} index={index}>
-                          {(provided, snapshot) => (
-                            <div
-                              ref={provided.innerRef}
-                              {...provided.draggableProps}
-                              {...provided.dragHandleProps}
-                              className={`p-4 rounded-lg border cursor-move transition-all ${
-                                snapshot.isDragging
-                                  ? 'bg-slate-700 border-white/50 shadow-lg'
-                                  : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
-                              }`}
+                          return (
+                            <Collapsible
+                              key={stationId}
+                              open={isExpanded}
+                              onOpenChange={(open) => setExpandedStations(prev => ({ ...prev, [stationId]: open }))}
+                              className="border border-slate-600/50 rounded-lg bg-slate-800/30 overflow-hidden"
                             >
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="flex-1">
-                                  <div className="flex items-center gap-2">
-                                    <h4 className="font-semibold text-white">{item.name}</h4>
-                                    {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
-                                  </div>
-                                  <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
+                              <CollapsibleTrigger className={`w-full p-3 flex items-center justify-between hover:bg-slate-700/50 transition-colors ${
+                                stationHasAlert ? 'bg-red-500/10' : ''
+                              }`}>
+                                <div className="flex items-center gap-2">
+                                  <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-0' : '-rotate-90'}`} />
+                                  <span className="font-semibold text-white">Station {stationData?.number}</span>
+                                  {stationHasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
+                                  <span className="text-xs px-2 py-0.5 rounded bg-white/10 text-slate-300">
+                                    {stationItems.length}
+                                  </span>
                                 </div>
-                                <button
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
-                                  }}
-                                  className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
-                                >
-                                  <Edit className="w-4 h-4" />
-                                </button>
+                              </CollapsibleTrigger>
+                              <CollapsibleContent className="px-3 pb-3 pt-2 space-y-2">
+                                {stationItems.map((item, index) => (
+                                  <Draggable key={item.id} draggableId={item.id} index={index}>
+                                    {(provided, snapshot) => (
+                                      <div
+                                        ref={provided.innerRef}
+                                        {...provided.draggableProps}
+                                        {...provided.dragHandleProps}
+                                        className={`p-4 rounded-lg border cursor-move transition-all ${
+                                          snapshot.isDragging
+                                            ? 'bg-slate-700 border-white/50 shadow-lg'
+                                            : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
+                                        }`}
+                                      >
+                                        <div className="flex items-start justify-between gap-2">
+                                          <div className="flex-1">
+                                            <div className="flex items-center gap-2">
+                                              <h4 className="font-semibold text-white">{item.name}</h4>
+                                              {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
+                                            </div>
+                                          </div>
+                                          <button
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
+                                            }}
+                                            className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
+                                          >
+                                            <Edit className="w-4 h-4" />
+                                          </button>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </Draggable>
+                                ))}
+                              </CollapsibleContent>
+                            </Collapsible>
+                          );
+                        })
+                      ) : (
+                        items.map((item, index) => (
+                          <Draggable key={item.id} draggableId={item.id} index={index}>
+                            {(provided, snapshot) => (
+                              <div
+                                ref={provided.innerRef}
+                                {...provided.draggableProps}
+                                {...provided.dragHandleProps}
+                                className={`p-4 rounded-lg border cursor-move transition-all ${
+                                  snapshot.isDragging
+                                    ? 'bg-slate-700 border-white/50 shadow-lg'
+                                    : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
+                                }`}
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex-1">
+                                    <div className="flex items-center gap-2">
+                                      <h4 className="font-semibold text-white">{item.name}</h4>
+                                      {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
+                                    </div>
+                                    <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
+                                  </div>
+                                  <button
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
+                                    }}
+                                    className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
+                                  >
+                                    <Edit className="w-4 h-4" />
+                                  </button>
+                                </div>
                               </div>
-                            </div>
-                          )}
-                        </Draggable>
-                                   ))}
-                                   </CollapsibleContent>
-                                   </Collapsible>
-                                   );
-                                   })
-                                   ) : (
-                                   items.map((item, index) => (
-                                   <Draggable key={item.id} draggableId={item.id} index={index}>
-                                   {(provided, snapshot) => (
-                                   <div
-                                   ref={provided.innerRef}
-                                   {...provided.draggableProps}
-                                   {...provided.dragHandleProps}
-                                   className={`p-4 rounded-lg border cursor-move transition-all ${
-                                   snapshot.isDragging
-                                     ? 'bg-slate-700 border-white/50 shadow-lg'
-                                     : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
-                                   }`}
-                                   >
-                                   <div className="flex items-start justify-between gap-2">
-                                   <div className="flex-1">
-                                     <div className="flex items-center gap-2">
-                                       <h4 className="font-semibold text-white">{item.name}</h4>
-                                       {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
-                                     </div>
-                                     <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
-                                   </div>
-                                   <button
-                                     onClick={(e) => {
-                                       e.preventDefault();
-                                       navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
-                                     }}
-                                     className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
-                                   >
-                                     <Edit className="w-4 h-4" />
-                                   </button>
-                                   </div>
-                                   </div>
-                                   )}
-                                   </Draggable>
-                                   ))
-                                   )}
-                                   {provided.placeholder}
-                                   {(Array.isArray(items) ? items : Object.values(items).flat()).length === 0 && (
-                                   <div className="text-center py-8 text-slate-500">
-                                   <p className="text-sm">No apparatus in this category</p>
-                                   </div>
-                                   )}
-                                   </div>
-                                   )}
-                                   </Droppable>
-                                   </div>
-                                   );
-                                   })}
-                                   </div>
-                                   </DragDropContext>
+                            )}
+                          </Draggable>
+                        ))
+                      )}
+                      {provided.placeholder}
+                      {(status === 'In Service' ? Object.values(items).flat() : items).length === 0 && (
+                        <div className="text-center py-8 text-slate-500">
+                          <p className="text-sm">No apparatus in this status</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </Droppable>
+              </div>
             );
           })}
         </div>
       </DragDropContext>
 
-      {/* Add Unit Modal */}
       <Dialog open={showAddUnitModal} onOpenChange={setShowAddUnitModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
