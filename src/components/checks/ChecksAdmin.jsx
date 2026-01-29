@@ -160,22 +160,39 @@ export default function ChecksAdmin({ stations }) {
               </div>
               <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                 {stationCategories.map(category => (
-                  <button
+                  <div
                     key={category.id}
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={`p-3 sm:p-4 rounded-lg border transition-all text-left ${
+                    className={`p-3 sm:p-4 rounded-lg border transition-all flex items-center justify-between ${
                       selectedCategory === category.id
                         ? 'bg-indigo-500/20 border-indigo-500/50'
                         : 'bg-slate-700/30 border-slate-600/50 hover:bg-slate-700/50'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm sm:text-base font-medium text-white">{category.name}</span>
-                      {category.check_frequency === 'weekly' && (
-                        <span className="text-xs text-amber-400">📅 Mon</span>
-                      )}
-                    </div>
-                  </button>
+                    <button
+                      onClick={() => setSelectedCategory(category.id)}
+                      className="flex-1 text-left"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm sm:text-base font-medium text-white">{category.name}</span>
+                        {category.check_frequency === 'weekly' && (
+                          <span className="text-xs text-amber-400">📅 Mon</span>
+                        )}
+                      </div>
+                    </button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (confirm('Delete this category and all its items?')) {
+                          deleteCategoryMutation.mutate(category.id);
+                        }
+                      }}
+                      className="text-red-400 hover:text-red-300 hover:bg-red-500/10 ml-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                 ))}
               </div>
             </div>
