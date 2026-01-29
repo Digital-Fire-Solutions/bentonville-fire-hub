@@ -244,16 +244,10 @@ export default function NarcoticsAdmin({ stations }) {
           <TabsContent value="locations" className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-semibold text-white">Narcotic Locations</h3>
-              <div className="flex gap-2">
-                <Button onClick={() => setShowAddInventoryModal(true)} className="bg-green-600 hover:bg-green-700">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Vial
-                </Button>
-                <Button onClick={() => setShowLocationModal(true)} className="bg-red-600 hover:bg-red-700">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Location
-                </Button>
-              </div>
+              <Button onClick={() => setShowLocationModal(true)} className="bg-red-600 hover:bg-red-700">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Location
+              </Button>
             </div>
 
             <div className="grid md:grid-cols-2 gap-3">
@@ -262,7 +256,11 @@ export default function NarcoticsAdmin({ stations }) {
                 const locInventory = allInventory.filter(inv => inv.location_id === loc.id);
                 
                 return (
-                  <div key={loc.id} className="bg-slate-700/30 border border-slate-600/50 rounded-lg overflow-hidden">
+                  <button
+                    key={loc.id}
+                    onClick={() => setSelectedLocationView(loc.id)}
+                    className="bg-slate-700/30 border border-slate-600/50 rounded-lg overflow-hidden hover:bg-slate-700/50 transition-colors text-left w-full"
+                  >
                     <div className="p-4">
                       <div className="flex items-start justify-between">
                         <div>
@@ -282,7 +280,8 @@ export default function NarcoticsAdmin({ stations }) {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.stopPropagation();
                             if (confirm('Remove this location?')) {
                               deleteLocationMutation.mutate(loc.id);
                             }
@@ -293,32 +292,7 @@ export default function NarcoticsAdmin({ stations }) {
                         </Button>
                       </div>
                     </div>
-                    
-                    {locInventory.length > 0 && (
-                      <details className="bg-slate-800/30 border-t border-slate-600/50">
-                        <summary className="px-4 py-2 cursor-pointer hover:bg-slate-700/30 text-sm text-slate-300">
-                          View Contents
-                        </summary>
-                        <div className="px-4 pb-4 space-y-2">
-                          {locInventory.map(inv => {
-                            const med = medications.find(m => m.id === inv.medication_id);
-                            return (
-                              <VialCard 
-                                key={inv.id} 
-                                vial={inv} 
-                                location={loc} 
-                                station={station}
-                                onViewLog={() => {
-                                  setSelectedInventoryForLog(inv);
-                                  setShowLogModal(true);
-                                }}
-                              />
-                            );
-                          })}
-                        </div>
-                      </details>
-                    )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -327,10 +301,16 @@ export default function NarcoticsAdmin({ stations }) {
           <TabsContent value="medications" className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-semibold text-white">Controlled Substances</h3>
-              <Button onClick={() => setShowMedicationModal(true)} className="bg-red-600 hover:bg-red-700">
-                <Plus className="w-4 h-4 mr-2" />
-                Add to Master List
-              </Button>
+              <div className="flex gap-2">
+                <Button onClick={() => setShowAddInventoryModal(true)} className="bg-green-600 hover:bg-green-700">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Vials
+                </Button>
+                <Button onClick={() => setShowMedicationModal(true)} className="bg-red-600 hover:bg-red-700">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add to Master List
+                </Button>
+              </div>
             </div>
 
             <div className="space-y-3">
@@ -736,6 +716,42 @@ export default function NarcoticsAdmin({ stations }) {
             >
               Add Vial
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* View Location Contents Modal */}
+      <Dialog open={!!selectedLocationView} onOpenChange={() => setSelectedLocationView(null)}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-3xl shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>
+              {locations.find(l => l.id === selectedLocationView)?.name}
+              <div className="text-sm text-slate-400 font-normal mt-1">
+                Station {stations.find(s => s.id === locations.find(l => l.id === selectedLocationView)?.station_id)?.number}
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {allInventory.filter(inv => inv.location_id === selectedLocationView).length === 0 ? (
+              <p className="text-slate-400 text-center py-8">No items in this location</p>
+            ) : (
+              allInventory.filter(inv => inv.location_id === selectedLocationView).map(inv => {
+                const loc = locations.find(l => l.id === inv.location_id);
+                const station = stations.find(s => s.id === inv.station_id);
+                return (
+                  <VialCard 
+                    key={inv.id} 
+                    vial={inv} 
+                    location={loc} 
+                    station={station}
+                    onViewLog={() => {
+                      setSelectedInventoryForLog(inv);
+                      setShowLogModal(true);
+                    }}
+                  />
+                );
+              })
+            )}
           </div>
         </DialogContent>
       </Dialog>
