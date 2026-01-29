@@ -300,12 +300,13 @@ export default function ApparatusStatus() {
                             </div>
                           </div>
                         ))
-                      {(status === 'In Service' ? Object.values(items).flat() : items).length === 0 && (
+                        )}
+                        {(status === 'In Service' ? Object.values(items).flat() : items).length === 0 && (
                         <div className="text-center py-8 text-slate-500">
                           <p className="text-sm">No apparatus in this status</p>
                         </div>
-                      )}
-                      </div>
+                        )}
+                        </div>
               </div>
             );
           })}
