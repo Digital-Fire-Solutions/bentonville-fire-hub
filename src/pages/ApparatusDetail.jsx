@@ -184,8 +184,47 @@ export default function ApparatusDetail() {
 
             {item.notes && (
               <div className="pt-4 border-t border-slate-700">
-                <Label className="text-slate-400">Notes</Label>
+                <Label className="text-slate-400">General Notes</Label>
                 <p className="text-slate-300 mt-2">{item.notes}</p>
+              </div>
+            )}
+          </GlassCard>
+
+          {/* History & Status Change Notes */}
+          <GlassCard className="p-6 space-y-4">
+            <h2 className="text-2xl font-bold text-white mb-4">Status History & Notes</h2>
+            
+            {history.length === 0 ? (
+              <div className="text-center py-8 text-slate-400">
+                <p>No status changes recorded yet</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {history.map(record => (
+                  <div key={record.id} className="p-4 bg-slate-800/50 rounded-lg border border-slate-700/50">
+                    <div className="flex items-start justify-between mb-2">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="px-3 py-1 rounded-full bg-red-500/20 text-red-300 text-xs font-semibold">
+                            {record.old_status}
+                          </span>
+                          <span className="text-slate-400">→</span>
+                          <span className="px-3 py-1 rounded-full bg-green-500/20 text-green-300 text-xs font-semibold">
+                            {record.new_status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-400">
+                          Changed by {record.changed_by_name} on {format(new Date(record.created_date), 'MMM d, yyyy h:mm a')}
+                        </p>
+                      </div>
+                    </div>
+                    {record.reason && (
+                      <div className="mt-2 p-3 bg-slate-900/50 rounded border border-slate-700/30">
+                        <p className="text-sm text-slate-300"><span className="font-semibold text-slate-200">Reason:</span> {record.reason}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             )}
           </GlassCard>
