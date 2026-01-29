@@ -393,9 +393,6 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                           {format(new Date(check.check_date), 'MMM d, yyyy h:mm a')}
                         </div>
                         <div className="text-sm text-slate-300 mt-1">
-                          Event: <span className="capitalize">{check.event_type?.replace('_', ' ')}</span>
-                        </div>
-                        <div className="text-sm text-slate-300 mt-1">
                           Checked by: {check.checked_by} • Witness: {check.witness_name}
                         </div>
                         {check.notes && (
