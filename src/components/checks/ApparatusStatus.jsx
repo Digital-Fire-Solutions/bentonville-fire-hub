@@ -30,9 +30,8 @@ export default function ApparatusStatus() {
   const queryClient = useQueryClient();
   const [equipment, setEquipment] = useState([]);
   const [showAddUnitModal, setShowAddUnitModal] = useState(false);
-  const [selectedStation, setSelectedStation] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [unitForm, setUnitForm] = useState({ name: '', station_id: '', category_id: '', serial_number: '', notes: '' });
+  const [selectedLocation, setSelectedLocation] = useState('');
+  const [selectedUnit, setSelectedUnit] = useState('');
 
   const { data: stations = [] } = useQuery({
     queryKey: ['stations'],
@@ -57,9 +56,8 @@ export default function ApparatusStatus() {
     onSuccess: () => {
       queryClient.invalidateQueries(['equipment-items']);
       setShowAddUnitModal(false);
-      setUnitForm({ name: '', station_id: '', category_id: '', serial_number: '', notes: '' });
-      setSelectedStation('');
-      setSelectedCategory('');
+      setSelectedLocation('');
+      setSelectedUnit('');
       toast.success('Unit added');
     }
   });
@@ -71,8 +69,8 @@ export default function ApparatusStatus() {
     'Out of Service': equipment.filter(e => e.current_status === 'Out of Service' || e.condition === 'out_of_service')
   };
 
-  const stationCategories = selectedStation
-    ? checkCategories.filter(c => c.station_id === selectedStation)
+  const locationUnits = selectedLocation
+    ? checkCategories.filter(c => c.station_id === selectedLocation)
     : [];
 
   const handleDragEnd = async (result) => {
@@ -102,17 +100,18 @@ export default function ApparatusStatus() {
   };
 
   const handleAddUnit = () => {
-    if (!unitForm.name || !selectedStation || !selectedCategory) {
+    if (!selectedLocation || !selectedUnit) {
       toast.error('Please fill in required fields');
       return;
     }
+    const selectedCategory = checkCategories.find(c => c.id === selectedUnit);
     createUnitMutation.mutate({
-      ...unitForm,
-      station_id: selectedStation,
-      category_id: selectedCategory,
+      name: selectedCategory?.name || '',
+      station_id: selectedLocation,
+      category_id: selectedUnit,
       current_status: 'In Service',
       current_location_type: 'apparatus',
-      current_location_id: selectedStation,
+      current_location_id: selectedLocation,
       condition: 'good',
       is_active: true
     });
@@ -212,14 +211,14 @@ export default function ApparatusStatus() {
       <Dialog open={showAddUnitModal} onOpenChange={setShowAddUnitModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
-            <DialogTitle>Add New Apparatus Unit</DialogTitle>
+            <DialogTitle>Add New Unit</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label className="text-slate-300">Station</Label>
-              <Select value={selectedStation} onValueChange={setSelectedStation}>
+              <Label className="text-slate-300">Location</Label>
+              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
                 <SelectTrigger className="bg-slate-800/50 border-slate-700/50 mt-1">
-                  <SelectValue placeholder="Select station" />
+                  <SelectValue placeholder="Select location" />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-800 border-slate-700">
                   {stations.map(s => (
@@ -230,52 +229,22 @@ export default function ApparatusStatus() {
             </div>
 
             <div>
-              <Label className="text-slate-300">Category</Label>
-              <Select value={selectedCategory} onValueChange={setSelectedCategory} disabled={!selectedStation}>
+              <Label className="text-slate-300">Unit</Label>
+              <Select value={selectedUnit} onValueChange={setSelectedUnit} disabled={!selectedLocation}>
                 <SelectTrigger className="bg-slate-800/50 border-slate-700/50 mt-1">
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue placeholder="Select unit" />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-800 border-slate-700">
-                  {stationCategories.map(c => (
+                  {locationUnits.map(c => (
                     <SelectItem key={c.id} value={c.id} className="text-white">{c.name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
-            <div>
-              <Label className="text-slate-300">Unit Name</Label>
-              <Input
-                value={unitForm.name}
-                onChange={(e) => setUnitForm({ ...unitForm, name: e.target.value })}
-                placeholder="e.g., Engine 1, Medic 1"
-                className="bg-slate-800/50 border-slate-700/50 mt-1"
-              />
-            </div>
-
-            <div>
-              <Label className="text-slate-300">Serial Number (Optional)</Label>
-              <Input
-                value={unitForm.serial_number}
-                onChange={(e) => setUnitForm({ ...unitForm, serial_number: e.target.value })}
-                placeholder="Serial or asset number"
-                className="bg-slate-800/50 border-slate-700/50 mt-1"
-              />
-            </div>
-
-            <div>
-              <Label className="text-slate-300">Notes (Optional)</Label>
-              <Input
-                value={unitForm.notes}
-                onChange={(e) => setUnitForm({ ...unitForm, notes: e.target.value })}
-                placeholder="Any special notes..."
-                className="bg-slate-800/50 border-slate-700/50 mt-1"
-              />
-            </div>
-
             <Button
               onClick={handleAddUnit}
-              disabled={!unitForm.name || !selectedStation || !selectedCategory || createUnitMutation.isPending}
+              disabled={!selectedLocation || !selectedUnit || createUnitMutation.isPending}
               className="w-full bg-blue-600 hover:bg-blue-700"
             >
               {createUnitMutation.isPending ? 'Adding...' : 'Add Unit'}
