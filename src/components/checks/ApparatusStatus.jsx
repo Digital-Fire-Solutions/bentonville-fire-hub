@@ -64,6 +64,25 @@ export default function ApparatusStatus() {
     }
   });
 
+  const resetAllToInServiceMutation = useMutation({
+    mutationFn: async () => {
+      const updates = equipment.map(e => 
+        base44.entities.EquipmentItem.update(e.id, { current_status: 'In Service' })
+      );
+      await Promise.all(updates);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['equipment-items']);
+      toast.success('All units moved to In Service');
+    }
+  });
+
+  const handleResetAllToInService = () => {
+    if (confirm('Move all units to "In Service"?')) {
+      resetAllToInServiceMutation.mutate();
+    }
+  };
+
   // Group equipment by status
   const groupedByStatus = {
     'In Service': equipment.filter(e => e.current_status === 'In Service' || e.condition === 'excellent' || e.condition === 'good'),
@@ -130,10 +149,15 @@ export default function ApparatusStatus() {
               <p className="text-slate-400 text-sm">Drag and drop to update apparatus status</p>
             </div>
           </div>
-          <Button onClick={() => setShowAddUnitModal(true)} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="w-4 h-4 mr-2" />
-            Add Unit
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={handleResetAllToInService} variant="outline" className="border-blue-600 text-blue-400 hover:bg-blue-500/10">
+              Reset All to In Service
+            </Button>
+            <Button onClick={() => setShowAddUnitModal(true)} className="bg-blue-600 hover:bg-blue-700">
+              <Plus className="w-4 h-4 mr-2" />
+              Add Unit
+            </Button>
+          </div>
         </div>
       </GlassCard>
 
