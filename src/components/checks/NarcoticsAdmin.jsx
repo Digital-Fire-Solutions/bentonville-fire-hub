@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Shield, Users, Pill, Bell, Settings } from 'lucide-react';
+import { Plus, Trash2, Shield, Users, Pill, Bell, Settings, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import GlassCard from '../ui/GlassCard';
 import { Button } from '../ui/button';
@@ -314,6 +314,29 @@ export default function NarcoticsAdmin({ stations }) {
       oldLocationId: vialToTransfer.location_id,
       user
     });
+  };
+
+  const handleExportLog = () => {
+    if (!selectedInventoryForLog || vialTransactions.length === 0) return;
+    
+    const csvHeaders = 'Date,Time,Performed By,Reason,Notes,Witness,Patient ID\n';
+    const csvRows = vialTransactions.map(tx => {
+      const date = format(new Date(tx.transaction_date), 'MMM d, yyyy');
+      const time = format(new Date(tx.transaction_date), 'h:mm a');
+      return `"${date}","${time}","${tx.performed_by}","${tx.reason || ''}","${tx.notes || ''}","${tx.witness_name || ''}","${tx.patient_identifier || ''}"`;
+    }).join('\n');
+    
+    const csvContent = csvHeaders + csvRows;
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${selectedInventoryForLog.medication_name}_Lot_${selectedInventoryForLog.lot_number}_Log.csv`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    a.remove();
+    toast.success('Log exported');
   };
 
   return (
@@ -849,12 +872,22 @@ export default function NarcoticsAdmin({ stations }) {
       <Dialog open={showLogModal} onOpenChange={setShowLogModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
-            <DialogTitle>
-              Transaction Log: {selectedInventoryForLog?.medication_name}
-              <div className="text-sm text-slate-400 font-normal mt-1">
-                Lot: {selectedInventoryForLog?.lot_number}
+            <div className="flex items-center justify-between">
+              <div>
+                <DialogTitle>
+                  Transaction Log: {selectedInventoryForLog?.medication_name}
+                  <div className="text-sm text-slate-400 font-normal mt-1">
+                    Lot: {selectedInventoryForLog?.lot_number}
+                  </div>
+                </DialogTitle>
               </div>
-            </DialogTitle>
+              {vialTransactions.length > 0 && (
+                <Button onClick={handleExportLog} size="sm" className="bg-green-600 hover:bg-green-700">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export
+                </Button>
+              )}
+            </div>
           </DialogHeader>
           <div className="space-y-3">
             {vialTransactions.length === 0 ? (
