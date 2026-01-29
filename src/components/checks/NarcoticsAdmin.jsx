@@ -185,10 +185,29 @@ export default function NarcoticsAdmin({ stations }) {
   });
 
   const transferVialMutation = useMutation({
-    mutationFn: async ({ vialId, newLocationId, newStationId }) => {
-      await base44.entities.NarcoticsInventory.update(vialId, { 
+    mutationFn: async ({ vial, newLocationId, newStationId, oldLocationId, user }) => {
+      await base44.entities.NarcoticsInventory.update(vial.id, { 
         location_id: newLocationId,
         station_id: newStationId
+      });
+      
+      // Create transaction log
+      const oldLoc = locations.find(l => l.id === oldLocationId);
+      const newLoc = locations.find(l => l.id === newLocationId);
+      
+      await base44.entities.NarcoticsTransaction.create({
+        inventory_id: vial.id,
+        location_id: newLocationId,
+        station_id: newStationId,
+        medication_name: vial.medication_name,
+        transaction_type: 'transfer_in',
+        quantity_change: 0,
+        quantity_before: 1,
+        quantity_after: 1,
+        performed_by: user.full_name,
+        performed_by_email: user.email,
+        reason: `Transferred from ${oldLoc?.name} to ${newLoc?.name}`,
+        transaction_date: new Date().toISOString()
       });
     },
     onSuccess: () => {
@@ -282,14 +301,18 @@ export default function NarcoticsAdmin({ stations }) {
     createInventoryMutation.mutate({ vials, user });
   };
 
-  const handleTransfer = () => {
+  const handleTransfer = async () => {
     const newLocation = locations.find(l => l.id === transferDestination);
     if (!newLocation) return;
     
+    const user = await base44.auth.me();
+    
     transferVialMutation.mutate({
-      vialId: vialToTransfer.id,
+      vial: vialToTransfer,
       newLocationId: transferDestination,
-      newStationId: newLocation.station_id
+      newStationId: newLocation.station_id,
+      oldLocationId: vialToTransfer.location_id,
+      user
     });
   };
 
@@ -841,16 +864,7 @@ export default function NarcoticsAdmin({ stations }) {
                 <div key={tx.id} className="p-3 bg-slate-700/30 rounded-lg border border-slate-600/50">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs text-slate-400">{tx.transaction_type.replace('_', ' ')}</span>
-                        <span className={`text-sm font-semibold ${tx.quantity_change > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                          {tx.quantity_change > 0 ? '+' : ''}{tx.quantity_change}
-                        </span>
-                      </div>
-                      <div className="text-xs text-slate-400 mt-1">
-                        Count: {tx.quantity_before} → {tx.quantity_after}
-                      </div>
-                      {tx.reason && <div className="text-xs text-slate-300 mt-1">{tx.reason}</div>}
+                      {tx.reason && <div className="text-sm font-medium text-slate-300">{tx.reason}</div>}
                       {tx.notes && <div className="text-xs text-slate-400 mt-1">Notes: {tx.notes}</div>}
                       {tx.witness_name && (
                         <div className="text-xs text-amber-300 mt-1">👁️ Witness: {tx.witness_name}</div>
