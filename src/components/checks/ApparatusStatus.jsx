@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Truck, AlertCircle, CheckCircle, Wrench, Plus, Edit } from 'lucide-react';
+import { Truck, AlertCircle, CheckCircle, Wrench, Plus, Edit, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
@@ -11,6 +11,7 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible';
 import { toast } from 'sonner';
 
 const STATUS_COLORS = {
@@ -32,6 +33,7 @@ export default function ApparatusStatus() {
   const [showAddUnitModal, setShowAddUnitModal] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedUnit, setSelectedUnit] = useState('');
+  const [expandedStations, setExpandedStations] = useState({});
 
   const { data: stationsData = [] } = useQuery({
     queryKey: ['stations'],
@@ -82,13 +84,37 @@ export default function ApparatusStatus() {
     hasAlert: alerts.some(a => a.item_id === c.id && a.status === 'fail')
   }));
 
+  // For In Service, group by station
+  const inServiceByStation = {};
+  categoriesWithAlerts
+    .filter(c => !c.current_status || c.current_status === 'In Service')
+    .forEach(c => {
+      if (!inServiceByStation[c.station_id]) {
+        inServiceByStation[c.station_id] = [];
+      }
+      inServiceByStation[c.station_id].push(c);
+    });
+
+  // Sort stations: alerts first, then by station number descending
+  const sortedStationIds = Object.keys(inServiceByStation).sort((a, b) => {
+    const aHasAlert = inServiceByStation[a].some(item => item.hasAlert);
+    const bHasAlert = inServiceByStation[b].some(item => item.hasAlert);
+    
+    if (aHasAlert && !bHasAlert) return -1;
+    if (!aHasAlert && bHasAlert) return 1;
+    
+    const stationA = stations.find(s => s.id === a);
+    const stationB = stations.find(s => s.id === b);
+    return (stationB?.number || 0) - (stationA?.number || 0);
+  });
+
   const groupedByStatus = {
-    'In Service': categoriesWithAlerts
-      .filter(c => !c.current_status || c.current_status === 'In Service')
-      .sort((a, b) => (b.hasAlert ? 1 : 0) - (a.hasAlert ? 1 : 0)),
+    'In Service': inServiceByStation,
     'Repairing': categoriesWithAlerts.filter(c => c.current_status === 'Repairing'),
     'Out of Service': categoriesWithAlerts.filter(c => c.current_status === 'Out of Service')
   };
+
+  const stationSortedIds = sortedStationIds;
 
   const locationUnits = selectedLocation
     ? checkCategories.filter(c => c.station_id === selectedLocation)
@@ -158,17 +184,44 @@ export default function ApparatusStatus() {
                 </div>
 
                 <Droppable droppableId={status}>
-                  {(provided, snapshot) => (
-                    <div
-                      {...provided.droppableProps}
-                      ref={provided.innerRef}
-                      className={`min-h-[400px] space-y-3 p-4 rounded-lg border-2 border-dashed transition-all ${
-                        snapshot.isDraggingOver
-                          ? 'border-white/50 bg-white/5'
-                          : 'border-slate-600/30 bg-slate-800/20'
-                      }`}
-                    >
-                      {items.map((item, index) => (
+                   {(provided, snapshot) => (
+                     <div
+                       {...provided.droppableProps}
+                       ref={provided.innerRef}
+                       className={`min-h-[400px] space-y-3 p-4 rounded-lg border-2 border-dashed transition-all ${
+                         snapshot.isDraggingOver
+                           ? 'border-white/50 bg-white/5'
+                           : 'border-slate-600/30 bg-slate-800/20'
+                       }`}
+                     >
+                       {status === 'In Service' ? (
+                         stationSortedIds.map(stationId => {
+                           const stationItems = items[stationId] || [];
+                           const stationData = stations.find(s => s.id === stationId);
+                           const stationHasAlert = stationItems.some(item => item.hasAlert);
+                           const isExpanded = expandedStations[stationId] !== false;
+
+                           return (
+                             <Collapsible
+                               key={stationId}
+                               open={isExpanded}
+                               onOpenChange={(open) => setExpandedStations(prev => ({ ...prev, [stationId]: open }))}
+                               className="border border-slate-600/50 rounded-lg bg-slate-800/30 overflow-hidden"
+                             >
+                               <CollapsibleTrigger className={`w-full p-3 flex items-center justify-between hover:bg-slate-700/50 transition-colors ${
+                                 stationHasAlert ? 'bg-red-500/10' : ''
+                               }`}>
+                                 <div className="flex items-center gap-2">
+                                   <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-0' : '-rotate-90'}`} />
+                                   <span className="font-semibold text-white">Station {stationData?.number}</span>
+                                   {stationHasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
+                                   <span className="text-xs px-2 py-0.5 rounded bg-white/10 text-slate-300">
+                                     {stationItems.length}
+                                   </span>
+                                 </div>
+                               </CollapsibleTrigger>
+                               <CollapsibleContent className="px-3 pb-3 pt-2 space-y-2">
+                                 {stationItems.map((item, index) => (
                         <Draggable key={item.id} draggableId={item.id} index={index}>
                           {(provided, snapshot) => (
                             <div
@@ -202,16 +255,14 @@ export default function ApparatusStatus() {
                             </div>
                           )}
                         </Draggable>
-                      ))}
-                      {provided.placeholder}
-                      {items.length === 0 && (
-                        <div className="text-center py-8 text-slate-500">
-                          <p className="text-sm">No apparatus in this category</p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </Droppable>
+                                   ))}
+                                 {provided.placeholder}
+                               </CollapsibleContent>
+                             </Collapsible>
+                           );
+                         })
+                        ) : (
+                         items.map((item, index) => (
               </div>
             );
           })}
