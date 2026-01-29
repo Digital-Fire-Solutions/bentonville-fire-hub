@@ -41,6 +41,12 @@ export default function ApparatusDetail() {
     enabled: !!equipmentId
   });
 
+  const { data: history = [] } = useQuery({
+    queryKey: ['apparatus-history', equipmentId],
+    queryFn: () => base44.entities.CheckCategoryHistory.filter({ category_id: equipmentId }, '-created_date'),
+    enabled: !!equipmentId
+  });
+
   const uploadAttachmentMutation = useMutation({
     mutationFn: async (file) => {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
