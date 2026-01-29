@@ -556,7 +556,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                             </div>
                             
                             {item.selected && (
-                              <div className="grid grid-cols-3 gap-3 mt-3">
+                              <div className="grid grid-cols-2 gap-3 mt-3">
                                 <div>
                                   <Label className="text-xs">Administered</Label>
                                   <Input
@@ -578,10 +578,6 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                                     className="bg-slate-800/50 border-slate-700/50 mt-1"
                                     placeholder="0"
                                   />
-                                </div>
-                                <div>
-                                  <Label className="text-xs">Remaining</Label>
-                                  <div className="text-lg font-bold text-green-400 mt-1">{item.quantity_actual}</div>
                                 </div>
                               </div>
                             )}
