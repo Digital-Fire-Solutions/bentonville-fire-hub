@@ -148,30 +148,48 @@ export default function NarcoticsChecks({ stations, currentUser }) {
     const previousChecks = await base44.entities.NarcoticsCheck.filter({ 
       location_id: selectedLocation 
     }, '-check_date', 1);
-    
+
     const prev = previousChecks[0] || null;
     setPreviousCheck(prev);
-    
-    // Group inventory by medication and lot
-    const grouped = inventory.reduce((acc, item) => {
-      const key = `${item.medication_name}-${item.lot_number}`;
-      if (!acc[key]) {
-        acc[key] = {
-          medication_name: item.medication_name,
-          lot_number: item.lot_number,
-          quantity_expected: 0,
-          quantity_actual: 0,
-          discrepancy: false,
-          administered: 0,
-          wasted: 0,
-          selected: false
-        };
-      }
-      acc[key].quantity_expected += item.quantity;
-      return acc;
-    }, {});
 
-    setCheckItems(Object.values(grouped));
+    if (eventType === 'used_removed') {
+      // For used/removed, show individual active vials
+      const activeVials = inventory.filter(inv => inv.is_active);
+      const items = activeVials.map(inv => ({
+        inventory_id: inv.id,
+        medication_name: inv.medication_name,
+        lot_number: inv.lot_number,
+        expiration_date: inv.expiration_date,
+        quantity_expected: inv.quantity,
+        quantity_actual: inv.quantity,
+        discrepancy: false,
+        administered: 0,
+        wasted: 0,
+        selected: false
+      }));
+      setCheckItems(items);
+    } else {
+      // For other event types, group by medication and lot
+      const grouped = inventory.reduce((acc, item) => {
+        const key = `${item.medication_name}-${item.lot_number}`;
+        if (!acc[key]) {
+          acc[key] = {
+            medication_name: item.medication_name,
+            lot_number: item.lot_number,
+            quantity_expected: 0,
+            quantity_actual: 0,
+            discrepancy: false,
+            administered: 0,
+            wasted: 0,
+            selected: false
+          };
+        }
+        acc[key].quantity_expected += item.quantity;
+        return acc;
+      }, {});
+
+      setCheckItems(Object.values(grouped));
+    }
     
     // Pre-fill seal number from previous check
     if (prev?.seal_number) {
@@ -223,28 +241,57 @@ export default function NarcoticsChecks({ stations, currentUser }) {
     // Update inventory quantities for used_removed and expiration events
     if (eventType === 'used_removed' || eventType === 'expiration') {
       const inventoryUpdates = [];
-      
+
       for (const item of checkItems) {
         if (eventType === 'used_removed' && !item.selected) continue; // Skip unselected items for used_removed
-        
-        const quantityChange = item.quantity_expected - item.quantity_actual;
-        
-        if (quantityChange > 0) {
-          // Find the inventory items to update
-          const itemsToUpdate = inventory.filter(
-            inv => inv.medication_name === item.medication_name && inv.lot_number === item.lot_number
+
+        if (eventType === 'used_removed') {
+          // Mark specific vial as inactive
+          inventoryUpdates.push(
+            base44.entities.NarcoticsInventory.update(item.inventory_id, { is_active: false })
           );
-          
-          let remaining = quantityChange;
-          for (const inv of itemsToUpdate) {
-            if (remaining <= 0) break;
-            
-            if (eventType === 'expiration') {
+
+          // Create single transaction log with both administered and wasted
+          const reasonParts = [];
+          if (item.administered > 0) reasonParts.push(`Administered: ${item.administered}`);
+          if (item.wasted > 0) reasonParts.push(`Wasted: ${item.wasted}`);
+
+          inventoryUpdates.push(
+            base44.entities.NarcoticsTransaction.create({
+              inventory_id: item.inventory_id,
+              location_id: selectedLocation,
+              station_id: selectedStation,
+              medication_name: item.medication_name,
+              transaction_type: 'used_removed',
+              quantity_change: -1,
+              quantity_before: 1,
+              quantity_after: 0,
+              performed_by: currentUser.full_name,
+              performed_by_email: currentUser.email,
+              reason: runNumber ? `Run #${runNumber}: ${reasonParts.join(', ')}` : reasonParts.join(', '),
+              notes: notes || '',
+              witness_name: witnessName,
+              transaction_date: new Date().toISOString()
+            })
+          );
+        } else if (eventType === 'expiration') {
+          const quantityChange = item.quantity_expected - item.quantity_actual;
+
+          if (quantityChange > 0) {
+            // Find the inventory items to update
+            const itemsToUpdate = inventory.filter(
+              inv => inv.medication_name === item.medication_name && inv.lot_number === item.lot_number
+            );
+
+            let remaining = quantityChange;
+            for (const inv of itemsToUpdate) {
+              if (remaining <= 0) break;
+
               // Mark as inactive for expiration
               inventoryUpdates.push(
                 base44.entities.NarcoticsInventory.update(inv.id, { is_active: false })
               );
-              
+
               // Create transaction log
               inventoryUpdates.push(
                 base44.entities.NarcoticsTransaction.create({
@@ -263,62 +310,13 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                   transaction_date: new Date().toISOString()
                 })
               );
-            } else if (eventType === 'used_removed') {
-              // Mark as inactive for used/removed
-              inventoryUpdates.push(
-                base44.entities.NarcoticsInventory.update(inv.id, { is_active: false })
-              );
-              
-              // Create transaction log for administered
-              if (item.administered > 0) {
-                inventoryUpdates.push(
-                  base44.entities.NarcoticsTransaction.create({
-                    inventory_id: inv.id,
-                    location_id: selectedLocation,
-                    station_id: selectedStation,
-                    medication_name: inv.medication_name,
-                    transaction_type: 'administered',
-                    quantity_change: -item.administered,
-                    quantity_before: 1,
-                    quantity_after: 0,
-                    performed_by: currentUser.full_name,
-                    performed_by_email: currentUser.email,
-                    reason: runNumber ? `Administered on run #${runNumber}` : 'Administered',
-                    notes: notes || '',
-                    witness_name: witnessName,
-                    transaction_date: new Date().toISOString()
-                  })
-                );
-              }
-              
-              // Create transaction log for wasted
-              if (item.wasted > 0) {
-                inventoryUpdates.push(
-                  base44.entities.NarcoticsTransaction.create({
-                    inventory_id: inv.id,
-                    location_id: selectedLocation,
-                    station_id: selectedStation,
-                    medication_name: inv.medication_name,
-                    transaction_type: 'waste',
-                    quantity_change: -item.wasted,
-                    quantity_before: 1,
-                    quantity_after: 0,
-                    performed_by: currentUser.full_name,
-                    performed_by_email: currentUser.email,
-                    reason: runNumber ? `Wasted on run #${runNumber}` : 'Wasted',
-                    notes: notes || '',
-                    witness_name: witnessName,
-                    transaction_date: new Date().toISOString()
-                  })
-                );
-              }
+
+              remaining--;
             }
-            
-            remaining--;
           }
         }
       }
-      
+
       await Promise.all(inventoryUpdates);
     }
 
@@ -551,10 +549,13 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                             <div className="flex items-center justify-between mb-3">
                               <div>
                                 <div className="font-medium text-white">{item.medication_name}</div>
-                                <div className="text-xs text-slate-400">Lot: {item.lot_number} • Available: {item.quantity_expected}</div>
+                                <div className="text-xs text-slate-400">
+                                  Lot: {item.lot_number} • Exp: {format(new Date(item.expiration_date), 'MMM d, yyyy')}
+                                </div>
+                                <div className="text-xs text-green-400 mt-1">1 vial</div>
                               </div>
                             </div>
-                            
+
                             {item.selected && (
                               <div className="grid grid-cols-2 gap-3 mt-3">
                                 <div>
