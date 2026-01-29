@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import PageHeader from '../components/layout/PageHeader';
@@ -33,6 +33,7 @@ import UserSearchSelect from '../components/ui/UserSearchSelect';
 function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [activeSection, setActiveSection] = useState('calendar');
 
   const [showShiftModal, setShowShiftModal] = useState(false);
   const [showTimeOffModal, setShowTimeOffModal] = useState(false);
@@ -447,36 +448,59 @@ function EmployeeSchedulerContent() {
 
 
       <ContentContainer maxWidth="7xl">
-        <Tabs defaultValue={isAdmin ? "calendar" : "my-schedule"} className="space-y-4">
-          <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-            <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1 inline-flex sm:w-full min-w-max">
-              {isAdmin && <TabsTrigger value="calendar" className="text-xs sm:text-sm whitespace-nowrap">Calendar</TabsTrigger>}
-              <TabsTrigger value="my-schedule" className="text-xs sm:text-sm whitespace-nowrap">My Shifts</TabsTrigger>
-              <TabsTrigger value="time-off" className="text-xs sm:text-sm whitespace-nowrap">Time Off</TabsTrigger>
-              <TabsTrigger value="swaps" className="text-xs sm:text-sm whitespace-nowrap">
-                Swaps
-                {mySwaps.length > 0 &&
-                <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-purple-500 text-white text-[10px] font-bold">
-                    {mySwaps.length}
-                  </span>
-                }
-              </TabsTrigger>
-              {isAdmin &&
-              <TabsTrigger value="requests" className="text-xs sm:text-sm whitespace-nowrap">
-                  Requests
-                  {pendingRequests.length > 0 &&
-                <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">
-                      {pendingRequests.length}
-                    </span>
-                }
-                </TabsTrigger>
-              }
-              {isAdmin && <TabsTrigger value="staffing" className="text-xs sm:text-sm whitespace-nowrap">Staffing</TabsTrigger>}
-            </TabsList>
-          </div>
+        <div className="space-y-4">
+          <Select value={activeSection} onValueChange={setActiveSection}>
+            <SelectTrigger className="w-full bg-slate-900/40 backdrop-blur-sm border-white/10 text-white h-12">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-slate-800 border-slate-700 text-white">
+              {isAdmin && (
+                <SelectItem value="calendar" className="text-white">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-indigo-400" />
+                    <span>Calendar</span>
+                  </div>
+                </SelectItem>
+              )}
+              <SelectItem value="my-schedule" className="text-white">
+                <div className="flex items-center gap-2">
+                  <Users className="w-4 h-4 text-blue-400" />
+                  <span>My Shifts</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="time-off" className="text-white">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-green-400" />
+                  <span>Time Off</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="swaps" className="text-white">
+                <div className="flex items-center gap-2">
+                  <ArrowRightLeft className="w-4 h-4 text-purple-400" />
+                  <span>Swaps {mySwaps.length > 0 && `(${mySwaps.length})`}</span>
+                </div>
+              </SelectItem>
+              {isAdmin && (
+                <>
+                  <SelectItem value="requests" className="text-white">
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4 text-amber-400" />
+                      <span>Requests {pendingRequests.length > 0 && `(${pendingRequests.length})`}</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="staffing" className="text-white">
+                    <div className="flex items-center gap-2">
+                      <BarChart3 className="w-4 h-4 text-red-400" />
+                      <span>Staffing Matrix</span>
+                    </div>
+                  </SelectItem>
+                </>
+              )}
+            </SelectContent>
+          </Select>
 
-          {isAdmin &&
-          <TabsContent value="calendar" className="space-y-4">
+          {isAdmin && activeSection === 'calendar' && (
+            <div className="space-y-4">
               <div className="flex justify-center">
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
@@ -542,11 +566,12 @@ function EmployeeSchedulerContent() {
 
                 })}
                   </div>
-                  </GlassCard>
-                  </TabsContent>
-          }
+                </GlassCard>
+            </div>
+          )}
 
-          <TabsContent value="my-schedule" className="space-y-4">
+          {activeSection === 'my-schedule' && (
+            <div className="space-y-4">
             <div className="grid lg:grid-cols-3 gap-4">
               <div className="lg:col-span-2">
                 <GlassCard className="p-4">
@@ -581,9 +606,10 @@ function EmployeeSchedulerContent() {
                 <LeaveBalanceCard balance={leaveBalance} />
               </div>
             </div>
-          </TabsContent>
+          )}
 
-          <TabsContent value="time-off" className="space-y-4">
+          {activeSection === 'time-off' && (
+            <div className="space-y-4">
             <GlassCard className="p-4">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base sm:text-lg font-semibold text-white">My Time Off Requests</h3>
@@ -617,9 +643,10 @@ function EmployeeSchedulerContent() {
                 </div>
               }
             </GlassCard>
-          </TabsContent>
+          )}
 
-          <TabsContent value="swaps" className="space-y-4">
+          {activeSection === 'swaps' && (
+            <div className="space-y-4">
             <div className="text-slate-300 mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <Select value={swapView} onValueChange={setSwapView}>
                 <SelectTrigger className="w-full sm:w-48 bg-slate-900/40 border-white/10 text-sm">
@@ -666,10 +693,10 @@ function EmployeeSchedulerContent() {
             {swapView === 'bidding' &&
             <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
             }
-          </TabsContent>
+          )}
 
-          {isAdmin &&
-          <TabsContent value="requests" className="space-y-4">
+          {isAdmin && activeSection === 'requests' && (
+            <div className="space-y-4">
               <GlassCard className="p-4">
                 <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Time Off Requests</h3>
                 {pendingRequests.length === 0 ?
@@ -720,22 +747,21 @@ function EmployeeSchedulerContent() {
                   </div>
                 </GlassCard>
             }
-            </TabsContent>
-          }
+            )}
 
 
 
-          {isAdmin &&
-          <TabsContent value="staffing" className="space-y-4">
+          {isAdmin && activeSection === 'staffing' && (
+            <div className="space-y-4">
               <StaffingMatrix
-              date={new Date()}
-              shifts={shifts}
-              stations={stations}
-              roles={employeeRoles} />
-
-            </TabsContent>
-          }
-        </Tabs>
+                date={new Date()}
+                shifts={shifts}
+                stations={stations}
+                roles={employeeRoles}
+              />
+            </div>
+          )}
+        </div>
       </ContentContainer>
 
       {/* Add/Edit Shift Modal */}
