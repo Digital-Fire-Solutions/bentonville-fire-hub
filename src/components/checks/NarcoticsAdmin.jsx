@@ -114,12 +114,20 @@ export default function NarcoticsAdmin({ stations }) {
   });
 
   const [inventoryForm, setInventoryForm] = useState({
-    medication_id: '',
+    medication_name: '',
     location_id: '',
     lot_number: '',
     expiration_date: '',
     quantity: 1
   });
+
+  const CONTROLLED_SUBSTANCES = [
+    { name: 'Fentanyl', schedule: 'II', unit: 'vials', min: 2, max: 20 },
+    { name: 'Morphine', schedule: 'II', unit: 'vials', min: 2, max: 20 },
+    { name: 'Ketamine', schedule: 'III', unit: 'vials', min: 2, max: 20 },
+    { name: 'Lorazepam', schedule: 'IV', unit: 'vials', min: 2, max: 20 },
+    { name: 'Midazolam', schedule: 'IV', unit: 'vials', min: 2, max: 20 }
+  ];
 
   const createLocationMutation = useMutation({
     mutationFn: (data) => base44.entities.NarcoticsLocation.create(data),
@@ -188,29 +196,28 @@ export default function NarcoticsAdmin({ stations }) {
     onSuccess: () => {
       queryClient.invalidateQueries(['narcotics-inventory-all']);
       setShowAddInventoryModal(false);
-      setInventoryForm({ medication_id: '', location_id: '', lot_number: '', expiration_date: '', quantity: 1 });
+      setInventoryForm({ medication_name: '', location_id: '', lot_number: '', expiration_date: '', quantity: 1 });
       toast.success('Vial added to inventory');
     }
   });
 
   const handleAddInventory = () => {
-    const med = medications.find(m => m.id === inventoryForm.medication_id);
+    const med = CONTROLLED_SUBSTANCES.find(m => m.name === inventoryForm.medication_name);
     const loc = locations.find(l => l.id === inventoryForm.location_id);
     
     if (!med || !loc) return;
     
     createInventoryMutation.mutate({
-      medication_id: inventoryForm.medication_id,
-      medication_name: med.medication_name,
-      dea_schedule: med.dea_schedule,
+      medication_name: med.name,
+      dea_schedule: med.schedule,
       location_id: inventoryForm.location_id,
       station_id: loc.station_id,
       lot_number: inventoryForm.lot_number,
       expiration_date: inventoryForm.expiration_date,
       quantity: inventoryForm.quantity,
-      unit_of_measure: med.default_unit,
-      min_quantity: med.min_quantity,
-      max_quantity: med.max_quantity,
+      unit_of_measure: med.unit,
+      min_quantity: med.min,
+      max_quantity: med.max,
       is_active: true
     });
   };
@@ -301,16 +308,10 @@ export default function NarcoticsAdmin({ stations }) {
           <TabsContent value="medications" className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-semibold text-white">Controlled Substances</h3>
-              <div className="flex gap-2">
-                <Button onClick={() => setShowAddInventoryModal(true)} className="bg-green-600 hover:bg-green-700">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add Vials
-                </Button>
-                <Button onClick={() => setShowMedicationModal(true)} className="bg-red-600 hover:bg-red-700">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add to Master List
-                </Button>
-              </div>
+              <Button onClick={() => setShowAddInventoryModal(true)} className="bg-green-600 hover:bg-green-700">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Vials
+              </Button>
             </div>
 
             <div className="space-y-3">
@@ -651,14 +652,14 @@ export default function NarcoticsAdmin({ stations }) {
           <div className="space-y-4">
             <div>
               <Label>Medication</Label>
-              <Select value={inventoryForm.medication_id} onValueChange={(v) => setInventoryForm({ ...inventoryForm, medication_id: v })}>
+              <Select value={inventoryForm.medication_name} onValueChange={(v) => setInventoryForm({ ...inventoryForm, medication_name: v })}>
                 <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
                   <SelectValue placeholder="Select medication" />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                  {medications.map(m => (
-                    <SelectItem key={m.id} value={m.id} className="text-white">
-                      {m.medication_name} (Schedule {m.dea_schedule})
+                  {CONTROLLED_SUBSTANCES.map(m => (
+                    <SelectItem key={m.name} value={m.name} className="text-white">
+                      {m.name} (Schedule {m.schedule})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -711,7 +712,7 @@ export default function NarcoticsAdmin({ stations }) {
             </div>
             <Button
               onClick={handleAddInventory}
-              disabled={!inventoryForm.medication_id || !inventoryForm.location_id || !inventoryForm.lot_number || !inventoryForm.expiration_date}
+              disabled={!inventoryForm.medication_name || !inventoryForm.location_id || !inventoryForm.lot_number || !inventoryForm.expiration_date}
               className="w-full bg-red-600 hover:bg-red-700"
             >
               Add Vial
