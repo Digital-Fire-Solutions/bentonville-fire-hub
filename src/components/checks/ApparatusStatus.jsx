@@ -127,8 +127,8 @@ export default function ApparatusStatus() {
         </div>
       </GlassCard>
 
-      <DragDropContext onDragEnd={handleDragEnd}>
-        <div className="grid md:grid-cols-3 gap-6">
+      <DragDropContext onDragEnd={handleDragEnd} enableMouseEvents={true}>
+        <div className="grid md:grid-cols-3 gap-6 overflow-visible">
           {Object.entries(groupedByStatus).map(([status, items]) => {
             const Icon = STATUS_ICONS[status];
             const gradient = STATUS_COLORS[status];
