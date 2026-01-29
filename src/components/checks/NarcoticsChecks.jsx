@@ -61,7 +61,7 @@ function SignatureCanvas({ onSave, label }) {
         onMouseUp={stopDrawing}
         onMouseLeave={stopDrawing}
       />
-      <Button onClick={clear} variant="outline" size="sm">Clear</Button>
+      <Button onClick={clear} size="sm" className="bg-red-600 hover:bg-red-700 text-white font-semibold">Clear</Button>
     </div>
   );
 }
