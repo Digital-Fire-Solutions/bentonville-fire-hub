@@ -363,7 +363,15 @@ export default function NarcoticsAdmin({ stations }) {
             <div className="space-y-3">
               {CONTROLLED_SUBSTANCES.map(med => {
                 const medInventory = allInventory.filter(inv => inv.medication_name === med.name);
-                const totalQuantity = medInventory.reduce((sum, inv) => sum + inv.quantity, 0);
+                
+                // Group by lot number
+                const lotGroups = medInventory.reduce((acc, inv) => {
+                  if (!acc[inv.lot_number]) {
+                    acc[inv.lot_number] = [];
+                  }
+                  acc[inv.lot_number].push(inv);
+                  return acc;
+                }, {});
                 
                 return (
                   <div key={med.name} className="bg-slate-700/30 border border-slate-600/50 rounded-lg overflow-hidden">
@@ -377,7 +385,7 @@ export default function NarcoticsAdmin({ stations }) {
                             </span>
                             {medInventory.length > 0 && (
                               <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">
-                                {medInventory.length} vial(s) • Total: {totalQuantity}
+                                {medInventory.length} vial(s)
                               </span>
                             )}
                           </div>
@@ -389,33 +397,47 @@ export default function NarcoticsAdmin({ stations }) {
                     </div>
                     
                     {medInventory.length > 0 && (
-                      <details className="bg-slate-800/30 border-t border-slate-600/50">
-                        <summary className="px-4 py-2 cursor-pointer hover:bg-slate-700/30 text-sm text-slate-300">
-                          View {medInventory.length} Vial(s)
-                        </summary>
-                        <div className="px-4 pb-4 space-y-2">
-                          {medInventory.map(inv => {
-                            const loc = locations.find(l => l.id === inv.location_id);
-                            const station = stations.find(s => s.id === inv.station_id);
-                            return (
-                              <VialCard 
-                                key={inv.id} 
-                                vial={inv} 
-                                location={loc} 
-                                station={station}
-                                onViewLog={() => {
-                                  setSelectedInventoryForLog(inv);
-                                  setShowLogModal(true);
-                                }}
-                                onTransfer={() => {
-                                  setVialToTransfer(inv);
-                                  setShowTransferModal(true);
-                                }}
-                              />
-                            );
-                          })}
+                      <div className="bg-slate-800/30 border-t border-slate-600/50">
+                        <div className="px-4 py-3 space-y-2">
+                          {Object.entries(lotGroups).map(([lotNumber, vials]) => (
+                            <details key={lotNumber} className="bg-slate-700/20 border border-slate-600/30 rounded-lg">
+                              <summary className="px-3 py-2 cursor-pointer hover:bg-slate-700/40 text-sm text-slate-300 flex items-center justify-between">
+                                <span>Lot: {lotNumber}</span>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs px-2 py-0.5 rounded bg-green-500/20 text-green-300">
+                                    {vials.length} vial(s)
+                                  </span>
+                                  <span className="text-xs text-slate-400">
+                                    Exp: {format(new Date(vials[0].expiration_date), 'MMM d, yyyy')}
+                                  </span>
+                                </div>
+                              </summary>
+                              <div className="px-3 pb-3 pt-2 space-y-2">
+                                {vials.map(inv => {
+                                  const loc = locations.find(l => l.id === inv.location_id);
+                                  const station = stations.find(s => s.id === inv.station_id);
+                                  return (
+                                    <VialCard 
+                                      key={inv.id} 
+                                      vial={inv} 
+                                      location={loc} 
+                                      station={station}
+                                      onViewLog={() => {
+                                        setSelectedInventoryForLog(inv);
+                                        setShowLogModal(true);
+                                      }}
+                                      onTransfer={() => {
+                                        setVialToTransfer(inv);
+                                        setShowTransferModal(true);
+                                      }}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </details>
+                          ))}
                         </div>
-                      </details>
+                      </div>
                     )}
                   </div>
                 );
