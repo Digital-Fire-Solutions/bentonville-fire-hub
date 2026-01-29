@@ -185,13 +185,34 @@ export default function NarcoticsAdmin({ stations }) {
   });
 
   const transferVialMutation = useMutation({
-    mutationFn: ({ vialId, newLocationId, newStationId }) => 
-      base44.entities.NarcoticsInventory.update(vialId, { 
+    mutationFn: async ({ vial, newLocationId, newStationId, oldLocationId, user }) => {
+      await base44.entities.NarcoticsInventory.update(vial.id, { 
         location_id: newLocationId,
         station_id: newStationId
-      }),
+      });
+      
+      // Create transaction log
+      const oldLoc = locations.find(l => l.id === oldLocationId);
+      const newLoc = locations.find(l => l.id === newLocationId);
+      
+      await base44.entities.NarcoticsTransaction.create({
+        inventory_id: vial.id,
+        location_id: newLocationId,
+        station_id: newStationId,
+        medication_name: vial.medication_name,
+        transaction_type: 'transfer_in',
+        quantity_change: 0,
+        quantity_before: 1,
+        quantity_after: 1,
+        performed_by: user.full_name,
+        performed_by_email: user.email,
+        reason: `Transferred from ${oldLoc?.name} to ${newLoc?.name}`,
+        transaction_date: new Date().toISOString()
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['narcotics-inventory-all']);
+      queryClient.invalidateQueries(['narcotics-vial-transactions']);
       setShowTransferModal(false);
       setVialToTransfer(null);
       setTransferDestination('');
@@ -218,13 +239,34 @@ export default function NarcoticsAdmin({ stations }) {
   });
 
   const createInventoryMutation = useMutation({
-    mutationFn: async (vials) => {
+    mutationFn: async ({ vials, user }) => {
+      let createdVials;
       if (Array.isArray(vials)) {
-        return await base44.entities.NarcoticsInventory.bulkCreate(vials);
+        createdVials = await base44.entities.NarcoticsInventory.bulkCreate(vials);
+      } else {
+        createdVials = [await base44.entities.NarcoticsInventory.create(vials)];
       }
-      return await base44.entities.NarcoticsInventory.create(vials);
+      
+      // Create transaction logs for each vial
+      const transactions = createdVials.map(vial => ({
+        inventory_id: vial.id,
+        location_id: vial.location_id,
+        station_id: vial.station_id,
+        medication_name: vial.medication_name,
+        transaction_type: 'restock',
+        quantity_change: 1,
+        quantity_before: 0,
+        quantity_after: 1,
+        performed_by: user.full_name,
+        performed_by_email: user.email,
+        reason: 'Initial stock',
+        transaction_date: new Date().toISOString()
+      }));
+      
+      await base44.entities.NarcoticsTransaction.bulkCreate(transactions);
+      return createdVials;
     },
-    onSuccess: (_, vials) => {
+    onSuccess: (_, { vials }) => {
       queryClient.invalidateQueries(['narcotics-inventory-all']);
       setShowAddInventoryModal(false);
       setInventoryForm({ medication_name: '', location_id: '', lot_number: '', expiration_date: '', vial_count: 1 });
@@ -233,11 +275,13 @@ export default function NarcoticsAdmin({ stations }) {
     }
   });
 
-  const handleAddInventory = () => {
+  const handleAddInventory = async () => {
     const med = CONTROLLED_SUBSTANCES.find(m => m.name === inventoryForm.medication_name);
     const loc = locations.find(l => l.id === inventoryForm.location_id);
     
     if (!med || !loc) return;
+    
+    const user = await base44.auth.me();
     
     // Create individual vial records
     const vials = Array.from({ length: inventoryForm.vial_count }, () => ({
@@ -254,17 +298,21 @@ export default function NarcoticsAdmin({ stations }) {
       is_active: true
     }));
     
-    createInventoryMutation.mutate(vials);
+    createInventoryMutation.mutate({ vials, user });
   };
 
-  const handleTransfer = () => {
+  const handleTransfer = async () => {
     const newLocation = locations.find(l => l.id === transferDestination);
     if (!newLocation) return;
     
+    const user = await base44.auth.me();
+    
     transferVialMutation.mutate({
-      vialId: vialToTransfer.id,
+      vial: vialToTransfer,
       newLocationId: transferDestination,
-      newStationId: newLocation.station_id
+      newStationId: newLocation.station_id,
+      oldLocationId: vialToTransfer.location_id,
+      user
     });
   };
 
