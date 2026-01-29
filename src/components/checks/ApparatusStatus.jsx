@@ -156,8 +156,7 @@ export default function ApparatusStatus() {
 
     updateCategoryStatusMutation.mutate({
       id: moveData.item.id,
-      current_status: moveData.targetStatus,
-      move_note: moveReason
+      status: moveData.targetStatus
     });
     toast.success(`${moveData.item.name} moved to ${moveData.targetStatus}`);
     setShowMoveDialog(false);
