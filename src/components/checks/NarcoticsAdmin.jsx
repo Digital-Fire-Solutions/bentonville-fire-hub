@@ -58,8 +58,11 @@ export default function NarcoticsAdmin({ stations }) {
   const [showNotificationModal, setShowNotificationModal] = useState(false);
   const [showAddInventoryModal, setShowAddInventoryModal] = useState(false);
   const [showLogModal, setShowLogModal] = useState(false);
+  const [showTransferModal, setShowTransferModal] = useState(false);
   const [selectedInventoryForLog, setSelectedInventoryForLog] = useState(null);
   const [selectedLocationView, setSelectedLocationView] = useState(null);
+  const [vialToTransfer, setVialToTransfer] = useState(null);
+  const [transferDestination, setTransferDestination] = useState('');
   
   const [locationForm, setLocationForm] = useState({
     name: '',
@@ -807,6 +810,53 @@ export default function NarcoticsAdmin({ stations }) {
               ))
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Transfer Modal */}
+      <Dialog open={showTransferModal} onOpenChange={setShowTransferModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>Transfer Vial</DialogTitle>
+          </DialogHeader>
+          {vialToTransfer && (
+            <div className="space-y-4">
+              <div className="p-3 bg-slate-800/50 rounded-lg">
+                <div className="text-sm text-slate-400">Transferring:</div>
+                <div className="text-lg font-bold text-white">{vialToTransfer.medication_name}</div>
+                <div className="text-sm text-slate-300">Lot: {vialToTransfer.lot_number}</div>
+                <div className="text-sm text-slate-300">Quantity: {vialToTransfer.quantity} {vialToTransfer.unit_of_measure}</div>
+                <div className="text-xs text-slate-400 mt-2">
+                  From: {locations.find(l => l.id === vialToTransfer.location_id)?.name}
+                </div>
+              </div>
+              <div>
+                <Label>Transfer To:</Label>
+                <Select value={transferDestination} onValueChange={setTransferDestination}>
+                  <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
+                    <SelectValue placeholder="Select destination location" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    {locations.filter(l => l.id !== vialToTransfer.location_id).map(l => {
+                      const station = stations.find(s => s.id === l.station_id);
+                      return (
+                        <SelectItem key={l.id} value={l.id} className="text-white">
+                          {l.name} - Station {station?.number}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button
+                onClick={handleTransfer}
+                disabled={!transferDestination}
+                className="w-full bg-green-600 hover:bg-green-700"
+              >
+                Confirm Transfer
+              </Button>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
