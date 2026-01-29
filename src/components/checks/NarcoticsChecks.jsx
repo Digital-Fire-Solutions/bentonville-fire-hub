@@ -229,6 +229,21 @@ export default function NarcoticsChecks({ stations, currentUser }) {
           </div>
         </div>
 
+        <div className="mb-4">
+          <Label className="text-slate-300">Event Type</Label>
+          <Select value={eventType} onValueChange={setEventType}>
+            <SelectTrigger className="bg-slate-700 border-slate-600 text-white mt-1">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-slate-800 border-slate-700 text-white">
+              <SelectItem value="shift_change" className="text-white">Shift Change</SelectItem>
+              <SelectItem value="used_removed" className="text-white">Used/Removed</SelectItem>
+              <SelectItem value="waste" className="text-white">Waste</SelectItem>
+              <SelectItem value="expiration" className="text-white">Expiration</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="flex gap-3">
           <Button 
             onClick={handleStartCheck} 
@@ -258,21 +273,6 @@ export default function NarcoticsChecks({ stations, currentUser }) {
           </DialogHeader>
 
           <div className="space-y-6">
-            <div>
-              <Label>Event</Label>
-              <Select value={eventType} onValueChange={setEventType}>
-                <SelectTrigger className="bg-slate-700 border-slate-600 text-white mt-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                  <SelectItem value="shift_change" className="text-white">Shift Change</SelectItem>
-                  <SelectItem value="used_removed" className="text-white">Used/Removed</SelectItem>
-                  <SelectItem value="waste" className="text-white">Waste</SelectItem>
-                  <SelectItem value="expiration" className="text-white">EXP</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
             <div>
               <h3 className="font-semibold text-white mb-3">Items to Verify</h3>
               <div className="space-y-3">
