@@ -330,6 +330,52 @@ export default function ApparatusStatus() {
           })}
           </div>
 
+      <Dialog open={showMoveDialog} onOpenChange={setShowMoveDialog}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>Move Apparatus</DialogTitle>
+          </DialogHeader>
+          {moveData && (
+            <div className="space-y-4 py-4">
+              <div>
+                <p className="text-sm text-slate-300">
+                  Moving <span className="font-semibold text-white">{moveData.item.name}</span> to{' '}
+                  <span className="font-semibold text-white">{moveData.targetStatus}</span>
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-slate-300">Reason for Move</Label>
+                <textarea
+                  value={moveReason}
+                  onChange={(e) => setMoveReason(e.target.value)}
+                  placeholder="Explain why this apparatus is being moved..."
+                  className="w-full p-3 bg-slate-800/50 border border-slate-700/50 rounded text-white placeholder-slate-500 min-h-24 focus:outline-none focus:border-blue-500/50"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => {
+                    setShowMoveDialog(false);
+                    setMoveData(null);
+                    setMoveReason('');
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleConfirmMove}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                >
+                  Confirm Move
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={showAddUnitModal} onOpenChange={setShowAddUnitModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
