@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
-import StationChecksView from '../components/checks/StationChecksView';
+import ApparatusCheckSelector from '../components/checks/ApparatusCheckSelector';
 import ApparatusStatus from '../components/checks/ApparatusStatus';
 import NarcoticsChecks from '../components/checks/NarcoticsChecks';
 import ApparatusDocumentManager from '../components/checks/ApparatusDocumentManager';
@@ -120,7 +120,7 @@ export default function DepartmentChecks() {
             </SelectContent>
           </Select>
 
-          {activeSection === 'checks' && <StationChecksView stations={stations} currentUser={currentUser} />}
+          {activeSection === 'checks' && <ApparatusCheckSelector currentUser={currentUser} />}
           {isParamedic && activeSection === 'narcotic-checks' && <NarcoticsChecks stations={stations} currentUser={currentUser} />}
           {activeSection === 'receipts' && <ApparatusDocumentManager stations={stations} currentUser={currentUser} />}
           {isAdmin && activeSection === 'apparatus' && <ApparatusStatus />}
