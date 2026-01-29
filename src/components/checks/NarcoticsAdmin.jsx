@@ -262,6 +262,14 @@ export default function NarcoticsAdmin({ stations }) {
     }
   });
 
+  const resolveAlertMutation = useMutation({
+    mutationFn: (id) => base44.entities.NarcoticsAlert.update(id, { is_resolved: true }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['narcotics-alerts']);
+      toast.success('Alert resolved');
+    }
+  });
+
   const createInventoryMutation = useMutation({
     mutationFn: async ({ vials, user }) => {
       let createdVials;
@@ -858,7 +866,7 @@ export default function NarcoticsAdmin({ stations }) {
               alerts.map(alert => (
                 <div key={alert.id} className="p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
                   <div className="flex items-start justify-between">
-                    <div>
+                    <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <Bell className="w-4 h-4 text-red-400" />
                         <span className="font-semibold text-white capitalize">{alert.alert_type.replace('_', ' ')}</span>
@@ -868,7 +876,17 @@ export default function NarcoticsAdmin({ stations }) {
                       {alert.current_quantity !== undefined && (
                         <p className="text-xs text-red-300 mt-1">Current: {alert.current_quantity} units</p>
                       )}
+                      <p className="text-xs text-slate-500 mt-2">
+                        {format(new Date(alert.created_date), 'MMM d, yyyy h:mm a')}
+                      </p>
                     </div>
+                    <Button
+                      size="sm"
+                      onClick={() => resolveAlertMutation.mutate(alert.id)}
+                      className="bg-green-600 hover:bg-green-700"
+                    >
+                      Resolve
+                    </Button>
                   </div>
                 </div>
               ))

@@ -344,18 +344,37 @@ export default function NarcoticsChecks({ stations, currentUser }) {
         is_resolved: false
       });
 
-      // Send notifications to configured users
-      const notificationPromises = notificationUsers.map(user =>
-        base44.entities.Notification.create({
+      const alertMessage = `Discrepancy detected at ${checkData.location_name}, Station ${stations.find(s => s.id === selectedStation)?.number}. ${discrepancyDetails.join('; ')}`;
+
+      // Send notifications and emails to configured users
+      const notificationPromises = notificationUsers.map(async (user) => {
+        // Create in-app notification
+        await base44.entities.Notification.create({
           user_email: user.user_email,
           type: 'system',
           title: '🚨 Narcotics Discrepancy Alert',
-          message: `Discrepancy detected at ${checkData.location_name}, Station ${stations.find(s => s.id === selectedStation)?.number}. ${discrepancyDetails.join('; ')}`,
+          message: alertMessage,
           priority: 'urgent',
           is_read: false,
           related_entity_id: selectedLocation
-        })
-      );
+        });
+
+        // Send email
+        try {
+          await base44.integrations.Core.SendEmail({
+            to: user.user_email,
+            subject: '🚨 Narcotics Discrepancy Alert',
+            body: `<h2>Narcotics Discrepancy Detected</h2>
+                   <p>${alertMessage}</p>
+                   <p><strong>Checked by:</strong> ${currentUser.full_name}</p>
+                   <p><strong>Witness:</strong> ${witnessName}</p>
+                   <p><strong>Time:</strong> ${new Date().toLocaleString()}</p>
+                   <p>Please review this alert in the Department Checks system.</p>`
+          });
+        } catch (e) {
+          console.error('Failed to send email:', e);
+        }
+      });
 
       await Promise.all(notificationPromises);
     }
