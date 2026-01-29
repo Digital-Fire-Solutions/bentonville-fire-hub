@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Truck, AlertCircle, CheckCircle, Wrench, Plus } from 'lucide-react';
+import { Truck, AlertCircle, CheckCircle, Wrench, Plus, Edit } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
@@ -45,6 +45,11 @@ export default function ApparatusStatus() {
     queryFn: () => base44.entities.CheckCategory.filter({ is_active: true })
   });
 
+  const { data: alerts = [] } = useQuery({
+    queryKey: ['checklist-alerts'],
+    queryFn: () => base44.entities.ChecklistAlert.filter({ resolution_status: 'pending' })
+  });
+
   const updateCategoryStatusMutation = useMutation({
     mutationFn: ({ id, status }) => base44.entities.CheckCategory.update(id, { current_status: status }),
     onSuccess: () => {
@@ -71,11 +76,18 @@ export default function ApparatusStatus() {
     }
   };
 
-  // Group categories by status
+  // Group categories by status, with alerts at top
+  const categoriesWithAlerts = checkCategories.map(c => ({
+    ...c,
+    hasAlert: alerts.some(a => a.item_id === c.id && a.status === 'fail')
+  }));
+
   const groupedByStatus = {
-    'In Service': checkCategories.filter(c => !c.current_status || c.current_status === 'In Service'),
-    'Repairing': checkCategories.filter(c => c.current_status === 'Repairing'),
-    'Out of Service': checkCategories.filter(c => c.current_status === 'Out of Service')
+    'In Service': categoriesWithAlerts
+      .filter(c => !c.current_status || c.current_status === 'In Service')
+      .sort((a, b) => (b.hasAlert ? 1 : 0) - (a.hasAlert ? 1 : 0)),
+    'Repairing': categoriesWithAlerts.filter(c => c.current_status === 'Repairing'),
+    'Out of Service': categoriesWithAlerts.filter(c => c.current_status === 'Out of Service')
   };
 
   const locationUnits = selectedLocation
@@ -166,11 +178,27 @@ export default function ApparatusStatus() {
                               className={`p-4 rounded-lg border cursor-move transition-all ${
                                 snapshot.isDragging
                                   ? 'bg-slate-700 border-white/50 shadow-lg'
-                                  : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
+                                  : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
                               }`}
                             >
-                              <h4 className="font-semibold text-white">{item.name}</h4>
-                              <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2">
+                                    <h4 className="font-semibold text-white">{item.name}</h4>
+                                    {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
+                                  </div>
+                                  <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
+                                </div>
+                                <button
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
+                                  }}
+                                  className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
+                                >
+                                  <Edit className="w-4 h-4" />
+                                </button>
+                              </div>
                             </div>
                           )}
                         </Draggable>
