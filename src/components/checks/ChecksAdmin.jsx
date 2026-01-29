@@ -284,9 +284,6 @@ export default function ChecksAdmin({ stations }) {
           <NarcoticsAdmin stations={stations} />
         </TabsContent>
       </Tabs>
-    </div>
-  );
-}
 
       <Dialog open={showCategoryModal} onOpenChange={setShowCategoryModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
