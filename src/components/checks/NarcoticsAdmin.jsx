@@ -125,6 +125,24 @@ export default function NarcoticsAdmin({ stations }) {
     enabled: !!selectedInventoryForLog?.id
   });
 
+  const { data: vialChecks = [] } = useQuery({
+    queryKey: ['narcotics-vial-checks', selectedInventoryForLog?.id, selectedInventoryForLog?.medication_name, selectedInventoryForLog?.lot_number],
+    queryFn: async () => {
+      if (!selectedInventoryForLog) return [];
+      const checks = await base44.entities.NarcoticsCheck.filter({
+        location_id: selectedInventoryForLog.location_id
+      }, '-check_date', 100);
+      // Filter to checks that include this medication/lot
+      return checks.filter(check => 
+        check.items?.some(item => 
+          item.medication_name === selectedInventoryForLog.medication_name && 
+          item.lot_number === selectedInventoryForLog.lot_number
+        )
+      );
+    },
+    enabled: !!selectedInventoryForLog?.id
+  });
+
   const [inventoryForm, setInventoryForm] = useState({
     medication_name: '',
     location_id: '',
@@ -1051,26 +1069,66 @@ export default function NarcoticsAdmin({ stations }) {
             {vialTransactions.length === 0 ? (
               <p className="text-slate-400 text-center py-8">No transactions yet</p>
             ) : (
-              vialTransactions.map(tx => (
-                <div key={tx.id} className="p-3 bg-slate-700/30 rounded-lg border border-slate-600/50">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      {tx.reason && <div className="text-sm font-medium text-slate-300">{tx.reason}</div>}
-                      {tx.notes && <div className="text-xs text-slate-400 mt-1">Notes: {tx.notes}</div>}
-                      {tx.witness_name && (
-                        <div className="text-xs text-amber-300 mt-1">👁️ Witness: {tx.witness_name}</div>
-                      )}
-                      {tx.patient_identifier && (
-                        <div className="text-xs text-blue-300 mt-1">Patient: {tx.patient_identifier}</div>
-                      )}
+              vialTransactions.map(tx => {
+                // Find corresponding check for this transaction
+                const relatedCheck = vialChecks.find(check => 
+                  Math.abs(new Date(check.check_date).getTime() - new Date(tx.transaction_date).getTime()) < 60000 // within 1 minute
+                );
+
+                return (
+                  <div key={tx.id} className="p-4 bg-slate-700/30 rounded-lg border border-slate-600/50">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-xs px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 capitalize">
+                            {tx.transaction_type?.replace('_', ' ')}
+                          </span>
+                        </div>
+                        {tx.reason && <div className="text-sm font-medium text-slate-300">{tx.reason}</div>}
+                        {tx.notes && <div className="text-xs text-slate-400 mt-1">Notes: {tx.notes}</div>}
+                        {tx.witness_name && (
+                          <div className="text-xs text-amber-300 mt-1">👁️ Witness: {tx.witness_name}</div>
+                        )}
+                        {tx.patient_identifier && (
+                          <div className="text-xs text-blue-300 mt-1">Patient: {tx.patient_identifier}</div>
+                        )}
+                      </div>
+                      <div className="text-right text-xs text-slate-500 ml-3">
+                        <div>{format(new Date(tx.transaction_date), 'MMM d, h:mm a')}</div>
+                        <div className="mt-1">by {tx.performed_by}</div>
+                      </div>
                     </div>
-                    <div className="text-right text-xs text-slate-500 ml-3">
-                      <div>{format(new Date(tx.transaction_date), 'MMM d, h:mm a')}</div>
-                      <div className="mt-1">by {tx.performed_by}</div>
-                    </div>
+
+                    {relatedCheck && (relatedCheck.paramedic_signature || relatedCheck.witness_signature) && (
+                      <div className="border-t border-slate-600/50 pt-3 mt-3">
+                        <div className="text-xs text-slate-500 mb-2">Check Signatures:</div>
+                        <div className="grid grid-cols-2 gap-3">
+                          {relatedCheck.paramedic_signature && (
+                            <div>
+                              <div className="text-xs text-slate-400 mb-1">Paramedic: {relatedCheck.checked_by}</div>
+                              <img 
+                                src={relatedCheck.paramedic_signature} 
+                                alt="Paramedic signature" 
+                                className="border border-slate-600 rounded bg-white w-full h-20 object-contain"
+                              />
+                            </div>
+                          )}
+                          {relatedCheck.witness_signature && (
+                            <div>
+                              <div className="text-xs text-slate-400 mb-1">Witness: {relatedCheck.witness_name}</div>
+                              <img 
+                                src={relatedCheck.witness_signature} 
+                                alt="Witness signature" 
+                                className="border border-slate-600 rounded bg-white w-full h-20 object-contain"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </DialogContent>
