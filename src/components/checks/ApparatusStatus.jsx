@@ -142,12 +142,27 @@ export default function ApparatusStatus() {
       return;
     }
 
-    updateCategoryStatusMutation.mutate({
-      id: draggedItem.id,
-      status: targetStatus
+    setMoveData({
+      item: draggedItem,
+      targetStatus: targetStatus
     });
-    toast.success(`${draggedItem.name} moved to ${targetStatus}`);
+    setMoveReason('');
+    setShowMoveDialog(true);
     setDraggedItem(null);
+  };
+
+  const handleConfirmMove = () => {
+    if (!moveData) return;
+
+    updateCategoryStatusMutation.mutate({
+      id: moveData.item.id,
+      current_status: moveData.targetStatus,
+      move_note: moveReason
+    });
+    toast.success(`${moveData.item.name} moved to ${moveData.targetStatus}`);
+    setShowMoveDialog(false);
+    setMoveData(null);
+    setMoveReason('');
   };
 
   const handleAddUnit = () => {
