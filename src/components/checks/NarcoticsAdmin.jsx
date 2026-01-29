@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Shield, Users, Pill, Bell, Settings, Download } from 'lucide-react';
 import { format } from 'date-fns';
+import { jsPDF } from 'jspdf';
 import GlassCard from '../ui/GlassCard';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -359,27 +360,93 @@ export default function NarcoticsAdmin({ stations }) {
     }
   };
 
-  const handleExportLog = () => {
+  const handleExportLog = async () => {
     if (!selectedInventoryForLog || vialTransactions.length === 0) return;
     
-    const csvHeaders = 'Date,Time,Performed By,Transaction Type,Reason,Notes,Witness,Patient ID,Quantity Change\n';
-    const csvRows = vialTransactions.map(tx => {
-      const date = format(new Date(tx.transaction_date), 'MMM d, yyyy');
-      const time = format(new Date(tx.transaction_date), 'h:mm a');
-      return `"${date}","${time}","${tx.performed_by}","${tx.transaction_type}","${tx.reason || ''}","${tx.notes || ''}","${tx.witness_name || ''}","${tx.patient_identifier || ''}","${tx.quantity_change || 0}"`;
-    }).join('\n');
+    const doc = new jsPDF();
+    let yPos = 20;
     
-    const csvContent = csvHeaders + csvRows;
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${selectedInventoryForLog.medication_name}_Lot_${selectedInventoryForLog.lot_number}_Log.csv`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    a.remove();
-    toast.success('Log exported');
+    // Title
+    doc.setFontSize(16);
+    doc.text('Narcotics Transaction Log', 20, yPos);
+    yPos += 10;
+    
+    // Vial info
+    doc.setFontSize(10);
+    doc.text(`Medication: ${selectedInventoryForLog.medication_name}`, 20, yPos);
+    yPos += 6;
+    doc.text(`Lot Number: ${selectedInventoryForLog.lot_number}`, 20, yPos);
+    yPos += 6;
+    doc.text(`Expiration: ${format(new Date(selectedInventoryForLog.expiration_date), 'MMM d, yyyy')}`, 20, yPos);
+    yPos += 6;
+    doc.text(`Generated: ${format(new Date(), 'MMM d, yyyy h:mm a')}`, 20, yPos);
+    yPos += 10;
+    
+    // Transactions
+    for (const tx of vialTransactions) {
+      if (yPos > 250) {
+        doc.addPage();
+        yPos = 20;
+      }
+      
+      // Find related check
+      const relatedCheck = vialChecks.find(check => 
+        Math.abs(new Date(check.check_date).getTime() - new Date(tx.transaction_date).getTime()) < 60000
+      );
+      
+      // Transaction box
+      doc.setDrawColor(100, 100, 100);
+      doc.rect(15, yPos - 5, 180, relatedCheck?.paramedic_signature ? 65 : 35);
+      
+      // Transaction details
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'bold');
+      doc.text(`${tx.transaction_type?.toUpperCase().replace('_', ' ')}`, 20, yPos);
+      doc.setFont(undefined, 'normal');
+      yPos += 5;
+      
+      doc.text(`Date: ${format(new Date(tx.transaction_date), 'MMM d, yyyy h:mm a')}`, 20, yPos);
+      yPos += 5;
+      doc.text(`Performed by: ${tx.performed_by}`, 20, yPos);
+      yPos += 5;
+      if (tx.reason) {
+        doc.text(`Reason: ${tx.reason}`, 20, yPos);
+        yPos += 5;
+      }
+      if (tx.witness_name) {
+        doc.text(`Witness: ${tx.witness_name}`, 20, yPos);
+        yPos += 5;
+      }
+      if (tx.notes) {
+        doc.text(`Notes: ${tx.notes.substring(0, 60)}`, 20, yPos);
+        yPos += 5;
+      }
+      
+      // Signatures
+      if (relatedCheck?.paramedic_signature || relatedCheck?.witness_signature) {
+        yPos += 2;
+        doc.setFontSize(8);
+        doc.text('Signatures:', 20, yPos);
+        yPos += 5;
+        
+        let sigXPos = 20;
+        if (relatedCheck.paramedic_signature) {
+          doc.text(`Paramedic: ${relatedCheck.checked_by}`, sigXPos, yPos);
+          doc.addImage(relatedCheck.paramedic_signature, 'PNG', sigXPos, yPos + 2, 35, 15);
+          sigXPos += 45;
+        }
+        if (relatedCheck.witness_signature) {
+          doc.text(`Witness: ${relatedCheck.witness_name}`, sigXPos, yPos);
+          doc.addImage(relatedCheck.witness_signature, 'PNG', sigXPos, yPos + 2, 35, 15);
+        }
+        yPos += 20;
+      }
+      
+      yPos += 5;
+    }
+    
+    doc.save(`${selectedInventoryForLog.medication_name}_Lot_${selectedInventoryForLog.lot_number}_Log.pdf`);
+    toast.success('Log exported as PDF');
   };
 
   const handleDeleteLotNumber = async (medName, lotNumber) => {
@@ -394,35 +461,103 @@ export default function NarcoticsAdmin({ stations }) {
 
     // Export all logs for these vials
     const allTransactions = [];
+    const allChecks = [];
     for (const vial of vialsToDelete) {
       const txs = await base44.entities.NarcoticsTransaction.filter({ inventory_id: vial.id });
       allTransactions.push(...txs);
+      
+      const checks = await base44.entities.NarcoticsCheck.filter({
+        location_id: vial.location_id
+      }, '-check_date', 100);
+      allChecks.push(...checks.filter(check => 
+        check.items?.some(item => 
+          item.medication_name === medName && 
+          item.lot_number === lotNumber
+        )
+      ));
     }
 
     if (allTransactions.length > 0) {
-      const csvHeaders = 'Date,Time,Medication,Lot Number,Performed By,Transaction Type,Reason,Notes,Witness,Patient ID,Quantity Change\n';
-      const csvRows = allTransactions.map(tx => {
-        const date = format(new Date(tx.transaction_date), 'MMM d, yyyy');
-        const time = format(new Date(tx.transaction_date), 'h:mm a');
-        return `"${date}","${time}","${tx.medication_name}","${lotNumber}","${tx.performed_by}","${tx.transaction_type}","${tx.reason || ''}","${tx.notes || ''}","${tx.witness_name || ''}","${tx.patient_identifier || ''}","${tx.quantity_change || 0}"`;
-      }).join('\n');
+      const doc = new jsPDF();
+      let yPos = 20;
       
-      const csvContent = csvHeaders + csvRows;
-      const blob = new Blob([csvContent], { type: 'text/csv' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${medName}_Lot_${lotNumber}_Complete_Log_${format(new Date(), 'yyyy-MM-dd')}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      a.remove();
+      // Title
+      doc.setFontSize(16);
+      doc.text('Complete Narcotics Log', 20, yPos);
+      yPos += 10;
+      
+      doc.setFontSize(10);
+      doc.text(`Medication: ${medName}`, 20, yPos);
+      yPos += 6;
+      doc.text(`Lot Number: ${lotNumber}`, 20, yPos);
+      yPos += 6;
+      doc.text(`Generated: ${format(new Date(), 'MMM d, yyyy h:mm a')}`, 20, yPos);
+      yPos += 6;
+      doc.text(`Total Vials: ${vialsToDelete.length}`, 20, yPos);
+      yPos += 10;
+      
+      // Transactions
+      for (const tx of allTransactions) {
+        if (yPos > 250) {
+          doc.addPage();
+          yPos = 20;
+        }
+        
+        const relatedCheck = allChecks.find(check => 
+          Math.abs(new Date(check.check_date).getTime() - new Date(tx.transaction_date).getTime()) < 60000
+        );
+        
+        doc.setDrawColor(100, 100, 100);
+        doc.rect(15, yPos - 5, 180, relatedCheck?.paramedic_signature ? 65 : 35);
+        
+        doc.setFontSize(9);
+        doc.setFont(undefined, 'bold');
+        doc.text(`${tx.transaction_type?.toUpperCase().replace('_', ' ')}`, 20, yPos);
+        doc.setFont(undefined, 'normal');
+        yPos += 5;
+        
+        doc.text(`Date: ${format(new Date(tx.transaction_date), 'MMM d, yyyy h:mm a')}`, 20, yPos);
+        yPos += 5;
+        doc.text(`Performed by: ${tx.performed_by}`, 20, yPos);
+        yPos += 5;
+        if (tx.reason) {
+          doc.text(`Reason: ${tx.reason}`, 20, yPos);
+          yPos += 5;
+        }
+        if (tx.witness_name) {
+          doc.text(`Witness: ${tx.witness_name}`, 20, yPos);
+          yPos += 5;
+        }
+        
+        if (relatedCheck?.paramedic_signature || relatedCheck?.witness_signature) {
+          yPos += 2;
+          doc.setFontSize(8);
+          doc.text('Signatures:', 20, yPos);
+          yPos += 5;
+          
+          let sigXPos = 20;
+          if (relatedCheck.paramedic_signature) {
+            doc.text(`Paramedic: ${relatedCheck.checked_by}`, sigXPos, yPos);
+            doc.addImage(relatedCheck.paramedic_signature, 'PNG', sigXPos, yPos + 2, 35, 15);
+            sigXPos += 45;
+          }
+          if (relatedCheck.witness_signature) {
+            doc.text(`Witness: ${relatedCheck.witness_name}`, sigXPos, yPos);
+            doc.addImage(relatedCheck.witness_signature, 'PNG', sigXPos, yPos + 2, 35, 15);
+          }
+          yPos += 20;
+        }
+        
+        yPos += 5;
+      }
+      
+      doc.save(`${medName}_Lot_${lotNumber}_Complete_Log_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
     }
 
     // Delete all vials
     await Promise.all(vialsToDelete.map(vial => base44.entities.NarcoticsInventory.delete(vial.id)));
     queryClient.invalidateQueries(['narcotics-inventory-all']);
-    toast.success(`Deleted ${vialsToDelete.length} vial(s) and exported logs`);
+    toast.success(`Deleted ${vialsToDelete.length} vial(s) and exported PDF`);
   };
 
   return (
