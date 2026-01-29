@@ -256,14 +256,61 @@ export default function ApparatusStatus() {
                           )}
                         </Draggable>
                                    ))}
-                                 {provided.placeholder}
-                               </CollapsibleContent>
-                             </Collapsible>
-                           );
-                         })
-                        ) : (
-                         items.map((item, index) => (
-              </div>
+                                   </CollapsibleContent>
+                                   </Collapsible>
+                                   );
+                                   })
+                                   ) : (
+                                   items.map((item, index) => (
+                                   <Draggable key={item.id} draggableId={item.id} index={index}>
+                                   {(provided, snapshot) => (
+                                   <div
+                                   ref={provided.innerRef}
+                                   {...provided.draggableProps}
+                                   {...provided.dragHandleProps}
+                                   className={`p-4 rounded-lg border cursor-move transition-all ${
+                                   snapshot.isDragging
+                                     ? 'bg-slate-700 border-white/50 shadow-lg'
+                                     : item.hasAlert ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/50 border-slate-600/50 hover:bg-slate-700/70'
+                                   }`}
+                                   >
+                                   <div className="flex items-start justify-between gap-2">
+                                   <div className="flex-1">
+                                     <div className="flex items-center gap-2">
+                                       <h4 className="font-semibold text-white">{item.name}</h4>
+                                       {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
+                                     </div>
+                                     <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
+                                   </div>
+                                   <button
+                                     onClick={(e) => {
+                                       e.preventDefault();
+                                       navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
+                                     }}
+                                     className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
+                                   >
+                                     <Edit className="w-4 h-4" />
+                                   </button>
+                                   </div>
+                                   </div>
+                                   )}
+                                   </Draggable>
+                                   ))
+                                   )}
+                                   {provided.placeholder}
+                                   {(Array.isArray(items) ? items : Object.values(items).flat()).length === 0 && (
+                                   <div className="text-center py-8 text-slate-500">
+                                   <p className="text-sm">No apparatus in this category</p>
+                                   </div>
+                                   )}
+                                   </div>
+                                   )}
+                                   </Droppable>
+                                   </div>
+                                   );
+                                   })}
+                                   </div>
+                                   </DragDropContext>
             );
           })}
         </div>
