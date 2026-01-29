@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Shield, Users, Pill, Bell, Settings } from 'lucide-react';
+import { format } from 'date-fns';
 import GlassCard from '../ui/GlassCard';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -12,10 +13,45 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { toast } from 'sonner';
 import UserSearchSelect from '../ui/UserSearchSelect';
 
+function VialCard({ vial, location, station, onViewLog }) {
+  const isExpired = new Date(vial.expiration_date) < new Date();
+  const isExpiringSoon = new Date(vial.expiration_date) <= new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+  
+  return (
+    <div className={`p-3 rounded-lg border ${isExpired ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/20 border-slate-600/30'}`}>
+      <div className="flex items-start justify-between">
+        <div className="flex-1 space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-white">Lot: {vial.lot_number}</span>
+            {isExpired && <span className="text-xs px-2 py-0.5 rounded bg-red-500/30 text-red-300">EXPIRED</span>}
+            {isExpiringSoon && !isExpired && <span className="text-xs px-2 py-0.5 rounded bg-amber-500/30 text-amber-300">Exp Soon</span>}
+          </div>
+          <div className="text-xs text-slate-400">
+            {location?.name} • Station {station?.number}
+          </div>
+          <div className="text-xs text-slate-400">
+            Exp: {format(new Date(vial.expiration_date), 'MMM d, yyyy')}
+          </div>
+          <div className="text-lg font-bold text-white">
+            {vial.quantity} {vial.unit_of_measure}
+          </div>
+        </div>
+        <Button size="sm" onClick={onViewLog} className="bg-indigo-600 hover:bg-indigo-700">
+          View Log
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function NarcoticsAdmin({ stations }) {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [showMedicationModal, setShowMedicationModal] = useState(false);
   const [showNotificationModal, setShowNotificationModal] = useState(false);
+  const [showAddInventoryModal, setShowAddInventoryModal] = useState(false);
+  const [showLogModal, setShowLogModal] = useState(false);
+  const [selectedInventoryForLog, setSelectedInventoryForLog] = useState(null);
+  const [selectedLocationView, setSelectedLocationView] = useState(null);
   
   const [locationForm, setLocationForm] = useState({
     name: '',
@@ -62,6 +98,27 @@ export default function NarcoticsAdmin({ stations }) {
   const { data: users = [] } = useQuery({
     queryKey: ['users-list'],
     queryFn: () => base44.entities.User.list()
+  });
+
+  const { data: allInventory = [] } = useQuery({
+    queryKey: ['narcotics-inventory-all'],
+    queryFn: () => base44.entities.NarcoticsInventory.filter({ is_active: true })
+  });
+
+  const { data: vialTransactions = [] } = useQuery({
+    queryKey: ['narcotics-vial-transactions', selectedInventoryForLog?.id],
+    queryFn: () => base44.entities.NarcoticsTransaction.filter({ 
+      inventory_id: selectedInventoryForLog.id 
+    }, '-transaction_date', 200),
+    enabled: !!selectedInventoryForLog?.id
+  });
+
+  const [inventoryForm, setInventoryForm] = useState({
+    medication_id: '',
+    location_id: '',
+    lot_number: '',
+    expiration_date: '',
+    quantity: 1
   });
 
   const createLocationMutation = useMutation({
@@ -126,6 +183,38 @@ export default function NarcoticsAdmin({ stations }) {
     }
   });
 
+  const createInventoryMutation = useMutation({
+    mutationFn: (data) => base44.entities.NarcoticsInventory.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['narcotics-inventory-all']);
+      setShowAddInventoryModal(false);
+      setInventoryForm({ medication_id: '', location_id: '', lot_number: '', expiration_date: '', quantity: 1 });
+      toast.success('Vial added to inventory');
+    }
+  });
+
+  const handleAddInventory = () => {
+    const med = medications.find(m => m.id === inventoryForm.medication_id);
+    const loc = locations.find(l => l.id === inventoryForm.location_id);
+    
+    if (!med || !loc) return;
+    
+    createInventoryMutation.mutate({
+      medication_id: inventoryForm.medication_id,
+      medication_name: med.medication_name,
+      dea_schedule: med.dea_schedule,
+      location_id: inventoryForm.location_id,
+      station_id: loc.station_id,
+      lot_number: inventoryForm.lot_number,
+      expiration_date: inventoryForm.expiration_date,
+      quantity: inventoryForm.quantity,
+      unit_of_measure: med.default_unit,
+      min_quantity: med.min_quantity,
+      max_quantity: med.max_quantity,
+      is_active: true
+    });
+  };
+
   return (
     <div className="space-y-6">
       <GlassCard className="p-6 bg-gradient-to-br from-red-500/10 to-orange-500/10 border-red-500/20">
@@ -155,38 +244,80 @@ export default function NarcoticsAdmin({ stations }) {
           <TabsContent value="locations" className="space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-semibold text-white">Narcotic Locations</h3>
-              <Button onClick={() => setShowLocationModal(true)} className="bg-red-600 hover:bg-red-700">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Location
-              </Button>
+              <div className="flex gap-2">
+                <Button onClick={() => setShowAddInventoryModal(true)} className="bg-green-600 hover:bg-green-700">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Vial
+                </Button>
+                <Button onClick={() => setShowLocationModal(true)} className="bg-red-600 hover:bg-red-700">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Location
+                </Button>
+              </div>
             </div>
 
             <div className="grid md:grid-cols-2 gap-3">
               {locations.map(loc => {
                 const station = stations.find(s => s.id === loc.station_id);
+                const locInventory = allInventory.filter(inv => inv.location_id === loc.id);
+                
                 return (
-                  <div key={loc.id} className="p-4 bg-slate-700/30 border border-slate-600/50 rounded-lg">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h4 className="font-semibold text-white">{loc.name}</h4>
-                        <p className="text-xs text-slate-400 mt-1">Station {station?.number}</p>
-                        <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 mt-2 inline-block capitalize">
-                          {loc.location_type}
-                        </span>
+                  <div key={loc.id} className="bg-slate-700/30 border border-slate-600/50 rounded-lg overflow-hidden">
+                    <div className="p-4">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <h4 className="font-semibold text-white">{loc.name}</h4>
+                          <p className="text-xs text-slate-400 mt-1">Station {station?.number}</p>
+                          <div className="flex gap-2 mt-2">
+                            <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 capitalize">
+                              {loc.location_type}
+                            </span>
+                            {locInventory.length > 0 && (
+                              <span className="text-xs px-2 py-0.5 rounded bg-green-500/20 text-green-300">
+                                {locInventory.length} item(s)
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            if (confirm('Remove this location?')) {
+                              deleteLocationMutation.mutate(loc.id);
+                            }
+                          }}
+                          className="text-red-400 hover:text-red-300"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          if (confirm('Remove this location?')) {
-                            deleteLocationMutation.mutate(loc.id);
-                          }
-                        }}
-                        className="text-red-400 hover:text-red-300"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
                     </div>
+                    
+                    {locInventory.length > 0 && (
+                      <details className="bg-slate-800/30 border-t border-slate-600/50">
+                        <summary className="px-4 py-2 cursor-pointer hover:bg-slate-700/30 text-sm text-slate-300">
+                          View Contents
+                        </summary>
+                        <div className="px-4 pb-4 space-y-2">
+                          {locInventory.map(inv => {
+                            const med = medications.find(m => m.id === inv.medication_id);
+                            return (
+                              <VialCard 
+                                key={inv.id} 
+                                vial={inv} 
+                                location={loc} 
+                                station={station}
+                                onViewLog={() => {
+                                  setSelectedInventoryForLog(inv);
+                                  setShowLogModal(true);
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+                      </details>
+                    )}
                   </div>
                 );
               })}
@@ -198,67 +329,105 @@ export default function NarcoticsAdmin({ stations }) {
               <h3 className="text-lg font-semibold text-white">Controlled Substances</h3>
               <Button onClick={() => setShowMedicationModal(true)} className="bg-red-600 hover:bg-red-700">
                 <Plus className="w-4 h-4 mr-2" />
-                Add Medication
+                Add to Master List
               </Button>
             </div>
 
-            <div className="space-y-2">
-              {medications.map(med => (
-                <div key={med.id} className="p-4 bg-slate-700/30 border border-slate-600/50 rounded-lg">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-semibold text-white">{med.medication_name}</h4>
-                        <span className="text-xs px-2 py-0.5 rounded bg-red-500/20 text-red-300">
-                          Schedule {med.dea_schedule}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-4 mt-3">
-                        <div>
-                          <Label className="text-xs text-slate-400">Min Quantity</Label>
-                          <Input
-                            type="number"
-                            value={med.min_quantity}
-                            onChange={(e) => updateMedicationMutation.mutate({
-                              id: med.id,
-                              data: { min_quantity: parseInt(e.target.value) }
-                            })}
-                            className="bg-slate-800/50 border-slate-700/50 h-8 mt-1"
-                          />
+            <div className="space-y-3">
+              {medications.map(med => {
+                const medInventory = allInventory.filter(inv => inv.medication_id === med.id);
+                const totalQuantity = medInventory.reduce((sum, inv) => sum + inv.quantity, 0);
+                
+                return (
+                  <div key={med.id} className="bg-slate-700/30 border border-slate-600/50 rounded-lg overflow-hidden">
+                    <div className="p-4">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h4 className="font-semibold text-white">{med.medication_name}</h4>
+                            <span className="text-xs px-2 py-0.5 rounded bg-red-500/20 text-red-300">
+                              Schedule {med.dea_schedule}
+                            </span>
+                            {medInventory.length > 0 && (
+                              <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">
+                                {medInventory.length} vial(s) • Total: {totalQuantity}
+                              </span>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-3 gap-4 mt-3">
+                            <div>
+                              <Label className="text-xs text-slate-400">Min Quantity</Label>
+                              <Input
+                                type="number"
+                                value={med.min_quantity}
+                                onChange={(e) => updateMedicationMutation.mutate({
+                                  id: med.id,
+                                  data: { min_quantity: parseInt(e.target.value) }
+                                })}
+                                className="bg-slate-800/50 border-slate-700/50 h-8 mt-1"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-slate-400">Max Quantity</Label>
+                              <Input
+                                type="number"
+                                value={med.max_quantity}
+                                onChange={(e) => updateMedicationMutation.mutate({
+                                  id: med.id,
+                                  data: { max_quantity: parseInt(e.target.value) }
+                                })}
+                                className="bg-slate-800/50 border-slate-700/50 h-8 mt-1"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-slate-400">Unit</Label>
+                              <div className="text-sm text-white mt-2 capitalize">{med.default_unit}</div>
+                            </div>
+                          </div>
                         </div>
-                        <div>
-                          <Label className="text-xs text-slate-400">Max Quantity</Label>
-                          <Input
-                            type="number"
-                            value={med.max_quantity}
-                            onChange={(e) => updateMedicationMutation.mutate({
-                              id: med.id,
-                              data: { max_quantity: parseInt(e.target.value) }
-                            })}
-                            className="bg-slate-800/50 border-slate-700/50 h-8 mt-1"
-                          />
-                        </div>
-                        <div>
-                          <Label className="text-xs text-slate-400">Unit</Label>
-                          <div className="text-sm text-white mt-2 capitalize">{med.default_unit}</div>
-                        </div>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            if (confirm('Remove this medication?')) {
+                              deleteMedicationMutation.mutate(med.id);
+                            }
+                          }}
+                          className="text-red-400 hover:text-red-300 ml-4"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </div>
                     </div>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        if (confirm('Remove this medication?')) {
-                          deleteMedicationMutation.mutate(med.id);
-                        }
-                      }}
-                      className="text-red-400 hover:text-red-300 ml-4"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    
+                    {medInventory.length > 0 && (
+                      <details className="bg-slate-800/30 border-t border-slate-600/50">
+                        <summary className="px-4 py-2 cursor-pointer hover:bg-slate-700/30 text-sm text-slate-300">
+                          View {medInventory.length} Vial(s)
+                        </summary>
+                        <div className="px-4 pb-4 space-y-2">
+                          {medInventory.map(inv => {
+                            const loc = locations.find(l => l.id === inv.location_id);
+                            const station = stations.find(s => s.id === inv.station_id);
+                            return (
+                              <VialCard 
+                                key={inv.id} 
+                                vial={inv} 
+                                location={loc} 
+                                station={station}
+                                onViewLog={() => {
+                                  setSelectedInventoryForLog(inv);
+                                  setShowLogModal(true);
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+                      </details>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </TabsContent>
 
@@ -332,7 +501,7 @@ export default function NarcoticsAdmin({ stations }) {
 
       {/* Add Location Modal */}
       <Dialog open={showLocationModal} onOpenChange={setShowLocationModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
             <DialogTitle>Add Narcotic Location</DialogTitle>
           </DialogHeader>
@@ -460,7 +629,7 @@ export default function NarcoticsAdmin({ stations }) {
 
       {/* Add Notification User Modal */}
       <Dialog open={showNotificationModal} onOpenChange={setShowNotificationModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
             <DialogTitle>Add Notification Recipient</DialogTitle>
           </DialogHeader>
@@ -489,6 +658,133 @@ export default function NarcoticsAdmin({ stations }) {
             >
               Add User
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Vial to Inventory Modal */}
+      <Dialog open={showAddInventoryModal} onOpenChange={setShowAddInventoryModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>Add Vial to Inventory</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Medication</Label>
+              <Select value={inventoryForm.medication_id} onValueChange={(v) => setInventoryForm({ ...inventoryForm, medication_id: v })}>
+                <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
+                  <SelectValue placeholder="Select medication" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                  {medications.map(m => (
+                    <SelectItem key={m.id} value={m.id} className="text-white">
+                      {m.medication_name} (Schedule {m.dea_schedule})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Location</Label>
+              <Select value={inventoryForm.location_id} onValueChange={(v) => setInventoryForm({ ...inventoryForm, location_id: v })}>
+                <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
+                  <SelectValue placeholder="Select location" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                  {locations.map(l => {
+                    const station = stations.find(s => s.id === l.station_id);
+                    return (
+                      <SelectItem key={l.id} value={l.id} className="text-white">
+                        {l.name} - Station {station?.number}
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Lot Number</Label>
+              <Input
+                value={inventoryForm.lot_number}
+                onChange={(e) => setInventoryForm({ ...inventoryForm, lot_number: e.target.value })}
+                placeholder="e.g., LOT123456"
+                className="bg-slate-800/50 border-slate-700/50 mt-1"
+              />
+            </div>
+            <div>
+              <Label>Expiration Date</Label>
+              <Input
+                type="date"
+                value={inventoryForm.expiration_date}
+                onChange={(e) => setInventoryForm({ ...inventoryForm, expiration_date: e.target.value })}
+                className="bg-slate-800/50 border-slate-700/50 mt-1"
+              />
+            </div>
+            <div>
+              <Label>Initial Quantity</Label>
+              <Input
+                type="number"
+                value={inventoryForm.quantity}
+                onChange={(e) => setInventoryForm({ ...inventoryForm, quantity: parseInt(e.target.value) })}
+                className="bg-slate-800/50 border-slate-700/50 mt-1"
+              />
+            </div>
+            <Button
+              onClick={handleAddInventory}
+              disabled={!inventoryForm.medication_id || !inventoryForm.location_id || !inventoryForm.lot_number || !inventoryForm.expiration_date}
+              className="w-full bg-red-600 hover:bg-red-700"
+            >
+              Add Vial
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* View Vial Transaction Log Modal */}
+      <Dialog open={showLogModal} onOpenChange={setShowLogModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>
+              Transaction Log: {selectedInventoryForLog?.medication_name}
+              <div className="text-sm text-slate-400 font-normal mt-1">
+                Lot: {selectedInventoryForLog?.lot_number}
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {vialTransactions.length === 0 ? (
+              <p className="text-slate-400 text-center py-8">No transactions yet</p>
+            ) : (
+              vialTransactions.map(tx => (
+                <div key={tx.id} className="p-3 bg-slate-700/30 rounded-lg border border-slate-600/50">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs text-slate-400">{tx.transaction_type.replace('_', ' ')}</span>
+                        <span className={`text-sm font-semibold ${tx.quantity_change > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                          {tx.quantity_change > 0 ? '+' : ''}{tx.quantity_change}
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-400 mt-1">
+                        Count: {tx.quantity_before} → {tx.quantity_after}
+                      </div>
+                      {tx.reason && <div className="text-xs text-slate-300 mt-1">{tx.reason}</div>}
+                      {tx.notes && <div className="text-xs text-slate-400 mt-1">Notes: {tx.notes}</div>}
+                      {tx.witness_name && (
+                        <div className="text-xs text-amber-300 mt-1">👁️ Witness: {tx.witness_name}</div>
+                      )}
+                      {tx.patient_identifier && (
+                        <div className="text-xs text-blue-300 mt-1">Patient: {tx.patient_identifier}</div>
+                      )}
+                    </div>
+                    <div className="text-right text-xs text-slate-500 ml-3">
+                      <div>{format(new Date(tx.transaction_date), 'MMM d, h:mm a')}</div>
+                      <div className="mt-1">by {tx.performed_by}</div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </DialogContent>
       </Dialog>
