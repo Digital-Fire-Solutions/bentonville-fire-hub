@@ -606,6 +606,7 @@ function EmployeeSchedulerContent() {
                 <LeaveBalanceCard balance={leaveBalance} />
               </div>
             </div>
+            </div>
           )}
 
           {activeSection === 'time-off' && (
@@ -643,6 +644,7 @@ function EmployeeSchedulerContent() {
                 </div>
               }
             </GlassCard>
+            </div>
           )}
 
           {activeSection === 'swaps' && (
@@ -693,6 +695,7 @@ function EmployeeSchedulerContent() {
             {swapView === 'bidding' &&
             <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
             }
+            </div>
           )}
 
           {isAdmin && activeSection === 'requests' && (
@@ -747,7 +750,8 @@ function EmployeeSchedulerContent() {
                   </div>
                 </GlassCard>
             }
-            )}
+            </div>
+          )}
 
 
 
