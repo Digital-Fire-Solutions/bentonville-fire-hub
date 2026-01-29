@@ -151,13 +151,28 @@ export default function ApparatusStatus() {
     setDraggedItem(null);
   };
 
-  const handleConfirmMove = () => {
+  const handleConfirmMove = async () => {
     if (!moveData) return;
 
+    const user = await base44.auth.me();
+
+    // Update category status
     updateCategoryStatusMutation.mutate({
       id: moveData.item.id,
       status: moveData.targetStatus
     });
+
+    // Create history record
+    await base44.entities.CheckCategoryHistory.create({
+      category_id: moveData.item.id,
+      category_name: moveData.item.name,
+      old_status: moveData.item.current_status || 'In Service',
+      new_status: moveData.targetStatus,
+      reason: moveReason,
+      changed_by: user.email,
+      changed_by_name: user.full_name
+    });
+
     toast.success(`${moveData.item.name} moved to ${moveData.targetStatus}`);
     setShowMoveDialog(false);
     setMoveData(null);
