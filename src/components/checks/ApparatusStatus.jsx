@@ -34,6 +34,9 @@ export default function ApparatusStatus() {
   const [expandedStations, setExpandedStations] = useState({});
   const [draggedItem, setDraggedItem] = useState(null);
   const [dragOverStatus, setDragOverStatus] = useState(null);
+  const [showMoveDialog, setShowMoveDialog] = useState(false);
+  const [moveData, setMoveData] = useState(null);
+  const [moveReason, setMoveReason] = useState('');
 
   const { data: stationsData = [] } = useQuery({
     queryKey: ['stations'],
