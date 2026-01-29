@@ -45,34 +45,22 @@ export default function ApparatusStatus() {
     queryFn: () => base44.entities.CheckCategory.filter({ is_active: true })
   });
 
-  const { data: equipmentData = [] } = useQuery({
-    queryKey: ['equipment-items'],
-    queryFn: () => base44.entities.EquipmentItem.list(),
-    onSuccess: (data) => {
-      setEquipment(data);
-    }
-  });
-
-  const createUnitMutation = useMutation({
-    mutationFn: (data) => base44.entities.EquipmentItem.create(data),
+  const updateCategoryStatusMutation = useMutation({
+    mutationFn: ({ id, status }) => base44.entities.CheckCategory.update(id, { current_status: status }),
     onSuccess: () => {
-      queryClient.invalidateQueries(['equipment-items']);
-      setShowAddUnitModal(false);
-      setSelectedLocation('');
-      setSelectedUnit('');
-      toast.success('Unit added');
+      queryClient.invalidateQueries(['check-categories']);
     }
   });
 
   const resetAllToInServiceMutation = useMutation({
     mutationFn: async () => {
-      const updates = equipment.map(e => 
-        base44.entities.EquipmentItem.update(e.id, { current_status: 'In Service' })
+      const updates = checkCategories.map(c => 
+        base44.entities.CheckCategory.update(c.id, { current_status: 'In Service' })
       );
       await Promise.all(updates);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['equipment-items']);
+      queryClient.invalidateQueries(['check-categories']);
       toast.success('All units moved to In Service');
     }
   });
@@ -83,59 +71,37 @@ export default function ApparatusStatus() {
     }
   };
 
-  // Group equipment by status
+  // Group categories by status
   const groupedByStatus = {
-    'In Service': equipment.filter(e => e.current_status === 'In Service' || e.condition === 'excellent' || e.condition === 'good'),
-    'Repairing': equipment.filter(e => e.current_status === 'Repairing'),
-    'Out of Service': equipment.filter(e => e.current_status === 'Out of Service' || e.condition === 'out_of_service')
+    'In Service': checkCategories.filter(c => !c.current_status || c.current_status === 'In Service'),
+    'Repairing': checkCategories.filter(c => c.current_status === 'Repairing'),
+    'Out of Service': checkCategories.filter(c => c.current_status === 'Out of Service')
   };
 
   const locationUnits = selectedLocation
     ? checkCategories.filter(c => c.station_id === selectedLocation)
     : [];
 
-  const handleDragEnd = async (result) => {
+  const handleDragEnd = (result) => {
     const { source, destination, draggableId } = result;
 
     if (!destination) return;
     if (source.droppableId === destination.droppableId && source.index === destination.index) return;
 
-    const equipmentItem = equipment.find(e => e.id === draggableId);
-    if (!equipmentItem) return;
+    const category = checkCategories.find(c => c.id === draggableId);
+    if (!category) return;
 
-    try {
-      await base44.entities.EquipmentItem.update(equipmentItem.id, {
-        current_status: destination.droppableId
-      });
-      
-      // Update local state
-      const updatedEquipment = equipment.map(e => 
-        e.id === draggableId ? { ...e, current_status: destination.droppableId } : e
-      );
-      setEquipment(updatedEquipment);
-      
-      toast.success(`${equipmentItem.name} moved to ${destination.droppableId}`);
-    } catch (error) {
-      toast.error('Failed to update status');
-    }
+    updateCategoryStatusMutation.mutate({
+      id: draggableId,
+      status: destination.droppableId
+    });
+    toast.success(`${category.name} moved to ${destination.droppableId}`);
   };
 
   const handleAddUnit = () => {
-    if (!selectedLocation || !selectedUnit) {
-      toast.error('Please fill in required fields');
-      return;
-    }
-    const selectedCategory = checkCategories.find(c => c.id === selectedUnit);
-    createUnitMutation.mutate({
-      name: selectedCategory?.name || '',
-      station_id: selectedLocation,
-      category_id: selectedUnit,
-      current_status: 'In Service',
-      current_location_type: 'apparatus',
-      current_location_id: selectedLocation,
-      condition: 'good',
-      is_active: true
-    });
+    setShowAddUnitModal(false);
+    setSelectedLocation('');
+    setSelectedUnit('');
   };
 
   return (
@@ -197,7 +163,6 @@ export default function ApparatusStatus() {
                               ref={provided.innerRef}
                               {...provided.draggableProps}
                               {...provided.dragHandleProps}
-                              onClick={() => navigate(createPageUrl('ApparatusDetail'), { state: { equipmentId: item.id } })}
                               className={`p-4 rounded-lg border cursor-move transition-all ${
                                 snapshot.isDragging
                                   ? 'bg-slate-700 border-white/50 shadow-lg'
@@ -205,15 +170,7 @@ export default function ApparatusStatus() {
                               }`}
                             >
                               <h4 className="font-semibold text-white">{item.name}</h4>
-                              {item.notes && (
-                                <p className="text-xs text-slate-400 italic mt-1">{item.notes}</p>
-                              )}
-                              <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-600/30">
-                                <span className="text-xs text-slate-500">{item.serial_number}</span>
-                                <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">
-                                  {item.condition}
-                                </span>
-                              </div>
+                              <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
                             </div>
                           )}
                         </Draggable>
@@ -270,10 +227,9 @@ export default function ApparatusStatus() {
 
             <Button
               onClick={handleAddUnit}
-              disabled={!selectedLocation || !selectedUnit || createUnitMutation.isPending}
               className="w-full bg-blue-600 hover:bg-blue-700"
             >
-              {createUnitMutation.isPending ? 'Adding...' : 'Add Unit'}
+              Close
             </Button>
           </div>
         </DialogContent>
