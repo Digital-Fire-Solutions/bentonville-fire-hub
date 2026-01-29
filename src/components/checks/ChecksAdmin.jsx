@@ -91,6 +91,15 @@ export default function ChecksAdmin({ stations }) {
     }
   });
 
+  const deleteCategoryMutation = useMutation({
+    mutationFn: (id) => base44.entities.CheckCategory.update(id, { is_active: false }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['check-categories-all']);
+      setSelectedCategory('');
+      toast.success('Category deleted');
+    }
+  });
+
   const stationCategories = selectedStation
     ? categories.filter(c => c.station_id === selectedStation)
     : [];
