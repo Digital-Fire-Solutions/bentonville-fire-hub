@@ -33,10 +33,12 @@ export default function ApparatusStatus() {
   const [selectedLocation, setSelectedLocation] = useState('');
   const [selectedUnit, setSelectedUnit] = useState('');
 
-  const { data: stations = [] } = useQuery({
+  const { data: stationsData = [] } = useQuery({
     queryKey: ['stations'],
     queryFn: () => base44.entities.Station.filter({ is_active: true })
   });
+
+  const stations = stationsData.sort((a, b) => a.number - b.number);
 
   const { data: checkCategories = [] } = useQuery({
     queryKey: ['check-categories'],
