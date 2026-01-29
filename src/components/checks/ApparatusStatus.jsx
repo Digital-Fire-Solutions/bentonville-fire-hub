@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Truck, AlertCircle, CheckCircle, Wrench, Plus, Edit, ChevronDown } from 'lucide-react';
+import { Truck, AlertCircle, CheckCircle, Wrench, Edit, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import GlassCard from '../ui/GlassCard';
@@ -28,9 +28,6 @@ const STATUS_ICONS = {
 export default function ApparatusStatus() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [showAddUnitModal, setShowAddUnitModal] = useState(false);
-  const [selectedLocation, setSelectedLocation] = useState('');
-  const [selectedUnit, setSelectedUnit] = useState('');
   const [expandedStations, setExpandedStations] = useState({});
   const [draggedItem, setDraggedItem] = useState(null);
   const [dragOverStatus, setDragOverStatus] = useState(null);
@@ -62,24 +59,7 @@ export default function ApparatusStatus() {
     }
   });
 
-  const resetAllToInServiceMutation = useMutation({
-    mutationFn: async () => {
-      const updates = checkCategories.map(c => 
-        base44.entities.CheckCategory.update(c.id, { current_status: 'In Service' })
-      );
-      await Promise.all(updates);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries(['check-categories']);
-      toast.success('All units moved to In Service');
-    }
-  });
 
-  const handleResetAllToInService = () => {
-    if (confirm('Move all units to "In Service"?')) {
-      resetAllToInServiceMutation.mutate();
-    }
-  };
 
   // Group categories by status, with alerts at top
   const categoriesWithAlerts = checkCategories.map(c => ({
@@ -110,10 +90,6 @@ export default function ApparatusStatus() {
     'Repairing': categoriesWithAlerts.filter(c => c.current_status === 'Repairing'),
     'Out of Service': categoriesWithAlerts.filter(c => c.current_status === 'Out of Service')
   };
-
-  const locationUnits = selectedLocation
-    ? checkCategories.filter(c => c.station_id === selectedLocation)
-    : [];
 
   const handleDragStart = (e, item) => {
     setDraggedItem(item);
@@ -179,31 +155,14 @@ export default function ApparatusStatus() {
     setMoveReason('');
   };
 
-  const handleAddUnit = () => {
-    setShowAddUnitModal(false);
-    setSelectedLocation('');
-    setSelectedUnit('');
-  };
-
   return (
     <div className="space-y-6">
       <GlassCard className="p-6 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/20">
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3">
-            <Truck className="w-8 h-8 text-blue-400" />
-            <div>
-              <h2 className="text-2xl font-bold text-white">Apparatus Status</h2>
-              <p className="text-slate-400 text-sm">Drag and drop to update apparatus status</p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button onClick={handleResetAllToInService} variant="outline" className="border-blue-600 text-blue-400 hover:bg-blue-500/10">
-              Reset All to In Service
-            </Button>
-            <Button onClick={() => setShowAddUnitModal(true)} className="bg-blue-600 hover:bg-blue-700">
-              <Plus className="w-4 h-4 mr-2" />
-              Add Unit
-            </Button>
+        <div className="flex items-center gap-3">
+          <Truck className="w-8 h-8 text-blue-400" />
+          <div>
+            <h2 className="text-2xl font-bold text-white">Apparatus Status</h2>
+            <p className="text-slate-400 text-sm">Drag and drop to update apparatus status</p>
           </div>
         </div>
       </GlassCard>
@@ -390,49 +349,7 @@ export default function ApparatusStatus() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={showAddUnitModal} onOpenChange={setShowAddUnitModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
-          <DialogHeader>
-            <DialogTitle>Add New Unit</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label className="text-slate-300">Location</Label>
-              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 mt-1">
-                  <SelectValue placeholder="Select location" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700">
-                  {stations.map(s => (
-                    <SelectItem key={s.id} value={s.id} className="text-white">Station {s.number}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
 
-            <div>
-              <Label className="text-slate-300">Unit</Label>
-              <Select value={selectedUnit} onValueChange={setSelectedUnit} disabled={!selectedLocation}>
-                <SelectTrigger className="bg-slate-800/50 border-slate-700/50 mt-1">
-                  <SelectValue placeholder="Select unit" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700">
-                  {locationUnits.map(c => (
-                    <SelectItem key={c.id} value={c.id} className="text-white">{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button
-              onClick={handleAddUnit}
-              className="w-full bg-blue-600 hover:bg-blue-700"
-            >
-              Close
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
