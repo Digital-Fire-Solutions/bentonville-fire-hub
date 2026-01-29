@@ -10,7 +10,6 @@ import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import StationChecksView from '../components/checks/StationChecksView';
-import DocumentsView from '../components/checks/DocumentsView';
 import ResourceManagement from '../components/checks/ResourceManagement';
 import NarcoticsChecks from '../components/checks/NarcoticsChecks';
 import ApparatusDocumentManager from '../components/checks/ApparatusDocumentManager';
@@ -70,12 +69,6 @@ export default function DepartmentChecks() {
                   <span>Station Checks</span>
                 </div>
               </SelectItem>
-              <SelectItem value="documents" className="text-white">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-blue-400" />
-                  <span>Documents</span>
-                </div>
-              </SelectItem>
               {isParamedic && (
                 <SelectItem value="narcotic-checks" className="text-white">
                   <div className="flex items-center gap-2">
@@ -116,7 +109,6 @@ export default function DepartmentChecks() {
           </Select>
 
           {activeSection === 'checks' && <StationChecksView stations={stations} currentUser={currentUser} />}
-          {activeSection === 'documents' && <DocumentsView stations={stations} />}
           {isParamedic && activeSection === 'narcotic-checks' && <NarcoticsChecks stations={stations} currentUser={currentUser} />}
           {activeSection === 'receipts' && <ApparatusDocumentManager stations={stations} currentUser={currentUser} />}
           {isAdmin && activeSection === 'resources' && <ResourceManagement stations={stations} currentUser={currentUser} />}
