@@ -380,10 +380,10 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                   <div key={check.id} className={`p-4 rounded-lg border ${check.has_discrepancy ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/30 border-slate-600/50'}`}>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="font-semibold text-white">{check.location_name}</h4>
-                          <span className="text-xs px-2 py-0.5 rounded bg-blue-500/30 text-blue-300 capitalize">
-                            {check.event_type?.replace('_', ' ')}
+                        <div className="flex items-center gap-2 flex-wrap mb-2">
+                          <h4 className="font-semibold text-white text-lg">{check.location_name}</h4>
+                          <span className="text-sm px-3 py-1 rounded-full bg-gradient-to-r from-purple-500/30 to-indigo-500/30 border border-purple-500/50 text-purple-200 capitalize font-medium">
+                            {check.event_type?.replace('_', ' ') || 'N/A'}
                           </span>
                           {check.has_discrepancy && (
                             <span className="text-xs px-2 py-0.5 rounded bg-red-500/30 text-red-300">Discrepancy</span>
