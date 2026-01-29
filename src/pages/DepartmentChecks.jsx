@@ -13,7 +13,7 @@ import StationChecksView from '../components/checks/StationChecksView';
 import ApparatusStatus from '../components/checks/ApparatusStatus';
 import NarcoticsChecks from '../components/checks/NarcoticsChecks';
 import ApparatusDocumentManager from '../components/checks/ApparatusDocumentManager';
-import ReportGenerator from '../components/checks/ReportGenerator';
+import MaintenanceCalendar from '../components/checks/MaintenanceCalendar';
 import ChecksAdmin from '../components/checks/ChecksAdmin';
 
 export default function DepartmentChecks() {
@@ -99,12 +99,12 @@ export default function DepartmentChecks() {
                       <span>Apparatus Status</span>
                     </div>
                   </SelectItem>
-                  <SelectItem value="reports" className="text-white">
+                  <SelectItem value="maintenance" className="text-white">
                     <div className="flex items-center gap-2">
                       <div className="w-5 h-5 bg-pink-500 rounded flex items-center justify-center">
                         <FileBarChart className="w-3 h-3 text-white" />
                       </div>
-                      <span>Reports</span>
+                      <span>Maintenance Calendar</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="admin" className="text-white">
@@ -124,7 +124,7 @@ export default function DepartmentChecks() {
           {isParamedic && activeSection === 'narcotic-checks' && <NarcoticsChecks stations={stations} currentUser={currentUser} />}
           {activeSection === 'receipts' && <ApparatusDocumentManager stations={stations} currentUser={currentUser} />}
           {isAdmin && activeSection === 'apparatus' && <ApparatusStatus />}
-          {isAdmin && activeSection === 'reports' && <ReportGenerator stations={stations} />}
+          {isAdmin && activeSection === 'maintenance' && <MaintenanceCalendar stations={stations} currentUser={currentUser} />}
           {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} />}
         </div>
       </ContentContainer>
