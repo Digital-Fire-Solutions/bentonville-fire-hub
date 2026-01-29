@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, Settings, FileText, TrendingUp, FileBarChart, Shield, Package, Pill } from 'lucide-react';
+import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
@@ -10,7 +10,7 @@ import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import StationChecksView from '../components/checks/StationChecksView';
-import ResourceManagement from '../components/checks/ResourceManagement';
+import ApparatusStatus from '../components/checks/ApparatusStatus';
 import NarcoticsChecks from '../components/checks/NarcoticsChecks';
 import ApparatusDocumentManager from '../components/checks/ApparatusDocumentManager';
 import ReportGenerator from '../components/checks/ReportGenerator';
@@ -91,12 +91,12 @@ export default function DepartmentChecks() {
               </SelectItem>
               {isAdmin && (
                 <>
-                  <SelectItem value="resources" className="text-white">
+                  <SelectItem value="apparatus" className="text-white">
                     <div className="flex items-center gap-2">
                       <div className="w-5 h-5 bg-amber-500 rounded flex items-center justify-center">
-                        <TrendingUp className="w-3 h-3 text-white" />
+                        <Package className="w-3 h-3 text-white" />
                       </div>
-                      <span>Resource Status</span>
+                      <span>Apparatus Status</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="reports" className="text-white">
@@ -123,7 +123,7 @@ export default function DepartmentChecks() {
           {activeSection === 'checks' && <StationChecksView stations={stations} currentUser={currentUser} />}
           {isParamedic && activeSection === 'narcotic-checks' && <NarcoticsChecks stations={stations} currentUser={currentUser} />}
           {activeSection === 'receipts' && <ApparatusDocumentManager stations={stations} currentUser={currentUser} />}
-          {isAdmin && activeSection === 'resources' && <ResourceManagement stations={stations} currentUser={currentUser} />}
+          {isAdmin && activeSection === 'apparatus' && <ApparatusStatus />}
           {isAdmin && activeSection === 'reports' && <ReportGenerator stations={stations} />}
           {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} />}
         </div>
