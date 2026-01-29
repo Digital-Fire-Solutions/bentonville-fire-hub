@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { useApparatusData } from '../hooks/useApparatusData';
 import { FileText, Download, AlertTriangle, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import GlassCard from '../ui/GlassCard';
@@ -12,6 +13,7 @@ export default function ReportGenerator({ stations }) {
   const [selectedStation, setSelectedStation] = useState('');
   const [selectedItem, setSelectedItem] = useState('');
   const [generatedReport, setGeneratedReport] = useState(null);
+  const { categories, history } = useApparatusData();
 
   const { data: items = [] } = useQuery({
     queryKey: ['check-items-all'],
@@ -64,13 +66,15 @@ export default function ReportGenerator({ stations }) {
     const itemResourceStatuses = resourceStatuses.filter(status => status.item_id === selectedItem);
     const itemResourceDocs = resourceDocuments.filter(doc => doc.item_id === selectedItem);
     
+    const itemStatusHistory = history.filter(h => h.category_id === selectedItem);
     setGeneratedReport({
       item,
       station,
       alerts: itemAlerts,
       checkDocuments: itemCheckDocs,
       resourceStatuses: itemResourceStatuses,
-      resourceDocuments: itemResourceDocs
+      resourceDocuments: itemResourceDocs,
+      statusHistory: itemStatusHistory
     });
   };
 
@@ -236,28 +240,30 @@ ${generatedReport.resourceDocuments.map(doc => `  - ${doc.label}`).join('\n')}
 
             <div>
               <h4 className="text-base sm:text-lg font-semibold text-white mb-3">Status History</h4>
-              {generatedReport.resourceStatuses.length === 0 ? (
+              {(generatedReport.statusHistory?.length || 0) === 0 ? (
                 <p className="text-slate-400 text-sm">No status changes recorded</p>
               ) : (
                 <div className="space-y-2">
-                  {generatedReport.resourceStatuses.map(status => (
-                    <div key={status.id} className="bg-slate-700/30 border border-slate-600/50 rounded-lg p-3">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className={`text-sm font-medium px-2 py-1 rounded ${
-                          status.status === 'in_service' ? 'bg-green-500/20 text-green-300' :
-                          status.status === 'in_progress' ? 'bg-amber-500/20 text-amber-300' :
-                          'bg-red-500/20 text-red-300'
-                        }`}>
-                          {status.status.replace('_', ' ').toUpperCase()}
-                        </span>
+                  {generatedReport.statusHistory?.map(record => (
+                    <div key={record.id} className="bg-slate-700/30 border border-slate-600/50 rounded-lg p-3">
+                      <div className="flex items-start justify-between mb-1">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-1 rounded bg-red-500/20 text-red-300 text-xs font-semibold">
+                            {record.old_status}
+                          </span>
+                          <span className="text-slate-400">→</span>
+                          <span className="px-2 py-1 rounded bg-green-500/20 text-green-300 text-xs font-semibold">
+                            {record.new_status}
+                          </span>
+                        </div>
                         <span className="text-xs text-slate-400">
-                          {format(new Date(status.changed_date), 'MMM d, h:mm a')}
+                          {format(new Date(record.created_date), 'MMM d, h:mm a')}
                         </span>
                       </div>
-                      {status.notes && (
-                        <p className="text-sm text-slate-300 mt-2">{status.notes}</p>
+                      {record.reason && (
+                        <p className="text-sm text-slate-300 mt-2"><strong>Reason:</strong> {record.reason}</p>
                       )}
-                      <p className="text-xs text-slate-500 mt-1">by {status.changed_by}</p>
+                      <p className="text-xs text-slate-500 mt-1">by {record.changed_by_name}</p>
                     </div>
                   ))}
                 </div>

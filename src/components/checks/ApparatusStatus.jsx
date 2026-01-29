@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useApparatusData } from '../hooks/useApparatusData';
 import { Truck, AlertCircle, CheckCircle, Wrench, Edit, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -42,10 +43,7 @@ export default function ApparatusStatus() {
 
   const stations = stationsData.sort((a, b) => a.number - b.number);
 
-  const { data: checkCategories = [] } = useQuery({
-    queryKey: ['check-categories'],
-    queryFn: () => base44.entities.CheckCategory.filter({ is_active: true })
-  });
+  const { categories: checkCategories = [] } = useApparatusData();
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['checklist-alerts'],

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useApparatusData } from '../hooks/useApparatusData';
 import { FileText, Upload, Calendar, DollarSign, Tag, Trash2, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import GlassCard from '../ui/GlassCard';
@@ -21,15 +22,18 @@ export default function ApparatusDocumentManager({ stations, currentUser }) {
 
   const queryClient = useQueryClient();
 
+  const { categories } = useApparatusData();
+
   const { data: items = [] } = useQuery({
-    queryKey: ['check-items-apparatus'],
+    queryKey: ['check-items-apparatus', categories],
     queryFn: async () => {
-      const categories = await base44.entities.CheckCategory.filter({ name: 'Apparatus', is_active: true });
-      if (categories.length === 0) return [];
-      const categoryIds = categories.map(c => c.id);
+      const apparatusCategories = categories.filter(c => c.name === 'Apparatus');
+      if (apparatusCategories.length === 0) return [];
+      const categoryIds = apparatusCategories.map(c => c.id);
       const allItems = await base44.entities.CheckItem.filter({ is_active: true });
       return allItems.filter(item => categoryIds.includes(item.category_id));
-    }
+    },
+    enabled: categories.length > 0
   });
 
   const { data: documents = [] } = useQuery({
