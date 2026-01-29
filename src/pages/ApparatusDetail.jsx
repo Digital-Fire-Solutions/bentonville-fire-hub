@@ -119,7 +119,19 @@ export default function ApparatusDetail() {
           <GlassCard className="p-6 space-y-4">
             <h2 className="text-2xl font-bold text-white mb-4">Apparatus Information</h2>
             
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-3 gap-6">
+              <div>
+                <Label className="text-slate-400">Name</Label>
+                <p className="text-white text-lg font-semibold mt-1">{item.name || 'N/A'}</p>
+              </div>
+              <div>
+                <Label className="text-slate-400">Serial Number</Label>
+                <p className="text-white text-lg font-semibold mt-1">{item.serial_number || 'N/A'}</p>
+              </div>
+              <div>
+                <Label className="text-slate-400">Equipment Type</Label>
+                <p className="text-white text-lg font-semibold mt-1">{item.equipment_type || 'N/A'}</p>
+              </div>
               <div>
                 <Label className="text-slate-400">Manufacturer</Label>
                 <p className="text-white text-lg font-semibold mt-1">{item.manufacturer || 'N/A'}</p>
@@ -136,6 +148,14 @@ export default function ApparatusDetail() {
                 <Label className="text-slate-400">Current Status</Label>
                 <p className="text-white text-lg font-semibold mt-1">{item.current_status || 'N/A'}</p>
               </div>
+              <div>
+                <Label className="text-slate-400">Location/Station</Label>
+                <p className="text-white text-lg font-semibold mt-1">{item.location || 'N/A'}</p>
+              </div>
+              <div>
+                <Label className="text-slate-400">Last Inspected</Label>
+                <p className="text-white text-lg font-semibold mt-1">{item.last_inspected ? format(new Date(item.last_inspected), 'MMM d, yyyy') : 'Never'}</p>
+              </div>
               {item.purchase_date && (
                 <div>
                   <Label className="text-slate-400">Purchase Date</Label>
@@ -146,6 +166,18 @@ export default function ApparatusDetail() {
                 <div>
                   <Label className="text-slate-400">Purchase Cost</Label>
                   <p className="text-white text-lg font-semibold mt-1">${item.purchase_cost.toLocaleString()}</p>
+                </div>
+              )}
+              {item.warranty_expiration && (
+                <div>
+                  <Label className="text-slate-400">Warranty Expiration</Label>
+                  <p className="text-white text-lg font-semibold mt-1">{format(new Date(item.warranty_expiration), 'MMM d, yyyy')}</p>
+                </div>
+              )}
+              {item.next_maintenance_due && (
+                <div>
+                  <Label className="text-slate-400">Next Maintenance Due</Label>
+                  <p className="text-white text-lg font-semibold mt-1">{format(new Date(item.next_maintenance_due), 'MMM d, yyyy')}</p>
                 </div>
               )}
             </div>
