@@ -190,7 +190,7 @@ export default function ApparatusStatus() {
                           const stationItems = items[stationId] || [];
                           const stationData = stations.find(s => s.id === stationId);
                           const stationHasAlert = stationItems.some(item => item.hasAlert);
-                          const isExpanded = expandedStations[stationId] !== false;
+                          const isExpanded = expandedStations[stationId] === true;
 
                           return (
                             <Collapsible
