@@ -79,6 +79,8 @@ export default function NarcoticsChecks({ stations, currentUser }) {
   const [notes, setNotes] = useState('');
   const [eventType, setEventType] = useState('shift_change');
   const [sealNumber, setSealNumber] = useState('');
+  const [newSealNumber, setNewSealNumber] = useState('');
+  const [runNumber, setRunNumber] = useState('');
   const [previousCheck, setPreviousCheck] = useState(null);
   const [hasDiscrepancies, setHasDiscrepancies] = useState(false);
 
@@ -135,6 +137,8 @@ export default function NarcoticsChecks({ stations, currentUser }) {
     setNotes('');
     setEventType('shift_change');
     setSealNumber('');
+    setNewSealNumber('');
+    setRunNumber('');
     setPreviousCheck(null);
     setHasDiscrepancies(false);
   };
@@ -206,10 +210,88 @@ export default function NarcoticsChecks({ stations, currentUser }) {
       paramedic_signature: paramedicSignature,
       witness_signature: witnessSignature,
       seal_number: sealNumber,
+      new_seal_number: newSealNumber || undefined,
+      run_number: runNumber || undefined,
       items: checkItems,
       notes,
       has_discrepancy: hasDiscrepancy
     };
+
+    // Update inventory quantities for used_removed and expiration events
+    if (eventType === 'used_removed' || eventType === 'expiration') {
+      const inventoryUpdates = [];
+      
+      for (const item of checkItems) {
+        const quantityChange = item.quantity_expected - item.quantity_actual;
+        
+        if (quantityChange > 0) {
+          // Find the inventory items to update
+          const itemsToUpdate = inventory.filter(
+            inv => inv.medication_name === item.medication_name && inv.lot_number === item.lot_number
+          );
+          
+          let remaining = quantityChange;
+          for (const inv of itemsToUpdate) {
+            if (remaining <= 0) break;
+            
+            if (eventType === 'expiration') {
+              // Mark as inactive for expiration
+              inventoryUpdates.push(
+                base44.entities.NarcoticsInventory.update(inv.id, { is_active: false })
+              );
+              
+              // Create transaction log
+              inventoryUpdates.push(
+                base44.entities.NarcoticsTransaction.create({
+                  inventory_id: inv.id,
+                  location_id: selectedLocation,
+                  station_id: selectedStation,
+                  medication_name: inv.medication_name,
+                  transaction_type: 'expiration',
+                  quantity_change: -1,
+                  quantity_before: 1,
+                  quantity_after: 0,
+                  performed_by: currentUser.full_name,
+                  performed_by_email: currentUser.email,
+                  reason: 'Expired - removed from inventory',
+                  notes: notes || '',
+                  transaction_date: new Date().toISOString()
+                })
+              );
+            } else if (eventType === 'used_removed') {
+              // Mark as inactive for used/removed
+              inventoryUpdates.push(
+                base44.entities.NarcoticsInventory.update(inv.id, { is_active: false })
+              );
+              
+              // Create transaction log
+              inventoryUpdates.push(
+                base44.entities.NarcoticsTransaction.create({
+                  inventory_id: inv.id,
+                  location_id: selectedLocation,
+                  station_id: selectedStation,
+                  medication_name: inv.medication_name,
+                  transaction_type: 'used',
+                  quantity_change: -1,
+                  quantity_before: 1,
+                  quantity_after: 0,
+                  performed_by: currentUser.full_name,
+                  performed_by_email: currentUser.email,
+                  reason: runNumber ? `Used on run #${runNumber}` : 'Used/Removed',
+                  notes: notes || '',
+                  witness_name: witnessName,
+                  transaction_date: new Date().toISOString()
+                })
+              );
+            }
+            
+            remaining--;
+          }
+        }
+      }
+      
+      await Promise.all(inventoryUpdates);
+    }
 
     // If there's a discrepancy, create an alert and notify users
     if (hasDiscrepancy) {
@@ -355,26 +437,52 @@ export default function NarcoticsChecks({ stations, currentUser }) {
           </DialogHeader>
 
           <div className="space-y-6">
-            <div className="p-4 bg-slate-800/50 rounded-lg border border-slate-600/50">
-              <Label>Seal Number</Label>
-              <Input
-                value={sealNumber}
-                onChange={(e) => {
-                  setSealNumber(e.target.value);
-                  if (previousCheck?.seal_number && previousCheck.seal_number !== e.target.value) {
-                    setHasDiscrepancies(true);
-                  }
-                }}
-                className="bg-slate-700/50 border-slate-600/50 mt-1"
-                placeholder="Enter seal number"
-              />
-              {previousCheck?.seal_number && (
-                <p className="text-xs text-slate-400 mt-1">
-                  Previous seal: {previousCheck.seal_number}
-                  {sealNumber && previousCheck.seal_number !== sealNumber && (
-                    <span className="text-red-400 ml-2">⚠️ Mismatch detected!</span>
-                  )}
-                </p>
+            <div className="p-4 bg-slate-800/50 rounded-lg border border-slate-600/50 space-y-3">
+              <div>
+                <Label>Current Seal Number</Label>
+                <Input
+                  value={sealNumber}
+                  onChange={(e) => {
+                    setSealNumber(e.target.value);
+                    if (previousCheck?.seal_number && previousCheck.seal_number !== e.target.value) {
+                      setHasDiscrepancies(true);
+                    }
+                  }}
+                  className="bg-slate-700/50 border-slate-600/50 mt-1"
+                  placeholder="Enter current seal number"
+                />
+                {previousCheck?.seal_number && (
+                  <p className="text-xs text-slate-400 mt-1">
+                    Previous seal: {previousCheck.seal_number}
+                    {sealNumber && previousCheck.seal_number !== sealNumber && (
+                      <span className="text-red-400 ml-2">⚠️ Mismatch detected!</span>
+                    )}
+                  </p>
+                )}
+              </div>
+
+              {(eventType === 'used_removed' || eventType === 'expiration') && (
+                <div>
+                  <Label>New Seal Number</Label>
+                  <Input
+                    value={newSealNumber}
+                    onChange={(e) => setNewSealNumber(e.target.value)}
+                    className="bg-slate-700/50 border-slate-600/50 mt-1"
+                    placeholder="Enter new seal number"
+                  />
+                </div>
+              )}
+
+              {eventType === 'used_removed' && (
+                <div>
+                  <Label>Run Number</Label>
+                  <Input
+                    value={runNumber}
+                    onChange={(e) => setRunNumber(e.target.value)}
+                    className="bg-slate-700/50 border-slate-600/50 mt-1"
+                    placeholder="Enter run number"
+                  />
+                </div>
               )}
             </div>
 
@@ -519,9 +627,11 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                         {check.notes && (
                           <div className="text-sm text-slate-400 mt-1">Notes: {check.notes}</div>
                         )}
-                        {check.seal_number && (
-                          <div className="text-sm text-slate-400 mt-1">Seal: {check.seal_number}</div>
-                        )}
+                        <div className="text-sm text-slate-400 mt-1">
+                          {check.seal_number && <div>Seal: {check.seal_number}</div>}
+                          {check.new_seal_number && <div>New Seal: {check.new_seal_number}</div>}
+                          {check.run_number && <div>Run #: {check.run_number}</div>}
+                        </div>
                         <div className="mt-3 space-y-1">
                           {check.items?.map((item, idx) => (
                             <div key={idx} className="text-xs text-slate-400">
