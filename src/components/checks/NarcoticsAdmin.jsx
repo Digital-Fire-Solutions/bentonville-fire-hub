@@ -372,86 +372,187 @@ export default function NarcoticsAdmin({ stations }) {
     if (!selectedInventoryForLog || vialTransactions.length === 0) return;
     
     const doc = new jsPDF();
-    let yPos = 20;
+    const pageWidth = doc.internal.pageSize.width;
+    const pageHeight = doc.internal.pageSize.height;
+    let pageNumber = 1;
     
-    // Title
-    doc.setFontSize(16);
-    doc.text('Narcotics Transaction Log', 20, yPos);
-    yPos += 10;
+    const addHeader = () => {
+      // Header box
+      doc.setFillColor(41, 50, 65);
+      doc.rect(0, 0, pageWidth, 35, 'F');
+      
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(18);
+      doc.setFont(undefined, 'bold');
+      doc.text('CONTROLLED SUBSTANCE TRANSACTION LOG', pageWidth / 2, 15, { align: 'center' });
+      
+      doc.setFontSize(10);
+      doc.setFont(undefined, 'normal');
+      doc.text('Department of Emergency Services', pageWidth / 2, 23, { align: 'center' });
+      doc.text('Narcotics Inventory Management System', pageWidth / 2, 29, { align: 'center' });
+    };
     
-    // Vial info
+    const addFooter = () => {
+      doc.setTextColor(100, 100, 100);
+      doc.setFontSize(8);
+      doc.text(`Page ${pageNumber}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+      doc.text(`Generated: ${format(new Date(), 'MMM d, yyyy h:mm a')}`, pageWidth - 15, pageHeight - 10, { align: 'right' });
+      doc.text('CONFIDENTIAL - For Official Use Only', 15, pageHeight - 10);
+    };
+    
+    addHeader();
+    
+    let yPos = 45;
+    
+    // Document info section
+    doc.setTextColor(0, 0, 0);
+    doc.setFillColor(240, 240, 240);
+    doc.rect(15, yPos, pageWidth - 30, 35, 'F');
+    doc.setDrawColor(200, 200, 200);
+    doc.rect(15, yPos, pageWidth - 30, 35);
+    
+    yPos += 8;
+    doc.setFontSize(11);
+    doc.setFont(undefined, 'bold');
+    doc.text('SUBSTANCE INFORMATION', 20, yPos);
+    
+    yPos += 7;
     doc.setFontSize(10);
-    doc.text(`Medication: ${selectedInventoryForLog.medication_name}`, 20, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Medication Name:`, 20, yPos);
+    doc.setFont(undefined, 'bold');
+    doc.text(selectedInventoryForLog.medication_name, 60, yPos);
+    
     yPos += 6;
-    doc.text(`Lot Number: ${selectedInventoryForLog.lot_number}`, 20, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Lot Number:`, 20, yPos);
+    doc.setFont(undefined, 'bold');
+    doc.text(selectedInventoryForLog.lot_number, 60, yPos);
+    
     yPos += 6;
-    doc.text(`Expiration: ${format(new Date(selectedInventoryForLog.expiration_date), 'MMM d, yyyy')}`, 20, yPos);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Expiration Date:`, 20, yPos);
+    doc.setFont(undefined, 'bold');
+    doc.text(format(new Date(selectedInventoryForLog.expiration_date), 'MMMM d, yyyy'), 60, yPos);
+    
     yPos += 6;
-    doc.text(`Generated: ${format(new Date(), 'MMM d, yyyy h:mm a')}`, 20, yPos);
-    yPos += 10;
+    doc.setFont(undefined, 'normal');
+    doc.text(`Total Transactions:`, 20, yPos);
+    doc.setFont(undefined, 'bold');
+    doc.text(String(vialTransactions.length), 60, yPos);
+    
+    yPos += 15;
     
     // Transactions
-    for (const tx of vialTransactions) {
-      if (yPos > 250) {
-        doc.addPage();
-        yPos = 20;
-      }
-      
-      // Find related check
+    for (let i = 0; i < vialTransactions.length; i++) {
+      const tx = vialTransactions[i];
       const relatedCheck = vialChecks.find(check => 
         Math.abs(new Date(check.check_date).getTime() - new Date(tx.transaction_date).getTime()) < 60000
       );
       
-      // Transaction box
-      doc.setDrawColor(100, 100, 100);
-      doc.rect(15, yPos - 5, 180, relatedCheck?.paramedic_signature ? 65 : 35);
+      const boxHeight = relatedCheck?.paramedic_signature ? 75 : 45;
+      
+      if (yPos + boxHeight > pageHeight - 25) {
+        addFooter();
+        doc.addPage();
+        pageNumber++;
+        addHeader();
+        yPos = 45;
+      }
+      
+      // Transaction header
+      doc.setFillColor(245, 245, 250);
+      doc.rect(15, yPos, pageWidth - 30, 8, 'F');
+      doc.setDrawColor(150, 150, 150);
+      doc.rect(15, yPos, pageWidth - 30, boxHeight);
+      
+      doc.setFontSize(10);
+      doc.setFont(undefined, 'bold');
+      doc.setTextColor(0, 0, 0);
+      doc.text(`Transaction #${i + 1}: ${tx.transaction_type?.toUpperCase().replace('_', ' ')}`, 18, yPos + 5.5);
+      
+      yPos += 12;
       
       // Transaction details
       doc.setFontSize(9);
-      doc.setFont(undefined, 'bold');
-      doc.text(`${tx.transaction_type?.toUpperCase().replace('_', ' ')}`, 20, yPos);
       doc.setFont(undefined, 'normal');
-      yPos += 5;
+      doc.text(`Date/Time:`, 18, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(format(new Date(tx.transaction_date), 'MMMM d, yyyy - h:mm a'), 45, yPos);
       
-      doc.text(`Date: ${format(new Date(tx.transaction_date), 'MMM d, yyyy h:mm a')}`, 20, yPos);
       yPos += 5;
-      doc.text(`Performed by: ${tx.performed_by}`, 20, yPos);
-      yPos += 5;
-      if (tx.reason) {
-        doc.text(`Reason: ${tx.reason}`, 20, yPos);
-        yPos += 5;
-      }
+      doc.setFont(undefined, 'normal');
+      doc.text(`Performed By:`, 18, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(tx.performed_by, 45, yPos);
+      
       if (tx.witness_name) {
-        doc.text(`Witness: ${tx.witness_name}`, 20, yPos);
         yPos += 5;
+        doc.setFont(undefined, 'normal');
+        doc.text(`Witness:`, 18, yPos);
+        doc.setFont(undefined, 'bold');
+        doc.text(tx.witness_name, 45, yPos);
       }
-      if (tx.notes) {
-        doc.text(`Notes: ${tx.notes.substring(0, 60)}`, 20, yPos);
+      
+      if (tx.reason) {
         yPos += 5;
+        doc.setFont(undefined, 'normal');
+        doc.text(`Reason:`, 18, yPos);
+        doc.setFont(undefined, 'bold');
+        const reasonText = tx.reason.substring(0, 80);
+        doc.text(reasonText, 45, yPos);
+      }
+      
+      if (tx.notes) {
+        yPos += 5;
+        doc.setFont(undefined, 'normal');
+        doc.text(`Notes:`, 18, yPos);
+        doc.setFont(undefined, 'bold');
+        doc.text(tx.notes.substring(0, 70), 45, yPos);
       }
       
       // Signatures
       if (relatedCheck?.paramedic_signature || relatedCheck?.witness_signature) {
-        yPos += 2;
-        doc.setFontSize(8);
-        doc.text('Signatures:', 20, yPos);
-        yPos += 5;
+        yPos += 8;
+        doc.setFillColor(255, 255, 255);
+        doc.rect(18, yPos, pageWidth - 36, 25, 'F');
+        doc.setDrawColor(200, 200, 200);
+        doc.rect(18, yPos, pageWidth - 36, 25);
         
-        let sigXPos = 20;
+        yPos += 5;
+        doc.setFontSize(8);
+        doc.setFont(undefined, 'bold');
+        doc.setTextColor(80, 80, 80);
+        doc.text('VERIFIED SIGNATURES', 22, yPos);
+        
+        yPos += 5;
+        let sigXPos = 22;
+        
         if (relatedCheck.paramedic_signature) {
+          doc.setFontSize(7);
+          doc.setFont(undefined, 'normal');
           doc.text(`Paramedic: ${relatedCheck.checked_by}`, sigXPos, yPos);
-          doc.addImage(relatedCheck.paramedic_signature, 'PNG', sigXPos, yPos + 2, 35, 15);
-          sigXPos += 45;
+          doc.setDrawColor(150, 150, 150);
+          doc.rect(sigXPos, yPos + 1, 45, 12);
+          doc.addImage(relatedCheck.paramedic_signature, 'PNG', sigXPos + 1, yPos + 2, 43, 10);
+          sigXPos += 55;
         }
+        
         if (relatedCheck.witness_signature) {
+          doc.setFontSize(7);
           doc.text(`Witness: ${relatedCheck.witness_name}`, sigXPos, yPos);
-          doc.addImage(relatedCheck.witness_signature, 'PNG', sigXPos, yPos + 2, 35, 15);
+          doc.setDrawColor(150, 150, 150);
+          doc.rect(sigXPos, yPos + 1, 45, 12);
+          doc.addImage(relatedCheck.witness_signature, 'PNG', sigXPos + 1, yPos + 2, 43, 10);
         }
-        yPos += 20;
+        
+        yPos += 15;
       }
       
-      yPos += 5;
+      yPos += 10;
     }
+    
+    addFooter();
     
     doc.save(`${selectedInventoryForLog.medication_name}_Lot_${selectedInventoryForLog.lot_number}_Log.pdf`);
     toast.success('Log exported as PDF');
@@ -487,77 +588,186 @@ export default function NarcoticsAdmin({ stations }) {
 
     if (allTransactions.length > 0) {
       const doc = new jsPDF();
-      let yPos = 20;
+      const pageWidth = doc.internal.pageSize.width;
+      const pageHeight = doc.internal.pageSize.height;
+      let pageNumber = 1;
       
-      // Title
-      doc.setFontSize(16);
-      doc.text('Complete Narcotics Log', 20, yPos);
-      yPos += 10;
+      const addHeader = () => {
+        doc.setFillColor(41, 50, 65);
+        doc.rect(0, 0, pageWidth, 35, 'F');
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(18);
+        doc.setFont(undefined, 'bold');
+        doc.text('COMPLETE CONTROLLED SUBSTANCE LOG', pageWidth / 2, 15, { align: 'center' });
+        
+        doc.setFontSize(10);
+        doc.setFont(undefined, 'normal');
+        doc.text('Department of Emergency Services', pageWidth / 2, 23, { align: 'center' });
+        doc.text('Narcotics Inventory Management System - Final Disposition', pageWidth / 2, 29, { align: 'center' });
+      };
       
+      const addFooter = () => {
+        doc.setTextColor(100, 100, 100);
+        doc.setFontSize(8);
+        doc.text(`Page ${pageNumber}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+        doc.text(`Generated: ${format(new Date(), 'MMM d, yyyy h:mm a')}`, pageWidth - 15, pageHeight - 10, { align: 'right' });
+        doc.text('CONFIDENTIAL - For Official Use Only', 15, pageHeight - 10);
+      };
+      
+      addHeader();
+      
+      let yPos = 45;
+      
+      // Document info section
+      doc.setTextColor(0, 0, 0);
+      doc.setFillColor(240, 240, 240);
+      doc.rect(15, yPos, pageWidth - 30, 35, 'F');
+      doc.setDrawColor(200, 200, 200);
+      doc.rect(15, yPos, pageWidth - 30, 35);
+      
+      yPos += 8;
+      doc.setFontSize(11);
+      doc.setFont(undefined, 'bold');
+      doc.text('SUBSTANCE INFORMATION - FINAL DISPOSITION', 20, yPos);
+      
+      yPos += 7;
       doc.setFontSize(10);
-      doc.text(`Medication: ${medName}`, 20, yPos);
+      doc.setFont(undefined, 'normal');
+      doc.text(`Medication Name:`, 20, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(medName, 60, yPos);
+      
       yPos += 6;
-      doc.text(`Lot Number: ${lotNumber}`, 20, yPos);
+      doc.setFont(undefined, 'normal');
+      doc.text(`Lot Number:`, 20, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(lotNumber, 60, yPos);
+      
       yPos += 6;
-      doc.text(`Generated: ${format(new Date(), 'MMM d, yyyy h:mm a')}`, 20, yPos);
+      doc.setFont(undefined, 'normal');
+      doc.text(`Total Vials:`, 20, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(String(vialsToDelete.length), 60, yPos);
+      
       yPos += 6;
-      doc.text(`Total Vials: ${vialsToDelete.length}`, 20, yPos);
-      yPos += 10;
+      doc.setFont(undefined, 'normal');
+      doc.text(`Total Transactions:`, 20, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(String(allTransactions.length), 60, yPos);
+      
+      yPos += 15;
       
       // Transactions
-      for (const tx of allTransactions) {
-        if (yPos > 250) {
-          doc.addPage();
-          yPos = 20;
-        }
-        
+      for (let i = 0; i < allTransactions.length; i++) {
+        const tx = allTransactions[i];
         const relatedCheck = allChecks.find(check => 
           Math.abs(new Date(check.check_date).getTime() - new Date(tx.transaction_date).getTime()) < 60000
         );
         
-        doc.setDrawColor(100, 100, 100);
-        doc.rect(15, yPos - 5, 180, relatedCheck?.paramedic_signature ? 65 : 35);
+        const boxHeight = relatedCheck?.paramedic_signature ? 75 : 45;
         
-        doc.setFontSize(9);
+        if (yPos + boxHeight > pageHeight - 25) {
+          addFooter();
+          doc.addPage();
+          pageNumber++;
+          addHeader();
+          yPos = 45;
+        }
+        
+        // Transaction header
+        doc.setFillColor(245, 245, 250);
+        doc.rect(15, yPos, pageWidth - 30, 8, 'F');
+        doc.setDrawColor(150, 150, 150);
+        doc.rect(15, yPos, pageWidth - 30, boxHeight);
+        
+        doc.setFontSize(10);
         doc.setFont(undefined, 'bold');
-        doc.text(`${tx.transaction_type?.toUpperCase().replace('_', ' ')}`, 20, yPos);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`Transaction #${i + 1}: ${tx.transaction_type?.toUpperCase().replace('_', ' ')}`, 18, yPos + 5.5);
+        
+        yPos += 12;
+        
+        // Transaction details
+        doc.setFontSize(9);
         doc.setFont(undefined, 'normal');
-        yPos += 5;
+        doc.text(`Date/Time:`, 18, yPos);
+        doc.setFont(undefined, 'bold');
+        doc.text(format(new Date(tx.transaction_date), 'MMMM d, yyyy - h:mm a'), 45, yPos);
         
-        doc.text(`Date: ${format(new Date(tx.transaction_date), 'MMM d, yyyy h:mm a')}`, 20, yPos);
         yPos += 5;
-        doc.text(`Performed by: ${tx.performed_by}`, 20, yPos);
-        yPos += 5;
-        if (tx.reason) {
-          doc.text(`Reason: ${tx.reason}`, 20, yPos);
-          yPos += 5;
-        }
+        doc.setFont(undefined, 'normal');
+        doc.text(`Performed By:`, 18, yPos);
+        doc.setFont(undefined, 'bold');
+        doc.text(tx.performed_by, 45, yPos);
+        
         if (tx.witness_name) {
-          doc.text(`Witness: ${tx.witness_name}`, 20, yPos);
           yPos += 5;
+          doc.setFont(undefined, 'normal');
+          doc.text(`Witness:`, 18, yPos);
+          doc.setFont(undefined, 'bold');
+          doc.text(tx.witness_name, 45, yPos);
         }
         
+        if (tx.reason) {
+          yPos += 5;
+          doc.setFont(undefined, 'normal');
+          doc.text(`Reason:`, 18, yPos);
+          doc.setFont(undefined, 'bold');
+          const reasonText = tx.reason.substring(0, 80);
+          doc.text(reasonText, 45, yPos);
+        }
+        
+        if (tx.notes) {
+          yPos += 5;
+          doc.setFont(undefined, 'normal');
+          doc.text(`Notes:`, 18, yPos);
+          doc.setFont(undefined, 'bold');
+          doc.text(tx.notes.substring(0, 70), 45, yPos);
+        }
+        
+        // Signatures
         if (relatedCheck?.paramedic_signature || relatedCheck?.witness_signature) {
-          yPos += 2;
-          doc.setFontSize(8);
-          doc.text('Signatures:', 20, yPos);
-          yPos += 5;
+          yPos += 8;
+          doc.setFillColor(255, 255, 255);
+          doc.rect(18, yPos, pageWidth - 36, 25, 'F');
+          doc.setDrawColor(200, 200, 200);
+          doc.rect(18, yPos, pageWidth - 36, 25);
           
-          let sigXPos = 20;
+          yPos += 5;
+          doc.setFontSize(8);
+          doc.setFont(undefined, 'bold');
+          doc.setTextColor(80, 80, 80);
+          doc.text('VERIFIED SIGNATURES', 22, yPos);
+          
+          yPos += 5;
+          let sigXPos = 22;
+          
           if (relatedCheck.paramedic_signature) {
+            doc.setFontSize(7);
+            doc.setFont(undefined, 'normal');
             doc.text(`Paramedic: ${relatedCheck.checked_by}`, sigXPos, yPos);
-            doc.addImage(relatedCheck.paramedic_signature, 'PNG', sigXPos, yPos + 2, 35, 15);
-            sigXPos += 45;
+            doc.setDrawColor(150, 150, 150);
+            doc.rect(sigXPos, yPos + 1, 45, 12);
+            doc.addImage(relatedCheck.paramedic_signature, 'PNG', sigXPos + 1, yPos + 2, 43, 10);
+            sigXPos += 55;
           }
+          
           if (relatedCheck.witness_signature) {
+            doc.setFontSize(7);
             doc.text(`Witness: ${relatedCheck.witness_name}`, sigXPos, yPos);
-            doc.addImage(relatedCheck.witness_signature, 'PNG', sigXPos, yPos + 2, 35, 15);
+            doc.setDrawColor(150, 150, 150);
+            doc.rect(sigXPos, yPos + 1, 45, 12);
+            doc.addImage(relatedCheck.witness_signature, 'PNG', sigXPos + 1, yPos + 2, 43, 10);
           }
-          yPos += 20;
+          
+          yPos += 15;
         }
         
-        yPos += 5;
+        yPos += 10;
       }
+      
+      addFooter();
       
       doc.save(`${medName}_Lot_${lotNumber}_Complete_Log_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
     }
