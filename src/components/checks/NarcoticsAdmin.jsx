@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { toast } from 'sonner';
 import UserSearchSelect from '../ui/UserSearchSelect';
 
-function VialCard({ vial, location, station, onViewLog, showMedName = false }) {
+function VialCard({ vial, location, station, onViewLog, onTransfer, showMedName = false }) {
   const isExpired = new Date(vial.expiration_date) < new Date();
   const isExpiringSoon = new Date(vial.expiration_date) <= new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
   
@@ -39,9 +39,14 @@ function VialCard({ vial, location, station, onViewLog, showMedName = false }) {
             {vial.quantity} {vial.unit_of_measure}
           </div>
         </div>
-        <Button size="sm" onClick={onViewLog} className="bg-indigo-600 hover:bg-indigo-700">
-          View Log
-        </Button>
+        <div className="flex flex-col gap-2">
+          <Button size="sm" onClick={onTransfer} className="bg-green-600 hover:bg-green-700">
+            Transfer
+          </Button>
+          <Button size="sm" onClick={onViewLog} className="bg-indigo-600 hover:bg-indigo-700">
+            View Log
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -176,6 +181,21 @@ export default function NarcoticsAdmin({ stations }) {
     }
   });
 
+  const transferVialMutation = useMutation({
+    mutationFn: ({ vialId, newLocationId, newStationId }) => 
+      base44.entities.NarcoticsInventory.update(vialId, { 
+        location_id: newLocationId,
+        station_id: newStationId
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['narcotics-inventory-all']);
+      setShowTransferModal(false);
+      setVialToTransfer(null);
+      setTransferDestination('');
+      toast.success('Vial transferred');
+    }
+  });
+
   const createNotificationUserMutation = useMutation({
     mutationFn: (data) => base44.entities.NarcoticsNotificationUser.create(data),
     onSuccess: () => {
@@ -222,6 +242,17 @@ export default function NarcoticsAdmin({ stations }) {
       min_quantity: med.min,
       max_quantity: med.max,
       is_active: true
+    });
+  };
+
+  const handleTransfer = () => {
+    const newLocation = locations.find(l => l.id === transferDestination);
+    if (!newLocation) return;
+    
+    transferVialMutation.mutate({
+      vialId: vialToTransfer.id,
+      newLocationId: transferDestination,
+      newStationId: newLocation.station_id
     });
   };
 
@@ -363,6 +394,10 @@ export default function NarcoticsAdmin({ stations }) {
                                 onViewLog={() => {
                                   setSelectedInventoryForLog(inv);
                                   setShowLogModal(true);
+                                }}
+                                onTransfer={() => {
+                                  setVialToTransfer(inv);
+                                  setShowTransferModal(true);
                                 }}
                               />
                             );
@@ -713,6 +748,10 @@ export default function NarcoticsAdmin({ stations }) {
                     onViewLog={() => {
                       setSelectedInventoryForLog(inv);
                       setShowLogModal(true);
+                    }}
+                    onTransfer={() => {
+                      setVialToTransfer(inv);
+                      setShowTransferModal(true);
                     }}
                   />
                 );
