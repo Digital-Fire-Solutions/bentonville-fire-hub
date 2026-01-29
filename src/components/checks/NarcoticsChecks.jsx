@@ -155,9 +155,11 @@ export default function NarcoticsChecks({ stations, currentUser }) {
     }
 
     const hasDiscrepancy = checkItems.some(item => item.quantity_actual !== item.quantity_expected);
+    const location = locations.find(l => l.id === selectedLocation);
 
     createCheckMutation.mutate({
       location_id: selectedLocation,
+      location_name: location?.name || '',
       station_id: selectedStation,
       check_date: new Date().toISOString(),
       checked_by: currentUser.full_name,
@@ -356,13 +358,12 @@ export default function NarcoticsChecks({ stations, currentUser }) {
               <p className="text-slate-400 text-center py-8">No checks recorded</p>
             ) : (
               checks.map(check => {
-                const loc = locations.find(l => l.id === check.location_id);
                 return (
                   <div key={check.id} className={`p-4 rounded-lg border ${check.has_discrepancy ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/30 border-slate-600/50'}`}>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="font-semibold text-white">{loc?.name}</h4>
+                          <h4 className="font-semibold text-white">{check.location_name}</h4>
                           {check.has_discrepancy && (
                             <span className="text-xs px-2 py-0.5 rounded bg-red-500/30 text-red-300">Discrepancy</span>
                           )}
