@@ -83,8 +83,20 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
 
       return checkLog;
     },
-    onSuccess: (checkLog) => {
+    onSuccess: async (checkLog) => {
+      const user = await base44.auth.me();
+      
+      // Update apparatus status with check info
+      await base44.entities.CheckCategory.update(categoryId, {
+        last_check_date: new Date().toISOString(),
+        last_check_status: checkLog.overall_status,
+        next_check_due: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+      });
+
       queryClient.invalidateQueries({ queryKey: ['apparatus-check-items'] });
+      queryClient.invalidateQueries({ queryKey: ['apparatus-categories'] });
+      queryClient.invalidateQueries({ queryKey: ['check-logs'] });
+      
       toast.success(`${categoryName} check submitted`);
       if (onComplete) onComplete(checkLog);
       setCheckItems(checkItems.map(i => ({ ...i, status: null, notes: '' })));
