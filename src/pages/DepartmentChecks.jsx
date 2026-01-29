@@ -12,6 +12,8 @@ import ContentContainer from '../components/layout/ContentContainer';
 import StationChecksView from '../components/checks/StationChecksView';
 import DocumentsView from '../components/checks/DocumentsView';
 import ResourceManagement from '../components/checks/ResourceManagement';
+import NarcoticsManager from '../components/checks/NarcoticsManager';
+import ApparatusDocumentManager from '../components/checks/ApparatusDocumentManager';
 import ReportGenerator from '../components/checks/ReportGenerator';
 import ChecksAdmin from '../components/checks/ChecksAdmin';
 
