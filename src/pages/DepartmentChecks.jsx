@@ -65,21 +65,27 @@ export default function DepartmentChecks() {
             <SelectContent className="bg-slate-800 border-slate-700 text-white">
               <SelectItem value="checks" className="text-white">
                 <div className="flex items-center gap-2">
-                  <ClipboardCheck className="w-4 h-4 text-green-400" />
+                  <div className="w-5 h-5 bg-green-500 rounded flex items-center justify-center">
+                    <ClipboardCheck className="w-3 h-3 text-white" />
+                  </div>
                   <span>Station Checks</span>
                 </div>
               </SelectItem>
               {isParamedic && (
                 <SelectItem value="narcotic-checks" className="text-white">
                   <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-purple-400" />
+                    <div className="w-5 h-5 bg-purple-500 rounded flex items-center justify-center">
+                      <Shield className="w-3 h-3 text-white" />
+                    </div>
                     <span>Narcotics Checks</span>
                   </div>
                 </SelectItem>
               )}
               <SelectItem value="receipts" className="text-white">
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-green-400" />
+                  <div className="w-5 h-5 bg-blue-500 rounded flex items-center justify-center">
+                    <FileText className="w-3 h-3 text-white" />
+                  </div>
                   <span>Receipts & Invoices</span>
                 </div>
               </SelectItem>
@@ -87,19 +93,25 @@ export default function DepartmentChecks() {
                 <>
                   <SelectItem value="resources" className="text-white">
                     <div className="flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-amber-400" />
+                      <div className="w-5 h-5 bg-amber-500 rounded flex items-center justify-center">
+                        <TrendingUp className="w-3 h-3 text-white" />
+                      </div>
                       <span>Resource Status</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="reports" className="text-white">
                     <div className="flex items-center gap-2">
-                      <FileBarChart className="w-4 h-4 text-purple-400" />
+                      <div className="w-5 h-5 bg-pink-500 rounded flex items-center justify-center">
+                        <FileBarChart className="w-3 h-3 text-white" />
+                      </div>
                       <span>Reports</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="admin" className="text-white">
                     <div className="flex items-center gap-2">
-                      <Settings className="w-4 h-4 text-indigo-400" />
+                      <div className="w-5 h-5 bg-indigo-500 rounded flex items-center justify-center">
+                        <Settings className="w-3 h-3 text-white" />
+                      </div>
                       <span>Admin Setup</span>
                     </div>
                   </SelectItem>
