@@ -78,6 +78,9 @@ export default function NarcoticsChecks({ stations, currentUser }) {
   const [witnessSignature, setWitnessSignature] = useState('');
   const [notes, setNotes] = useState('');
   const [eventType, setEventType] = useState('shift_change');
+  const [sealNumber, setSealNumber] = useState('');
+  const [previousCheck, setPreviousCheck] = useState(null);
+  const [hasDiscrepancies, setHasDiscrepancies] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -103,6 +106,11 @@ export default function NarcoticsChecks({ stations, currentUser }) {
     enabled: !!selectedStation
   });
 
+  const { data: notificationUsers = [] } = useQuery({
+    queryKey: ['narcotics-notification-users'],
+    queryFn: () => base44.entities.NarcoticsNotificationUser.filter({ is_active: true })
+  });
+
   const { data: users = [] } = useQuery({
     queryKey: ['users-list'],
     queryFn: () => base44.entities.User.list()
@@ -126,9 +134,20 @@ export default function NarcoticsChecks({ stations, currentUser }) {
     setWitnessSignature('');
     setNotes('');
     setEventType('shift_change');
+    setSealNumber('');
+    setPreviousCheck(null);
+    setHasDiscrepancies(false);
   };
 
-  const handleStartCheck = () => {
+  const handleStartCheck = async () => {
+    // Get previous check for this location
+    const previousChecks = await base44.entities.NarcoticsCheck.filter({ 
+      location_id: selectedLocation 
+    }, '-check_date', 1);
+    
+    const prev = previousChecks[0] || null;
+    setPreviousCheck(prev);
+    
     // Group inventory by medication and lot
     const grouped = inventory.reduce((acc, item) => {
       const key = `${item.medication_name}-${item.lot_number}`;
@@ -136,7 +155,6 @@ export default function NarcoticsChecks({ stations, currentUser }) {
         acc[key] = {
           medication_name: item.medication_name,
           lot_number: item.lot_number,
-          seal_number: '',
           quantity_expected: 0,
           quantity_actual: 0,
           discrepancy: false
@@ -147,19 +165,35 @@ export default function NarcoticsChecks({ stations, currentUser }) {
     }, {});
 
     setCheckItems(Object.values(grouped));
+    
+    // Pre-fill seal number from previous check
+    if (prev?.seal_number) {
+      setSealNumber(prev.seal_number);
+    }
+    
     setShowCheckModal(true);
   };
 
-  const handleSubmitCheck = () => {
-    if (!witnessEmail || !paramedicSignature || !witnessSignature) {
-      toast.error('Please complete all signatures');
+  const handleSubmitCheck = async () => {
+    if (!witnessEmail || !paramedicSignature || !witnessSignature || !sealNumber) {
+      toast.error('Please complete all required fields');
       return;
     }
 
-    const hasDiscrepancy = checkItems.some(item => item.quantity_actual !== item.quantity_expected);
+    // Check for quantity discrepancies
+    const quantityDiscrepancy = checkItems.some(item => item.quantity_actual !== item.quantity_expected);
+    
+    // Check seal number against previous check
+    let sealDiscrepancy = false;
+    if (previousCheck && previousCheck.seal_number && previousCheck.seal_number !== sealNumber) {
+      sealDiscrepancy = true;
+    }
+    
+    const hasDiscrepancy = quantityDiscrepancy || sealDiscrepancy;
     const location = locations.find(l => l.id === selectedLocation);
 
-    createCheckMutation.mutate({
+    // Create the check record
+    const checkData = {
       location_id: selectedLocation,
       location_name: location?.name || '',
       station_id: selectedStation,
@@ -171,10 +205,53 @@ export default function NarcoticsChecks({ stations, currentUser }) {
       witness_email: witnessEmail,
       paramedic_signature: paramedicSignature,
       witness_signature: witnessSignature,
+      seal_number: sealNumber,
       items: checkItems,
       notes,
       has_discrepancy: hasDiscrepancy
-    });
+    };
+
+    // If there's a discrepancy, create an alert and notify users
+    if (hasDiscrepancy) {
+      const discrepancyDetails = [];
+      if (sealDiscrepancy) {
+        discrepancyDetails.push(`Seal number mismatch: Expected "${previousCheck.seal_number}", Found "${sealNumber}"`);
+      }
+      if (quantityDiscrepancy) {
+        checkItems.forEach(item => {
+          if (item.quantity_actual !== item.quantity_expected) {
+            discrepancyDetails.push(`${item.medication_name} (Lot: ${item.lot_number}): Expected ${item.quantity_expected}, Found ${item.quantity_actual}`);
+          }
+        });
+      }
+
+      // Create alert
+      await base44.entities.NarcoticsAlert.create({
+        alert_type: 'discrepancy',
+        medication_name: checkData.location_name,
+        message: `Discrepancy detected at ${checkData.location_name}: ${discrepancyDetails.join('; ')}`,
+        station_id: selectedStation,
+        location_id: selectedLocation,
+        is_resolved: false
+      });
+
+      // Send notifications to configured users
+      const notificationPromises = notificationUsers.map(user =>
+        base44.entities.Notification.create({
+          user_email: user.user_email,
+          type: 'system',
+          title: '🚨 Narcotics Discrepancy Alert',
+          message: `Discrepancy detected at ${checkData.location_name}, Station ${stations.find(s => s.id === selectedStation)?.number}. ${discrepancyDetails.join('; ')}`,
+          priority: 'urgent',
+          is_read: false,
+          related_entity_id: selectedLocation
+        })
+      );
+
+      await Promise.all(notificationPromises);
+    }
+
+    createCheckMutation.mutate(checkData);
   };
 
   const updateCheckItem = (index, field, value) => {
@@ -184,6 +261,11 @@ export default function NarcoticsChecks({ stations, currentUser }) {
       updated[index].discrepancy = parseInt(value) !== updated[index].quantity_expected;
     }
     setCheckItems(updated);
+    
+    // Check for any discrepancies
+    const quantityDiscrepancy = updated.some(item => item.discrepancy);
+    const sealDiscrepancy = previousCheck?.seal_number && previousCheck.seal_number !== sealNumber;
+    setHasDiscrepancies(quantityDiscrepancy || sealDiscrepancy);
   };
 
   const stationLocations = selectedStation ? locations.filter(l => l.station_id === selectedStation) : [];
@@ -273,48 +355,78 @@ export default function NarcoticsChecks({ stations, currentUser }) {
           </DialogHeader>
 
           <div className="space-y-6">
+            <div className="p-4 bg-slate-800/50 rounded-lg border border-slate-600/50">
+              <Label>Seal Number</Label>
+              <Input
+                value={sealNumber}
+                onChange={(e) => {
+                  setSealNumber(e.target.value);
+                  if (previousCheck?.seal_number && previousCheck.seal_number !== e.target.value) {
+                    setHasDiscrepancies(true);
+                  }
+                }}
+                className="bg-slate-700/50 border-slate-600/50 mt-1"
+                placeholder="Enter seal number"
+              />
+              {previousCheck?.seal_number && (
+                <p className="text-xs text-slate-400 mt-1">
+                  Previous seal: {previousCheck.seal_number}
+                  {sealNumber && previousCheck.seal_number !== sealNumber && (
+                    <span className="text-red-400 ml-2">⚠️ Mismatch detected!</span>
+                  )}
+                </p>
+              )}
+            </div>
+
             <div>
               <h3 className="font-semibold text-white mb-3">Items to Verify</h3>
+              {previousCheck && (
+                <p className="text-xs text-slate-400 mb-3">
+                  Comparing with previous check from {format(new Date(previousCheck.check_date), 'MMM d, yyyy h:mm a')}
+                </p>
+              )}
               <div className="space-y-3">
-                {checkItems.map((item, index) => (
-                  <div key={index} className={`p-4 rounded-lg border ${item.discrepancy ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/30 border-slate-600/50'}`}>
-                    <div className="grid md:grid-cols-5 gap-3">
-                      <div className="md:col-span-2">
-                        <Label className="text-xs">Medication</Label>
-                        <div className="font-medium text-white">{item.medication_name}</div>
-                        <div className="text-xs text-slate-400">Lot: {item.lot_number}</div>
+                {checkItems.map((item, index) => {
+                  const prevItem = previousCheck?.items?.find(
+                    p => p.medication_name === item.medication_name && p.lot_number === item.lot_number
+                  );
+                  
+                  return (
+                    <div key={index} className={`p-4 rounded-lg border ${item.discrepancy ? 'bg-red-500/10 border-red-500/50' : 'bg-slate-700/30 border-slate-600/50'}`}>
+                      <div className="grid md:grid-cols-4 gap-3">
+                        <div className="md:col-span-2">
+                          <Label className="text-xs">Medication</Label>
+                          <div className="font-medium text-white">{item.medication_name}</div>
+                          <div className="text-xs text-slate-400">Lot: {item.lot_number}</div>
+                          {prevItem && (
+                            <div className="text-xs text-slate-500 mt-1">
+                              Previous count: {prevItem.quantity_actual}
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <Label className="text-xs">Expected</Label>
+                          <div className="text-lg font-bold text-green-400 mt-1">{item.quantity_expected}</div>
+                        </div>
+                        <div>
+                          <Label className="text-xs">Actual Count</Label>
+                          <Input
+                            type="number"
+                            value={item.quantity_actual}
+                            onChange={(e) => updateCheckItem(index, 'quantity_actual', e.target.value)}
+                            className="bg-slate-800/50 border-slate-700/50 mt-1"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <Label className="text-xs">Seal Number</Label>
-                        <Input
-                          value={item.seal_number}
-                          onChange={(e) => updateCheckItem(index, 'seal_number', e.target.value)}
-                          className="bg-slate-800/50 border-slate-700/50 mt-1"
-                          placeholder="Enter seal #"
-                        />
-                      </div>
-                      <div>
-                        <Label className="text-xs">Expected</Label>
-                        <div className="text-lg font-bold text-green-400 mt-1">{item.quantity_expected}</div>
-                      </div>
-                      <div>
-                        <Label className="text-xs">Actual Count</Label>
-                        <Input
-                          type="number"
-                          value={item.quantity_actual}
-                          onChange={(e) => updateCheckItem(index, 'quantity_actual', e.target.value)}
-                          className="bg-slate-800/50 border-slate-700/50 mt-1"
-                        />
-                      </div>
+                      {item.discrepancy && (
+                        <div className="mt-2 flex items-center gap-2 text-red-400 text-sm">
+                          <AlertTriangle className="w-4 h-4" />
+                          Discrepancy detected: Expected {item.quantity_expected}, Found {item.quantity_actual}
+                        </div>
+                      )}
                     </div>
-                    {item.discrepancy && (
-                      <div className="mt-2 flex items-center gap-2 text-red-400 text-sm">
-                        <AlertTriangle className="w-4 h-4" />
-                        Discrepancy detected
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -354,9 +466,18 @@ export default function NarcoticsChecks({ stations, currentUser }) {
               />
             </div>
 
+            {hasDiscrepancies && (
+              <div className="p-4 bg-red-500/10 border border-red-500/50 rounded-lg">
+                <div className="flex items-center gap-2 text-red-400 font-semibold">
+                  <AlertTriangle className="w-5 h-5" />
+                  Discrepancy Detected - Alert will be sent to administrators
+                </div>
+              </div>
+            )}
+
             <Button
               onClick={handleSubmitCheck}
-              disabled={!witnessEmail || !paramedicSignature || !witnessSignature || checkItems.some(i => !i.seal_number)}
+              disabled={!witnessEmail || !paramedicSignature || !witnessSignature || !sealNumber}
               className="w-full bg-purple-600 hover:bg-purple-700"
             >
               Complete Check
@@ -398,10 +519,13 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                         {check.notes && (
                           <div className="text-sm text-slate-400 mt-1">Notes: {check.notes}</div>
                         )}
+                        {check.seal_number && (
+                          <div className="text-sm text-slate-400 mt-1">Seal: {check.seal_number}</div>
+                        )}
                         <div className="mt-3 space-y-1">
                           {check.items?.map((item, idx) => (
                             <div key={idx} className="text-xs text-slate-400">
-                              {item.medication_name} (Lot: {item.lot_number}) - Seal: {item.seal_number} - Count: {item.quantity_actual}/{item.quantity_expected}
+                              {item.medication_name} (Lot: {item.lot_number}) - Count: {item.quantity_actual}/{item.quantity_expected}
                             </div>
                           ))}
                         </div>
