@@ -45,13 +45,14 @@ export default function ChatBubble() {
   });
 
   const shift = preferences?.shift;
+  const specialtyTeam = preferences?.specialty_team;
 
   // Fetch all messages for unread badge calculation
   const { data: allMessages = [] } = useQuery({
-    queryKey: ['all-messages-for-badge', shift],
+    queryKey: ['all-messages-for-badge', shift, specialtyTeam],
     queryFn: async () => {
       if (!shift) return [];
-      const groups = getGroupsForShift(shift);
+      const groups = getGroupsForShift(shift, specialtyTeam);
       const groupIds = groups.map((g) => g.id);
       const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000);
 
@@ -67,7 +68,7 @@ export default function ChatBubble() {
   });
   const hiddenGroups = preferences?.hidden_chat_groups || [];
 
-  const getGroupsForShift = (shift) => {
+  const getGroupsForShift = (shift, specialtyTeam) => {
     if (!shift) return [];
     const stations = ['Station 1', 'Station 2', 'Station 3', 'Station 4', 'Station 5', 'Station 6', 'Station 7'];
     const groups = stations.map((station) => ({
@@ -80,10 +81,21 @@ export default function ChatBubble() {
       name: `${shift}-Shift`,
       shift: shift
     });
+    
+    // Add specialty team chat if user is part of a specialty team
+    if (specialtyTeam) {
+      groups.push({
+        id: `Team-${specialtyTeam}`,
+        name: `${specialtyTeam} Team`,
+        shift: 'Team',
+        isSpecialtyTeam: true
+      });
+    }
+    
     return groups;
   };
 
-  const groups = getGroupsForShift(shift);
+  const groups = getGroupsForShift(shift, specialtyTeam);
   const visibleGroups = groups.filter((g) => !hiddenGroups.includes(g.id));
 
   // Calculate total unread count

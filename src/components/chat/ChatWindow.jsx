@@ -115,7 +115,9 @@ export default function ChatWindow({ group, currentUser, preferences, allPrefere
         </button>
         <div>
           <h3 className="text-white font-semibold">{group.name}</h3>
-          <p className="text-slate-400 text-xs">{group.shift}-Shift</p>
+          <p className="text-slate-400 text-xs">
+            {group.isSpecialtyTeam ? 'Specialty Team' : `${group.shift}-Shift`}
+          </p>
         </div>
       </div>
 
