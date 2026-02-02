@@ -55,7 +55,7 @@ export default function DepartmentChecks() {
         iconColor="bg-gradient-to-br from-green-500 to-emerald-600"
         iconGlow="bg-green-500/40"
         showBack={true}
-        onBackClick={() => navigate(createPageUrl('Home'))}
+        onBackClick={() => navigate(-1)}
       />
 
       <ContentContainer maxWidth="7xl">
