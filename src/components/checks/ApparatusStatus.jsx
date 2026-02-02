@@ -43,7 +43,23 @@ export default function ApparatusStatus() {
 
   const stations = stationsData.sort((a, b) => a.number - b.number);
 
-  const { categories: checkCategories = [] } = useApparatusData();
+  const { categories: checkCategoriesRaw = [] } = useApparatusData();
+
+  // Remove duplicates based on station_id + name combination, keeping the most recently created
+  const checkCategories = React.useMemo(() => {
+    const uniqueMap = new Map();
+    
+    checkCategoriesRaw.forEach(cat => {
+      const key = `${cat.station_id}-${cat.name}`;
+      const existing = uniqueMap.get(key);
+      
+      if (!existing || new Date(cat.created_date) > new Date(existing.created_date)) {
+        uniqueMap.set(key, cat);
+      }
+    });
+    
+    return Array.from(uniqueMap.values());
+  }, [checkCategoriesRaw]);
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['checklist-alerts'],
