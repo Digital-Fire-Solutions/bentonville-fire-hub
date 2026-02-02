@@ -120,6 +120,12 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
     }
   };
 
+  const handleValueChange = (itemId, value) => {
+    setCheckItems(checkItems.map(item =>
+      item.id === itemId ? { ...item, value } : item
+    ));
+  };
+
   const handleFailureSubmit = () => {
     setCheckItems(checkItems.map(item =>
       item.id === failedItemId 
