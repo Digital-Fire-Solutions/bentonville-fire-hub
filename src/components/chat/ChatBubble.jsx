@@ -123,7 +123,7 @@ export default function ChatBubble() {
     <>
       {/* Chat Bubble Button */}
       <motion.button
-        onClick={() => setIsOpen(!isOpen)} className="bg-blue-600 mx-2 my-2 rounded-full fixed bottom-6 right-6 z-40 w-14 h-14 hover:bg-blue-700 shadow-lg flex items-center justify-center transition-colors"
+        onClick={() => setIsOpen(!isOpen)} className="bg-blue-600 mx-2 my-2 rounded-full fixed bottom-6 right-6 z-[9999] w-14 h-14 hover:bg-blue-700 shadow-lg flex items-center justify-center transition-colors"
 
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}>
@@ -142,7 +142,7 @@ export default function ChatBubble() {
           initial={{ opacity: 0, y: 20, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          className="fixed bottom-24 right-6 z-40 w-80 sm:w-96 h-[500px] bg-slate-800 rounded-xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col">
+          className="fixed bottom-24 right-6 z-[9999] w-80 sm:w-96 h-[500px] bg-slate-800 rounded-xl shadow-2xl border border-slate-700 overflow-hidden flex flex-col">
 
             {!shift ?
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
