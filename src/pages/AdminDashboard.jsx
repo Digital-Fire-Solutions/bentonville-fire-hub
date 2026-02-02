@@ -18,6 +18,7 @@ import SectionManager from '../components/admin/SectionManager';
 import FeatureToggleManager from '../components/admin/FeatureToggleManager';
 import PdfIndexManager from '../components/admin/PdfIndexManager';
 import ITGuyAssistant from '../components/admin/ITGuyAssistant';
+import AlertRecipientManager from '../components/admin/AlertRecipientManager';
 import { motion } from 'framer-motion';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
@@ -185,6 +186,7 @@ export default function AdminDashboard() {
             onToggle={() => toggleSection('checks')}
           >
             <div className="p-6 space-y-6">
+              <AlertRecipientManager collapsed={true} onToggle={() => {}} />
               <ChecklistAlertManager collapsed={true} onToggle={() => {}} />
               <ChecklistManager collapsed={true} onToggle={() => {}} />
               

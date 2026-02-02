@@ -75,13 +75,18 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
     try {
       const user = await base44.auth.me();
       
-      // Create notification for all admins
-      const allUsers = await base44.entities.User.list();
-      const admins = allUsers.filter(u => u.role === 'admin');
+      // Get configured alert recipients
+      const recipients = await base44.entities.AlertRecipient.filter({ is_active: true });
       
-      for (const admin of admins) {
+      if (recipients.length === 0) {
+        toast.error('No alert recipients configured. Contact an administrator.');
+        return;
+      }
+      
+      // Create notification for each configured recipient
+      for (const recipient of recipients) {
         await base44.entities.Notification.create({
-          user_email: admin.email,
+          user_email: recipient.user_email,
           type: 'system',
           title: `🚨 CRITICAL ALERT: ${categoryName}`,
           message: `${alertDetails.title}\n\n${alertDetails.description}\n\nReported by: ${user.full_name}`,
@@ -91,7 +96,7 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
         });
       }
 
-      toast.success('Critical alert sent to administrators', {
+      toast.success(`Critical alert sent to ${recipients.length} recipient${recipients.length !== 1 ? 's' : ''}`, {
         duration: 3000,
         style: { background: '#ef4444', color: 'white', fontSize: '16px', fontWeight: 'bold' }
       });
