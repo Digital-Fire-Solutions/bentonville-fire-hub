@@ -42,7 +42,10 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
       id: item.id,
       label: item.label,
       category_type: item.category_type,
+      input_type: item.input_type || 'pass_fail',
+      unit: item.unit,
       status: null,
+      value: '',
       notes: ''
     })));
   }, [items]);
