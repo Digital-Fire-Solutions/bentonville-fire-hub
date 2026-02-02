@@ -11,16 +11,8 @@ import { toast } from 'sonner';
 
 const CATEGORIES = [
   { id: 'mechanical', label: 'Mechanical', color: 'bg-blue-500/20 text-blue-300' },
-  { id: 'fluids', label: 'Fluids', color: 'bg-green-500/20 text-green-300' },
-  { id: 'tires', label: 'Tires', color: 'bg-yellow-500/20 text-yellow-300' },
-  { id: 'engine', label: 'Engine', color: 'bg-red-500/20 text-red-300' },
-  { id: 'brakes', label: 'Brakes', color: 'bg-purple-500/20 text-purple-300' },
-  { id: 'steering', label: 'Steering', color: 'bg-pink-500/20 text-pink-300' },
-  { id: 'electrical', label: 'Electrical', color: 'bg-indigo-500/20 text-indigo-300' },
-  { id: 'climate', label: 'Climate Control', color: 'bg-cyan-500/20 text-cyan-300' },
-  { id: 'safety', label: 'Safety', color: 'bg-orange-500/20 text-orange-300' },
-  { id: 'equipment', label: 'Equipment', color: 'bg-slate-500/20 text-slate-300' },
-  { id: 'condition', label: 'Condition', color: 'bg-gray-500/20 text-gray-300' }
+  { id: 'equipment', label: 'Equipment', color: 'bg-green-500/20 text-green-300' },
+  { id: 'supplies', label: 'Supplies', color: 'bg-purple-500/20 text-purple-300' }
 ];
 
 export default function ApparatusCheckForm({ categoryId, categoryName, onComplete }) {
