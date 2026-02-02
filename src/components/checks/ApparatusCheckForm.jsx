@@ -237,13 +237,27 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
       </GlassCard>
 
       {/* Submit Button */}
-      <Button
-        onClick={() => submitCheckMutation.mutate()}
-        disabled={completedCount === 0 || submitCheckMutation.isPending}
-        className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700"
-      >
-        {submitCheckMutation.isPending ? 'Submitting...' : 'Submit Check'}
-      </Button>
+      <div className="sticky bottom-4 z-10">
+        <GlassCard className="p-4 bg-slate-900/95 backdrop-blur-xl border-2 border-blue-500/50 shadow-2xl">
+          {completedCount === 0 ? (
+            <div className="text-center text-slate-400 text-sm mb-3">
+              Complete at least one check item to submit
+            </div>
+          ) : (
+            <div className="text-center text-green-400 text-sm mb-3 flex items-center justify-center gap-2">
+              <Check className="w-4 h-4" />
+              Ready to submit - {completedCount} of {checkItems.length} items completed
+            </div>
+          )}
+          <Button
+            onClick={() => submitCheckMutation.mutate()}
+            disabled={completedCount === 0 || submitCheckMutation.isPending}
+            className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-lg py-6 font-bold shadow-lg"
+          >
+            {submitCheckMutation.isPending ? 'Submitting...' : 'Submit Check'}
+          </Button>
+        </GlassCard>
+      </div>
 
       {/* Failure Notes Dialog */}
       <Dialog open={showFailureDialog} onOpenChange={setShowFailureDialog}>
