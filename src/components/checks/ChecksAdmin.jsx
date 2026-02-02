@@ -253,7 +253,8 @@ export default function ChecksAdmin({ stations }) {
           </TabsTrigger>
           <TabsTrigger value="alerts">
             <SettingsIcon className="w-4 h-4 mr-2" />
-            Alert Recipients
+            <span className="hidden sm:inline">Alert Recipients</span>
+            <span className="sm:hidden">Alerts</span>
           </TabsTrigger>
         </TabsList>
 
