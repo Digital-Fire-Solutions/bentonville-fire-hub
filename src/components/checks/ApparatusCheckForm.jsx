@@ -64,11 +64,12 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
       });
 
       for (const item of checkItems) {
-        if (item.status) {
+        if (item.status || item.value) {
           await base44.entities.CheckLineItem.create({
             check_log_id: checkLog.id,
             item_id: item.id,
-            status: item.status,
+            status: item.status || 'recorded',
+            value: item.value || '',
             notes: item.notes || ''
           });
 
