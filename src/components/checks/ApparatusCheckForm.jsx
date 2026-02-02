@@ -145,22 +145,6 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
   const failedCount = checkItems.filter(i => i.status === 'fail').length;
   const passedCount = checkItems.filter(i => i.status === 'pass').length;
 
-  // Show message if no check items exist
-  if (items.length === 0) {
-    return (
-      <GlassCard className="p-6 text-center">
-        <AlertCircle className="w-12 h-12 text-yellow-400 mx-auto mb-4" />
-        <h3 className="text-lg font-semibold text-white mb-2">No Check Items Found</h3>
-        <p className="text-slate-400 mb-4">
-          This apparatus doesn't have any check items set up yet.
-        </p>
-        <p className="text-sm text-slate-500">
-          Go to <span className="text-white font-semibold">Admin Setup</span> → Select this station and apparatus → Click <span className="text-blue-400 font-semibold">"Init Mechanical"</span> to add mechanical check items.
-        </p>
-      </GlassCard>
-    );
-  }
-
   return (
     <div className="space-y-6">
       {/* Progress Summary */}

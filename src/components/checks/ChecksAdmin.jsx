@@ -202,55 +202,17 @@ export default function ChecksAdmin({ stations }) {
                 <div className="mb-6">
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-semibold text-white">Items</h4>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        onClick={async () => {
-                          if (!confirm('Clear ALL check items from ALL apparatus?')) return;
-                          try {
-                            await base44.functions.invoke('clearAllCheckItems');
-                            queryClient.invalidateQueries(['check-items-all']);
-                            toast.success('All check items cleared');
-                          } catch (error) {
-                            toast.error(error.message || 'Failed to clear checks');
-                          }
-                        }}
-                        className="bg-red-600 hover:bg-red-700 h-8"
-                      >
-                        <Trash2 className="w-4 h-4 mr-1" />
-                        Clear All
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={async () => {
-                          try {
-                            await base44.functions.invoke('initializeMechanicalChecks', {
-                              category_id: selectedCategory,
-                              station_id: selectedStation
-                            });
-                            queryClient.invalidateQueries(['check-items-all']);
-                            toast.success('Mechanical checks initialized');
-                          } catch (error) {
-                            toast.error(error.message || 'Failed to initialize checks');
-                          }
-                        }}
-                        className="bg-blue-600 hover:bg-blue-700 h-8"
-                      >
-                        <Settings className="w-4 h-4 mr-1" />
-                        Init Mechanical
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          setItemForm({ ...itemForm, category_id: selectedCategory, station_id: selectedStation });
-                          setShowItemModal(true);
-                        }}
-                        className="bg-green-600 hover:bg-green-700 h-8"
-                      >
-                        <Plus className="w-4 h-4 mr-1" />
-                        Add Item
-                      </Button>
-                    </div>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setItemForm({ ...itemForm, category_id: selectedCategory, station_id: selectedStation });
+                        setShowItemModal(true);
+                      }}
+                      className="bg-green-600 hover:bg-green-700 h-8"
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      Add Item
+                    </Button>
                   </div>
                   <div className="space-y-2">
                     {categoryItems.map(item => (
