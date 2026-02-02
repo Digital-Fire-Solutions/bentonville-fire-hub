@@ -8,10 +8,23 @@ import ApparatusCheckForm from './ApparatusCheckForm';
 import { ChevronRight, Wrench, Building2 } from 'lucide-react';
 import { Progress } from '../ui/progress';
 
-export default function ApparatusCheckSelector({ currentUser }) {
+export default function ApparatusCheckSelector({ currentUser, onNavigationChange }) {
   const { categories } = useApparatusData();
   const [selectedStation, setSelectedStation] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
+
+  React.useEffect(() => {
+    if (onNavigationChange) {
+      onNavigationChange({
+        level: selectedCategory ? 'apparatus' : selectedStation ? 'station' : 'stations',
+        onBack: selectedCategory 
+          ? () => setSelectedCategory(null)
+          : selectedStation 
+          ? () => setSelectedStation(null)
+          : null
+      });
+    }
+  }, [selectedStation, selectedCategory, onNavigationChange]);
 
   const { data: stations = [] } = useQuery({
     queryKey: ['stations'],
@@ -22,13 +35,6 @@ export default function ApparatusCheckSelector({ currentUser }) {
   if (selectedCategory) {
     return (
       <div className="space-y-4">
-        <Button
-          onClick={() => setSelectedCategory(null)}
-          variant="outline"
-          className="mb-2"
-        >
-          ← Back to Apparatus
-        </Button>
         <ApparatusCheckForm
           categoryId={selectedCategory.id}
           categoryName={selectedCategory.name}
@@ -64,14 +70,6 @@ export default function ApparatusCheckSelector({ currentUser }) {
 
     return (
       <div className="space-y-4">
-        <Button
-          onClick={() => setSelectedStation(null)}
-          variant="outline"
-          className="mb-2"
-        >
-          ← Back to Stations
-        </Button>
-
         <GlassCard className="p-6 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/20">
           <div className="flex items-center gap-3">
             <Building2 className="w-8 h-8 text-blue-400" />

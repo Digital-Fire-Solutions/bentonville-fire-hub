@@ -19,6 +19,7 @@ import ChecksAdmin from '../components/checks/ChecksAdmin';
 export default function DepartmentChecks() {
   const [currentUser, setCurrentUser] = useState(null);
   const [activeSection, setActiveSection] = useState('checks');
+  const [navigationState, setNavigationState] = useState(null);
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
@@ -54,8 +55,8 @@ export default function DepartmentChecks() {
         icon={ClipboardCheck}
         iconColor="bg-gradient-to-br from-green-500 to-emerald-600"
         iconGlow="bg-green-500/40"
-        showBack={true}
-        onBackClick={() => navigate(-1)}
+        showBack={navigationState?.onBack || activeSection !== 'checks'}
+        onBackClick={navigationState?.onBack || (() => navigate(createPageUrl('Home')))}
       />
 
       <ContentContainer maxWidth="7xl">
@@ -122,7 +123,7 @@ export default function DepartmentChecks() {
             </SelectContent>
           </Select>
 
-          {activeSection === 'checks' && <ApparatusCheckSelector currentUser={currentUser} />}
+          {activeSection === 'checks' && <ApparatusCheckSelector currentUser={currentUser} onNavigationChange={setNavigationState} />}
           {isParamedic && activeSection === 'narcotic-checks' && <NarcoticsChecks stations={stations} currentUser={currentUser} />}
           {activeSection === 'receipts' && <ApparatusDocumentManager stations={stations} currentUser={currentUser} />}
           {isAdmin && activeSection === 'apparatus' && <ApparatusStatus />}
