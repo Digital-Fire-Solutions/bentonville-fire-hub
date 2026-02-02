@@ -434,13 +434,13 @@ function EmployeeSchedulerContent() {
         iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
         iconGlow="bg-indigo-500/40"
         rightContent={isAdmin &&
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
             <Button
             size="sm"
             onClick={() => setShowCallbackList(true)}
-            className="bg-indigo-600 hover:bg-indigo-700 h-7 px-2 text-xs">
-
-              Call Back List
+            className="bg-indigo-600 hover:bg-indigo-700 h-8 px-2 text-[10px] sm:text-xs">
+              <span className="hidden sm:inline">Call Back List</span>
+              <span className="sm:hidden">Callback</span>
             </Button>
             <CoverageAlertButton />
           </div>
