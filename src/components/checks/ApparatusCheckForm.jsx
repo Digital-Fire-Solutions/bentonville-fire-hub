@@ -103,7 +103,7 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
       
       toast.success(`${categoryName} check submitted`);
       if (onComplete) onComplete(checkLog);
-      setCheckItems(checkItems.map(i => ({ ...i, status: null, notes: '' })));
+      setCheckItems(checkItems.map(i => ({ ...i, status: null, value: '', notes: '' })));
       setNotes('');
     }
   });
