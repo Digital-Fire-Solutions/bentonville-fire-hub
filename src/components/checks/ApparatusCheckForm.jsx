@@ -91,6 +91,7 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
 
       queryClient.invalidateQueries({ queryKey: ['apparatus-check-items'] });
       queryClient.invalidateQueries({ queryKey: ['apparatus-categories'] });
+      queryClient.invalidateQueries({ queryKey: ['check-categories'] });
       queryClient.invalidateQueries({ queryKey: ['check-logs'] });
       
       toast.success(`${categoryName} check submitted`);
