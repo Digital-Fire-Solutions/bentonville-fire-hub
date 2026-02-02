@@ -22,6 +22,13 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
   const [failedItemId, setFailedItemId] = useState(null);
   const [failureNotes, setFailureNotes] = useState('');
   const [showFailureDialog, setShowFailureDialog] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [showAlertDialog, setShowAlertDialog] = useState(false);
+  const [alertDetails, setAlertDetails] = useState({
+    title: '',
+    description: '',
+    severity: 'high'
+  });
 
   const { data: items = [] } = useQuery({
     queryKey: ['apparatus-check-items', categoryId],
@@ -43,6 +50,7 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
   }, [items]);
 
   const handleSubmit = () => {
+    setSubmitAttempted(true);
     const incompleteItems = checkItems.filter(i => !i.status && !i.value);
     
     if (incompleteItems.length > 0) {
@@ -56,6 +64,43 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
     }
     
     submitCheckMutation.mutate();
+  };
+
+  const handleSendAlert = async () => {
+    if (!alertDetails.title || !alertDetails.description) {
+      toast.error('Please fill in all alert fields');
+      return;
+    }
+
+    try {
+      const user = await base44.auth.me();
+      
+      // Create notification for all admins
+      const allUsers = await base44.entities.User.list();
+      const admins = allUsers.filter(u => u.role === 'admin');
+      
+      for (const admin of admins) {
+        await base44.entities.Notification.create({
+          user_email: admin.email,
+          type: 'system',
+          title: `🚨 CRITICAL ALERT: ${categoryName}`,
+          message: `${alertDetails.title}\n\n${alertDetails.description}\n\nReported by: ${user.full_name}`,
+          priority: 'urgent',
+          link: '',
+          related_entity_id: categoryId
+        });
+      }
+
+      toast.success('Critical alert sent to administrators', {
+        duration: 3000,
+        style: { background: '#ef4444', color: 'white', fontSize: '16px', fontWeight: 'bold' }
+      });
+      
+      setShowAlertDialog(false);
+      setAlertDetails({ title: '', description: '', severity: 'high' });
+    } catch (error) {
+      toast.error('Failed to send alert');
+    }
   };
 
   const submitCheckMutation = useMutation({
@@ -196,12 +241,13 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
             <div className="space-y-2">
               {category.items.map(item => {
                 const isIncomplete = !item.status && !item.value;
+                const showIncomplete = submitAttempted && isIncomplete;
                 return (
-                <div key={item.id} className={`p-3 rounded-lg border ${isIncomplete ? 'incomplete-item bg-red-900/20 border-red-500/50 animate-pulse' : 'bg-slate-800/50 border-slate-700/50'}`}>
+                <div key={item.id} className={`p-3 rounded-lg border ${showIncomplete ? 'incomplete-item bg-red-900/20 border-red-500/50 animate-pulse' : 'bg-slate-800/50 border-slate-700/50'}`}>
                   <div className="flex items-center justify-between mb-2">
-                    <span className={`text-sm flex-1 ${isIncomplete ? 'text-red-300 font-semibold' : 'text-white'}`}>
+                    <span className={`text-sm flex-1 ${showIncomplete ? 'text-red-300 font-semibold' : 'text-white'}`}>
                       {item.label}
-                      {isIncomplete && <span className="text-xs ml-2 text-red-400">● Required</span>}
+                      {showIncomplete && <span className="text-xs ml-2 text-red-400">● Required</span>}
                     </span>
                     {item.input_type === 'pass_fail' && (
                       <div className="flex gap-2">
@@ -264,12 +310,24 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
         />
       </GlassCard>
 
-      {/* Submit Button */}
-      <div className="sticky bottom-4 z-10">
-        <GlassCard className={`p-4 bg-slate-900/95 backdrop-blur-xl shadow-2xl border-2 ${completedCount === checkItems.length ? 'border-green-500/50' : 'border-red-500/50'}`}>
+      {/* Alert and Submit Buttons */}
+      <div className="sticky bottom-4 z-10 space-y-3">
+        {/* Alert Button */}
+        <GlassCard className="p-3 bg-red-900/30 backdrop-blur-xl border-2 border-red-500/50 shadow-2xl">
+          <Button
+            onClick={() => setShowAlertDialog(true)}
+            className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-lg py-6 font-bold shadow-lg"
+          >
+            <AlertCircle className="w-5 h-5 mr-2" />
+            SEND CRITICAL ALERT
+          </Button>
+        </GlassCard>
+
+        {/* Submit Button */}
+        <GlassCard className={`p-4 bg-slate-900/95 backdrop-blur-xl shadow-2xl border-2 ${completedCount === checkItems.length ? 'border-green-500/50' : 'border-slate-500/50'}`}>
           {completedCount < checkItems.length ? (
-            <div className="text-center text-red-400 text-sm mb-3 font-semibold">
-              ⚠ {checkItems.length - completedCount} items remaining - all must be completed
+            <div className="text-center text-slate-400 text-sm mb-3 font-semibold">
+              {checkItems.length - completedCount} items remaining - all must be completed
             </div>
           ) : (
             <div className="text-center text-green-400 text-sm mb-3 flex items-center justify-center gap-2 font-semibold">
@@ -325,6 +383,59 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
                 className="flex-1 bg-red-600 hover:bg-red-700"
               >
                 Confirm Failure
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Critical Alert Dialog */}
+      <Dialog open={showAlertDialog} onOpenChange={setShowAlertDialog}>
+        <DialogContent className="bg-slate-900 border-red-500/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-400">
+              <AlertCircle className="w-6 h-6" />
+              Send Critical Alert
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm text-slate-300 mb-4">
+                This will immediately notify all administrators about a critical issue with <span className="text-white font-semibold">{categoryName}</span>
+              </p>
+            </div>
+            <div>
+              <label className="text-sm text-slate-300 block mb-2">Alert Title *</label>
+              <Input
+                value={alertDetails.title}
+                onChange={(e) => setAlertDetails({ ...alertDetails, title: e.target.value })}
+                placeholder="Brief description of the issue..."
+                className="bg-slate-800/50 border-slate-700/50 text-white"
+              />
+            </div>
+            <div>
+              <label className="text-sm text-slate-300 block mb-2">Detailed Description *</label>
+              <Textarea
+                value={alertDetails.description}
+                onChange={(e) => setAlertDetails({ ...alertDetails, description: e.target.value })}
+                placeholder="Provide full details about the critical issue..."
+                className="bg-slate-800/50 border-slate-700/50"
+                rows={5}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => setShowAlertDialog(false)}
+                variant="outline"
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSendAlert}
+                className="flex-1 bg-red-600 hover:bg-red-700 font-bold"
+              >
+                Send Alert to Admins
               </Button>
             </div>
           </div>
