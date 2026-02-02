@@ -15,16 +15,8 @@ import NarcoticsAdmin from './NarcoticsAdmin';
 
 const CATEGORY_TYPES = [
   { value: 'mechanical', label: 'Mechanical', icon: '⚙️' },
-  { value: 'fluids', label: 'Fluids', icon: '💧' },
-  { value: 'tires', label: 'Tires', icon: '🛞' },
-  { value: 'engine', label: 'Engine', icon: '🔧' },
-  { value: 'brakes', label: 'Brakes', icon: '🛑' },
-  { value: 'steering', label: 'Steering', icon: '🎯' },
-  { value: 'electrical', label: 'Electrical', icon: '⚡' },
-  { value: 'climate', label: 'Climate Control', icon: '🌡️' },
-  { value: 'safety', label: 'Safety Equipment', icon: '🦺' },
   { value: 'equipment', label: 'Equipment', icon: '📦' },
-  { value: 'condition', label: 'General Condition', icon: '✓' }
+  { value: 'supplies', label: 'Supplies', icon: '📋' }
 ];
 
 export default function ChecksAdmin({ stations }) {
