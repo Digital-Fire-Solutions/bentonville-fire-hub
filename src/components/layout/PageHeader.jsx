@@ -75,21 +75,20 @@ const PageHeader = React.memo(function PageHeader({
                   <Home className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
                 </button>
               </Link>
-              {showBack && (
-                onBackClick ? (
-                  <button 
-                    onClick={onBackClick}
-                    className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
-                  >
+              {(showBack && onBackClick) && (
+                <button 
+                  onClick={onBackClick}
+                  className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
+                >
+                  <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
+                </button>
+              )}
+              {(showBack && backUrl && !onBackClick) && (
+                <Link to={backUrl}>
+                  <button className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10">
                     <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
                   </button>
-                ) : backUrl ? (
-                  <Link to={backUrl}>
-                    <button className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10">
-                      <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
-                    </button>
-                  </Link>
-                ) : null
+                </Link>
               )}
             </div>
             <div className="flex items-center gap-3 sm:gap-4">
