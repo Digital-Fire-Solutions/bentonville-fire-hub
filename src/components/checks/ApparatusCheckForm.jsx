@@ -141,7 +141,7 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
     items: checkItems.filter(i => i.category_type === cat.id)
   })).filter(cat => cat.items.length > 0);
 
-  const completedCount = checkItems.filter(i => i.status).length;
+  const completedCount = checkItems.filter(i => i.status || i.value).length;
   const failedCount = checkItems.filter(i => i.status === 'fail').length;
   const passedCount = checkItems.filter(i => i.status === 'pass').length;
 
