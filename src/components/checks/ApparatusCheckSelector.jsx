@@ -41,7 +41,7 @@ export default function ApparatusCheckSelector({ currentUser }) {
   // If selecting apparatus at a station
   if (selectedStation) {
     const stationApparatus = categories
-      .filter(c => c.station_id === selectedStation.id && (c.name === 'Engine' || c.name === 'Truck') && c.is_active)
+      .filter(c => c.station_id === selectedStation.id && c.is_active)
       .sort((a, b) => a.order - b.order);
 
     const getCheckProgress = (apparatus) => {
@@ -117,7 +117,7 @@ export default function ApparatusCheckSelector({ currentUser }) {
 
         {stationApparatus.length === 0 && (
           <GlassCard className="p-6 text-center text-slate-400">
-            <p>No engines or trucks at this station.</p>
+            <p>No apparatus at this station.</p>
           </GlassCard>
         )}
       </div>
@@ -139,7 +139,7 @@ export default function ApparatusCheckSelector({ currentUser }) {
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {stations.map(station => {
-          const stationApparatus = categories.filter(c => c.station_id === station.id && (c.name === 'Engine' || c.name === 'Truck'));
+          const stationApparatus = categories.filter(c => c.station_id === station.id && c.is_active);
           const checkedToday = stationApparatus.filter(a => {
             if (!a.last_check_date) return false;
             const lastCheck = new Date(a.last_check_date);
