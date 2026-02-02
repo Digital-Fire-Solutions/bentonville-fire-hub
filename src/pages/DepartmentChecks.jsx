@@ -54,7 +54,8 @@ export default function DepartmentChecks() {
         icon={ClipboardCheck}
         iconColor="bg-gradient-to-br from-green-500 to-emerald-600"
         iconGlow="bg-green-500/40"
-        showBack
+        showBack={true}
+        onBackClick={() => navigate(createPageUrl('Home'))}
       />
 
       <ContentContainer maxWidth="7xl">

@@ -111,7 +111,8 @@ export default function ApparatusDetail() {
         icon={Truck}
         iconColor="bg-gradient-to-br from-blue-500 to-cyan-600"
         iconGlow="bg-blue-500/40"
-        showBack
+        showBack={true}
+        onBackClick={() => navigate(-1)}
       />
 
       <ContentContainer maxWidth="4xl">
