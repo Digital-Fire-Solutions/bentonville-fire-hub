@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill } from 'lucide-react';
+import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
@@ -54,6 +54,7 @@ export default function DepartmentChecks() {
         icon={ClipboardCheck}
         iconColor="bg-gradient-to-br from-green-500 to-emerald-600"
         iconGlow="bg-green-500/40"
+        showBack
       />
 
       <ContentContainer maxWidth="7xl">
