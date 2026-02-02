@@ -1,21 +1,53 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays, isSameMonth, isSameDay, addMonths, subMonths } from 'date-fns';
-import { ChevronLeft, ChevronRight, Plus, Trash2, Clock, MapPin } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Trash2, Clock, MapPin, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { motion, AnimatePresence } from 'framer-motion';
 import NotificationService from '../notifications/NotificationService';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
 
 export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEvent, eventType = 'general' }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
-  const [newEvent, setNewEvent] = useState({ title: '', description: '', time: '', location: '' });
+  const [newEvent, setNewEvent] = useState({ title: '', description: '', time: '', location: '', specialty_team: '' });
+  const [currentUser, setCurrentUser] = useState(null);
 
-  const filteredEvents = events.filter(e => e.type === eventType);
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const user = await base44.auth.me();
+        setCurrentUser(user);
+      } catch (e) {}
+    };
+    fetchUser();
+  }, []);
+
+  const { data: userPreferences } = useQuery({
+    queryKey: ['user-prefs', currentUser?.email],
+    queryFn: async () => {
+      if (!currentUser?.email) return null;
+      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
+      return prefs[0] || null;
+    },
+    enabled: !!currentUser?.email
+  });
+
+  const userSpecialtyTeam = userPreferences?.specialty_team;
+  
+  const filteredEvents = events.filter(e => {
+    if (e.type !== eventType) return false;
+    // If event has a specialty_team restriction, only show to users in that team
+    if (e.specialty_team && e.specialty_team !== userSpecialtyTeam) return false;
+    return true;
+  });
 
   const renderHeader = () => (
     <div className="flex items-center justify-between mb-6">
@@ -120,7 +152,7 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
         `${newEvent.title} on ${dateStr}${newEvent.time ? ` at ${newEvent.time}` : ''}`
       );
       
-      setNewEvent({ title: '', description: '', time: '', location: '' });
+      setNewEvent({ title: '', description: '', time: '', location: '', specialty_team: '' });
       setShowAddModal(false);
     }
   };
@@ -183,6 +215,26 @@ export default function EventCalendar({ events, isAdmin, onAddEvent, onDeleteEve
                 onChange={(e) => setNewEvent({ ...newEvent, location: e.target.value })}
                 className="bg-slate-800/50 border-white/10 focus:border-amber-500/50"
               />
+              <div className="space-y-2">
+                <Label className="text-slate-300 flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-amber-400" />
+                  Specialty Team (Optional)
+                </Label>
+                <Select
+                  value={newEvent.specialty_team || ''}
+                  onValueChange={(value) => setNewEvent({ ...newEvent, specialty_team: value })}
+                >
+                  <SelectTrigger className="bg-slate-800/50 border-white/10 text-white">
+                    <SelectValue placeholder="All personnel" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value={null} className="text-white">All Personnel</SelectItem>
+                    <SelectItem value="TRT" className="text-white">TRT Only</SelectItem>
+                    <SelectItem value="Hazmat" className="text-white">Hazmat Only</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-slate-500">Event will only be visible to selected specialty team members</p>
+              </div>
               <Textarea
                 placeholder="Description"
                 value={newEvent.description}
