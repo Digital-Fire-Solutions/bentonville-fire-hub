@@ -180,26 +180,51 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
             </h3>
             <div className="space-y-2">
               {category.items.map(item => (
-                <div key={item.id} className="flex items-center justify-between p-3 bg-slate-800/50 rounded-lg border border-slate-700/50">
-                  <span className="text-sm text-white flex-1">{item.label}</span>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant={item.status === 'pass' ? 'default' : 'outline'}
-                      onClick={() => handleStatusChange(item.id, 'pass')}
-                      className={`${item.status === 'pass' ? 'bg-green-600 hover:bg-green-700' : ''}`}
-                    >
-                      <Check className="w-3 h-3" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={item.status === 'fail' ? 'default' : 'outline'}
-                      onClick={() => handleStatusChange(item.id, 'fail')}
-                      className={`${item.status === 'fail' ? 'bg-red-600 hover:bg-red-700' : ''}`}
-                    >
-                      <X className="w-3 h-3" />
-                    </Button>
+                <div key={item.id} className="p-3 bg-slate-800/50 rounded-lg border border-slate-700/50">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-white flex-1">{item.label}</span>
+                    {item.input_type === 'pass_fail' && (
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant={item.status === 'pass' ? 'default' : 'outline'}
+                          onClick={() => handleStatusChange(item.id, 'pass')}
+                          className={`${item.status === 'pass' ? 'bg-green-600 hover:bg-green-700' : ''}`}
+                        >
+                          <Check className="w-3 h-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant={item.status === 'fail' ? 'default' : 'outline'}
+                          onClick={() => handleStatusChange(item.id, 'fail')}
+                          className={`${item.status === 'fail' ? 'bg-red-600 hover:bg-red-700' : ''}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
+                  {item.input_type === 'numeric' && (
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        value={item.value}
+                        onChange={(e) => handleValueChange(item.id, e.target.value)}
+                        placeholder="Enter value"
+                        className="bg-slate-700/50 border-slate-600/50 text-white flex-1"
+                      />
+                      {item.unit && <span className="text-sm text-slate-400">{item.unit}</span>}
+                    </div>
+                  )}
+                  {item.input_type === 'text' && (
+                    <Input
+                      type="text"
+                      value={item.value}
+                      onChange={(e) => handleValueChange(item.id, e.target.value)}
+                      placeholder="Enter value"
+                      className="bg-slate-700/50 border-slate-600/50 text-white"
+                    />
+                  )}
                 </div>
               ))}
             </div>
