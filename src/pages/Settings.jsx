@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Settings as SettingsIcon, MapPin, Thermometer, Flame, Save, Loader2, Bell, Home as HomeIcon, Palette, Clock, RefreshCw, Users } from 'lucide-react';
+import { Settings as SettingsIcon, Thermometer, Save, Loader2, Bell, Home as HomeIcon, Clock, Users, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -39,10 +39,8 @@ export default function Settings() {
   });
 
   const [formData, setFormData] = useState({
-    location: 'Bentonville, Arkansas',
     temperature_unit: 'fahrenheit',
     speed_unit: 'mph',
-    burn_threshold: 10,
     default_page: 'Home',
     theme: 'dark',
     weather_alerts_enabled: true,
@@ -54,18 +52,16 @@ export default function Settings() {
     fire_notifications_enabled: true,
     alert_expiration_hours: 12,
     display_density: 'comfortable',
-    auto_refresh_interval: 10,
     shift: '',
+    specialty_team: '',
     chat_display_name: ''
   });
 
   useEffect(() => {
     if (preferences) {
       setFormData({
-        location: preferences.location || 'Bentonville, Arkansas',
         temperature_unit: preferences.temperature_unit || 'fahrenheit',
         speed_unit: preferences.speed_unit || 'mph',
-        burn_threshold: preferences.burn_threshold || 10,
         default_page: preferences.default_page || 'Home',
         theme: preferences.theme || 'dark',
         weather_alerts_enabled: preferences.weather_alerts_enabled ?? true,
@@ -77,8 +73,8 @@ export default function Settings() {
         fire_notifications_enabled: preferences.fire_notifications_enabled ?? true,
         alert_expiration_hours: preferences.alert_expiration_hours || 12,
         display_density: preferences.display_density || 'comfortable',
-        auto_refresh_interval: preferences.auto_refresh_interval || 10,
         shift: preferences.shift || '',
+        specialty_team: preferences.specialty_team || '',
         chat_display_name: preferences.chat_display_name || ''
       });
     }
@@ -119,30 +115,52 @@ export default function Settings() {
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Shift Assignment */}
+            {/* Assignments */}
             <GlassCard className="border-blue-500/20">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-9 h-9 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
                   <Users className="w-5 h-5 text-blue-400" />
                 </div>
-                <h2 className="text-lg font-semibold text-white">Shift Assignment</h2>
+                <h2 className="text-lg font-semibold text-white">Shift & Team Assignments</h2>
               </div>
-              <div className="space-y-2">
-                <Label className="text-slate-300">Your Shift</Label>
-                <Select
-                  value={formData.shift}
-                  onValueChange={(value) => setFormData({ ...formData, shift: value })}
-                >
-                  <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-32">
-                    <SelectValue placeholder="Select shift" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="A" className="text-white">A-Shift</SelectItem>
-                    <SelectItem value="B" className="text-white">B-Shift</SelectItem>
-                    <SelectItem value="C" className="text-white">C-Shift</SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className="text-slate-500 text-sm">Select your shift to access shift-specific chat groups</p>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Your Shift</Label>
+                  <Select
+                    value={formData.shift}
+                    onValueChange={(value) => setFormData({ ...formData, shift: value })}
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-32">
+                      <SelectValue placeholder="Select shift" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="A" className="text-white">A-Shift</SelectItem>
+                      <SelectItem value="B" className="text-white">B-Shift</SelectItem>
+                      <SelectItem value="C" className="text-white">C-Shift</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-slate-500 text-sm">Select your shift to access shift-specific chat groups</p>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300 flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-amber-400" />
+                    Specialty Team
+                  </Label>
+                  <Select
+                    value={formData.specialty_team}
+                    onValueChange={(value) => setFormData({ ...formData, specialty_team: value })}
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
+                      <SelectValue placeholder="None" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value={null} className="text-white">None</SelectItem>
+                      <SelectItem value="TRT" className="text-white">TRT</SelectItem>
+                      <SelectItem value="Hazmat" className="text-white">Hazmat</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-slate-500 text-sm">Access team-specific events and chat groups</p>
+                </div>
               </div>
               <div className="space-y-2 mt-4 pt-4 border-t border-white/5">
                 <Label className="text-slate-300">Chat Display Name</Label>
@@ -156,45 +174,27 @@ export default function Settings() {
               </div>
             </GlassCard>
 
-            {/* Location */}
+            {/* Units & Preferences */}
             <GlassCard>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center">
-                  <MapPin className="w-5 h-5 text-sky-400" />
+                <div className="w-9 h-9 rounded-lg bg-orange-500/20 border border-orange-500/30 flex items-center justify-center">
+                  <Thermometer className="w-5 h-5 text-orange-400" />
                 </div>
-                <h2 className="text-lg font-semibold text-white">Location</h2>
+                <h2 className="text-lg font-semibold text-white">Display Preferences</h2>
               </div>
-              <div className="space-y-2">
-                <Label className="text-slate-300">Weather Location</Label>
-                <Input
-                  value={formData.location}
-                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  placeholder="City, State"
-                  className="bg-slate-800/50 border-white/10 text-white focus:border-sky-500/50"
-                />
-                <p className="text-slate-500 text-sm">Enter your city and state for weather data</p>
-              </div>
-            </GlassCard>
-
-            {/* Units */}
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <Thermometer className="w-5 h-5 text-orange-400" />
-                <h2 className="text-lg font-semibold text-white">Units of Measurement</h2>
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label className="text-slate-300">Temperature</Label>
                   <Select
                     value={formData.temperature_unit}
                     onValueChange={(value) => setFormData({ ...formData, temperature_unit: value })}
                   >
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectTrigger className="bg-slate-800/50 border-white/10 text-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                      <SelectItem value="fahrenheit" className="text-white">Fahrenheit (°F)</SelectItem>
-                      <SelectItem value="celsius" className="text-white">Celsius (°C)</SelectItem>
+                      <SelectItem value="fahrenheit" className="text-white">°F</SelectItem>
+                      <SelectItem value="celsius" className="text-white">°C</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -204,53 +204,47 @@ export default function Settings() {
                     value={formData.speed_unit}
                     onValueChange={(value) => setFormData({ ...formData, speed_unit: value })}
                   >
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                    <SelectTrigger className="bg-slate-800/50 border-white/10 text-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                      <SelectItem value="mph" className="text-white">Miles per hour (mph)</SelectItem>
-                      <SelectItem value="kph" className="text-white">Kilometers per hour (kph)</SelectItem>
+                      <SelectItem value="mph" className="text-white">mph</SelectItem>
+                      <SelectItem value="kph" className="text-white">kph</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Theme</Label>
+                  <Select
+                    value={formData.theme}
+                    onValueChange={(value) => setFormData({ ...formData, theme: value })}
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-white/10 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="dark" className="text-white">Dark</SelectItem>
+                      <SelectItem value="light" className="text-white">Light</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
-            </div>
-
-            {/* Burn Threshold */}
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <Flame className="w-5 h-5 text-red-400" />
-                <h2 className="text-lg font-semibold text-white">Burn Status Threshold</h2>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-slate-300">Maximum Wind Speed for Burning ({formData.speed_unit})</Label>
-                <Input
-                  type="number"
-                  value={formData.burn_threshold}
-                  onChange={(e) => setFormData({ ...formData, burn_threshold: Number(e.target.value) })}
-                  className="bg-slate-700 border-slate-600 text-white w-32"
-                  min={1}
-                  max={50}
-                />
-                <p className="text-slate-500 text-sm">
-                  Burn status will show "No" if wind or gusts exceed this threshold
-                </p>
-              </div>
-            </div>
+            </GlassCard>
 
             {/* Default Page */}
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+            <GlassCard>
               <div className="flex items-center gap-3 mb-4">
-                <HomeIcon className="w-5 h-5 text-emerald-400" />
-                <h2 className="text-lg font-semibold text-white">Default Home Page</h2>
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
+                  <HomeIcon className="w-5 h-5 text-emerald-400" />
+                </div>
+                <h2 className="text-lg font-semibold text-white">Default Landing Page</h2>
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-300">Landing Page</Label>
                 <Select
                   value={formData.default_page}
                   onValueChange={(value) => setFormData({ ...formData, default_page: value })}
                 >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                  <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-48">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
@@ -260,52 +254,12 @@ export default function Settings() {
                     <SelectItem value="Training" className="text-white">Training</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-slate-500 text-sm">Choose which page to see when you open the app</p>
+                <p className="text-slate-500 text-sm">Page you'll see when opening the app</p>
               </div>
-            </div>
-
-            {/* Theme */}
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <Palette className="w-5 h-5 text-purple-400" />
-                <h2 className="text-lg font-semibold text-white">Appearance</h2>
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Theme</Label>
-                  <Select
-                    value={formData.theme}
-                    onValueChange={(value) => setFormData({ ...formData, theme: value })}
-                  >
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                      <SelectItem value="dark" className="text-white">Dark</SelectItem>
-                      <SelectItem value="light" className="text-white">Light</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Display Density</Label>
-                  <Select
-                    value={formData.display_density}
-                    onValueChange={(value) => setFormData({ ...formData, display_density: value })}
-                  >
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                      <SelectItem value="comfortable" className="text-white">Comfortable</SelectItem>
-                      <SelectItem value="compact" className="text-white">Compact</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
+            </GlassCard>
 
             {/* Notifications */}
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
+            <GlassCard>
               <div className="flex items-center gap-3 mb-4">
                 <Bell className="w-5 h-5 text-amber-400" />
                 <h2 className="text-lg font-semibold text-white">Notification Subscriptions</h2>
@@ -389,36 +343,11 @@ export default function Settings() {
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* Auto Refresh */}
-            <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <RefreshCw className="w-5 h-5 text-cyan-400" />
-                <h2 className="text-lg font-semibold text-white">Auto Refresh</h2>
-              </div>
-              <div className="space-y-2">
-                <Label className="text-slate-300">Weather Update Interval</Label>
-                <Select
-                  value={String(formData.auto_refresh_interval)}
-                  onValueChange={(value) => setFormData({ ...formData, auto_refresh_interval: Number(value) })}
-                >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white w-48">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="5" className="text-white">Every 5 minutes</SelectItem>
-                    <SelectItem value="10" className="text-white">Every 10 minutes</SelectItem>
-                    <SelectItem value="15" className="text-white">Every 15 minutes</SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className="text-slate-500 text-sm">How often weather data automatically refreshes</p>
-              </div>
-            </div>
+            </GlassCard>
 
             {/* Admin Only - Alert Expiration */}
             {isAdmin && (
-              <div className="bg-slate-800/50 rounded-xl border border-amber-700/50 p-6">
+              <GlassCard className="border-amber-500/20">
                 <div className="flex items-center gap-3 mb-4">
                   <Clock className="w-5 h-5 text-amber-400" />
                   <h2 className="text-lg font-semibold text-white">Admin Settings</h2>
@@ -435,7 +364,7 @@ export default function Settings() {
                   />
                   <p className="text-slate-500 text-sm">How long weather alerts stay active before expiring</p>
                 </div>
-              </div>
+              </GlassCard>
             )}
 
             {/* Save Button */}
