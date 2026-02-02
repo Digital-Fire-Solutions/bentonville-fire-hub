@@ -42,6 +42,22 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
     })));
   }, [items]);
 
+  const handleSubmit = () => {
+    const incompleteItems = checkItems.filter(i => !i.status && !i.value);
+    
+    if (incompleteItems.length > 0) {
+      toast.error(`Please complete all ${incompleteItems.length} remaining items`);
+      // Scroll to first incomplete item
+      const firstIncomplete = document.querySelector('.incomplete-item');
+      if (firstIncomplete) {
+        firstIncomplete.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+    
+    submitCheckMutation.mutate();
+  };
+
   const submitCheckMutation = useMutation({
     mutationFn: async () => {
       const user = await base44.auth.me();
@@ -94,10 +110,15 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
       queryClient.invalidateQueries({ queryKey: ['check-categories'] });
       queryClient.invalidateQueries({ queryKey: ['check-logs'] });
       
-      toast.success(`${categoryName} check submitted`);
-      if (onComplete) onComplete(checkLog);
-      setCheckItems(checkItems.map(i => ({ ...i, status: null, value: '', notes: '' })));
-      setNotes('');
+      toast.success(`✓ ${categoryName} check completed!`, {
+        duration: 2000,
+        style: { background: '#10b981', color: 'white' }
+      });
+      
+      // Close and return to station view after brief delay
+      setTimeout(() => {
+        if (onComplete) onComplete(checkLog);
+      }, 1000);
     }
   });
 
@@ -172,10 +193,15 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
               {category.label}
             </h3>
             <div className="space-y-2">
-              {category.items.map(item => (
-                <div key={item.id} className="p-3 bg-slate-800/50 rounded-lg border border-slate-700/50">
+              {category.items.map(item => {
+                const isIncomplete = !item.status && !item.value;
+                return (
+                <div key={item.id} className={`p-3 rounded-lg border ${isIncomplete ? 'incomplete-item bg-red-900/20 border-red-500/50 animate-pulse' : 'bg-slate-800/50 border-slate-700/50'}`}>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-white flex-1">{item.label}</span>
+                    <span className={`text-sm flex-1 ${isIncomplete ? 'text-red-300 font-semibold' : 'text-white'}`}>
+                      {item.label}
+                      {isIncomplete && <span className="text-xs ml-2 text-red-400">● Required</span>}
+                    </span>
                     {item.input_type === 'pass_fail' && (
                       <div className="flex gap-2">
                         <Button
@@ -219,7 +245,7 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
                     />
                   )}
                 </div>
-              ))}
+              )})}
             </div>
           </GlassCard>
         ))}
@@ -239,21 +265,21 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
 
       {/* Submit Button */}
       <div className="sticky bottom-4 z-10">
-        <GlassCard className="p-4 bg-slate-900/95 backdrop-blur-xl border-2 border-blue-500/50 shadow-2xl">
-          {completedCount === 0 ? (
-            <div className="text-center text-slate-400 text-sm mb-3">
-              Complete at least one check item to submit
+        <GlassCard className={`p-4 bg-slate-900/95 backdrop-blur-xl shadow-2xl border-2 ${completedCount === checkItems.length ? 'border-green-500/50' : 'border-red-500/50'}`}>
+          {completedCount < checkItems.length ? (
+            <div className="text-center text-red-400 text-sm mb-3 font-semibold">
+              ⚠ {checkItems.length - completedCount} items remaining - all must be completed
             </div>
           ) : (
-            <div className="text-center text-green-400 text-sm mb-3 flex items-center justify-center gap-2">
+            <div className="text-center text-green-400 text-sm mb-3 flex items-center justify-center gap-2 font-semibold">
               <Check className="w-4 h-4" />
-              Ready to submit - {completedCount} of {checkItems.length} items completed
+              All items complete - ready to submit
             </div>
           )}
           <Button
-            onClick={() => submitCheckMutation.mutate()}
-            disabled={completedCount === 0 || submitCheckMutation.isPending}
-            className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-lg py-6 font-bold shadow-lg"
+            onClick={handleSubmit}
+            disabled={submitCheckMutation.isPending}
+            className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-lg py-6 font-bold shadow-lg disabled:opacity-50"
           >
             {submitCheckMutation.isPending ? 'Submitting...' : 'Submit Check'}
           </Button>
