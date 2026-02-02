@@ -142,9 +142,9 @@ export default function Profile() {
         rightContent={
           <Link to={createPageUrl('Settings')}>
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Button variant="outline" className="border-white/10 text-slate-300 hover:bg-white/5 hover:border-white/20">
-                <Settings className="w-4 h-4 mr-2" />
-                All Settings
+              <Button className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 shadow-lg shadow-blue-500/25 text-white text-sm px-3 py-2 h-auto">
+                <Settings className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">All Settings</span>
               </Button>
             </motion.div>
           </Link>
