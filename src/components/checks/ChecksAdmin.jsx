@@ -206,6 +206,23 @@ export default function ChecksAdmin({ stations }) {
                       <Button
                         size="sm"
                         onClick={async () => {
+                          if (!confirm('Clear ALL check items from ALL apparatus?')) return;
+                          try {
+                            await base44.functions.invoke('clearAllCheckItems');
+                            queryClient.invalidateQueries(['check-items-all']);
+                            toast.success('All check items cleared');
+                          } catch (error) {
+                            toast.error(error.message || 'Failed to clear checks');
+                          }
+                        }}
+                        className="bg-red-600 hover:bg-red-700 h-8"
+                      >
+                        <Trash2 className="w-4 h-4 mr-1" />
+                        Clear All
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={async () => {
                           try {
                             await base44.functions.invoke('initializeMechanicalChecks', {
                               category_id: selectedCategory,
