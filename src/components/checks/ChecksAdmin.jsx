@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { toast } from 'sonner';
 import NarcoticsAdmin from './NarcoticsAdmin';
+import AlertRecipientManager from '../admin/AlertRecipientManager';
 
 const CATEGORY_TYPES = [
   { value: 'mechanical', label: 'Mechanical', icon: '⚙️' },
@@ -249,6 +250,10 @@ export default function ChecksAdmin({ stations }) {
           <TabsTrigger value="narcotics">
             <Shield className="w-4 h-4 mr-2" />
             Narcotics Admin
+          </TabsTrigger>
+          <TabsTrigger value="alerts">
+            <SettingsIcon className="w-4 h-4 mr-2" />
+            Alert Recipients
           </TabsTrigger>
         </TabsList>
 
@@ -516,7 +521,11 @@ export default function ChecksAdmin({ stations }) {
         <TabsContent value="narcotics">
           <NarcoticsAdmin stations={stations} />
         </TabsContent>
-      </Tabs>
+
+        <TabsContent value="alerts">
+          <AlertRecipientManager collapsed={false} onToggle={() => {}} />
+        </TabsContent>
+        </Tabs>
 
       {/* Add Apparatus Modal */}
       <Dialog open={showApparatusModal} onOpenChange={setShowApparatusModal}>
