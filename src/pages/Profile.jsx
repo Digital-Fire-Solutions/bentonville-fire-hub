@@ -52,6 +52,7 @@ export default function Profile() {
   const [formData, setFormData] = useState({
     chat_display_name: '',
     shift: '',
+    specialty_team: '',
     profile_picture: '',
     phone_number: '',
     sms_notifications_enabled: false,
@@ -71,6 +72,7 @@ export default function Profile() {
       setFormData({
         chat_display_name: preferences.chat_display_name || '',
         shift: preferences.shift || '',
+        specialty_team: preferences.specialty_team || '',
         profile_picture: preferences.profile_picture || '',
         phone_number: preferences.phone_number || '',
         sms_notifications_enabled: preferences.sms_notifications_enabled || false,
@@ -267,24 +269,43 @@ export default function Profile() {
             <GlassCard className="border-blue-500/20">
               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <Users className="w-5 h-5 text-blue-400" />
-                Shift Assignment
+                Shift & Team Assignment
               </h3>
-              <div className="space-y-2">
-                <Label className="text-slate-300">Your Shift</Label>
-                <Select
-                  value={formData.shift}
-                  onValueChange={(value) => setFormData({ ...formData, shift: value })}
-                >
-                  <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
-                    <SelectValue placeholder="Select shift" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="A" className="text-white">A-Shift</SelectItem>
-                    <SelectItem value="B" className="text-white">B-Shift</SelectItem>
-                    <SelectItem value="C" className="text-white">C-Shift</SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className="text-slate-500 text-sm">Required for accessing shift chat groups</p>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Your Shift</Label>
+                  <Select
+                    value={formData.shift}
+                    onValueChange={(value) => setFormData({ ...formData, shift: value })}
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
+                      <SelectValue placeholder="Select shift" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="A" className="text-white">A-Shift</SelectItem>
+                      <SelectItem value="B" className="text-white">B-Shift</SelectItem>
+                      <SelectItem value="C" className="text-white">C-Shift</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-slate-500 text-sm">Required for accessing shift chat groups</p>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-slate-300">Specialty Team (Optional)</Label>
+                  <Select
+                    value={formData.specialty_team}
+                    onValueChange={(value) => setFormData({ ...formData, specialty_team: value })}
+                  >
+                    <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
+                      <SelectValue placeholder="None" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value={null} className="text-white">None</SelectItem>
+                      <SelectItem value="TRT" className="text-white">TRT</SelectItem>
+                      <SelectItem value="Hazmat" className="text-white">Hazmat</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-slate-500 text-sm">Access to specialty team events and resources</p>
+                </div>
               </div>
             </GlassCard>
 
