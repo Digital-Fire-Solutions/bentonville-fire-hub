@@ -32,15 +32,16 @@ export default function ChecklistManager({ collapsed, onToggle }) {
 
   const { data: logs = [] } = useQuery({
     queryKey: ['checklist-logs', showLogsDialog?.section?.id, showLogsDialog?.item?.id],
-    queryFn: () => {
-      if (!showLogsDialog) return [];
+    queryFn: async () => {
+      if (!showLogsDialog?.section?.id) return [];
       const query = { section_id: showLogsDialog.section.id };
-      if (showLogsDialog.item) {
+      if (showLogsDialog.item?.id) {
         query.item_id = showLogsDialog.item.id;
       }
-      return base44.entities.ChecklistLog.filter(query, '-created_date');
+      return await base44.entities.ChecklistLog.filter(query, '-created_date');
     },
-    enabled: !!showLogsDialog
+    enabled: !!showLogsDialog?.section?.id,
+    retry: 1
   });
 
   const createSectionMutation = useMutation({
