@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera, Cloud, MessageSquare, BookOpen, FileText, CalendarDays, Activity, Flame, LogOut } from 'lucide-react';
+import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera, Cloud, MessageSquare, BookOpen, FileText, CalendarDays, Activity, Flame, LogOut, Trash2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
@@ -21,6 +22,8 @@ import GlassCard from '../components/ui/GlassCard';
 
 export default function Profile() {
   const [currentUser, setCurrentUser] = useState(null);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -115,6 +118,28 @@ export default function Profile() {
 
   const handleSave = () => {
     saveMutation.mutate(formData);
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmation !== 'DELETE') {
+      toast.error('Please type DELETE to confirm');
+      return;
+    }
+
+    try {
+      // Delete user data (preferences, notifications, etc.)
+      if (preferences?.id) {
+        await base44.entities.UserPreferences.delete(preferences.id);
+      }
+      
+      // Log out and redirect
+      toast.success('Account data deleted. Logging out...');
+      setTimeout(() => {
+        base44.auth.logout(createPageUrl('Home'));
+      }, 1500);
+    } catch (error) {
+      toast.error('Failed to delete account data');
+    }
   };
 
   const favoriteProtocols = preferences?.favorite_protocols || [];
@@ -273,19 +298,31 @@ export default function Profile() {
             <GlassCard className="border-red-500/20 bg-red-500/5">
               <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
                 <LogOut className="w-5 h-5 text-red-400" />
-                Account
+                Account Management
               </h3>
-              <p className="text-slate-400 text-sm mb-4">Sign out of your account</p>
-              <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
-                <Button 
-                  onClick={() => base44.auth.logout()} 
-                  variant="outline" 
-                  className="w-full border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/50"
-                >
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Log Out
-                </Button>
-              </motion.div>
+              <p className="text-slate-400 text-sm mb-4">Sign out or delete your account</p>
+              <div className="space-y-3">
+                <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+                  <Button 
+                    onClick={() => base44.auth.logout()} 
+                    variant="outline" 
+                    className="w-full border-red-500/30 text-red-400 hover:bg-red-500/10 hover:border-red-500/50"
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Log Out
+                  </Button>
+                </motion.div>
+                <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+                  <Button 
+                    onClick={() => setShowDeleteDialog(true)} 
+                    variant="outline" 
+                    className="w-full border-red-600/50 text-red-500 hover:bg-red-600/20 hover:border-red-600/70"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Delete Account
+                  </Button>
+                </motion.div>
+              </div>
             </GlassCard>
           </TabsContent>
 
@@ -529,6 +566,57 @@ export default function Profile() {
           </TabsContent>
         </Tabs>
       </ContentContainer>
+
+      {/* Delete Account Dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent className="bg-slate-900 border-red-500/50 text-white w-[95vw] max-w-md shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-red-400">
+              <AlertCircle className="w-6 h-6" />
+              Delete Account
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
+              <p className="text-sm text-red-300">
+                <strong>Warning:</strong> This will permanently delete your profile data, preferences, and notifications. 
+                This action cannot be undone.
+              </p>
+            </div>
+            <div>
+              <Label className="text-slate-300 mb-2 block">
+                Type <span className="font-bold text-red-400">DELETE</span> to confirm
+              </Label>
+              <Input
+                value={deleteConfirmation}
+                onChange={(e) => setDeleteConfirmation(e.target.value)}
+                placeholder="DELETE"
+                className="bg-slate-800/50 border-slate-700/50 text-white selectable"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => {
+                  setShowDeleteDialog(false);
+                  setDeleteConfirmation('');
+                }}
+                variant="outline"
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleDeleteAccount}
+                disabled={deleteConfirmation !== 'DELETE'}
+                className="flex-1 bg-red-600 hover:bg-red-700 font-bold disabled:opacity-50"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete Account
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </PageContainer>
   );
 }

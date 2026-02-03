@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { createPageUrl } from '@/utils';
 import ChatBubble from './components/chat/ChatBubble';
 
 export default function Layout({ children }) {
@@ -54,8 +55,36 @@ export default function Layout({ children }) {
   const activeTheme = appTheme?.active_theme || 'original';
 
   return (
-    <div className={`min-h-screen ${theme === 'light' ? 'light-theme' : ''}`}>
+    <div className={`min-h-screen mobile-app-layout ${theme === 'light' ? 'light-theme' : ''}`}>
       <style>{`
+        /* Color Scheme Support */
+        @media (prefers-color-scheme: light) {
+          :root:not(.light-theme):not(.dark-theme) {
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-card-solid: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --border-color: rgba(148, 163, 184, 0.5);
+          }
+        }
+
+        /* Mobile App Optimizations */
+        .mobile-app-layout {
+          user-select: none;
+          -webkit-user-select: none;
+          -webkit-touch-callout: none;
+          overscroll-behavior-y: none;
+          -webkit-overflow-scrolling: touch;
+          padding-top: env(safe-area-inset-top);
+          padding-bottom: calc(env(safe-area-inset-bottom) + 60px);
+        }
+
+        /* Allow text selection for specific elements */
+        input, textarea, [contenteditable], .selectable {
+          user-select: text !important;
+          -webkit-user-select: text !important;
+        }
+
         .light-theme {
           --bg-card: rgba(255, 255, 255, 0.85);
           --bg-card-solid: #f1f5f9;
@@ -118,9 +147,101 @@ export default function Layout({ children }) {
             transition-duration: 0.2s !important;
           }
         }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          height: 60px;
+          background: rgba(15, 23, 42, 0.95);
+          backdrop-filter: blur(12px);
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          z-index: 50;
+          display: none;
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        @media (max-width: 768px) {
+          .bottom-nav {
+            display: flex;
+          }
+        }
+
+        .bottom-nav-item {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 4px;
+          color: rgba(148, 163, 184, 0.8);
+          text-decoration: none;
+          transition: all 0.2s;
+          padding: 8px 4px;
+        }
+
+        .bottom-nav-item.active {
+          color: #3b82f6;
+        }
+
+        .bottom-nav-item:active {
+          transform: scale(0.95);
+        }
+
+        .bottom-nav-item svg {
+          width: 20px;
+          height: 20px;
+        }
+
+        .bottom-nav-item span {
+          font-size: 10px;
+          font-weight: 500;
+        }
       `}</style>
       {children}
       <ChatBubble />
+      
+      {/* Bottom Navigation for Mobile */}
+      <nav className="bottom-nav">
+        <a 
+          href={createPageUrl('Home')} 
+          className={`bottom-nav-item ${location.pathname === '/Home' || location.pathname === '/' ? 'active' : ''}`}
+        >
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Home</span>
+        </a>
+        <a 
+          href={createPageUrl('EMSProtocols')} 
+          className={`bottom-nav-item ${location.pathname === '/EMSProtocols' ? 'active' : ''}`}
+        >
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>EMS</span>
+        </a>
+        <a 
+          href={createPageUrl('DepartmentChecks')} 
+          className={`bottom-nav-item ${location.pathname === '/DepartmentChecks' ? 'active' : ''}`}
+        >
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>Checks</span>
+        </a>
+        <a 
+          href={createPageUrl('EmployeeScheduler')} 
+          className={`bottom-nav-item ${location.pathname === '/EmployeeScheduler' ? 'active' : ''}`}
+        >
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Schedule</span>
+        </a>
+      </nav>
     </div>
   );
 }
