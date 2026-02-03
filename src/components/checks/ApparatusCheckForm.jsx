@@ -112,6 +112,23 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
   };
 
   const submitCheckMutation = useMutation({
+    onMutate: async () => {
+      // Optimistic update - immediately update category status
+      await queryClient.cancelQueries({ queryKey: ['check-categories'] });
+      const previousCategories = queryClient.getQueryData(['check-categories']);
+      
+      const overallStatus = checkItems.some(i => i.status === 'fail') ? 'fail' : 'pass';
+      
+      queryClient.setQueryData(['check-categories'], old => 
+        (old || []).map(cat => 
+          cat.id === categoryId 
+            ? { ...cat, last_check_status: overallStatus, last_check_date: new Date().toISOString() }
+            : cat
+        )
+      );
+      
+      return { previousCategories };
+    },
     mutationFn: async () => {
       const user = await base44.auth.me();
       const now = new Date().toISOString();
@@ -173,6 +190,13 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
           onComplete(checkLog);
         }
       }, 1500);
+    },
+    onError: (err, variables, context) => {
+      // Rollback on error
+      if (context?.previousCategories) {
+        queryClient.setQueryData(['check-categories'], context.previousCategories);
+      }
+      toast.error('Failed to submit check - please try again');
     }
   });
 

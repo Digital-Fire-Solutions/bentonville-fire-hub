@@ -3,10 +3,67 @@
 import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "./drawer"
 
 import { cn } from "@/lib/utils"
 
-const Select = SelectPrimitive.Root
+const Select = ({ children, ...props }) => {
+  const [isMobile, setIsMobile] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+  
+  React.useEffect(() => {
+    setIsMobile(window.innerWidth < 768);
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  if (isMobile) {
+    return (
+      <SelectPrimitive.Root {...props} open={false}>
+        {React.Children.map(children, child => {
+          if (child?.type?.displayName === 'SelectTrigger') {
+            return React.cloneElement(child, {
+              onClick: () => setOpen(true)
+            });
+          }
+          if (child?.type?.displayName === 'SelectContent') {
+            return (
+              <Drawer open={open} onOpenChange={setOpen}>
+                <DrawerContent className="bg-slate-900 border-slate-700" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
+                  <DrawerHeader>
+                    <DrawerTitle className="text-white">Select Option</DrawerTitle>
+                  </DrawerHeader>
+                  <div className="px-4 pb-4 max-h-[60vh] overflow-y-auto">
+                    {React.Children.map(child.props.children, option => {
+                      if (option?.type?.displayName === 'SelectItem') {
+                        return (
+                          <button
+                            onClick={() => {
+                              props.onValueChange?.(option.props.value);
+                              setOpen(false);
+                            }}
+                            className="w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 text-white transition-colors"
+                          >
+                            {option.props.children}
+                          </button>
+                        );
+                      }
+                      return option;
+                    })}
+                  </div>
+                </DrawerContent>
+              </Drawer>
+            );
+          }
+          return child;
+        })}
+      </SelectPrimitive.Root>
+    );
+  }
+
+  return <SelectPrimitive.Root {...props}>{children}</SelectPrimitive.Root>;
+};
 
 const SelectGroup = SelectPrimitive.Group
 

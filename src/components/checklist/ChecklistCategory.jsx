@@ -58,6 +58,25 @@ export default function ChecklistCategory({ category, sections, items, currentUs
   });
 
   const submitMutation = useMutation({
+    onMutate: async (data) => {
+      // Optimistic update - immediately update UI
+      await queryClient.cancelQueries({ queryKey: ['checklist-logs'] });
+      const previousLogs = queryClient.getQueryData(['checklist-logs']);
+      
+      // Create optimistic log entries
+      const optimisticLogs = Object.entries(data.checks).map(([itemId, status]) => ({
+        id: `temp-${Date.now()}-${itemId}`,
+        item_id: itemId,
+        status,
+        checked_by_name: currentUser.full_name,
+        created_date: new Date().toISOString(),
+        notes: data.notes[itemId] || ''
+      }));
+      
+      queryClient.setQueryData(['checklist-logs'], old => [...(old || []), ...optimisticLogs]);
+      
+      return { previousLogs };
+    },
     mutationFn: async (data) => {
       // Generate temporary ID for offline mode
       const tempRunId = currentRunId || `temp_${Date.now()}`;
@@ -183,6 +202,13 @@ export default function ChecklistCategory({ category, sections, items, currentUs
       setNotes({});
       setAttachments({});
       setSelectedSection(null);
+    },
+    onError: (err, variables, context) => {
+      // Rollback on error
+      if (context?.previousLogs) {
+        queryClient.setQueryData(['checklist-logs'], context.previousLogs);
+      }
+      toast.error('Failed to submit - changes reverted');
     }
   });
 
