@@ -78,14 +78,14 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
       // Get configured alert recipients
       const recipients = await base44.entities.AlertRecipient.filter({ is_active: true });
       
-      if (recipients.length === 0) {
+      if (!recipients || recipients.length === 0) {
         toast.error('No alert recipients configured. Contact an administrator.');
         return;
       }
       
       // Create notification for each configured recipient
-      for (const recipient of recipients) {
-        await base44.entities.Notification.create({
+      const notifications = recipients.map(recipient => 
+        base44.entities.Notification.create({
           user_email: recipient.user_email,
           type: 'system',
           title: `🚨 CRITICAL ALERT: ${categoryName}`,
@@ -93,8 +93,10 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
           priority: 'urgent',
           link: '',
           related_entity_id: categoryId
-        });
-      }
+        })
+      );
+
+      await Promise.all(notifications);
 
       toast.success(`Critical alert sent to ${recipients.length} recipient${recipients.length !== 1 ? 's' : ''}`, {
         duration: 3000,
@@ -104,7 +106,8 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
       setShowAlertDialog(false);
       setAlertDetails({ title: '', description: '', severity: 'high' });
     } catch (error) {
-      toast.error('Failed to send alert');
+      console.error('Failed to send alert:', error);
+      toast.error(error?.message || 'Failed to send alert');
     }
   };
 
