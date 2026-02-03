@@ -1,8 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
-import { Home, ArrowLeft } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import { useTheme } from '../theme/ThemeDecorations';
 
 // Theme-specific header decorations using CSS shapes
@@ -79,21 +76,14 @@ const PageHeader = React.memo(function PageHeader({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className="flex items-center gap-1">
-              <Link to={createPageUrl('Home')}>
-                <button className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10">
-                  <Home className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
-                </button>
-              </Link>
-              {showBack && (
-                <button 
-                  onClick={handleBackClick}
-                  className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
-                >
-                  <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
-                </button>
-              )}
-            </div>
+            {showBack && (
+              <button 
+                onClick={handleBackClick}
+                className="p-2.5 hover:bg-white/5 rounded-xl transition-all duration-300 border border-transparent hover:border-white/10"
+              >
+                <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 hover:text-white transition-colors" />
+              </button>
+            )}
             <div className="flex items-center gap-3 sm:gap-4">
               <div className="relative">
                 <div className={`absolute inset-0 ${isHoliday ? `bg-${decorations.glowColor}/30` : iconGlow} rounded-xl blur-lg opacity-60`} />

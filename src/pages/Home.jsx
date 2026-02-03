@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, AlertTriangle, Loader2, Settings, Shield, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import { useSwipeable } from 'react-swipeable';
@@ -36,15 +36,7 @@ export default function Home() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const { themeId, decorations, isHoliday } = useTheme();
-  const navigate = useNavigate();
 
-  const swipeHandlers = useSwipeable({
-    onSwipedLeft: () => navigate(createPageUrl('EmployeeScheduler')),
-    onSwipedRight: () => navigate(createPageUrl('DepartmentChecks')),
-    trackMouse: false,
-    preventScrollOnSwipe: false,
-    delta: 50
-  });
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -155,7 +147,7 @@ export default function Home() {
   const showDateWidget = appCustomization?.show_date_widget !== false;
 
   return (
-    <div {...swipeHandlers} className="min-h-screen md:overflow-auto overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div className="min-h-screen md:overflow-auto overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay gradient for better readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/90 pointer-events-none" />
       
