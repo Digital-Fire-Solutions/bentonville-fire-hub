@@ -206,13 +206,13 @@ export default function Layout({ children }) {
       {/* Bottom Navigation for Mobile */}
       <nav className="bottom-nav">
         <Link 
-          to={createPageUrl('EmployeeScheduler')} 
-          className={`bottom-nav-item ${location.pathname === '/EmployeeScheduler' ? 'active' : ''}`}
+          to={createPageUrl('DepartmentChecks')} 
+          className={`bottom-nav-item ${location.pathname === '/DepartmentChecks' ? 'active' : ''}`}
         >
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
-          <span>Schedule</span>
+          <span>Checks</span>
         </Link>
         <Link 
           to={createPageUrl('Home')} 
@@ -224,13 +224,13 @@ export default function Layout({ children }) {
           <span>Home</span>
         </Link>
         <Link 
-          to={createPageUrl('DepartmentChecks')} 
-          className={`bottom-nav-item ${location.pathname === '/DepartmentChecks' ? 'active' : ''}`}
+          to={createPageUrl('EmployeeScheduler')} 
+          className={`bottom-nav-item ${location.pathname === '/EmployeeScheduler' ? 'active' : ''}`}
         >
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          <span>Checks</span>
+          <span>Schedule</span>
         </Link>
       </nav>
     </div>
