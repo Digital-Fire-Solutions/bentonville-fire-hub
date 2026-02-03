@@ -154,7 +154,73 @@ export default function Layout({ children }) {
           }
         }
 
-        /* Bottom Navigation */
+        /* Sidebar Navigation - Desktop */
+        .sidebar-nav {
+          position: fixed;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          width: 240px;
+          background: rgba(15, 23, 42, 0.95);
+          backdrop-filter: blur(12px);
+          border-right: 1px solid rgba(255, 255, 255, 0.1);
+          z-index: 50;
+          display: flex;
+          flex-direction: column;
+          padding: 20px;
+          gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+          .sidebar-nav {
+            display: none;
+          }
+        }
+
+        .sidebar-nav-item {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 16px;
+          color: rgba(148, 163, 184, 0.8);
+          text-decoration: none;
+          border-radius: 12px;
+          transition: all 0.2s;
+          cursor: pointer;
+          background: transparent;
+          border: none;
+          width: 100%;
+          text-align: left;
+          font-size: 15px;
+          font-weight: 500;
+        }
+
+        .sidebar-nav-item:hover {
+          background: rgba(255, 255, 255, 0.05);
+          color: rgba(255, 255, 255, 0.9);
+        }
+
+        .sidebar-nav-item.active {
+          background: rgba(59, 130, 246, 0.15);
+          color: #3b82f6;
+        }
+
+        .sidebar-nav-item svg {
+          width: 20px;
+          height: 20px;
+        }
+
+        .main-content-with-sidebar {
+          margin-left: 240px;
+        }
+
+        @media (max-width: 768px) {
+          .main-content-with-sidebar {
+            margin-left: 0;
+          }
+        }
+
+        /* Bottom Navigation - Mobile */
         .bottom-nav {
           position: fixed;
           bottom: 0;
