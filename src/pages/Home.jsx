@@ -12,13 +12,6 @@ import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import QuickLinksMenu from '../components/home/QuickLinksMenu';
 import { useTheme } from '../components/theme/ThemeDecorations';
 
-const DEFAULT_WIDGETS = [
-  { id: 'bulletin', name: 'Bulletin Board', enabled: true, size: 'full', order: 0, design: 'default' },
-  { id: 'ems', name: 'EMS Protocols', enabled: true, size: 'medium', order: 1, design: 'default' },
-  { id: 'fire', name: 'Fire SOGs', enabled: true, size: 'medium', order: 2, design: 'default' },
-  { id: 'training', name: 'Training', enabled: true, size: 'full', order: 3, design: 'default' },
-];
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -32,10 +25,25 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } }
 };
 
+const DEFAULT_WIDGETS = [
+  { id: 'bulletin', name: 'Bulletin Board', enabled: true, size: 'full', order: 0, design: 'default' },
+  { id: 'ems', name: 'EMS Protocols', enabled: true, size: 'medium', order: 1, design: 'default' },
+  { id: 'fire', name: 'Fire SOGs', enabled: true, size: 'medium', order: 2, design: 'default' },
+  { id: 'training', name: 'Training', enabled: true, size: 'full', order: 3, design: 'default' },
+];
+
 export default function Home() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const { themeId, decorations, isHoliday } = useTheme();
+  const navigate = useNavigate();
+
+  const swipeHandlers = useSwipeable({
+    onSwipedRight: () => navigate(createPageUrl('DepartmentChecks')),
+    onSwipedLeft: () => navigate(createPageUrl('EmployeeScheduler')),
+    preventScrollOnSwipe: true,
+    trackMouse: false
+  });
 
 
   useEffect(() => {
@@ -147,7 +155,7 @@ export default function Home() {
   const showDateWidget = appCustomization?.show_date_widget !== false;
 
   return (
-    <div className="min-h-screen md:overflow-auto overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div {...swipeHandlers} className="min-h-screen md:overflow-auto overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay gradient for better readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/90 pointer-events-none" />
       

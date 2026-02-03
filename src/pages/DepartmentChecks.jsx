@@ -23,7 +23,16 @@ export default function DepartmentChecks() {
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
-    onSwipedRight: () => navigate(createPageUrl('Home')),
+    onSwipedRight: () => {
+      if (activeSection === 'checks' && !navigationState?.onBack) {
+        navigate(createPageUrl('Home'));
+      }
+    },
+    onSwipedLeft: () => {
+      if (activeSection === 'checks' && !navigationState?.onBack) {
+        navigate(createPageUrl('EmployeeScheduler'));
+      }
+    },
     preventScrollOnSwipe: true,
     trackMouse: false
   });

@@ -405,7 +405,7 @@ function EmployeeSchedulerContent() {
 
   if (isLoading) {
     return (
-      <PageContainer>
+      <PageContainer {...swipeHandlers}>
         <PageHeader
           title="Staff Scheduler"
           subtitle="Shift management"
