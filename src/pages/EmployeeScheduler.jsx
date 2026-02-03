@@ -46,7 +46,16 @@ function EmployeeSchedulerContent() {
   const navigate = useNavigate();
 
   const swipeHandlers = useSwipeable({
-    onSwipedRight: () => navigate(createPageUrl('Home')),
+    onSwipedRight: () => {
+      if (activeSection === 'calendar' || activeSection === 'my-schedule') {
+        navigate(createPageUrl('Home'));
+      }
+    },
+    onSwipedLeft: () => {
+      if (activeSection === 'calendar' || activeSection === 'my-schedule') {
+        navigate(createPageUrl('DepartmentChecks'));
+      }
+    },
     preventScrollOnSwipe: true,
     trackMouse: false
   });
