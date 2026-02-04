@@ -61,7 +61,7 @@ export default function Layout({ children }) {
   const activeTheme = appTheme?.active_theme || 'original';
 
   return (
-    <div className={`min-h-screen mobile-app-layout ${theme === 'light' ? 'light-theme' : ''}`}>
+    <div className={`h-screen overflow-hidden mobile-app-layout ${theme === 'light' ? 'light-theme' : ''}`}>
       <style>{`
         /* Color Scheme Support */
         @media (prefers-color-scheme: light) {
@@ -88,8 +88,8 @@ export default function Layout({ children }) {
         /* Ensure full viewport coverage */
         html, body {
           background: #020617;
-          min-height: 100vh;
-          overflow-x: hidden;
+          height: 100vh;
+          overflow: hidden;
         }
 
         /* Allow text selection for specific elements */
