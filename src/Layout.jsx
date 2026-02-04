@@ -85,6 +85,13 @@ export default function Layout({ children }) {
           padding-bottom: calc(env(safe-area-inset-bottom) + 60px);
         }
 
+        /* Ensure full viewport coverage */
+        html, body {
+          background: #020617;
+          min-height: 100vh;
+          overflow-x: hidden;
+        }
+
         /* Allow text selection for specific elements */
         input, textarea, [contenteditable], .selectable {
           user-select: text !important;
