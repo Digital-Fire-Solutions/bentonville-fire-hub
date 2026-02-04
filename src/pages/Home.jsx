@@ -155,7 +155,7 @@ export default function Home() {
   const showDateWidget = appCustomization?.show_date_widget !== false;
 
   return (
-    <div {...swipeHandlers} className="min-h-screen md:overflow-auto overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div {...swipeHandlers} className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay gradient for better readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/90 pointer-events-none" />
       
@@ -276,7 +276,7 @@ export default function Home() {
       )}
 
       {/* Main Content */}
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-4 flex-1 flex flex-col justify-center overflow-hidden">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-24 flex-1 flex flex-col justify-center">
         {/* Date - Desktop Only */}
         {showDateWidget && (
           <motion.div

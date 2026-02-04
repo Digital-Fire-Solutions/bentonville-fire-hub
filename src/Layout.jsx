@@ -157,18 +157,19 @@ export default function Layout({ children }) {
         /* Sidebar Navigation - Desktop */
         .sidebar-nav {
           position: fixed;
-          left: 0;
+          right: 0;
           top: 0;
           bottom: 0;
-          width: 240px;
-          background: rgba(15, 23, 42, 0.95);
-          backdrop-filter: blur(12px);
-          border-right: 1px solid rgba(255, 255, 255, 0.1);
+          width: 180px;
+          background: linear-gradient(to left, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.95));
+          backdrop-filter: blur(16px);
+          border-left: 1px solid rgba(59, 130, 246, 0.2);
+          box-shadow: -4px 0 24px rgba(0, 0, 0, 0.3);
           z-index: 50;
           display: flex;
           flex-direction: column;
-          padding: 20px;
-          gap: 8px;
+          padding: 16px 12px;
+          gap: 6px;
         }
 
         @media (max-width: 768px) {
@@ -180,43 +181,46 @@ export default function Layout({ children }) {
         .sidebar-nav-item {
           display: flex;
           align-items: center;
-          gap: 12px;
-          padding: 12px 16px;
-          color: rgba(148, 163, 184, 0.8);
+          gap: 10px;
+          padding: 10px 12px;
+          color: rgba(148, 163, 184, 0.9);
           text-decoration: none;
-          border-radius: 12px;
+          border-radius: 10px;
           transition: all 0.2s;
           cursor: pointer;
           background: transparent;
           border: none;
           width: 100%;
           text-align: left;
-          font-size: 15px;
+          font-size: 14px;
           font-weight: 500;
         }
 
         .sidebar-nav-item:hover {
-          background: rgba(255, 255, 255, 0.05);
-          color: rgba(255, 255, 255, 0.9);
+          background: rgba(59, 130, 246, 0.1);
+          color: rgba(255, 255, 255, 0.95);
+          transform: translateX(-2px);
         }
 
         .sidebar-nav-item.active {
-          background: rgba(59, 130, 246, 0.15);
-          color: #3b82f6;
+          background: linear-gradient(to right, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.1));
+          color: #60a5fa;
+          border-left: 3px solid #3b82f6;
+          padding-left: 9px;
         }
 
         .sidebar-nav-item svg {
-          width: 20px;
-          height: 20px;
+          width: 18px;
+          height: 18px;
         }
 
         .main-content-with-sidebar {
-          margin-left: 240px;
+          margin-right: 180px;
         }
 
         @media (max-width: 768px) {
           .main-content-with-sidebar {
-            margin-left: 0;
+            margin-right: 0;
           }
         }
 
@@ -275,8 +279,8 @@ export default function Layout({ children }) {
 
       {/* Sidebar Navigation for Desktop */}
       <nav className="sidebar-nav">
-        <div className="mb-6">
-          <h2 className="text-white font-bold text-lg px-2">Fire Hub</h2>
+        <div className="mb-4">
+          <h2 className="text-white font-bold text-base px-2 text-center">Fire Hub</h2>
         </div>
         <button 
           onClick={() => {
