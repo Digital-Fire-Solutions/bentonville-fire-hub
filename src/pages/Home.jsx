@@ -155,7 +155,7 @@ export default function Home() {
   const showDateWidget = appCustomization?.show_date_widget !== false;
 
   return (
-    <div {...swipeHandlers} className="h-screen overflow-y-auto bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <div {...swipeHandlers} className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay gradient for better readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/90 pointer-events-none" />
       
@@ -164,7 +164,7 @@ export default function Home() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className={`sticky top-0 relative z-10 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
+        className={`sticky top-0 z-50 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
       >
         <div className="max-w-7xl mx-auto px-6 py-5">
           <div className="flex items-center justify-between">
@@ -264,7 +264,7 @@ export default function Home() {
 
       {/* Date - Mobile Only (under header) */}
       {showDateWidget && (
-        <div className="sticky top-[72px] relative md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-10">
+        <div className="sticky top-[72px] md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-40">
           <div>
             <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
             <h2 className="text-lg font-bold text-white tracking-wide">

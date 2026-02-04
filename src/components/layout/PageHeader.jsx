@@ -72,7 +72,7 @@ const PageHeader = React.memo(function PageHeader({
   };
   
   return (
-    <div className={`relative backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 sticky top-0 z-10 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`} style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <div className={`backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 sticky top-0 z-50 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`} style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 sm:gap-4">
