@@ -146,6 +146,26 @@ export default function Layout({ children }) {
           backface-visibility: hidden;
         }
 
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+          width: 12px;
+          height: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+          background: rgba(15, 23, 42, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+          background: linear-gradient(to bottom, rgba(59, 130, 246, 0.5), rgba(30, 64, 175, 0.5));
+          border-radius: 6px;
+          border: 2px solid rgba(15, 23, 42, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(to bottom, rgba(59, 130, 246, 0.7), rgba(30, 64, 175, 0.7));
+        }
+
         /* Optimize page transitions for mobile */
         @media (max-width: 768px) {
           [class*="animate-"],
