@@ -45,7 +45,7 @@ const PageContainer = React.memo(React.forwardRef(function PageContainer({ child
         if (typeof ref === 'function') ref(node);
         else if (ref) ref.current = node;
       }}
-      className={`min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 ${className}`} 
+      className={`h-screen overflow-y-auto bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 ${className}`} 
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
