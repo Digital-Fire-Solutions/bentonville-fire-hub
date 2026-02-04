@@ -12,6 +12,7 @@ import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import QuickLinksMenu from '../components/home/QuickLinksMenu';
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
+import ChatBubble from '../components/chat/ChatBubble';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -519,6 +520,7 @@ export default function Home() {
           })}
         </motion.div>
       </div>
+      <ChatBubble />
     </PageContainer>
   );
 }

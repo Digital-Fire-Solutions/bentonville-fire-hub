@@ -3,7 +3,7 @@ import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { createPageUrl } from '@/utils';
-import ChatBubble from './components/chat/ChatBubble';
+
 
 export default function Layout({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
@@ -380,7 +380,6 @@ export default function Layout({ children }) {
 
       <div className="main-content-with-sidebar overflow-hidden">
         {children}
-        <ChatBubble />
       </div>
       
       {/* Bottom Navigation for Mobile */}
