@@ -378,7 +378,7 @@ export default function Layout({ children }) {
         </button>
       </nav>
 
-      <div className="main-content-with-sidebar">
+      <div className="main-content-with-sidebar overflow-hidden">
         {children}
         <ChatBubble />
       </div>
