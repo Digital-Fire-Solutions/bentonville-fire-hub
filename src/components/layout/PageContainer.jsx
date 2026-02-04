@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-const PageContainer = React.memo(React.forwardRef(function PageContainer({ children, className = '', ...props }, ref) {
+const PageContainer = React.memo(React.forwardRef(function PageContainer({ children, className = '', style, ...props }, ref) {
   const [pullDistance, setPullDistance] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const touchStartY = useRef(0);
@@ -46,6 +46,7 @@ const PageContainer = React.memo(React.forwardRef(function PageContainer({ child
         else if (ref) ref.current = node;
       }}
       className={`h-screen overflow-y-auto bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 ${className}`} 
+      style={style}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
