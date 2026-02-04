@@ -177,14 +177,14 @@ export default function Layout({ children }) {
         /* Sidebar Navigation - Desktop */
         .sidebar-nav {
           position: fixed;
-          right: 0;
+          left: 0;
           top: 0;
           bottom: 0;
-          width: 180px;
-          background: linear-gradient(to left, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.95));
+          width: 160px;
+          background: linear-gradient(to right, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.95));
           backdrop-filter: blur(16px);
-          border-left: 1px solid rgba(59, 130, 246, 0.2);
-          box-shadow: -4px 0 24px rgba(0, 0, 0, 0.3);
+          border-right: 1px solid rgba(59, 130, 246, 0.2);
+          box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3);
           z-index: 50;
           display: flex;
           flex-direction: column;
@@ -219,7 +219,7 @@ export default function Layout({ children }) {
         .sidebar-nav-item:hover {
           background: rgba(59, 130, 246, 0.1);
           color: rgba(255, 255, 255, 0.95);
-          transform: translateX(-2px);
+          transform: translateX(2px);
         }
 
         .sidebar-nav-item.active {
@@ -235,12 +235,12 @@ export default function Layout({ children }) {
         }
 
         .main-content-with-sidebar {
-          margin-right: 180px;
+          margin-left: 160px;
         }
 
         @media (max-width: 768px) {
           .main-content-with-sidebar {
-            margin-right: 0;
+            margin-left: 0;
           }
         }
 
