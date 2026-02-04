@@ -277,7 +277,7 @@ export default function Home() {
       )}
 
       {/* Main Content */}
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-24">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-4">
         {/* Date - Desktop Only */}
         {showDateWidget && (
           <motion.div

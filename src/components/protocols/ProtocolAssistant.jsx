@@ -145,7 +145,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0, opacity: 0 }}
           onClick={() => setIsOpen(true)} 
-          className={`bg-gradient-to-br mx-1 my-1 rounded-full fixed bottom-6 right-6 z-[9999] w-16 h-16 ${assistantColor} shadow-2xl ${isHazMat ? 'shadow-yellow-500/50' : 'shadow-blue-500/50'} flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20`}>
+          className={`bg-gradient-to-br mx-1 my-1 rounded-full fixed bottom-20 md:bottom-6 right-6 z-[9999] w-16 h-16 ${assistantColor} shadow-2xl ${isHazMat ? 'shadow-yellow-500/50' : 'shadow-blue-500/50'} flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20`}>
 
 
             <img
@@ -167,7 +167,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
           className={`fixed z-[100] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
           isExpanded ?
           'inset-4 md:inset-8' :
-          'bottom-6 right-6 w-[380px] h-[500px] max-h-[80vh]'}`
+          'bottom-20 md:bottom-6 right-6 w-[380px] h-[500px] max-h-[80vh]'}`
           }>
 
             {/* Header */}

@@ -475,7 +475,7 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-50 w-16 h-16 rounded-full shadow-lg transition-all hover:scale-105 overflow-hidden border-2 border-blue-400"
+            className="fixed bottom-20 md:bottom-6 right-6 z-50 w-16 h-16 rounded-full shadow-lg transition-all hover:scale-105 overflow-hidden border-2 border-blue-400"
             style={{ backgroundColor: '#2563eb' }}
           >
             <div className="relative w-full h-full">
@@ -502,7 +502,7 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
             className={`fixed z-50 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
               isExpanded 
                 ? 'inset-4 md:inset-8' 
-                : 'bottom-6 right-6 w-[380px] h-[500px] max-h-[80vh]'
+                : 'bottom-20 md:bottom-6 right-6 w-[380px] h-[500px] max-h-[80vh]'
             }`}
           >
             {/* Header */}
