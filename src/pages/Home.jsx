@@ -265,7 +265,7 @@ export default function Home() {
 
       {/* Date - Mobile Only (under header) */}
       {showDateWidget && (
-        <div className="sticky top-[72px] md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-40">
+        <div className="sticky top-[72px] md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-40" style={{ zIndex: 40 }}>
           <div>
             <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
             <h2 className="text-lg font-bold text-white tracking-wide">
@@ -286,7 +286,7 @@ export default function Home() {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="hidden md:block text-center mb-4 md:mb-10"
           >
-            <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20" style={{ position: 'relative', zIndex: 100 }}>
+            <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20">
               <div className="text-left">
                 <p className="text-slate-400 text-sm font-medium uppercase tracking-widest mb-1">{format(new Date(), 'EEEE')}</p>
                 <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent tracking-tight">
@@ -294,7 +294,7 @@ export default function Home() {
                 </h2>
               </div>
               <div className="w-px h-12 bg-gradient-to-b from-transparent via-white/20 to-transparent" />
-              <div style={{ position: 'relative', zIndex: 9999 }}>
+              <div className="relative">
                 <QuickLinksMenu />
               </div>
             </div>
