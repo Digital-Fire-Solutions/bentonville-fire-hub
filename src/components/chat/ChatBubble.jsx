@@ -153,6 +153,8 @@ export default function ChatBubble() {
             allPreferences={allPreferences}
             onBack={() => {
               setSelectedGroup(null);
+              queryClient.invalidateQueries(['chat-statuses']);
+              queryClient.invalidateQueries(['all-messages-for-badge']);
             }} /> :
 
 

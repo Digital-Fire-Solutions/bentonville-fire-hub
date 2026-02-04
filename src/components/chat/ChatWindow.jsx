@@ -59,9 +59,17 @@ export default function ChatWindow({ group, currentUser, preferences, allPrefere
     return () => clearTimeout(timer);
   }, [group.id]);
 
-  // Scroll to bottom on new messages
+  // Scroll to bottom on new messages and update read status
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    
+    // Mark as read when new messages arrive
+    if (messages.length > 0) {
+      const timer = setTimeout(() => {
+        updateStatusMutation.mutate();
+      }, 500);
+      return () => clearTimeout(timer);
+    }
   }, [messages.length]);
 
   // Send message mutation
