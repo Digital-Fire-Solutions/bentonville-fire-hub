@@ -1056,7 +1056,7 @@ export default function NarcoticsAdmin({ stations }) {
                     Medication
                   </Label>
                   <Select value={reportFilters.medication} onValueChange={(v) => setReportFilters({ ...reportFilters, medication: v })}>
-                    <SelectTrigger className="bg-slate-700 border-slate-600 h-10">
+                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white h-10">
                       <SelectValue placeholder="All Medications" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
@@ -1089,7 +1089,7 @@ export default function NarcoticsAdmin({ stations }) {
                     Vial Status
                   </Label>
                   <Select value={reportFilters.status} onValueChange={(v) => setReportFilters({ ...reportFilters, status: v })}>
-                    <SelectTrigger className="bg-slate-700 border-slate-600 h-10">
+                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white h-10">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
@@ -1106,7 +1106,7 @@ export default function NarcoticsAdmin({ stations }) {
                     Sort by Expiration
                   </Label>
                   <Select value={reportFilters.sortExp} onValueChange={(v) => setReportFilters({ ...reportFilters, sortExp: v })}>
-                    <SelectTrigger className="bg-slate-700 border-slate-600 h-10">
+                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white h-10">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
