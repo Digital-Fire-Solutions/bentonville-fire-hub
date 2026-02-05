@@ -55,29 +55,29 @@ export default function AlertRecipientManager({ collapsed, onToggle }) {
     <div className="bg-slate-900/50 backdrop-blur-sm border border-white/10 rounded-xl overflow-hidden shadow-lg">
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="w-full p-6 flex items-center justify-between hover:bg-white/5 transition-colors border-b border-white/10 bg-gradient-to-r from-red-500/10 to-orange-500/10"
+        className="w-full p-4 sm:p-6 flex items-center justify-between hover:bg-white/5 transition-colors border-b border-white/10 bg-gradient-to-r from-red-500/10 to-orange-500/10"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-orange-600 rounded-lg flex items-center justify-center">
             <AlertCircle className="w-5 h-5 text-white" />
           </div>
           <div className="text-left">
-            <h4 className="text-white font-bold text-lg">Critical Alert Recipients</h4>
-            <p className="text-slate-400 text-sm">Manage who receives apparatus critical alerts</p>
+            <h4 className="text-white font-bold text-base sm:text-lg">Critical Alert Recipients</h4>
+            <p className="text-slate-400 text-xs sm:text-sm">Manage who receives apparatus critical alerts</p>
           </div>
         </div>
         <ChevronDown className={`w-5 h-5 text-slate-400 transition-transform ${isCollapsed ? '' : 'rotate-180'}`} />
       </button>
 
       {!isCollapsed && (
-        <div className="p-6 space-y-4">
-          <div className="flex justify-between items-center mb-4">
+        <div className="p-4 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
             <p className="text-sm text-slate-400">
               {recipients.length} recipient{recipients.length !== 1 ? 's' : ''} configured
             </p>
             <Button
               onClick={() => setShowAddDialog(true)}
-              className="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700"
+              className="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-sm sm:text-base h-9 sm:h-10 w-full sm:w-auto"
             >
               <UserPlus className="w-4 h-4 mr-2" />
               Add Recipient
