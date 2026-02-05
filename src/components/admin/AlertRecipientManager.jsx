@@ -118,9 +118,9 @@ export default function AlertRecipientManager({ collapsed, onToggle }) {
 
           {/* Add Recipient Dialog */}
           <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
-            <DialogContent className="bg-slate-900 border-slate-700/50 text-white">
+            <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
               <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
+                <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
                   <AlertCircle className="w-5 h-5 text-red-400" />
                   Add Alert Recipient
                 </DialogTitle>
@@ -133,21 +133,21 @@ export default function AlertRecipientManager({ collapsed, onToggle }) {
                     value={selectedUserEmail}
                     onValueChange={setSelectedUserEmail}
                     placeholder="Search for a user..."
-                    className="w-full"
+                    className="w-full bg-slate-800/50 border-slate-700/50 text-white"
                   />
                 </div>
                 <div className="flex gap-2">
                   <Button
                     onClick={() => setShowAddDialog(false)}
                     variant="outline"
-                    className="flex-1"
+                    className="flex-1 text-sm sm:text-base"
                   >
                     Cancel
                   </Button>
                   <Button
                     onClick={() => addRecipientMutation.mutate(selectedUserEmail)}
                     disabled={!selectedUserEmail || addRecipientMutation.isPending}
-                    className="flex-1 bg-red-600 hover:bg-red-700"
+                    className="flex-1 bg-red-600 hover:bg-red-700 text-sm sm:text-base"
                   >
                     Add Recipient
                   </Button>
