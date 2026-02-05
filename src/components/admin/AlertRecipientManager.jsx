@@ -129,9 +129,11 @@ export default function AlertRecipientManager({ collapsed, onToggle }) {
                 <div>
                   <label className="text-sm text-slate-300 block mb-2">Select User</label>
                   <UserSearchSelect
-                    selectedUser={selectedUser}
-                    onSelect={setSelectedUser}
+                    users={users}
+                    value={selectedUserEmail}
+                    onValueChange={setSelectedUserEmail}
                     placeholder="Search for a user..."
+                    className="w-full"
                   />
                 </div>
                 <div className="flex gap-2">
@@ -143,8 +145,8 @@ export default function AlertRecipientManager({ collapsed, onToggle }) {
                     Cancel
                   </Button>
                   <Button
-                    onClick={() => addRecipientMutation.mutate(selectedUser)}
-                    disabled={!selectedUser || addRecipientMutation.isPending}
+                    onClick={() => addRecipientMutation.mutate(selectedUserEmail)}
+                    disabled={!selectedUserEmail || addRecipientMutation.isPending}
                     className="flex-1 bg-red-600 hover:bg-red-700"
                   >
                     Add Recipient
