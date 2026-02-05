@@ -416,8 +416,8 @@ function EmployeeSchedulerContent() {
     return (
       <PageContainer {...swipeHandlers}>
         <PageHeader
-          title="Staff Scheduler"
-          subtitle="Shift management"
+          title="🔥 The Roster Board"
+          subtitle="Who's riding the rigs today? Check the shift schedule"
           icon={Calendar}
           iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
           iconGlow="bg-indigo-500/40"
@@ -467,26 +467,26 @@ function EmployeeSchedulerContent() {
                 <SelectItem value="calendar" className="text-white">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-indigo-400" />
-                    <span>Calendar</span>
+                    <span>📅 The Big Board</span>
                   </div>
                 </SelectItem>
               )}
               <SelectItem value="my-schedule" className="text-white">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-blue-400" />
-                  <span>My Shifts</span>
+                  <span>👤 My Tour of Duty</span>
                 </div>
               </SelectItem>
               <SelectItem value="time-off" className="text-white">
                 <div className="flex items-center gap-2">
                   <FileText className="w-4 h-4 text-green-400" />
-                  <span>Time Off</span>
+                  <span>🏖️ Days Off</span>
                 </div>
               </SelectItem>
               <SelectItem value="swaps" className="text-white">
                 <div className="flex items-center gap-2">
                   <ArrowRightLeft className="w-4 h-4 text-purple-400" />
-                  <span>Swaps {mySwaps.length > 0 && `(${mySwaps.length})`}</span>
+                  <span>🔄 Shift Trading {mySwaps.length > 0 && `(${mySwaps.length})`}</span>
                 </div>
               </SelectItem>
               {isAdmin && (
@@ -494,13 +494,13 @@ function EmployeeSchedulerContent() {
                   <SelectItem value="requests" className="text-white">
                     <div className="flex items-center gap-2">
                       <TrendingUp className="w-4 h-4 text-amber-400" />
-                      <span>Requests {pendingRequests.length > 0 && `(${pendingRequests.length})`}</span>
+                      <span>📝 Crew Requests {pendingRequests.length > 0 && `(${pendingRequests.length})`}</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="staffing" className="text-white">
                     <div className="flex items-center gap-2">
                       <BarChart3 className="w-4 h-4 text-red-400" />
-                      <span>Staffing Matrix</span>
+                      <span>👥 Station Roster</span>
                     </div>
                   </SelectItem>
                 </>
@@ -584,7 +584,7 @@ function EmployeeSchedulerContent() {
             <div className="grid lg:grid-cols-3 gap-4">
               <div className="lg:col-span-2">
                 <GlassCard className="p-4">
-                  <h3 className="text-base sm:text-lg font-semibold text-white mb-3">My Upcoming Shifts</h3>
+                  <h3 className="text-base sm:text-lg font-semibold text-white mb-3">🚒 When I'm On the Rig</h3>
                   {myShifts.length === 0 ?
                   <p className="text-slate-400 text-center py-8 text-sm">No shifts scheduled</p> :
 
@@ -622,7 +622,7 @@ function EmployeeSchedulerContent() {
             <div className="space-y-4">
             <GlassCard className="p-4">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-base sm:text-lg font-semibold text-white">My Time Off Requests</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-white">🏖️ My Time Away from the Station</h3>
                 <Button size="sm" onClick={() => setShowTimeOffModal(true)} className="bg-gradient-to-r from-indigo-500 to-purple-600">
                   <Plus className="w-4 h-4 mr-2" />
                   Request
@@ -710,7 +710,7 @@ function EmployeeSchedulerContent() {
           {isAdmin && activeSection === 'requests' && (
             <div className="space-y-4">
               <GlassCard className="p-4">
-                <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Time Off Requests</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-white mb-3">📋 Crew Leave Requests - Awaiting Review</h3>
                 {pendingRequests.length === 0 ?
               <p className="text-slate-400 text-center py-8 text-sm">No pending requests</p> :
 
@@ -745,7 +745,7 @@ function EmployeeSchedulerContent() {
 
               {pendingSwaps.length > 0 &&
             <GlassCard className="p-4">
-                  <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Shift Swaps</h3>
+                  <h3 className="text-base sm:text-lg font-semibold text-white mb-3">🔄 Shift Trades Under Review</h3>
                   <div className="space-y-3">
                     {pendingSwaps.map((swap) =>
                 <ShiftSwapCard
