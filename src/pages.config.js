@@ -58,6 +58,7 @@ import EmployeeScheduler from './pages/EmployeeScheduler';
 import Events from './pages/Events';
 import FeedbackDashboard from './pages/FeedbackDashboard';
 import FireSOGs from './pages/FireSOGs';
+import Home from './pages/Home';
 import NotificationCenter from './pages/NotificationCenter';
 import PediatricReference from './pages/PediatricReference';
 import Profile from './pages/Profile';
@@ -67,7 +68,6 @@ import SectionSubcategories from './pages/SectionSubcategories';
 import Settings from './pages/Settings';
 import Training from './pages/Training';
 import Weather from './pages/Weather';
-import Home from './pages/Home';
 import __Layout from './Layout.jsx';
 
 
@@ -83,6 +83,7 @@ export const PAGES = {
     "Events": Events,
     "FeedbackDashboard": FeedbackDashboard,
     "FireSOGs": FireSOGs,
+    "Home": Home,
     "NotificationCenter": NotificationCenter,
     "PediatricReference": PediatricReference,
     "Profile": Profile,
@@ -92,7 +93,6 @@ export const PAGES = {
     "Settings": Settings,
     "Training": Training,
     "Weather": Weather,
-    "Home": Home,
 }
 
 export const pagesConfig = {

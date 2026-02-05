@@ -347,13 +347,31 @@ export default function ProtocolSection() {
         )}
 
         {(sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly) || selectedProtocolId ? (
-          <PDFViewer 
-            key={selectedProtocolId || sortedProtocols[0].id}
-            protocol={selectedProtocolId ? protocols.find(p => p.id === selectedProtocolId) : sortedProtocols[0]} 
-            onDelete={() => deleteProtocolMutation.mutate(selectedProtocolId || sortedProtocols[0].id)}
-            isAdmin={isAdmin}
-            initialPage={pageNumber ? parseInt(pageNumber) : undefined}
-          />
+          selectedProtocolId ? (
+            protocols.find(p => p.id === selectedProtocolId) ? (
+              <PDFViewer 
+                key={selectedProtocolId}
+                protocol={protocols.find(p => p.id === selectedProtocolId)} 
+                onDelete={() => deleteProtocolMutation.mutate(selectedProtocolId)}
+                isAdmin={isAdmin}
+                initialPage={pageNumber ? parseInt(pageNumber) : undefined}
+              />
+            ) : (
+              <GlassCard className="text-center py-16">
+                <FileText className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-white mb-2">Protocol not found</h3>
+                <p className="text-slate-400">The requested protocol could not be found.</p>
+              </GlassCard>
+            )
+          ) : (
+            <PDFViewer 
+              key={sortedProtocols[0]?.id}
+              protocol={sortedProtocols[0]} 
+              onDelete={() => deleteProtocolMutation.mutate(sortedProtocols[0]?.id)}
+              isAdmin={isAdmin}
+              initialPage={pageNumber ? parseInt(pageNumber) : undefined}
+            />
+          )
           ) : sortedProtocols.length === 0 ? (
           <GlassCard className="text-center py-16">
             <FileText className="w-16 h-16 text-slate-600 mx-auto mb-4" />
