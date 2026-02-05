@@ -395,9 +395,8 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="generator" className="mt-4">{/* Original generator content */}
-
-        <div className="space-y-6">
+          <TabsContent value="generator" className="mt-4">
+            <div className="space-y-6">
           {!generatedScenario ? (
             <>
               {/* Scenario Type Selection */}
@@ -624,7 +623,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
               )}
             </>
           )}
-        </div>
+            </div>
           </TabsContent>
 
           <TabsContent value="history" className="mt-4">
