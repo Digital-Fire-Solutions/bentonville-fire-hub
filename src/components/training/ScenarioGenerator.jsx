@@ -625,6 +625,12 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
             </>
           )}
         </div>
+          </TabsContent>
+
+          <TabsContent value="history" className="mt-4">
+            <ScenarioHistory currentUser={currentUser} onOpenScenario={handleOpenScenario} />
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
 
@@ -645,6 +651,14 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
         </div>
       </DialogContent>
     </Dialog>
+
+    <ShareScenarioModal 
+      isOpen={showShareModal}
+      onClose={() => setShowShareModal(false)}
+      scenario={isEditing ? editedScenario : generatedScenario}
+      scenarioType={scenarioType}
+      currentUser={currentUser}
+    />
     </>
   );
 }
