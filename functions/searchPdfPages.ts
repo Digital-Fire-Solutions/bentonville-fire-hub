@@ -36,12 +36,16 @@ Deno.serve(async (req) => {
       allPages = allPages.filter(p => protocolIds.includes(p.protocol_id));
     }
 
-    // Search for the query in content and keywords
-    const searchTerm = query.toLowerCase();
+    // Search for exact word matches (like Ctrl+F)
+    const searchTerm = query.toLowerCase().trim();
     const matchingPages = allPages.filter(page => {
-      const contentMatch = page.content.toLowerCase().includes(searchTerm);
-      const keywordMatch = page.keywords.some(kw => kw.toLowerCase().includes(searchTerm));
-      return contentMatch || keywordMatch;
+      const contentLower = page.content.toLowerCase();
+      // Use word boundary regex for exact word matching
+      const wordBoundaryRegex = new RegExp(`\\b${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+      const exactWordMatch = wordBoundaryRegex.test(page.content);
+      // Also allow partial matches for flexibility (e.g., searching "gasoline" finds "gasoline")
+      const partialMatch = contentLower.includes(searchTerm);
+      return exactWordMatch || partialMatch;
     });
 
     // Get protocol details for each matching page
@@ -56,12 +60,22 @@ Deno.serve(async (req) => {
       
       const protocol = protocolCache[page.protocol_id];
       if (protocol) {
-        // Extract a snippet around the match
+        // Extract a snippet around the match with context
         const contentLower = page.content.toLowerCase();
         const matchIndex = contentLower.indexOf(searchTerm);
-        const snippetStart = Math.max(0, matchIndex - 100);
-        const snippetEnd = Math.min(page.content.length, matchIndex + searchTerm.length + 100);
-        const snippet = page.content.substring(snippetStart, snippetEnd);
+        const snippetStart = Math.max(0, matchIndex - 80);
+        const snippetEnd = Math.min(page.content.length, matchIndex + searchTerm.length + 80);
+        let snippet = page.content.substring(snippetStart, snippetEnd);
+        
+        // Highlight the exact match in the snippet
+        const snippetLower = snippet.toLowerCase();
+        const matchInSnippet = snippetLower.indexOf(searchTerm);
+        if (matchInSnippet !== -1) {
+          const before = snippet.substring(0, matchInSnippet);
+          const match = snippet.substring(matchInSnippet, matchInSnippet + searchTerm.length);
+          const after = snippet.substring(matchInSnippet + searchTerm.length);
+          snippet = before + '**' + match + '**' + after;
+        }
         
         results.push({
           protocol_id: protocol.id,

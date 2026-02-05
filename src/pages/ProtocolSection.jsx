@@ -312,7 +312,11 @@ export default function ProtocolSection() {
                               <span className="text-slate-500">•</span>
                               <span className="text-slate-400 text-sm truncate">{result.protocol_title}</span>
                             </div>
-                            <p className="text-sm text-slate-300 line-clamp-3 leading-relaxed">{result.snippet}</p>
+                            <p className="text-sm text-slate-300 line-clamp-3 leading-relaxed">
+                              {result.snippet.split('**').map((part, i) => 
+                                i % 2 === 1 ? <mark key={i} className="bg-yellow-400/30 text-yellow-200 px-1 rounded">{part}</mark> : part
+                              )}
+                            </p>
                             {result.keywords.length > 0 && (
                               <div className="flex flex-wrap gap-1.5 mt-3">
                                 {result.keywords.slice(0, 5).map((kw, i) => (
