@@ -1038,144 +1038,224 @@ export default function NarcoticsAdmin({ stations }) {
             </div>
           </TabsContent>
 
-          <TabsContent value="reports" className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-white">Vial Transaction Reports</h3>
+          <TabsContent value="reports" className="space-y-6">
+            <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/20 rounded-lg p-4">
+              <h3 className="text-lg font-semibold text-white mb-1">📊 Vial Transaction Reports</h3>
+              <p className="text-sm text-slate-400">Generate detailed reports with advanced filtering</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div>
-                <Label className="text-white text-sm">Medication</Label>
-                <Select value={reportFilters.medication} onValueChange={(v) => setReportFilters({ ...reportFilters, medication: v })}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
-                    <SelectValue placeholder="All Medications" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="all" className="text-white">All Medications</SelectItem>
-                    {CONTROLLED_SUBSTANCES.map(med => (
-                      <SelectItem key={med.name} value={med.name} className="text-white">{med.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4 space-y-4">
+              <h4 className="font-semibold text-white flex items-center gap-2">
+                <span className="text-blue-400">🔍</span> Filter Options
+              </h4>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-white text-sm font-medium flex items-center gap-2">
+                    <Pill className="w-4 h-4 text-red-400" />
+                    Medication
+                  </Label>
+                  <Select value={reportFilters.medication} onValueChange={(v) => setReportFilters({ ...reportFilters, medication: v })}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600 h-10">
+                      <SelectValue placeholder="All Medications" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="all" className="text-white">🔄 All Medications</SelectItem>
+                      {CONTROLLED_SUBSTANCES.map(med => (
+                        <SelectItem key={med.name} value={med.name} className="text-white">
+                          💊 {med.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-white text-sm font-medium flex items-center gap-2">
+                    <span className="text-blue-400">#️⃣</span>
+                    Lot Number
+                  </Label>
+                  <Input
+                    placeholder="Search lot number..."
+                    value={reportFilters.lotNumber}
+                    onChange={(e) => setReportFilters({ ...reportFilters, lotNumber: e.target.value })}
+                    className="bg-slate-700 border-slate-600 text-white h-10"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-white text-sm font-medium flex items-center gap-2">
+                    <span className="text-green-400">✓</span>
+                    Vial Status
+                  </Label>
+                  <Select value={reportFilters.status} onValueChange={(v) => setReportFilters({ ...reportFilters, status: v })}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600 h-10">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="all" className="text-white">🔄 All Vials</SelectItem>
+                      <SelectItem value="active" className="text-white">✅ Active Only</SelectItem>
+                      <SelectItem value="used" className="text-white">🚫 Used/Inactive Only</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-white text-sm font-medium flex items-center gap-2">
+                    <span className="text-amber-400">📅</span>
+                    Sort by Expiration
+                  </Label>
+                  <Select value={reportFilters.sortExp} onValueChange={(v) => setReportFilters({ ...reportFilters, sortExp: v })}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600 h-10">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="newest" className="text-white">⬇️ Newest First</SelectItem>
+                      <SelectItem value="oldest" className="text-white">⬆️ Oldest First</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2 md:col-span-2">
+                  <Label className="text-white text-sm font-medium flex items-center gap-2">
+                    <Users className="w-4 h-4 text-purple-400" />
+                    Filter by User Involved
+                  </Label>
+                  <UserSearchSelect
+                    users={users}
+                    value={reportFilters.user}
+                    onValueChange={(v) => setReportFilters({ ...reportFilters, user: v })}
+                    placeholder="All Users"
+                    className="bg-slate-700 border-slate-600 text-white h-10 w-full"
+                  />
+                  {reportFilters.user && (
+                    <p className="text-xs text-slate-400">
+                      Showing vials where {users.find(u => u.email === reportFilters.user)?.full_name} performed or witnessed transactions
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div>
-                <Label className="text-white text-sm">Lot Number</Label>
-                <Input
-                  placeholder="Enter lot number..."
-                  value={reportFilters.lotNumber}
-                  onChange={(e) => setReportFilters({ ...reportFilters, lotNumber: e.target.value })}
-                  className="bg-slate-700 border-slate-600 text-white mt-1"
-                />
-              </div>
-
-              <div>
-                <Label className="text-white text-sm">Status</Label>
-                <Select value={reportFilters.status} onValueChange={(v) => setReportFilters({ ...reportFilters, status: v })}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="all" className="text-white">All Vials</SelectItem>
-                    <SelectItem value="active" className="text-white">Active Only</SelectItem>
-                    <SelectItem value="used" className="text-white">Used/Inactive Only</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label className="text-white text-sm">Sort Expiration</Label>
-                <Select value={reportFilters.sortExp} onValueChange={(v) => setReportFilters({ ...reportFilters, sortExp: v })}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="newest" className="text-white">Newest First</SelectItem>
-                    <SelectItem value="oldest" className="text-white">Oldest First</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label className="text-white text-sm">User Involved</Label>
-                <UserSearchSelect
-                  users={users}
-                  value={reportFilters.user}
-                  onValueChange={(v) => setReportFilters({ ...reportFilters, user: v })}
-                  placeholder="All Users"
-                  className="bg-slate-700 border-slate-600 text-white mt-1 w-full"
-                />
+              <div className="flex gap-2 pt-2">
+                <Button 
+                  onClick={() => setReportFilters({ medication: 'all', lotNumber: '', status: 'all', sortExp: 'newest', user: '' })}
+                  variant="outline"
+                  className="flex-1 sm:flex-none"
+                >
+                  Clear All Filters
+                </Button>
+                <Button 
+                  onClick={() => setShowReportPreview(true)}
+                  disabled={filteredReportVials.length === 0}
+                  className="flex-1 sm:flex-none bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Generate Report
+                  <span className="ml-2 px-2 py-0.5 rounded-full bg-white/20 text-xs">
+                    {filteredReportVials.length}
+                  </span>
+                </Button>
               </div>
             </div>
 
-            <div className="flex gap-2">
-              <Button 
-                onClick={() => setReportFilters({ medication: 'all', lotNumber: '', status: 'all', sortExp: 'newest', user: '' })}
-                variant="outline"
-                className="text-sm"
-              >
-                Clear Filters
-              </Button>
-              <Button 
-                onClick={() => setShowReportPreview(true)}
-                disabled={filteredReportVials.length === 0}
-                className="bg-green-600 hover:bg-green-700 text-sm"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Generate Report ({filteredReportVials.length} vials)
-              </Button>
-            </div>
+            <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="font-semibold text-white flex items-center gap-2">
+                  <span className="text-green-400">📋</span>
+                  Matching Vials
+                  <span className="text-sm font-normal text-slate-400 ml-2">
+                    ({filteredReportVials.length} total)
+                  </span>
+                </h4>
+              </div>
 
-            <div className="mt-4 space-y-2">
-              <h4 className="font-semibold text-white text-sm">Matching Vials: {filteredReportVials.length}</h4>
-              <div className="max-h-96 overflow-y-auto space-y-2">
-                {filteredReportVials.slice(0, 20).map(vial => {
-                  const loc = locations.find(l => l.id === vial.location_id);
-                  const station = stations.find(s => s.id === vial.station_id);
-                  const vialTxs = reportTransactions.filter(tx => tx.inventory_id === vial.id);
-                  
-                  return (
-                    <div key={vial.id} className="p-3 bg-slate-700/20 border border-slate-600/30 rounded-lg">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-semibold text-white text-sm">{vial.medication_name}</span>
-                            <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">
-                              Lot: {vial.lot_number}
-                            </span>
-                            {vial.is_active ? (
-                              <span className="text-xs px-2 py-0.5 rounded bg-green-500/20 text-green-300">Active</span>
-                            ) : (
-                              <span className="text-xs px-2 py-0.5 rounded bg-slate-500/20 text-slate-400">Used</span>
-                            )}
-                          </div>
-                          <div className="text-xs text-slate-400 mt-1">
-                            {loc?.name} • Station {station?.number} • Exp: {format(new Date(vial.expiration_date), 'MMM d, yyyy')}
-                          </div>
-                          <div className="text-xs text-slate-500 mt-1">
-                            {vialTxs.length} transaction(s)
+              {filteredReportVials.length === 0 ? (
+                <div className="text-center py-12 text-slate-400">
+                  <Pill className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                  <p>No vials match your filter criteria</p>
+                  <p className="text-xs mt-1">Try adjusting the filters above</p>
+                </div>
+              ) : (
+                <>
+                  <div className="max-h-96 overflow-y-auto space-y-2">
+                    {filteredReportVials.slice(0, 20).map(vial => {
+                      const loc = locations.find(l => l.id === vial.location_id);
+                      const station = stations.find(s => s.id === vial.station_id);
+                      const vialTxs = reportTransactions.filter(tx => tx.inventory_id === vial.id);
+                      const isExpired = new Date(vial.expiration_date) < new Date();
+                      const isExpiringSoon = new Date(vial.expiration_date) <= new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+                      
+                      return (
+                        <div key={vial.id} className="p-3 bg-slate-700/20 border border-slate-600/30 rounded-lg hover:bg-slate-700/30 transition-colors">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap mb-2">
+                                <span className="font-semibold text-white">{vial.medication_name}</span>
+                                <span className="text-xs px-2 py-1 rounded bg-blue-500/20 text-blue-300 font-mono">
+                                  Lot: {vial.lot_number}
+                                </span>
+                                {vial.is_active ? (
+                                  <span className="text-xs px-2 py-1 rounded bg-green-500/20 text-green-300 font-medium">
+                                    ✓ Active
+                                  </span>
+                                ) : (
+                                  <span className="text-xs px-2 py-1 rounded bg-slate-500/20 text-slate-400 font-medium">
+                                    ✕ Used
+                                  </span>
+                                )}
+                                {isExpired && (
+                                  <span className="text-xs px-2 py-1 rounded bg-red-500/20 text-red-300 font-medium">
+                                    ⚠️ EXPIRED
+                                  </span>
+                                )}
+                                {isExpiringSoon && !isExpired && (
+                                  <span className="text-xs px-2 py-1 rounded bg-amber-500/20 text-amber-300 font-medium">
+                                    ⏰ Expiring Soon
+                                  </span>
+                                )}
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
+                                <div className="text-slate-400">
+                                  <span className="text-slate-500">📍 Location:</span> {loc?.name || 'Unknown'}
+                                </div>
+                                <div className="text-slate-400">
+                                  <span className="text-slate-500">🏢 Station:</span> {station?.number || 'Unknown'}
+                                </div>
+                                <div className="text-slate-400">
+                                  <span className="text-slate-500">📅 Expires:</span> {format(new Date(vial.expiration_date), 'MMM d, yyyy')}
+                                </div>
+                                <div className="text-slate-400">
+                                  <span className="text-slate-500">📊 Transactions:</span> {vialTxs.length}
+                                </div>
+                              </div>
+                            </div>
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                setSelectedInventoryForLog(vial);
+                                setShowLogModal(true);
+                              }}
+                              className="bg-indigo-600 hover:bg-indigo-700 shrink-0"
+                            >
+                              View Log
+                            </Button>
                           </div>
                         </div>
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            setSelectedInventoryForLog(vial);
-                            setShowLogModal(true);
-                          }}
-                          className="bg-indigo-600 hover:bg-indigo-700 text-xs"
-                        >
-                          View Details
-                        </Button>
-                      </div>
+                      );
+                    })}
+                  </div>
+                  {filteredReportVials.length > 20 && (
+                    <div className="text-center py-2 border-t border-slate-700/50">
+                      <p className="text-xs text-slate-400">
+                        Showing first 20 of {filteredReportVials.length} vials
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Generate report to export all results
+                      </p>
                     </div>
-                  );
-                })}
-                {filteredReportVials.length > 20 && (
-                  <p className="text-xs text-slate-400 text-center py-2">
-                    Showing 20 of {filteredReportVials.length} vials. Generate report to see all.
-                  </p>
-                )}
-              </div>
+                  )}
+                </>
+              )}
             </div>
           </TabsContent>
         </Tabs>
