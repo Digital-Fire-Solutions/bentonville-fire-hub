@@ -116,29 +116,6 @@ export default function Training() {
       />
 
       <ContentContainer className="space-y-8">
-        {/* AI Scenario Generator */}
-        <GlassCard className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 border-purple-500/30">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Sparkles className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h3 className="text-white font-bold text-lg mb-1">AI Scenario Generator</h3>
-                <p className="text-slate-300 text-sm">Generate custom EMS, Fire, and Rescue training scenarios with AI assistance</p>
-              </div>
-            </div>
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Button 
-                onClick={() => setShowScenarioGen(true)}
-                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-lg shadow-purple-500/25"
-              >
-                <Sparkles className="w-4 h-4 mr-2" />
-                Generate Scenario
-              </Button>
-            </motion.div>
-          </div>
-        </GlassCard>
         {/* Training Calendar */}
         <div>
           <div className="flex items-center gap-2 mb-4">
@@ -267,6 +244,16 @@ export default function Training() {
 
       <ResourceUploadModal isOpen={showUploadModal} onClose={() => setShowUploadModal(false)} />
       <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />
+
+      {/* Floating AI Scenario Button */}
+      <motion.button
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        onClick={() => setShowScenarioGen(true)}
+        className="fixed right-6 bottom-24 md:bottom-8 z-40 w-14 h-14 bg-gradient-to-br from-purple-500 to-blue-600 rounded-full shadow-2xl shadow-purple-500/50 flex items-center justify-center"
+      >
+        <Sparkles className="w-6 h-6 text-white" />
+      </motion.button>
     </PageContainer>
   );
 }
