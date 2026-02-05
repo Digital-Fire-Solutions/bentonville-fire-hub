@@ -118,7 +118,7 @@ Create a compelling fire scenario written as a narrative story that includes:
 5. Multiple victims with specific locations and conditions
 6. Evolving/changing conditions throughout the incident (at least 4 time-stamped changes)
 
-Write the story section like a vivid narrative that makes the reader feel like they're there. Include sensory details, tactical challenges, and realistic fire behavior.`;
+Write the story section with clear, factual descriptions of the situation. Focus on tactical information and conditions without embellishment.`;
 
       const response = await base44.integrations.Core.InvokeLLM({
         prompt: firePrompt,
@@ -148,7 +148,7 @@ Write the story section like a vivid narrative that makes the reader feel like t
       });
 
       // Generate building image
-      const imagePrompt = `A realistic photograph of ${response.buildingDetails}. ${response.weather}. Fire emergency scene, flames and smoke visible, emergency lighting, dramatic but realistic.`;
+      const imagePrompt = `A straightforward daytime view of ${response.buildingDetails}. ${response.weather}. Clear, well-lit photo showing the structure from street level. Documentary style for training materials.`;
       
       const imageResponse = await base44.integrations.Core.GenerateImage({
         prompt: imagePrompt
@@ -178,7 +178,7 @@ Create a compelling rescue scenario (swift water, high angle, auto extrication, 
 8. Evolving situation (at least 4 time-stamped changes)
 9. Required resources and equipment
 
-Write the story section like a vivid narrative. Include tactical challenges and realistic rescue operations.`;
+Write the story section with clear, factual descriptions. Focus on tactical information and conditions without embellishment.`;
 
       const response = await base44.integrations.Core.InvokeLLM({
         prompt: rescuePrompt,
@@ -217,7 +217,7 @@ Write the story section like a vivid narrative. Include tactical challenges and 
       });
 
       // Generate rescue scene image
-      const imagePrompt = `A realistic photograph of a ${response.rescueType} rescue operation. ${response.environment}. Emergency rescue scene, dramatic but realistic, rescue personnel visible.`;
+      const imagePrompt = `A straightforward daytime view of a ${response.rescueType} rescue operation. ${response.environment}. Clear, well-lit photo showing the scene. Documentary style for training materials.`;
       
       const imageResponse = await base44.integrations.Core.GenerateImage({
         prompt: imagePrompt
