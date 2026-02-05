@@ -63,6 +63,40 @@ export default function AlertRecipientManager({ collapsed, onToggle }) {
     }
   });
 
+  const createNarcoticsRecipientMutation = useMutation({
+    mutationFn: (userEmail) => {
+      const user = users.find(u => u.email === userEmail);
+      return base44.entities.NarcoticsNotificationUser.create({
+        user_email: user.email,
+        user_name: user.full_name,
+        notification_types: ['all'],
+        is_active: true
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['narcotics-notification-users'] });
+      toast.success('Narcotics alert recipient added');
+      setShowAddDialog(false);
+      setSelectedUserEmail('');
+    }
+  });
+
+  const deleteNarcoticsRecipientMutation = useMutation({
+    mutationFn: (id) => base44.entities.NarcoticsNotificationUser.update(id, { is_active: false }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['narcotics-notification-users']);
+      toast.success('User removed from narcotics notifications');
+    }
+  });
+
+  const resolveNarcoticsAlertMutation = useMutation({
+    mutationFn: (id) => base44.entities.NarcoticsAlert.update(id, { is_resolved: true }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['narcotics-alerts']);
+      toast.success('Alert resolved');
+    }
+  });
+
   return (
     <div className="bg-slate-900/50 backdrop-blur-sm border border-white/10 rounded-xl overflow-hidden shadow-lg">
       <button
