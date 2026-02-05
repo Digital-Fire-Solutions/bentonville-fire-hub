@@ -52,9 +52,7 @@ import Alerts from './pages/Alerts';
 import Analytics from './pages/Analytics';
 import ApparatusDetail from './pages/ApparatusDetail';
 import CategoryDetail from './pages/CategoryDetail';
-import DepartmentChecks from './pages/DepartmentChecks';
 import EMSProtocols from './pages/EMSProtocols';
-import EmployeeScheduler from './pages/EmployeeScheduler';
 import Events from './pages/Events';
 import FeedbackDashboard from './pages/FeedbackDashboard';
 import FireSOGs from './pages/FireSOGs';
@@ -68,6 +66,8 @@ import SectionSubcategories from './pages/SectionSubcategories';
 import Settings from './pages/Settings';
 import Training from './pages/Training';
 import Weather from './pages/Weather';
+import DepartmentChecks from './pages/DepartmentChecks';
+import EmployeeScheduler from './pages/EmployeeScheduler';
 import __Layout from './Layout.jsx';
 
 
@@ -77,9 +77,7 @@ export const PAGES = {
     "Analytics": Analytics,
     "ApparatusDetail": ApparatusDetail,
     "CategoryDetail": CategoryDetail,
-    "DepartmentChecks": DepartmentChecks,
     "EMSProtocols": EMSProtocols,
-    "EmployeeScheduler": EmployeeScheduler,
     "Events": Events,
     "FeedbackDashboard": FeedbackDashboard,
     "FireSOGs": FireSOGs,
@@ -93,6 +91,8 @@ export const PAGES = {
     "Settings": Settings,
     "Training": Training,
     "Weather": Weather,
+    "DepartmentChecks": DepartmentChecks,
+    "EmployeeScheduler": EmployeeScheduler,
 }
 
 export const pagesConfig = {
