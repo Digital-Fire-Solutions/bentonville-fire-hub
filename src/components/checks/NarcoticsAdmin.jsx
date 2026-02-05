@@ -577,6 +577,216 @@ export default function NarcoticsAdmin({ stations }) {
     return allTransactions.filter(tx => vialIds.has(tx.inventory_id));
   }, [filteredReportVials, allTransactions]);
 
+  const handleGenerateFullReport = async () => {
+    if (filteredReportVials.length === 0) return;
+    
+    toast.info('Generating report...');
+    
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.width;
+    const pageHeight = doc.internal.pageSize.height;
+    let pageNumber = 1;
+    
+    const addHeader = () => {
+      doc.setFillColor(41, 50, 65);
+      doc.rect(0, 0, pageWidth, 35, 'F');
+      
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(18);
+      doc.setFont(undefined, 'bold');
+      doc.text('NARCOTICS INVENTORY REPORT', pageWidth / 2, 15, { align: 'center' });
+      
+      doc.setFontSize(10);
+      doc.setFont(undefined, 'normal');
+      doc.text('Department of Emergency Services', pageWidth / 2, 23, { align: 'center' });
+      doc.text('Narcotics Management System', pageWidth / 2, 29, { align: 'center' });
+    };
+    
+    const addFooter = () => {
+      doc.setTextColor(100, 100, 100);
+      doc.setFontSize(8);
+      doc.text(`Page ${pageNumber}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+      doc.text(`Generated: ${format(new Date(), 'MMM d, yyyy h:mm a')}`, pageWidth - 15, pageHeight - 10, { align: 'right' });
+      doc.text('CONFIDENTIAL - For Official Use Only', 15, pageHeight - 10);
+    };
+    
+    addHeader();
+    let yPos = 45;
+    
+    // Report summary
+    doc.setTextColor(0, 0, 0);
+    doc.setFillColor(240, 240, 240);
+    doc.rect(15, yPos, pageWidth - 30, 30, 'F');
+    doc.setDrawColor(200, 200, 200);
+    doc.rect(15, yPos, pageWidth - 30, 30);
+    
+    yPos += 8;
+    doc.setFontSize(11);
+    doc.setFont(undefined, 'bold');
+    doc.text('REPORT SUMMARY', 20, yPos);
+    
+    yPos += 7;
+    doc.setFontSize(9);
+    doc.setFont(undefined, 'normal');
+    doc.text(`Total Vials in Report: ${filteredReportVials.length}`, 20, yPos);
+    yPos += 5;
+    doc.text(`Active Vials: ${filteredReportVials.filter(v => v.is_active).length}`, 20, yPos);
+    yPos += 5;
+    doc.text(`Used Vials: ${filteredReportVials.filter(v => !v.is_active).length}`, 20, yPos);
+    yPos += 5;
+    doc.text(`Total Transactions: ${reportTransactions.length}`, 20, yPos);
+    
+    yPos += 15;
+    
+    // Loop through each vial
+    for (let vialIndex = 0; vialIndex < filteredReportVials.length; vialIndex++) {
+      const vial = filteredReportVials[vialIndex];
+      const loc = locations.find(l => l.id === vial.location_id);
+      const station = stations.find(s => s.id === vial.station_id);
+      const vialTxs = reportTransactions.filter(tx => tx.inventory_id === vial.id);
+      
+      // Check if we need a new page for vial header
+      if (yPos > pageHeight - 60) {
+        addFooter();
+        doc.addPage();
+        pageNumber++;
+        addHeader();
+        yPos = 45;
+      }
+      
+      // Vial header
+      doc.setFillColor(59, 130, 246);
+      doc.rect(15, yPos, pageWidth - 30, 10, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(11);
+      doc.setFont(undefined, 'bold');
+      doc.text(`VIAL #${vialIndex + 1}: ${vial.medication_name}`, 18, yPos + 6.5);
+      
+      yPos += 14;
+      
+      // Vial details box
+      doc.setFillColor(245, 245, 250);
+      doc.rect(15, yPos, pageWidth - 30, 28, 'F');
+      doc.setDrawColor(200, 200, 200);
+      doc.rect(15, yPos, pageWidth - 30, 28);
+      
+      yPos += 6;
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(9);
+      doc.setFont(undefined, 'normal');
+      doc.text(`Lot Number:`, 18, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(vial.lot_number, 50, yPos);
+      
+      doc.setFont(undefined, 'normal');
+      doc.text(`Location:`, pageWidth / 2 + 5, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(loc?.name || 'Unknown', pageWidth / 2 + 30, yPos);
+      
+      yPos += 5;
+      doc.setFont(undefined, 'normal');
+      doc.text(`Expiration:`, 18, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(format(new Date(vial.expiration_date), 'MMM d, yyyy'), 50, yPos);
+      
+      doc.setFont(undefined, 'normal');
+      doc.text(`Station:`, pageWidth / 2 + 5, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(station?.number?.toString() || 'Unknown', pageWidth / 2 + 30, yPos);
+      
+      yPos += 5;
+      doc.setFont(undefined, 'normal');
+      doc.text(`Status:`, 18, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.setTextColor(vial.is_active ? 34, 197, 94 : 100, 100, 100);
+      doc.text(vial.is_active ? 'ACTIVE' : 'USED', 50, yPos);
+      doc.setTextColor(0, 0, 0);
+      
+      doc.setFont(undefined, 'normal');
+      doc.text(`Transactions:`, pageWidth / 2 + 5, yPos);
+      doc.setFont(undefined, 'bold');
+      doc.text(vialTxs.length.toString(), pageWidth / 2 + 30, yPos);
+      
+      yPos += 10;
+      
+      // Transactions for this vial
+      if (vialTxs.length > 0) {
+        for (let i = 0; i < vialTxs.length; i++) {
+          const tx = vialTxs[i];
+          
+          const boxHeight = 35;
+          
+          if (yPos + boxHeight > pageHeight - 25) {
+            addFooter();
+            doc.addPage();
+            pageNumber++;
+            addHeader();
+            yPos = 45;
+          }
+          
+          // Transaction box
+          doc.setFillColor(250, 250, 250);
+          doc.rect(20, yPos, pageWidth - 40, 8, 'F');
+          doc.setDrawColor(180, 180, 180);
+          doc.rect(20, yPos, pageWidth - 40, boxHeight);
+          
+          doc.setFontSize(9);
+          doc.setFont(undefined, 'bold');
+          doc.setTextColor(0, 0, 0);
+          doc.text(`Transaction ${i + 1}: ${tx.transaction_type?.toUpperCase().replace('_', ' ')}`, 23, yPos + 5.5);
+          
+          yPos += 12;
+          
+          // Transaction details
+          doc.setFontSize(8);
+          doc.setFont(undefined, 'normal');
+          doc.text(`Date/Time:`, 23, yPos);
+          doc.setFont(undefined, 'bold');
+          doc.text(format(new Date(tx.transaction_date), 'MMM d, yyyy - h:mm a'), 50, yPos);
+          
+          yPos += 4.5;
+          doc.setFont(undefined, 'normal');
+          doc.text(`Performed By:`, 23, yPos);
+          doc.setFont(undefined, 'bold');
+          doc.text(tx.performed_by, 50, yPos);
+          
+          if (tx.witness_name) {
+            yPos += 4.5;
+            doc.setFont(undefined, 'normal');
+            doc.text(`Witness:`, 23, yPos);
+            doc.setFont(undefined, 'bold');
+            doc.text(tx.witness_name, 50, yPos);
+          }
+          
+          if (tx.reason) {
+            yPos += 4.5;
+            doc.setFont(undefined, 'normal');
+            doc.text(`Reason:`, 23, yPos);
+            doc.setFont(undefined, 'bold');
+            const reasonText = tx.reason.substring(0, 60);
+            doc.text(reasonText, 50, yPos);
+          }
+          
+          yPos += 8;
+        }
+      } else {
+        doc.setFontSize(9);
+        doc.setFont(undefined, 'italic');
+        doc.setTextColor(100, 100, 100);
+        doc.text('No transactions recorded', 20, yPos);
+        yPos += 8;
+      }
+      
+      yPos += 5;
+    }
+    
+    addFooter();
+    
+    const fileName = `Narcotics_Report_${format(new Date(), 'yyyy-MM-dd_HHmm')}.pdf`;
+    doc.save(fileName);
+    toast.success(`Report generated: ${filteredReportVials.length} vials`);
+  };
+
   const handleDeleteLotNumber = async (medName, lotNumber) => {
     if (!confirm(`Delete all vials for ${medName} Lot ${lotNumber}? This will export all logs first.`)) return;
 
@@ -1145,7 +1355,7 @@ export default function NarcoticsAdmin({ stations }) {
                   Clear All Filters
                 </Button>
                 <Button 
-                  onClick={() => setShowReportPreview(true)}
+                  onClick={handleGenerateFullReport}
                   disabled={filteredReportVials.length === 0}
                   className="flex-1 sm:flex-none bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
                 >
