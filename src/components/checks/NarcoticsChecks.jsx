@@ -101,10 +101,14 @@ export default function NarcoticsChecks({ stations, currentUser }) {
   });
 
   const { data: checks = [] } = useQuery({
-    queryKey: ['narcotics-checks', selectedStation],
-    queryFn: () => base44.entities.NarcoticsCheck.filter({ 
-      station_id: selectedStation 
-    }, '-check_date', 50),
+    queryKey: ['narcotics-checks', selectedStation, selectedLocation],
+    queryFn: async () => {
+      const allChecks = await base44.entities.NarcoticsCheck.list('-check_date', 100);
+      return allChecks.filter(c => 
+        c.station_id === selectedStation || 
+        (selectedLocation && c.location_id === selectedLocation)
+      );
+    },
     enabled: !!selectedStation
   });
 
