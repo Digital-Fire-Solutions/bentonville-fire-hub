@@ -11,12 +11,17 @@ import GlassCard from '../ui/GlassCard';
 export default function AlertRecipientManager({ collapsed, onToggle }) {
   const [isCollapsed, setIsCollapsed] = useState(collapsed);
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedUserEmail, setSelectedUserEmail] = useState('');
   const queryClient = useQueryClient();
 
   const { data: recipients = [] } = useQuery({
     queryKey: ['alert-recipients'],
     queryFn: () => base44.entities.AlertRecipient.filter({ is_active: true }, 'user_name')
+  });
+
+  const { data: users = [] } = useQuery({
+    queryKey: ['users-list'],
+    queryFn: () => base44.entities.User.list()
   });
 
   const addRecipientMutation = useMutation({
