@@ -794,14 +794,6 @@ export default function NarcoticsAdmin({ stations }) {
             <TabsTrigger value="locations">Locations</TabsTrigger>
             <TabsTrigger value="medications">Medications</TabsTrigger>
             <TabsTrigger value="notifications">Notifications</TabsTrigger>
-            <TabsTrigger value="alerts">
-              Alerts
-              {alerts.length > 0 && (
-                <span className="ml-2 px-2 py-0.5 rounded-full bg-red-500 text-white text-xs">
-                  {alerts.length}
-                </span>
-              )}
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="locations" className="space-y-4">
@@ -1067,40 +1059,6 @@ export default function NarcoticsAdmin({ stations }) {
                 </div>
               ))}
             </div>
-          </TabsContent>
-
-          <TabsContent value="alerts" className="space-y-2">
-            {alerts.length === 0 ? (
-              <p className="text-slate-400 text-center py-8">No active alerts</p>
-            ) : (
-              alerts.map(alert => (
-                <div key={alert.id} className="p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <Bell className="w-4 h-4 text-red-400" />
-                        <span className="font-semibold text-white capitalize">{alert.alert_type.replace('_', ' ')}</span>
-                      </div>
-                      <p className="text-sm text-slate-300 mt-1">{alert.medication_name}</p>
-                      <p className="text-xs text-slate-400 mt-1">{alert.message}</p>
-                      {alert.current_quantity !== undefined && (
-                        <p className="text-xs text-red-300 mt-1">Current: {alert.current_quantity} units</p>
-                      )}
-                      <p className="text-xs text-slate-500 mt-2">
-                        {format(new Date(alert.created_date), 'MMM d, yyyy h:mm a')}
-                      </p>
-                    </div>
-                    <Button
-                      size="sm"
-                      onClick={() => resolveAlertMutation.mutate(alert.id)}
-                      className="bg-green-600 hover:bg-green-700"
-                    >
-                      Resolve
-                    </Button>
-                  </div>
-                </div>
-              ))
-            )}
           </TabsContent>
         </Tabs>
       </GlassCard>
