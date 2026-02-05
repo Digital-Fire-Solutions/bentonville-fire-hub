@@ -449,46 +449,73 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
           ) : (
             <>
               {/* Action Buttons */}
-              <div className="flex gap-3 flex-wrap">
+              <div className="flex gap-2 justify-end">
                 <Button
                   onClick={() => setIsEditing(!isEditing)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-6 px-6 text-base"
+                  size="sm"
+                  className="bg-blue-600 hover:bg-blue-700"
                 >
-                  {isEditing ? <Save className="w-5 h-5 mr-2" /> : <Edit2 className="w-5 h-5 mr-2" />}
-                  {isEditing ? 'Save Edits' : 'Edit Scenario'}
+                  {isEditing ? <Save className="w-4 h-4 mr-1.5" /> : <Edit2 className="w-4 h-4 mr-1.5" />}
+                  {isEditing ? 'Save' : 'Edit'}
                 </Button>
                 <Button
                   onClick={handleExportPDF}
                   disabled={isExporting}
-                  className="bg-green-600 hover:bg-green-700 text-white font-semibold py-6 px-6 text-base disabled:opacity-50"
+                  size="sm"
+                  className="bg-green-600 hover:bg-green-700 disabled:opacity-50"
                 >
-                  {isExporting ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Download className="w-5 h-5 mr-2" />}
-                  Export as PDF
-                </Button>
-                <Button
-                  onClick={resetForm}
-                  className="bg-slate-700 hover:bg-slate-600 text-white font-semibold py-6 px-6 text-base"
-                >
-                  <X className="w-5 h-5 mr-2" />
-                  New Scenario
+                  {isExporting ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Download className="w-4 h-4 mr-1.5" />}
+                  PDF
                 </Button>
               </div>
 
               {/* Scenario Content */}
               {isEditing ? (
-                <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
-                  <Textarea
-                    value={JSON.stringify(editedScenario, null, 2)}
-                    onChange={(e) => {
-                      try {
-                        setEditedScenario(JSON.parse(e.target.value));
-                      } catch (err) {
-                        // Invalid JSON, don't update
-                      }
-                    }}
-                    className="bg-slate-900 border-slate-700 font-mono text-xs h-96"
-                  />
-                  <p className="text-xs text-slate-500 mt-2">Edit the JSON directly. Be careful with formatting!</p>
+                <div className="space-y-4">
+                  {scenarioType === 'ems' && (
+                    <>
+                      <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                        <Label className="text-white mb-2 block">Scene Overview</Label>
+                        <Textarea
+                          value={editedScenario.sceneOverview}
+                          onChange={(e) => setEditedScenario({...editedScenario, sceneOverview: e.target.value})}
+                          className="bg-slate-900 border-slate-700 text-white"
+                        />
+                      </div>
+                      <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                        <Label className="text-white mb-2 block">Patient Age</Label>
+                        <Input value={editedScenario.patient.age} onChange={(e) => setEditedScenario({...editedScenario, patient: {...editedScenario.patient, age: e.target.value}})} className="bg-slate-900 border-slate-700 text-white" />
+                      </div>
+                      <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                        <Label className="text-white mb-2 block">Chief Complaint</Label>
+                        <Input value={editedScenario.patient.chiefComplaint} onChange={(e) => setEditedScenario({...editedScenario, patient: {...editedScenario.patient, chiefComplaint: e.target.value}})} className="bg-slate-900 border-slate-700 text-white" />
+                      </div>
+                    </>
+                  )}
+                  {scenarioType === 'fire' && (
+                    <>
+                      <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                        <Label className="text-white mb-2 block">Initial Dispatch</Label>
+                        <Textarea value={editedScenario.dispatch} onChange={(e) => setEditedScenario({...editedScenario, dispatch: e.target.value})} className="bg-slate-900 border-slate-700 text-white" />
+                      </div>
+                      <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                        <Label className="text-white mb-2 block">Story</Label>
+                        <Textarea value={editedScenario.story} onChange={(e) => setEditedScenario({...editedScenario, story: e.target.value})} className="bg-slate-900 border-slate-700 text-white h-32" />
+                      </div>
+                    </>
+                  )}
+                  {scenarioType === 'rescue' && (
+                    <>
+                      <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                        <Label className="text-white mb-2 block">Dispatch</Label>
+                        <Textarea value={editedScenario.dispatch} onChange={(e) => setEditedScenario({...editedScenario, dispatch: e.target.value})} className="bg-slate-900 border-slate-700 text-white" />
+                      </div>
+                      <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
+                        <Label className="text-white mb-2 block">Story</Label>
+                        <Textarea value={editedScenario.story} onChange={(e) => setEditedScenario({...editedScenario, story: e.target.value})} className="bg-slate-900 border-slate-700 text-white h-32" />
+                      </div>
+                    </>
+                  )}
                 </div>
               ) : (
                 <ScenarioDisplay scenario={generatedScenario} />
