@@ -159,7 +159,7 @@ export default function Home() {
   return (
     <PageContainer {...swipeHandlers} className="bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay gradient for better readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/90 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/70 to-slate-950/95 pointer-events-none" />
       
       {/* Header */}
       <motion.div 
@@ -278,7 +278,7 @@ export default function Home() {
       )}
 
       {/* Main Content */}
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-4">
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-24 md:pb-4">
         {/* Date - Desktop Only */}
         {showDateWidget && (
           <motion.div
