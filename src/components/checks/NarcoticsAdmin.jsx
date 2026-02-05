@@ -56,15 +56,22 @@ function VialCard({ vial, location, station, onViewLog, onTransfer, showMedName 
 export default function NarcoticsAdmin({ stations }) {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [showMedicationModal, setShowMedicationModal] = useState(false);
-  const [showNotificationModal, setShowNotificationModal] = useState(false);
   const [showAddInventoryModal, setShowAddInventoryModal] = useState(false);
   const [showLogModal, setShowLogModal] = useState(false);
   const [showTransferModal, setShowTransferModal] = useState(false);
+  const [showReportPreview, setShowReportPreview] = useState(false);
   const [selectedInventoryForLog, setSelectedInventoryForLog] = useState(null);
   const [selectedLocationView, setSelectedLocationView] = useState(null);
   const [vialToTransfer, setVialToTransfer] = useState(null);
   const [transferDestination, setTransferDestination] = useState('');
   const [searchLotNumber, setSearchLotNumber] = useState('');
+  const [reportFilters, setReportFilters] = useState({
+    medication: 'all',
+    lotNumber: '',
+    status: 'all',
+    sortExp: 'newest',
+    user: ''
+  });
   
   const [locationForm, setLocationForm] = useState({
     name: '',
@@ -80,11 +87,7 @@ export default function NarcoticsAdmin({ stations }) {
     max_quantity: 20
   });
 
-  const [notificationForm, setNotificationForm] = useState({
-    user_email: '',
-    user_name: '',
-    notification_types: ['all']
-  });
+
 
   const queryClient = useQueryClient();
 
@@ -98,14 +101,9 @@ export default function NarcoticsAdmin({ stations }) {
     queryFn: () => base44.entities.NarcoticsMedication.filter({ is_active: true })
   });
 
-  const { data: notificationUsers = [] } = useQuery({
-    queryKey: ['narcotics-notification-users'],
-    queryFn: () => base44.entities.NarcoticsNotificationUser.filter({ is_active: true })
-  });
-
-  const { data: alerts = [] } = useQuery({
-    queryKey: ['narcotics-alerts'],
-    queryFn: () => base44.entities.NarcoticsAlert.filter({ is_resolved: false }, '-created_date', 50)
+  const { data: allTransactions = [] } = useQuery({
+    queryKey: ['narcotics-all-transactions'],
+    queryFn: () => base44.entities.NarcoticsTransaction.list()
   });
 
   const { data: users = [] } = useQuery({
@@ -244,31 +242,7 @@ export default function NarcoticsAdmin({ stations }) {
     }
   });
 
-  const createNotificationUserMutation = useMutation({
-    mutationFn: (data) => base44.entities.NarcoticsNotificationUser.create(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries(['narcotics-notification-users']);
-      setShowNotificationModal(false);
-      setNotificationForm({ user_email: '', user_name: '', notification_types: ['all'] });
-      toast.success('Notification user added');
-    }
-  });
 
-  const deleteNotificationUserMutation = useMutation({
-    mutationFn: (id) => base44.entities.NarcoticsNotificationUser.update(id, { is_active: false }),
-    onSuccess: () => {
-      queryClient.invalidateQueries(['narcotics-notification-users']);
-      toast.success('User removed from notifications');
-    }
-  });
-
-  const resolveAlertMutation = useMutation({
-    mutationFn: (id) => base44.entities.NarcoticsAlert.update(id, { is_resolved: true }),
-    onSuccess: () => {
-      queryClient.invalidateQueries(['narcotics-alerts']);
-      toast.success('Alert resolved');
-    }
-  });
 
   const createInventoryMutation = useMutation({
     mutationFn: async ({ vials, user }) => {
@@ -558,6 +532,51 @@ export default function NarcoticsAdmin({ stations }) {
     toast.success('Log exported as PDF');
   };
 
+  // Filter and sort vials for reports
+  const filteredReportVials = React.useMemo(() => {
+    let filtered = [...allInventory];
+
+    // Filter by medication
+    if (reportFilters.medication !== 'all') {
+      filtered = filtered.filter(v => v.medication_name === reportFilters.medication);
+    }
+
+    // Filter by lot number
+    if (reportFilters.lotNumber) {
+      filtered = filtered.filter(v => v.lot_number.toLowerCase().includes(reportFilters.lotNumber.toLowerCase()));
+    }
+
+    // Filter by status
+    if (reportFilters.status === 'active') {
+      filtered = filtered.filter(v => v.is_active);
+    } else if (reportFilters.status === 'used') {
+      filtered = filtered.filter(v => !v.is_active);
+    }
+
+    // Filter by user involvement
+    if (reportFilters.user) {
+      const userTxs = allTransactions.filter(tx => 
+        tx.performed_by_email === reportFilters.user || tx.witness_email === reportFilters.user
+      );
+      const vialIds = new Set(userTxs.map(tx => tx.inventory_id));
+      filtered = filtered.filter(v => vialIds.has(v.id));
+    }
+
+    // Sort by expiration date
+    filtered.sort((a, b) => {
+      const dateA = new Date(a.expiration_date).getTime();
+      const dateB = new Date(b.expiration_date).getTime();
+      return reportFilters.sortExp === 'newest' ? dateB - dateA : dateA - dateB;
+    });
+
+    return filtered;
+  }, [allInventory, reportFilters, allTransactions]);
+
+  const reportTransactions = React.useMemo(() => {
+    const vialIds = new Set(filteredReportVials.map(v => v.id));
+    return allTransactions.filter(tx => vialIds.has(tx.inventory_id));
+  }, [filteredReportVials, allTransactions]);
+
   const handleDeleteLotNumber = async (medName, lotNumber) => {
     if (!confirm(`Delete all vials for ${medName} Lot ${lotNumber}? This will export all logs first.`)) return;
 
@@ -793,7 +812,7 @@ export default function NarcoticsAdmin({ stations }) {
           <TabsList className="bg-slate-900/40 p-1">
             <TabsTrigger value="locations">Locations</TabsTrigger>
             <TabsTrigger value="medications">Medications</TabsTrigger>
-            <TabsTrigger value="notifications">Notifications</TabsTrigger>
+            <TabsTrigger value="reports">Reports</TabsTrigger>
           </TabsList>
 
           <TabsContent value="locations" className="space-y-4">
@@ -1019,45 +1038,144 @@ export default function NarcoticsAdmin({ stations }) {
             </div>
           </TabsContent>
 
-          <TabsContent value="notifications" className="space-y-4">
+          <TabsContent value="reports" className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold text-white">Alert Recipients</h3>
-              <Button onClick={() => setShowNotificationModal(true)} className="bg-red-600 hover:bg-red-700">
-                <Plus className="w-4 h-4 mr-2" />
-                Add User
+              <h3 className="text-lg font-semibold text-white">Vial Transaction Reports</h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <Label className="text-white text-sm">Medication</Label>
+                <Select value={reportFilters.medication} onValueChange={(v) => setReportFilters({ ...reportFilters, medication: v })}>
+                  <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
+                    <SelectValue placeholder="All Medications" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="all" className="text-white">All Medications</SelectItem>
+                    {CONTROLLED_SUBSTANCES.map(med => (
+                      <SelectItem key={med.name} value={med.name} className="text-white">{med.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-white text-sm">Lot Number</Label>
+                <Input
+                  placeholder="Enter lot number..."
+                  value={reportFilters.lotNumber}
+                  onChange={(e) => setReportFilters({ ...reportFilters, lotNumber: e.target.value })}
+                  className="bg-slate-700 border-slate-600 text-white mt-1"
+                />
+              </div>
+
+              <div>
+                <Label className="text-white text-sm">Status</Label>
+                <Select value={reportFilters.status} onValueChange={(v) => setReportFilters({ ...reportFilters, status: v })}>
+                  <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="all" className="text-white">All Vials</SelectItem>
+                    <SelectItem value="active" className="text-white">Active Only</SelectItem>
+                    <SelectItem value="used" className="text-white">Used/Inactive Only</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-white text-sm">Sort Expiration</Label>
+                <Select value={reportFilters.sortExp} onValueChange={(v) => setReportFilters({ ...reportFilters, sortExp: v })}>
+                  <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="newest" className="text-white">Newest First</SelectItem>
+                    <SelectItem value="oldest" className="text-white">Oldest First</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-white text-sm">User Involved</Label>
+                <UserSearchSelect
+                  users={users}
+                  value={reportFilters.user}
+                  onValueChange={(v) => setReportFilters({ ...reportFilters, user: v })}
+                  placeholder="All Users"
+                  className="bg-slate-700 border-slate-600 text-white mt-1 w-full"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <Button 
+                onClick={() => setReportFilters({ medication: 'all', lotNumber: '', status: 'all', sortExp: 'newest', user: '' })}
+                variant="outline"
+                className="text-sm"
+              >
+                Clear Filters
+              </Button>
+              <Button 
+                onClick={() => setShowReportPreview(true)}
+                disabled={filteredReportVials.length === 0}
+                className="bg-green-600 hover:bg-green-700 text-sm"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Generate Report ({filteredReportVials.length} vials)
               </Button>
             </div>
 
-            <div className="space-y-2">
-              {notificationUsers.map(user => (
-                <div key={user.id} className="p-4 bg-slate-700/30 border border-slate-600/50 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-semibold text-white">{user.user_name}</h4>
-                      <p className="text-xs text-slate-400">{user.user_email}</p>
-                      <div className="flex gap-1 mt-2">
-                        {user.notification_types?.map(type => (
-                          <span key={type} className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 capitalize">
-                            {type.replace('_', ' ')}
-                          </span>
-                        ))}
+            <div className="mt-4 space-y-2">
+              <h4 className="font-semibold text-white text-sm">Matching Vials: {filteredReportVials.length}</h4>
+              <div className="max-h-96 overflow-y-auto space-y-2">
+                {filteredReportVials.slice(0, 20).map(vial => {
+                  const loc = locations.find(l => l.id === vial.location_id);
+                  const station = stations.find(s => s.id === vial.station_id);
+                  const vialTxs = reportTransactions.filter(tx => tx.inventory_id === vial.id);
+                  
+                  return (
+                    <div key={vial.id} className="p-3 bg-slate-700/20 border border-slate-600/30 rounded-lg">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-semibold text-white text-sm">{vial.medication_name}</span>
+                            <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">
+                              Lot: {vial.lot_number}
+                            </span>
+                            {vial.is_active ? (
+                              <span className="text-xs px-2 py-0.5 rounded bg-green-500/20 text-green-300">Active</span>
+                            ) : (
+                              <span className="text-xs px-2 py-0.5 rounded bg-slate-500/20 text-slate-400">Used</span>
+                            )}
+                          </div>
+                          <div className="text-xs text-slate-400 mt-1">
+                            {loc?.name} • Station {station?.number} • Exp: {format(new Date(vial.expiration_date), 'MMM d, yyyy')}
+                          </div>
+                          <div className="text-xs text-slate-500 mt-1">
+                            {vialTxs.length} transaction(s)
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            setSelectedInventoryForLog(vial);
+                            setShowLogModal(true);
+                          }}
+                          className="bg-indigo-600 hover:bg-indigo-700 text-xs"
+                        >
+                          View Details
+                        </Button>
                       </div>
                     </div>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        if (confirm('Remove this user from notifications?')) {
-                          deleteNotificationUserMutation.mutate(user.id);
-                        }
-                      }}
-                      className="text-red-400 hover:text-red-300"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
+                  );
+                })}
+                {filteredReportVials.length > 20 && (
+                  <p className="text-xs text-slate-400 text-center py-2">
+                    Showing 20 of {filteredReportVials.length} vials. Generate report to see all.
+                  </p>
+                )}
+              </div>
             </div>
           </TabsContent>
         </Tabs>
@@ -1191,40 +1309,7 @@ export default function NarcoticsAdmin({ stations }) {
         </DialogContent>
       </Dialog>
 
-      {/* Add Notification User Modal */}
-      <Dialog open={showNotificationModal} onOpenChange={setShowNotificationModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md sm:max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
-          <DialogHeader>
-            <DialogTitle>Add Notification Recipient</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label>User</Label>
-              <UserSearchSelect
-                users={users}
-                value={notificationForm.user_email}
-                onValueChange={(value) => {
-                  const user = users.find(u => u.email === value);
-                  setNotificationForm({
-                    ...notificationForm,
-                    user_email: value,
-                    user_name: user?.full_name || ''
-                  });
-                }}
-                placeholder="Select user"
-                className="bg-slate-700 border-slate-600 text-white mt-1 w-full"
-              />
-            </div>
-            <Button
-              onClick={() => createNotificationUserMutation.mutate(notificationForm)}
-              disabled={!notificationForm.user_email}
-              className="w-full bg-red-600 hover:bg-red-700"
-            >
-              Add User
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+
 
       {/* Add Vial to Inventory Modal */}
       <Dialog open={showAddInventoryModal} onOpenChange={setShowAddInventoryModal}>
