@@ -458,24 +458,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
             <>
               {/* Action Buttons */}
               <div className="flex gap-2 justify-between">
-                <Button
-                  onClick={() => setShowDeleteConfirm(true)}
-                  size="sm"
-                  variant="outline"
-                  className="border-slate-700 hover:bg-red-600/10 hover:border-red-600"
-                >
-                  <X className="w-4 h-4 mr-1.5" />
-                  Delete
-                </Button>
                 <div className="flex gap-2">
-                  <Button
-                    onClick={() => setIsEditing(!isEditing)}
-                    size="sm"
-                    className="bg-blue-600 hover:bg-blue-700"
-                  >
-                    {isEditing ? <Save className="w-4 h-4 mr-1.5" /> : <Edit2 className="w-4 h-4 mr-1.5" />}
-                    {isEditing ? 'Save' : 'Edit'}
-                  </Button>
                   <Button
                     onClick={handleExportPDF}
                     disabled={isExporting}
@@ -485,7 +468,24 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
                     {isExporting ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Download className="w-4 h-4 mr-1.5" />}
                     PDF
                   </Button>
+                  <Button
+                    onClick={() => setIsEditing(!isEditing)}
+                    size="sm"
+                    className="bg-blue-600 hover:bg-blue-700"
+                  >
+                    {isEditing ? <Save className="w-4 h-4 mr-1.5" /> : <Edit2 className="w-4 h-4 mr-1.5" />}
+                    {isEditing ? 'Save' : 'Edit'}
+                  </Button>
                 </div>
+                <Button
+                  onClick={() => setShowDeleteConfirm(true)}
+                  size="sm"
+                  variant="outline"
+                  className="border-red-600 text-red-400 hover:bg-red-600/20 hover:border-red-500"
+                >
+                  <X className="w-4 h-4 mr-1.5" />
+                  Delete
+                </Button>
               </div>
 
               {/* Scenario Content */}
@@ -547,16 +547,16 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
 
     {/* Delete Confirmation Dialog */}
     <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md">
+      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
         <DialogHeader>
-          <DialogTitle>Delete Scenario?</DialogTitle>
+          <DialogTitle className="text-white">Delete Scenario?</DialogTitle>
         </DialogHeader>
         <p className="text-slate-300 text-sm">Are you sure you want to delete this scenario? This action cannot be undone.</p>
         <div className="flex gap-3 justify-end mt-4">
-          <Button onClick={() => setShowDeleteConfirm(false)} variant="outline" className="border-slate-700">
+          <Button onClick={() => setShowDeleteConfirm(false)} variant="outline" className="border-slate-700 text-white hover:bg-slate-800">
             Cancel
           </Button>
-          <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
+          <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white">
             Delete
           </Button>
         </div>
