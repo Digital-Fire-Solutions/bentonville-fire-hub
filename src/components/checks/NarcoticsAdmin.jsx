@@ -698,7 +698,11 @@ export default function NarcoticsAdmin({ stations }) {
       doc.setFont(undefined, 'normal');
       doc.text(`Status:`, 18, yPos);
       doc.setFont(undefined, 'bold');
-      doc.setTextColor(vial.is_active ? 34, 197, 94 : 100, 100, 100);
+      if (vial.is_active) {
+        doc.setTextColor(34, 197, 94);
+      } else {
+        doc.setTextColor(100, 100, 100);
+      }
       doc.text(vial.is_active ? 'ACTIVE' : 'USED', 50, yPos);
       doc.setTextColor(0, 0, 0);
       
