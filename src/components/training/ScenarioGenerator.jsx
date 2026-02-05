@@ -65,8 +65,8 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
         scenarioType
       });
       
-      // Download PDF
-      const blob = new Blob([new Uint8Array(response.data.pdfBytes)], { type: 'application/pdf' });
+      // Download PDF - response.data is already the binary data
+      const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
