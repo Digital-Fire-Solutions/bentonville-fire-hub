@@ -29,7 +29,6 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedScenario, setEditedScenario] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [activeTab, setActiveTab] = useState('generator');
   const queryClient = useQueryClient();
@@ -71,23 +70,16 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
     }
   });
 
-  const resetForm = () => {
-    setDetails({
-      difficulty: 'moderate',
-      location: '',
-      specificRequests: '',
-      ageRange: '',
-      complications: ''
-    });
-    setGeneratedScenario(null);
-    setIsEditing(false);
-    setEditedScenario(null);
-    setShowDeleteConfirm(false);
-  };
-
-  const handleDelete = () => {
-    resetForm();
-    toast.success('Scenario deleted');
+  const handleClose = () => {
+    if (generatedScenario) {
+      // Act as back button - clear scenario
+      setGeneratedScenario(null);
+      setEditedScenario(null);
+      setIsEditing(false);
+    } else {
+      // Close modal
+      onClose();
+    }
   };
 
   const handleOpenScenario = (record) => {
@@ -374,7 +366,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
 
   return (
     <>
-      <Dialog open={isOpen} onOpenChange={onClose}>
+      <Dialog open={isOpen} onOpenChange={handleClose}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-5xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
@@ -559,15 +551,6 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
                     Share
                   </Button>
                 </div>
-                <Button
-                  onClick={() => setShowDeleteConfirm(true)}
-                  size="sm"
-                  variant="outline"
-                  className="border-red-600 text-red-400 hover:bg-red-600/20 hover:border-red-500"
-                >
-                  <X className="w-4 h-4 mr-1.5" />
-                  Delete
-                </Button>
               </div>
 
               {/* Scenario Content */}
@@ -630,24 +613,6 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
             <ScenarioHistory currentUser={currentUser} onOpenScenario={handleOpenScenario} />
           </TabsContent>
         </Tabs>
-      </DialogContent>
-    </Dialog>
-
-    {/* Delete Confirmation Dialog */}
-    <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
-        <DialogHeader>
-          <DialogTitle className="text-white">Delete Scenario?</DialogTitle>
-        </DialogHeader>
-        <p className="text-slate-300 text-sm">Are you sure you want to delete this scenario? This action cannot be undone.</p>
-        <div className="flex gap-3 justify-end mt-4">
-          <Button onClick={() => setShowDeleteConfirm(false)} variant="outline" className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800">
-            Cancel
-          </Button>
-          <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white">
-            Delete
-          </Button>
-        </div>
       </DialogContent>
     </Dialog>
 
