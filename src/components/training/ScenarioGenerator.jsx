@@ -452,26 +452,24 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
               <div className="flex gap-3 flex-wrap">
                 <Button
                   onClick={() => setIsEditing(!isEditing)}
-                  variant="outline"
-                  className="border-slate-700"
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-6 px-6 text-base"
                 >
-                  {isEditing ? <Save className="w-4 h-4 mr-2" /> : <Edit2 className="w-4 h-4 mr-2" />}
+                  {isEditing ? <Save className="w-5 h-5 mr-2" /> : <Edit2 className="w-5 h-5 mr-2" />}
                   {isEditing ? 'Save Edits' : 'Edit Scenario'}
                 </Button>
                 <Button
                   onClick={handleExportPDF}
                   disabled={isExporting}
-                  className="bg-green-600 hover:bg-green-700"
+                  className="bg-green-600 hover:bg-green-700 text-white font-semibold py-6 px-6 text-base disabled:opacity-50"
                 >
-                  {isExporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+                  {isExporting ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Download className="w-5 h-5 mr-2" />}
                   Export as PDF
                 </Button>
                 <Button
                   onClick={resetForm}
-                  variant="outline"
-                  className="border-slate-700"
+                  className="bg-slate-700 hover:bg-slate-600 text-white font-semibold py-6 px-6 text-base"
                 >
-                  <X className="w-4 h-4 mr-2" />
+                  <X className="w-5 h-5 mr-2" />
                   New Scenario
                 </Button>
               </div>
