@@ -25,7 +25,8 @@ export default function AlertRecipientManager({ collapsed, onToggle }) {
   });
 
   const addRecipientMutation = useMutation({
-    mutationFn: async (user) => {
+    mutationFn: async (userEmail) => {
+      const user = users.find(u => u.email === userEmail);
       return await base44.entities.AlertRecipient.create({
         user_email: user.email,
         user_name: user.full_name,
@@ -36,7 +37,7 @@ export default function AlertRecipientManager({ collapsed, onToggle }) {
       queryClient.invalidateQueries({ queryKey: ['alert-recipients'] });
       toast.success('Alert recipient added');
       setShowAddDialog(false);
-      setSelectedUser(null);
+      setSelectedUserEmail('');
     }
   });
 
