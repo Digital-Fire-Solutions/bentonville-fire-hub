@@ -17,262 +17,271 @@ Deno.serve(async (req) => {
     }
 
     const doc = new jsPDF();
-    let yPos = 20;
     const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 15;
-    const contentWidth = pageWidth - 2 * margin;
+    let yPos = 20;
 
-    // Helper functions
-    const checkPageBreak = (neededSpace = 30) => {
-      if (yPos + neededSpace > 270) {
+    // Helper to check if we need a new page
+    const checkNewPage = (spaceNeeded = 20) => {
+      if (yPos + spaceNeeded > pageHeight - 20) {
         doc.addPage();
         yPos = 20;
+        return true;
       }
+      return false;
     };
 
-    const addBox = (title, content, icon = '', titleColor = [59, 130, 246]) => {
-      checkPageBreak(30);
-      
-      // Box background
-      doc.setFillColor(248, 250, 252);
-      const boxHeight = 10;
-      doc.roundedRect(margin, yPos, contentWidth, boxHeight, 2, 2, 'F');
-      
-      // Title
-      doc.setTextColor(...titleColor);
+    // Helper to add text with automatic wrapping
+    const addWrappedText = (text, x, y, maxWidth, fontSize = 10) => {
+      doc.setFontSize(fontSize);
+      const lines = doc.splitTextToSize(text, maxWidth);
+      doc.text(lines, x, y);
+      return lines.length * (fontSize * 0.35 + 2);
+    };
+
+    // Title
+    doc.setFillColor(37, 99, 235);
+    doc.rect(0, 0, pageWidth, 25, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    doc.text('TRAINING SCENARIO', pageWidth / 2, 12, { align: 'center' });
+    
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'normal');
+    const typeLabel = scenarioType === 'ems' ? 'Emergency Medical Services' : 
+                      scenarioType === 'fire' ? 'Fire Operations' : 
+                      'Technical Rescue';
+    doc.text(typeLabel, pageWidth / 2, 19, { align: 'center' });
+    
+    yPos = 35;
+
+    // Content sections
+    if (scenarioType === 'ems') {
+      // Scene Overview
+      checkNewPage(30);
+      doc.setFillColor(220, 38, 38);
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 8, 'F');
+      doc.setTextColor(255, 255, 255);
       doc.setFontSize(11);
       doc.setFont('helvetica', 'bold');
-      doc.text(`${icon} ${title}`, margin + 3, yPos + 6.5);
-      yPos += boxHeight + 5;
-
-      // Content
-      doc.setTextColor(40, 40, 40);
+      doc.text('SCENE OVERVIEW', margin + 3, yPos + 5.5);
+      yPos += 12;
+      doc.setTextColor(0, 0, 0);
       doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
-      
-      if (typeof content === 'string') {
-        const lines = doc.splitTextToSize(content, contentWidth - 6);
-        lines.forEach(line => {
-          checkPageBreak(10);
-          doc.text(line, margin + 3, yPos);
-          yPos += 6;
-        });
-        yPos += 4;
-      } else if (typeof content === 'object') {
-        Object.entries(content).forEach(([key, value]) => {
-          checkPageBreak(10);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(100, 116, 139);
-          doc.text(`${key}:`, margin + 3, yPos);
-          doc.setFont('helvetica', 'normal');
-          doc.setTextColor(40, 40, 40);
-          const valueLines = doc.splitTextToSize(String(value), contentWidth - 30);
-          doc.text(valueLines, margin + 28, yPos);
-          yPos += Math.max(valueLines.length * 6, 6) + 1;
-        });
-        yPos += 4;
-      }
-    };
+      yPos += addWrappedText(scenario.sceneOverview, margin + 3, yPos, pageWidth - 2 * margin - 6);
+      yPos += 8;
 
-    const addInfoGrid = (data) => {
-      checkPageBreak(20);
-      const cellWidth = contentWidth / 2;
-      let xPos = margin + 3;
-      let col = 0;
-      
-      Object.entries(data).forEach(([key, value]) => {
-        if (col >= 2) {
-          col = 0;
-          xPos = margin + 3;
-          yPos += 6;
-          checkPageBreak(10);
-        }
-        
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(100, 116, 139);
-        doc.setFontSize(9);
-        doc.text(`${key}:`, xPos, yPos);
-        
-        doc.setTextColor(40, 40, 40);
-        doc.setFontSize(10);
-        const valX = xPos + doc.getTextWidth(`${key}: `);
-        doc.text(String(value), valX, yPos);
-        
-        xPos += cellWidth;
-        col++;
-      });
-      
-      if (col > 0) yPos += 6;
-      yPos += 4;
-    };
+      // Patient Information
+      checkNewPage(40);
+      doc.setFillColor(59, 130, 246);
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('PATIENT INFORMATION', margin + 3, yPos + 5.5);
+      yPos += 12;
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(10);
+      doc.text(`Age: ${scenario.patient.age}`, margin + 3, yPos);
+      doc.text(`Gender: ${scenario.patient.gender}`, margin + 60, yPos);
+      yPos += 6;
+      doc.text(`Weight: ${scenario.patient.weight}`, margin + 3, yPos);
+      yPos += 6;
+      doc.text(`Chief Complaint: ${scenario.patient.chiefComplaint}`, margin + 3, yPos);
+      yPos += 10;
 
-    const addListItems = (items, bulletChar = '•') => {
-      items.forEach(item => {
-        checkPageBreak(10);
-        doc.setTextColor(40, 40, 40);
-        doc.setFontSize(10);
-        doc.setFont('helvetica', 'normal');
-        const lines = doc.splitTextToSize(`${bulletChar} ${item}`, contentWidth - 6);
-        lines.forEach(line => {
-          doc.text(line, margin + 3, yPos);
-          yPos += 6;
-        });
-      });
-      yPos += 4;
-    };
-
-    yPos = 20;
-
-    // Generate PDF based on scenario type
-    if (scenarioType === 'ems') {
-      addBox('Scene Overview', scenario.sceneOverview, '🚑', [220, 38, 38]);
-      
-      addBox('Patient Information', '', '', [59, 130, 246]);
-      addInfoGrid({
-        'Age': scenario.patient.age,
-        'Gender': scenario.patient.gender,
-        'Weight': scenario.patient.weight,
-        'Chief Complaint': scenario.patient.chiefComplaint
-      });
-
-      addBox('SAMPLE History', '', '', [34, 197, 94]);
-      addBox('', {
-        'S - Symptoms': scenario.sample.symptoms,
-        'A - Allergies': scenario.sample.allergies,
-        'M - Medications': scenario.sample.medications,
-        'P - Past Medical History': scenario.sample.pastHistory,
-        'L - Last Oral Intake': scenario.sample.lastOralIntake,
-        'E - Events Leading': scenario.sample.events
-      }, '', [34, 197, 94]);
-
-      addBox('OPQRST Assessment', '', '', [234, 179, 8]);
-      addBox('', {
-        'O - Onset': scenario.opqrst.onset,
-        'P - Provocation': scenario.opqrst.provocation,
-        'Q - Quality': scenario.opqrst.quality,
-        'R - Region/Radiation': scenario.opqrst.region,
-        'S - Severity': scenario.opqrst.severity,
-        'T - Time': scenario.opqrst.time
-      }, '', [234, 179, 8]);
-
-      addBox('Initial Vital Signs', '', '', [6, 182, 212]);
-      addInfoGrid({
-        'BP': scenario.vitals.bloodPressure,
-        'Heart Rate': scenario.vitals.heartRate,
-        'Respiratory Rate': scenario.vitals.respiratoryRate,
-        'SpO2': scenario.vitals.spo2,
-        'Temperature': scenario.vitals.temperature,
-        'Blood Glucose': scenario.vitals.bloodGlucose
-      });
-
-      addBox('Treatment Pathways & Outcomes', '', '', [168, 85, 247]);
-      scenario.outcomes.forEach((outcome, idx) => {
-        checkPageBreak(25);
+      // SAMPLE History
+      checkNewPage(60);
+      doc.setFillColor(34, 197, 94);
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('SAMPLE HISTORY', margin + 3, yPos + 5.5);
+      yPos += 12;
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      const sampleItems = [
+        ['S - Symptoms', scenario.sample.symptoms],
+        ['A - Allergies', scenario.sample.allergies],
+        ['M - Medications', scenario.sample.medications],
+        ['P - Past History', scenario.sample.pastHistory],
+        ['L - Last Intake', scenario.sample.lastOralIntake],
+        ['E - Events', scenario.sample.events]
+      ];
+      sampleItems.forEach(([key, val]) => {
+        checkNewPage(10);
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(147, 51, 234);
-        doc.setFontSize(10.5);
-        doc.text(`${outcome.pathway}`, margin + 3, yPos);
+        doc.text(`${key}:`, margin + 3, yPos);
+        doc.setFont('helvetica', 'normal');
+        yPos += addWrappedText(val, margin + 3, yPos + 5, pageWidth - 2 * margin - 6, 9);
+        yPos += 2;
+      });
+      yPos += 6;
+
+      // Vital Signs
+      checkNewPage(40);
+      doc.setFillColor(6, 182, 212);
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('VITAL SIGNS', margin + 3, yPos + 5.5);
+      yPos += 12;
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(10);
+      doc.text(`BP: ${scenario.vitals.bloodPressure}`, margin + 3, yPos);
+      doc.text(`HR: ${scenario.vitals.heartRate}`, margin + 60, yPos);
+      yPos += 6;
+      doc.text(`RR: ${scenario.vitals.respiratoryRate}`, margin + 3, yPos);
+      doc.text(`SpO2: ${scenario.vitals.spo2}`, margin + 60, yPos);
+      yPos += 6;
+      doc.text(`Temp: ${scenario.vitals.temperature}`, margin + 3, yPos);
+      doc.text(`BG: ${scenario.vitals.bloodGlucose}`, margin + 60, yPos);
+      yPos += 10;
+
+      // Outcomes
+      checkNewPage(30);
+      doc.setFillColor(168, 85, 247);
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('TREATMENT OUTCOMES', margin + 3, yPos + 5.5);
+      yPos += 12;
+      scenario.outcomes.forEach((outcome) => {
+        checkNewPage(20);
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'bold');
+        yPos += addWrappedText(outcome.pathway, margin + 3, yPos, pageWidth - 2 * margin - 6);
+        doc.setFont('helvetica', 'normal');
+        yPos += addWrappedText(outcome.actions, margin + 3, yPos, pageWidth - 2 * margin - 6, 9);
+        doc.setFont('helvetica', 'italic');
+        yPos += addWrappedText(`Result: ${outcome.result}`, margin + 3, yPos, pageWidth - 2 * margin - 6, 9);
         yPos += 6;
-        
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(40, 40, 40);
-        doc.setFontSize(9.5);
-        const actionLines = doc.splitTextToSize(outcome.actions, contentWidth - 6);
-        actionLines.forEach(line => {
-          checkPageBreak(8);
-          doc.text(line, margin + 3, yPos);
-          yPos += 5.5;
-        });
-        
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(100, 116, 139);
-        doc.text('Result:', margin + 3, yPos);
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(40, 40, 40);
-        const resultLines = doc.splitTextToSize(outcome.result, contentWidth - 20);
-        resultLines.forEach((line, i) => {
-          checkPageBreak(8);
-          doc.text(line, margin + (i === 0 ? 18 : 3), yPos);
-          if (i < resultLines.length - 1) yPos += 5.5;
-        });
-        yPos += 8;
       });
 
     } else if (scenarioType === 'fire') {
-      addBox('Initial Dispatch', scenario.dispatch, '🔥', [234, 88, 12]);
-      
-      addBox('Scenario Story', scenario.story, '', [220, 38, 38]);
+      // Dispatch
+      checkNewPage(30);
+      doc.setFillColor(234, 88, 12);
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('DISPATCH', margin + 3, yPos + 5.5);
+      yPos += 12;
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      yPos += addWrappedText(scenario.dispatch, margin + 3, yPos, pageWidth - 2 * margin - 6);
+      yPos += 8;
 
-      addBox('Weather Conditions', scenario.weather, '', [59, 130, 246]);
-      addBox('Building Details', scenario.buildingDetails, '', [34, 197, 94]);
+      // Story
+      checkNewPage(30);
+      doc.setFillColor(220, 38, 38);
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('SCENARIO', margin + 3, yPos + 5.5);
+      yPos += 12;
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      yPos += addWrappedText(scenario.story, margin + 3, yPos, pageWidth - 2 * margin - 6);
+      yPos += 8;
 
-      addBox('Victims', '', '', [234, 179, 8]);
-      addListItems(scenario.victims);
+      // Conditions
+      checkNewPage(20);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Weather:', margin + 3, yPos);
+      doc.setFont('helvetica', 'normal');
+      yPos += addWrappedText(scenario.weather, margin + 3, yPos + 5, pageWidth - 2 * margin - 6, 9);
+      yPos += 6;
+      doc.setFont('helvetica', 'bold');
+      doc.text('Building:', margin + 3, yPos);
+      doc.setFont('helvetica', 'normal');
+      yPos += addWrappedText(scenario.buildingDetails, margin + 3, yPos + 5, pageWidth - 2 * margin - 6, 9);
+      yPos += 8;
 
-      addBox('Evolving Conditions', '', '', [220, 38, 38]);
-      scenario.changingConditions.forEach((condition) => {
-        checkPageBreak(12);
+      // Victims
+      checkNewPage(20);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Victims:', margin + 3, yPos);
+      yPos += 6;
+      doc.setFont('helvetica', 'normal');
+      scenario.victims.forEach((victim) => {
+        checkNewPage(8);
+        yPos += addWrappedText(`• ${victim}`, margin + 3, yPos, pageWidth - 2 * margin - 6, 9);
+      });
+      yPos += 6;
+
+      // Evolving
+      checkNewPage(20);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Evolving Conditions:', margin + 3, yPos);
+      yPos += 6;
+      scenario.changingConditions.forEach((cond) => {
+        checkNewPage(10);
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(220, 38, 38);
-        doc.setFontSize(10);
-        doc.text(`${condition.time}:`, margin + 3, yPos);
+        doc.text(`${cond.time}:`, margin + 3, yPos);
         doc.setFont('helvetica', 'normal');
-        doc.setTextColor(40, 40, 40);
-        const eventLines = doc.splitTextToSize(condition.event, contentWidth - 25);
-        eventLines.forEach((line, i) => {
-          doc.text(line, margin + (i === 0 ? 22 : 3), yPos);
-          yPos += 5.5;
-        });
-        yPos += 2;
+        yPos += addWrappedText(cond.event, margin + 20, yPos, pageWidth - 2 * margin - 23, 9);
       });
 
     } else if (scenarioType === 'rescue') {
-      addBox('Rescue Dispatch', scenario.dispatch, '🚁', [6, 182, 212]);
-      
-      addBox(`Rescue Type: ${scenario.rescueType}`, scenario.typeDescription, '', [234, 179, 8]);
-      
-      addBox('Scenario Story', scenario.story, '', [59, 130, 246]);
-      
-      addBox('Weather/Environment', scenario.environment, '', [59, 130, 246]);
+      // Similar structure for rescue
+      checkNewPage(30);
+      doc.setFillColor(6, 182, 212);
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('DISPATCH', margin + 3, yPos + 5.5);
+      yPos += 12;
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      yPos += addWrappedText(scenario.dispatch, margin + 3, yPos, pageWidth - 2 * margin - 6);
+      yPos += 8;
 
-      addBox('Hazards Present', '', '', [220, 38, 38]);
-      addListItems(scenario.hazards);
+      checkNewPage(30);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Rescue Type: ${scenario.rescueType}`, margin + 3, yPos);
+      yPos += 6;
+      doc.setFont('helvetica', 'normal');
+      yPos += addWrappedText(scenario.typeDescription, margin + 3, yPos, pageWidth - 2 * margin - 6, 9);
+      yPos += 8;
 
-      addBox('Victims/Patients', '', '', [234, 179, 8]);
-      addListItems(scenario.victims);
-
-      addBox('Evolving Situation', '', '', [6, 182, 212]);
-      scenario.evolvingConditions.forEach((condition) => {
-        checkPageBreak(12);
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(6, 182, 212);
-        doc.setFontSize(10);
-        doc.text(`${condition.time}:`, margin + 3, yPos);
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(40, 40, 40);
-        const eventLines = doc.splitTextToSize(condition.event, contentWidth - 25);
-        eventLines.forEach((line, i) => {
-          doc.text(line, margin + (i === 0 ? 22 : 3), yPos);
-          yPos += 5.5;
-        });
-        yPos += 2;
-      });
-
-      addBox('Required Resources', '', '', [168, 85, 247]);
-      addListItems(scenario.resources);
+      checkNewPage(30);
+      doc.setFillColor(59, 130, 246);
+      doc.rect(margin, yPos, pageWidth - 2 * margin, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('SCENARIO', margin + 3, yPos + 5.5);
+      yPos += 12;
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      yPos += addWrappedText(scenario.story, margin + 3, yPos, pageWidth - 2 * margin - 6);
+      yPos += 8;
     }
 
-    // Simple footer on all pages
-    const pageCount = doc.internal.pages.length - 1;
-    for (let i = 1; i <= pageCount; i++) {
+    // Footer
+    const totalPages = doc.internal.pages.length - 1;
+    for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
-      const footerY = doc.internal.pageSize.getHeight() - 10;
-      
       doc.setFontSize(8);
       doc.setTextColor(128, 128, 128);
-      doc.setFont('helvetica', 'normal');
-      const pageText = `Page ${i} of ${pageCount}`;
-      doc.text(pageText, pageWidth / 2 - doc.getTextWidth(pageText) / 2, footerY);
+      doc.text(`Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
     }
 
     const pdfOutput = doc.output('arraybuffer');
