@@ -59,8 +59,8 @@ export default function DepartmentChecks() {
   return (
     <PageContainer {...swipeHandlers}>
       <PageHeader
-        title="🚒 The Bay"
-        subtitle="Step into the apparatus floor - let's check the rigs"
+        title="Department Checks"
+        subtitle="Equipment & Station Inspections"
         icon={ClipboardCheck}
         iconColor="bg-gradient-to-br from-green-500 to-emerald-600"
         iconGlow="bg-green-500/40"
@@ -80,7 +80,7 @@ export default function DepartmentChecks() {
                   <div className="w-5 h-5 bg-green-500 rounded flex items-center justify-center">
                     <ClipboardCheck className="w-3 h-3 text-white" />
                   </div>
-                  <span>🚒 Apparatus Bay</span>
+                  <span>Station Checks</span>
                 </div>
               </SelectItem>
               {isParamedic && (
@@ -89,7 +89,7 @@ export default function DepartmentChecks() {
                     <div className="w-5 h-5 bg-purple-500 rounded flex items-center justify-center">
                       <Shield className="w-3 h-3 text-white" />
                     </div>
-                    <span>💊 Med Room - Narcotics</span>
+                    <span>Narcotics Checks</span>
                   </div>
                 </SelectItem>
               )}
@@ -98,7 +98,7 @@ export default function DepartmentChecks() {
                   <div className="w-5 h-5 bg-blue-500 rounded flex items-center justify-center">
                     <FileText className="w-3 h-3 text-white" />
                   </div>
-                  <span>📄 Office - Receipts</span>
+                  <span>Receipts & Invoices</span>
                 </div>
               </SelectItem>
               {isAdmin && (
@@ -108,7 +108,7 @@ export default function DepartmentChecks() {
                       <div className="w-5 h-5 bg-amber-500 rounded flex items-center justify-center">
                         <Package className="w-3 h-3 text-white" />
                       </div>
-                      <span>📋 Status Board</span>
+                      <span>Apparatus Status</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="maintenance" className="text-white">
@@ -116,7 +116,7 @@ export default function DepartmentChecks() {
                       <div className="w-5 h-5 bg-pink-500 rounded flex items-center justify-center">
                         <FileBarChart className="w-3 h-3 text-white" />
                       </div>
-                      <span>🔧 Maintenance Shop</span>
+                      <span>Maintenance Calendar</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="admin" className="text-white">
@@ -124,7 +124,7 @@ export default function DepartmentChecks() {
                       <div className="w-5 h-5 bg-indigo-500 rounded flex items-center justify-center">
                         <Settings className="w-3 h-3 text-white" />
                       </div>
-                      <span>👔 Chief's Office</span>
+                      <span>Admin Setup</span>
                     </div>
                   </SelectItem>
                 </>
