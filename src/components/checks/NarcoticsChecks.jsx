@@ -476,7 +476,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
             onClick={() => setShowHistoryModal(true)} 
             disabled={!selectedStation}
             variant="outline"
-            className="border-slate-600 text-white hover:bg-slate-700"
+            className="border-slate-500 bg-slate-700/50 text-white hover:bg-slate-600 hover:border-slate-400"
           >
             <FileText className="w-4 h-4 mr-2" />
             View History
