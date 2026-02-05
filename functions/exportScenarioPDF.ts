@@ -24,10 +24,23 @@ Deno.serve(async (req) => {
       logo_url: null
     };
 
+    // Fetch logo image if available
+    let logoData = null;
+    if (branding.logo_url) {
+      try {
+        const logoResponse = await fetch(branding.logo_url);
+        const logoBlob = await logoResponse.arrayBuffer();
+        const base64Logo = btoa(String.fromCharCode(...new Uint8Array(logoBlob)));
+        logoData = `data:image/png;base64,${base64Logo}`;
+      } catch (e) {
+        console.log('Could not fetch logo:', e.message);
+      }
+    }
+
     const doc = new jsPDF();
     let yPos = 20;
     const pageWidth = doc.internal.pageSize.getWidth();
-    const margin = 20;
+    const margin = 22;
     const contentWidth = pageWidth - 2 * margin;
 
     // Helper functions
@@ -46,87 +59,111 @@ Deno.serve(async (req) => {
     const addSection = (title, content, color = [37, 99, 235]) => {
       if (yPos > 250) {
         doc.addPage();
-        yPos = 58;
+        yPos = 62;
       }
 
-      // Section header with modern design
-      doc.setFillColor(...color);
-      doc.roundedRect(margin, yPos - 6, contentWidth, 11, 2, 2, 'F');
+      // Section header - professional design
+      doc.setFillColor(248, 250, 252);
+      doc.rect(margin - 2, yPos - 7, contentWidth + 4, 12, 'F');
       
       // Left accent bar
       doc.setFillColor(220, 38, 38);
-      doc.rect(margin, yPos - 6, 3, 11, 'F');
+      doc.rect(margin - 2, yPos - 7, 3, 12, 'F');
       
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(11);
+      // Bottom border
+      doc.setDrawColor(200, 200, 200);
+      doc.setLineWidth(0.5);
+      doc.line(margin - 2, yPos + 5, pageWidth - margin + 2, yPos + 5);
+      
+      doc.setTextColor(30, 41, 59);
+      doc.setFontSize(10);
       doc.setFont('helvetica', 'bold');
-      doc.text(title.toUpperCase(), margin + 6, yPos);
-      yPos += 13;
+      doc.text(title.toUpperCase(), margin + 4, yPos);
+      yPos += 15;
 
       // Content
-      doc.setTextColor(0, 0, 0);
-      doc.setFontSize(10);
+      doc.setTextColor(51, 65, 85);
+      doc.setFontSize(9.5);
       doc.setFont('helvetica', 'normal');
       
       if (typeof content === 'string') {
-        const lines = doc.splitTextToSize(content, contentWidth - 4);
-        doc.text(lines, margin + 2, yPos);
-        yPos += lines.length * 5 + 8;
+        const lines = doc.splitTextToSize(content, contentWidth - 6);
+        doc.text(lines, margin + 3, yPos);
+        yPos += lines.length * 5.5 + 10;
       } else if (typeof content === 'object') {
         Object.entries(content).forEach(([key, value]) => {
+          doc.setTextColor(71, 85, 105);
           doc.setFont('helvetica', 'bold');
-          doc.text(`${key}:`, margin + 2, yPos);
+          doc.setFontSize(9);
+          doc.text(`${key}:`, margin + 3, yPos);
+          doc.setTextColor(51, 65, 85);
           doc.setFont('helvetica', 'normal');
-          const valueLines = doc.splitTextToSize(String(value), contentWidth - 30);
-          doc.text(valueLines, margin + 30, yPos);
-          yPos += Math.max(valueLines.length * 5, 6);
+          doc.setFontSize(9.5);
+          const valueLines = doc.splitTextToSize(String(value), contentWidth - 35);
+          doc.text(valueLines, margin + 35, yPos);
+          yPos += Math.max(valueLines.length * 5.5, 7);
         });
-        yPos += 5;
+        yPos += 8;
       }
     };
 
-    // Branded Header
+    // Professional Header
     doc.setFillColor(15, 23, 42);
-    doc.rect(0, 0, pageWidth, 45, 'F');
+    doc.rect(0, 0, pageWidth, 50, 'F');
     
-    // Red accent stripe
+    // Red accent stripe at top
     doc.setFillColor(220, 38, 38);
-    doc.rect(0, 0, pageWidth, 3, 'F');
+    doc.rect(0, 0, pageWidth, 2, 'F');
     
-    // Department name
+    // Logo in top left
+    if (logoData) {
+      doc.addImage(logoData, 'PNG', margin, 8, 20, 20);
+    }
+    
+    // Department name and info (offset if logo present)
+    const textStartX = logoData ? margin + 25 : margin;
     doc.setTextColor(255, 255, 255);
-    doc.setFontSize(18);
+    doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    doc.text(branding.header_text, margin, 15);
+    doc.text(branding.header_text.toUpperCase(), textStartX, 16);
     
-    // Subtitle
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(200, 200, 200);
+    doc.text(branding.header_subtitle, textStartX, 22);
+    
+    // Horizontal divider line
+    doc.setDrawColor(100, 100, 100);
+    doc.setLineWidth(0.3);
+    doc.line(margin, 30, pageWidth - margin, 30);
+    
+    // Scenario type
+    const typeLabel = scenarioType === 'ems' ? 'EMERGENCY MEDICAL SERVICES' : 
+                      scenarioType === 'fire' ? 'FIRE SUPPRESSION OPERATIONS' : 
+                      'TECHNICAL RESCUE OPERATIONS';
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(255, 255, 255);
+    doc.text('TRAINING SCENARIO', textStartX, 37);
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.text(branding.header_subtitle, margin, 22);
+    doc.setTextColor(59, 130, 246);
+    doc.text(typeLabel, textStartX, 44);
     
-    // Scenario type badge
-    const typeLabel = scenarioType === 'ems' ? 'EMS TRAINING SCENARIO' : 
-                      scenarioType === 'fire' ? 'FIRE TRAINING SCENARIO' : 
-                      'RESCUE TRAINING SCENARIO';
-    doc.setFillColor(220, 38, 38);
-    const badgeWidth = doc.getTextWidth(typeLabel) + 8;
-    doc.roundedRect(margin, 28, badgeWidth, 10, 2, 2, 'F');
-    doc.setFontSize(9);
-    doc.setFont('helvetica', 'bold');
-    doc.text(typeLabel, margin + 4, 35);
-    
-    // Generated date
+    // Date and classification on right
     doc.setFontSize(8);
-    doc.setFont('helvetica', 'normal');
     doc.setTextColor(200, 200, 200);
     const dateStr = new Date().toLocaleDateString('en-US', { 
       year: 'numeric', 
       month: 'long', 
       day: 'numeric' 
     });
-    doc.text(`Generated: ${dateStr}`, pageWidth - margin - doc.getTextWidth(`Generated: ${dateStr}`), 15);
+    doc.text(`DATE: ${dateStr}`, pageWidth - margin - doc.getTextWidth(`DATE: ${dateStr}`), 16);
+    doc.setTextColor(220, 38, 38);
+    doc.setFont('helvetica', 'bold');
+    doc.text('TRAINING USE ONLY', pageWidth - margin - doc.getTextWidth('TRAINING USE ONLY'), 22);
     
-    yPos = 58;
+    yPos = 62;
 
     // Generate PDF based on scenario type
     if (scenarioType === 'ems') {
@@ -259,31 +296,39 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Branded Footer on all pages
+    // Professional Footer on all pages
     const pageCount = doc.internal.pages.length - 1;
     for (let i = 1; i <= pageCount; i++) {
       doc.setPage(i);
-      const footerY = doc.internal.pageSize.getHeight() - 15;
+      const footerY = doc.internal.pageSize.getHeight() - 18;
       
-      // Footer background
-      doc.setFillColor(15, 23, 42);
-      doc.rect(0, footerY - 5, pageWidth, 20, 'F');
-      
-      // Red accent line
-      doc.setFillColor(220, 38, 38);
-      doc.rect(0, footerY - 5, pageWidth, 1, 'F');
+      // Top border line
+      doc.setDrawColor(200, 200, 200);
+      doc.setLineWidth(0.5);
+      doc.line(margin, footerY, pageWidth - margin, footerY);
       
       // Footer text
-      doc.setFontSize(8);
-      doc.setTextColor(200, 200, 200);
+      doc.setFontSize(7.5);
+      doc.setTextColor(100, 116, 139);
       doc.setFont('helvetica', 'normal');
-      doc.text(branding.header_text, margin, footerY + 2);
-      doc.text('Training Division - Confidential', margin, footerY + 7);
+      doc.text(branding.header_text, margin, footerY + 6);
+      doc.text(`${branding.header_subtitle} • Training Materials`, margin, footerY + 11);
+      
+      // Classification
+      doc.setTextColor(220, 38, 38);
+      doc.setFont('helvetica', 'bold');
+      doc.text('FOR TRAINING USE ONLY', pageWidth / 2 - doc.getTextWidth('FOR TRAINING USE ONLY') / 2, footerY + 6);
       
       // Page number
-      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(100, 116, 139);
+      doc.setFont('helvetica', 'normal');
       const pageText = `Page ${i} of ${pageCount}`;
-      doc.text(pageText, pageWidth - margin - doc.getTextWidth(pageText), footerY + 5);
+      doc.text(pageText, pageWidth - margin - doc.getTextWidth(pageText), footerY + 6);
+      
+      // Date at bottom right
+      doc.setFontSize(7);
+      const timestamp = new Date().toLocaleString('en-US');
+      doc.text(`Generated: ${timestamp}`, pageWidth - margin - doc.getTextWidth(`Generated: ${timestamp}`), footerY + 11);
     }
 
     const pdfOutput = doc.output('arraybuffer');
