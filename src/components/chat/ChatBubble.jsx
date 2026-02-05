@@ -63,8 +63,8 @@ export default function ChatBubble() {
       new Date(m.created_date) > fortyEightHoursAgo
       );
     },
-    enabled: !!shift && isOpen,
-    refetchInterval: isOpen ? 30000 : false
+    enabled: !!shift,
+    refetchInterval: 5000
   });
   const hiddenGroups = preferences?.hidden_chat_groups || [];
 
@@ -124,10 +124,15 @@ export default function ChatBubble() {
       {/* Chat Bubble Button */}
       <motion.button
         onClick={() => setIsOpen(!isOpen)} 
-        className="bg-blue-600 rounded-full fixed bottom-20 right-2 md:bottom-6 md:right-6 z-[9999] w-12 h-12 md:w-14 md:h-14 hover:bg-blue-700 shadow-lg flex items-center justify-center transition-colors"
+        className="bg-blue-600 rounded-full fixed bottom-20 right-2 md:bottom-6 md:right-6 z-[9999] w-12 h-12 md:w-14 md:h-14 hover:bg-blue-700 shadow-lg flex items-center justify-center transition-colors relative"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}>
         {isOpen ? <X className="w-5 h-5 md:w-6 md:h-6 text-white" /> : <MessageCircle className="w-5 h-5 md:w-6 md:h-6 text-white" />}
+        {totalUnread > 0 && !isOpen && (
+          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+            {totalUnread > 9 ? '9+' : totalUnread}
+          </span>
+        )}
       </motion.button>
 
       {/* Chat Panel */}
