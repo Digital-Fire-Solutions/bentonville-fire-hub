@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -6,11 +6,16 @@ import { Textarea } from '../ui/textarea';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
-import { Sparkles, FileText, Download, Edit2, Save, X, Loader2, BookOpen } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { Sparkles, FileText, Download, Edit2, Save, X, Loader2, BookOpen, Share2, History } from 'lucide-react';
 import GlassCard from '../ui/GlassCard';
 import { toast } from 'sonner';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import ScenarioHistory from './ScenarioHistory';
+import ShareScenarioModal from './ShareScenarioModal';
 
 export default function ScenarioGenerator({ isOpen, onClose }) {
+  const [currentUser, setCurrentUser] = useState(null);
   const [scenarioType, setScenarioType] = useState('ems');
   const [details, setDetails] = useState({
     difficulty: 'moderate',
@@ -25,6 +30,46 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
   const [editedScenario, setEditedScenario] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [activeTab, setActiveTab] = useState('generator');
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const user = await base44.auth.me();
+        setCurrentUser(user);
+      } catch (error) {
+        console.error('Failed to fetch user:', error);
+      }
+    };
+    fetchUser();
+  }, []);
+
+  const saveScenarioMutation = useMutation({
+    mutationFn: async () => {
+      const scenario = isEditing ? editedScenario : generatedScenario;
+      const title = scenarioType === 'ems' 
+        ? scenario.sceneOverview?.slice(0, 60) 
+        : scenarioType === 'fire' 
+        ? scenario.dispatch?.slice(0, 60)
+        : scenario.dispatch?.slice(0, 60);
+
+      return await base44.entities.ScenarioRecord.create({
+        scenario_type: scenarioType,
+        scenario_data: scenario,
+        title: title || 'Training Scenario',
+        shared_type: 'personal',
+        shared_with: [],
+        owner_email: currentUser.email,
+        owner_name: currentUser.full_name
+      });
+    },
+    onSuccess: () => {
+      toast.success('Scenario saved!');
+      queryClient.invalidateQueries(['scenario-records']);
+    }
+  });
 
   const resetForm = () => {
     setDetails({
@@ -43,6 +88,13 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
   const handleDelete = () => {
     resetForm();
     toast.success('Scenario deleted');
+  };
+
+  const handleOpenScenario = (record) => {
+    setGeneratedScenario(record.scenario_data);
+    setEditedScenario(record.scenario_data);
+    setScenarioType(record.scenario_type);
+    setActiveTab('generator');
   };
 
   const handleGenerate = async () => {
@@ -327,9 +379,23 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
               <BookOpen className="w-6 h-6 text-blue-400" />
-              Training Scenario Generator
+              Training Scenarios
             </DialogTitle>
           </DialogHeader>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-slate-800/50">
+            <TabsTrigger value="generator" className="data-[state=active]:bg-blue-600">
+              <Sparkles className="w-4 h-4 mr-2" />
+              Generator
+            </TabsTrigger>
+            <TabsTrigger value="history" className="data-[state=active]:bg-blue-600">
+              <History className="w-4 h-4 mr-2" />
+              History
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="generator" className="mt-4">{/* Original generator content */}
 
         <div className="space-y-6">
           {!generatedScenario ? (
@@ -457,7 +523,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
           ) : (
             <>
               {/* Action Buttons */}
-              <div className="flex gap-2 justify-between">
+              <div className="flex gap-2 justify-between flex-wrap">
                 <div className="flex gap-2">
                   <Button
                     onClick={handleExportPDF}
@@ -475,6 +541,23 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
                   >
                     {isEditing ? <Save className="w-4 h-4 mr-1.5" /> : <Edit2 className="w-4 h-4 mr-1.5" />}
                     {isEditing ? 'Save' : 'Edit'}
+                  </Button>
+                  <Button
+                    onClick={() => saveScenarioMutation.mutate()}
+                    disabled={saveScenarioMutation.isPending}
+                    size="sm"
+                    className="bg-purple-600 hover:bg-purple-700"
+                  >
+                    <Save className="w-4 h-4 mr-1.5" />
+                    Save
+                  </Button>
+                  <Button
+                    onClick={() => setShowShareModal(true)}
+                    size="sm"
+                    className="bg-cyan-600 hover:bg-cyan-700"
+                  >
+                    <Share2 className="w-4 h-4 mr-1.5" />
+                    Share
                   </Button>
                 </div>
                 <Button
@@ -553,7 +636,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
         </DialogHeader>
         <p className="text-slate-300 text-sm">Are you sure you want to delete this scenario? This action cannot be undone.</p>
         <div className="flex gap-3 justify-end mt-4">
-          <Button onClick={() => setShowDeleteConfirm(false)} variant="outline" className="border-slate-700 text-white hover:bg-slate-800">
+          <Button onClick={() => setShowDeleteConfirm(false)} variant="outline" className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800">
             Cancel
           </Button>
           <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700 text-white">

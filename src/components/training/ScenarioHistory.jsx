@@ -1,0 +1,107 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronDown, ChevronRight, FileText, Clock, User } from 'lucide-react';
+import { format } from 'date-fns';
+import { motion, AnimatePresence } from 'framer-motion';
+
+export default function ScenarioHistory({ currentUser, onOpenScenario }) {
+  const [expandedCategory, setExpandedCategory] = useState('myScenarios');
+
+  const { data: scenarios = [] } = useQuery({
+    queryKey: ['scenario-records', currentUser?.email],
+    queryFn: () => base44.entities.ScenarioRecord.list('-created_date'),
+    enabled: !!currentUser?.email,
+    staleTime: 30000
+  });
+
+  const assignedScenarios = scenarios.filter(s => 
+    s.shared_type === 'assigned' && s.shared_with?.includes(currentUser?.email)
+  );
+  const myScenarios = scenarios.filter(s => 
+    s.shared_type === 'personal' && s.owner_email === currentUser?.email
+  );
+  const sharedToMe = scenarios.filter(s => 
+    s.shared_type === 'shared' && s.shared_with?.includes(currentUser?.email) && s.owner_email !== currentUser?.email
+  );
+
+  const categories = [
+    { id: 'assigned', label: 'Assigned', items: assignedScenarios, color: 'text-red-400' },
+    { id: 'myScenarios', label: 'My Scenarios', items: myScenarios, color: 'text-blue-400' },
+    { id: 'sharedToMe', label: 'Shared to Me', items: sharedToMe, color: 'text-green-400' }
+  ];
+
+  const getScenarioIcon = (type) => {
+    if (type === 'ems') return '🚑';
+    if (type === 'fire') return '🔥';
+    if (type === 'rescue') return '🚁';
+    return '📋';
+  };
+
+  return (
+    <div className="space-y-3">
+      {categories.map(category => (
+        <div key={category.id} className="bg-slate-800/50 rounded-xl border border-slate-700/50">
+          <button
+            onClick={() => setExpandedCategory(expandedCategory === category.id ? null : category.id)}
+            className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-700/30 transition-colors rounded-xl"
+          >
+            <div className="flex items-center gap-3">
+              {expandedCategory === category.id ? (
+                <ChevronDown className="w-4 h-4 text-slate-400" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              )}
+              <span className={`font-semibold ${category.color}`}>{category.label}</span>
+              <span className="text-slate-500 text-sm">({category.items.length})</span>
+            </div>
+          </button>
+          
+          <AnimatePresence>
+            {expandedCategory === category.id && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="px-4 pb-3 space-y-2">
+                  {category.items.length === 0 ? (
+                    <p className="text-slate-500 text-sm py-2">No scenarios yet</p>
+                  ) : (
+                    category.items.map(scenario => (
+                      <button
+                        key={scenario.id}
+                        onClick={() => onOpenScenario(scenario)}
+                        className="w-full text-left p-3 bg-slate-900/50 rounded-lg hover:bg-slate-700/50 transition-colors border border-slate-700/50"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="text-2xl">{getScenarioIcon(scenario.scenario_type)}</div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-white font-medium truncate">{scenario.title}</h4>
+                            <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
+                              <div className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                {format(new Date(scenario.created_date), 'MMM d, yyyy')}
+                              </div>
+                              {scenario.owner_email !== currentUser?.email && (
+                                <div className="flex items-center gap-1">
+                                  <User className="w-3 h-3" />
+                                  {scenario.owner_name}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      ))}
+    </div>
+  );
+}
