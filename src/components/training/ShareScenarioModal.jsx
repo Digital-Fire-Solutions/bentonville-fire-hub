@@ -113,8 +113,15 @@ export default function ShareScenarioModal({ isOpen, onClose, scenario, scenario
     }
   };
 
+  const handleClose = () => {
+    setScenarioName('');
+    setSelectedUsers([]);
+    setFilterType('ALL');
+    onClose();
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl max-h-[80vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
         <DialogHeader>
           <DialogTitle className="text-white">Share Scenario</DialogTitle>
@@ -236,7 +243,7 @@ export default function ShareScenarioModal({ isOpen, onClose, scenario, scenario
 
           {/* Actions */}
           <div className="flex gap-3 justify-end pt-4">
-            <Button onClick={onClose} variant="outline" className="border-slate-700 text-slate-300">
+            <Button onClick={handleClose} variant="outline" className="border-slate-700 text-slate-300">
               Cancel
             </Button>
             <Button
