@@ -93,21 +93,21 @@ export default function AlertRecipientManager({ collapsed, onToggle }) {
               </div>
             ) : (
               recipients.map(recipient => (
-                <GlassCard key={recipient.id} className="p-4 flex items-center justify-between hover:bg-slate-800/50">
+                <GlassCard key={recipient.id} className="p-3 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:bg-slate-800/50">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-red-500/20 to-orange-500/20 rounded-full flex items-center justify-center">
+                    <div className="w-10 h-10 bg-gradient-to-br from-red-500/20 to-orange-500/20 rounded-full flex items-center justify-center shrink-0">
                       <AlertCircle className="w-5 h-5 text-red-400" />
                     </div>
-                    <div>
-                      <p className="text-white font-semibold">{recipient.user_name}</p>
-                      <p className="text-xs text-slate-400">{recipient.user_email}</p>
+                    <div className="min-w-0">
+                      <p className="text-white font-semibold text-sm sm:text-base truncate">{recipient.user_name}</p>
+                      <p className="text-xs text-slate-400 truncate">{recipient.user_email}</p>
                     </div>
                   </div>
                   <Button
                     onClick={() => removeRecipientMutation.mutate(recipient.id)}
                     variant="ghost"
                     size="icon"
-                    className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                    className="text-red-400 hover:text-red-300 hover:bg-red-500/10 self-end sm:self-auto"
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
