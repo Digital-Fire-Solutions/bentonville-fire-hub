@@ -520,7 +520,7 @@ export default function Home() {
           })}
         </motion.div>
       </div>
-      <ChatBubble />
     </PageContainer>
+    <ChatBubble />
   );
 }
