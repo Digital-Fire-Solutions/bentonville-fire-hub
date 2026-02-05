@@ -348,7 +348,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
                   >
                     <div className="text-2xl mb-2">🚑</div>
                     <div className="font-semibold">EMS</div>
-                    <div className="text-xs text-slate-400">Medical Emergency</div>
+                    <div className="text-xs text-slate-400 hidden sm:block">Medical Emergency</div>
                   </button>
                   <button
                     onClick={() => setScenarioType('fire')}
@@ -360,7 +360,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
                   >
                     <div className="text-2xl mb-2">🔥</div>
                     <div className="font-semibold">Fire</div>
-                    <div className="text-xs text-slate-400">Structure/Wildland</div>
+                    <div className="text-xs text-slate-400 hidden sm:block">Structure/Wildland</div>
                   </button>
                   <button
                     onClick={() => setScenarioType('rescue')}
@@ -372,7 +372,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
                   >
                     <div className="text-2xl mb-2">🚁</div>
                     <div className="font-semibold">Rescue</div>
-                    <div className="text-xs text-slate-400">Technical/Swift Water</div>
+                    <div className="text-xs text-slate-400 hidden sm:block">Technical/Swift Water</div>
                   </button>
                 </div>
               </div>
