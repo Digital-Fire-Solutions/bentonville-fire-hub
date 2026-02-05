@@ -1,18 +1,31 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, FileText, Clock, User } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, ChevronRight, FileText, Clock, User, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'sonner';
 
 export default function ScenarioHistory({ currentUser, onOpenScenario }) {
   const [expandedCategory, setExpandedCategory] = useState('myScenarios');
+  const queryClient = useQueryClient();
 
   const { data: scenarios = [] } = useQuery({
     queryKey: ['scenario-records', currentUser?.email],
     queryFn: () => base44.entities.ScenarioRecord.list('-created_date'),
     enabled: !!currentUser?.email,
     staleTime: 30000
+  });
+
+  const deleteScenarioMutation = useMutation({
+    mutationFn: (id) => base44.entities.ScenarioRecord.delete(id),
+    onSuccess: () => {
+      toast.success('Scenario removed');
+      queryClient.invalidateQueries(['scenario-records']);
+    },
+    onError: () => {
+      toast.error('Failed to remove scenario');
+    }
   });
 
   const assignedScenarios = scenarios.filter(s => 
@@ -70,31 +83,45 @@ export default function ScenarioHistory({ currentUser, onOpenScenario }) {
                     <p className="text-slate-500 text-xs sm:text-sm py-2">No scenarios yet</p>
                   ) : (
                     category.items.map(scenario => (
-                      <button
+                      <div
                         key={scenario.id}
-                        onClick={() => onOpenScenario(scenario)}
-                        className="w-full text-left p-2 sm:p-3 bg-slate-900/50 rounded-lg hover:bg-slate-700/50 transition-colors border border-slate-700/50"
+                        className="flex items-start gap-2 p-2 sm:p-3 bg-slate-900/50 rounded-lg border border-slate-700/50 group hover:bg-slate-700/50 transition-colors"
                       >
-                        <div className="flex items-start gap-2 sm:gap-3">
-                          <div className="text-xl sm:text-2xl">{getScenarioIcon(scenario.scenario_type)}</div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="text-white font-medium text-sm sm:text-base truncate">{scenario.title}</h4>
-                            <div className="flex items-center gap-2 sm:gap-3 mt-1 text-xs text-slate-400">
-                              <div className="flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                <span className="hidden sm:inline">{format(new Date(scenario.created_date), 'MMM d, yyyy')}</span>
-                                <span className="sm:hidden">{format(new Date(scenario.created_date), 'MMM d')}</span>
-                              </div>
-                              {scenario.owner_email !== currentUser?.email && (
-                                <div className="flex items-center gap-1 truncate">
-                                  <User className="w-3 h-3 flex-shrink-0" />
-                                  <span className="truncate">{scenario.owner_name}</span>
+                        <button
+                          onClick={() => onOpenScenario(scenario)}
+                          className="flex-1 text-left min-w-0"
+                        >
+                          <div className="flex items-start gap-2 sm:gap-3">
+                            <div className="text-xl sm:text-2xl flex-shrink-0">{getScenarioIcon(scenario.scenario_type)}</div>
+                            <div className="flex-1 min-w-0">
+                              <h4 className="text-white font-medium text-sm sm:text-base line-clamp-2">{scenario.title}</h4>
+                              <div className="flex items-center gap-2 sm:gap-3 mt-1 text-xs text-slate-400 overflow-hidden">
+                                <div className="flex items-center gap-1 flex-shrink-0">
+                                  <Clock className="w-3 h-3" />
+                                  <span className="hidden sm:inline">{format(new Date(scenario.created_date), 'MMM d, yyyy')}</span>
+                                  <span className="sm:hidden">{format(new Date(scenario.created_date), 'MMM d')}</span>
                                 </div>
-                              )}
+                                {scenario.owner_email !== currentUser?.email && (
+                                  <div className="flex items-center gap-1 truncate flex-shrink-0">
+                                    <User className="w-3 h-3" />
+                                    <span className="truncate text-xs">{scenario.owner_name}</span>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </button>
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteScenarioMutation.mutate(scenario.id);
+                          }}
+                          disabled={deleteScenarioMutation.isPending}
+                          className="flex-shrink-0 p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     ))
                   )}
                 </div>
