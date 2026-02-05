@@ -342,40 +342,37 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
         />
       </GlassCard>
 
-      {/* Alert and Submit Buttons */}
-      <div className="sticky bottom-4 z-10 space-y-3">
-        {/* Alert Button */}
-        <GlassCard className="p-3 bg-red-900/30 backdrop-blur-xl border-2 border-red-500/50 shadow-2xl">
-          <Button
-            onClick={() => setShowAlertDialog(true)}
-            className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-lg py-6 font-bold shadow-lg"
-          >
-            <AlertCircle className="w-5 h-5 mr-2" />
-            SEND CRITICAL ALERT
-          </Button>
-        </GlassCard>
+      {/* Submit Button */}
+      <GlassCard className={`p-4 bg-slate-900/95 backdrop-blur-xl shadow-2xl border-2 mb-20 ${completedCount === checkItems.length ? 'border-green-500/50' : 'border-slate-500/50'}`}>
+        {completedCount < checkItems.length ? (
+          <div className="text-center text-slate-400 text-sm mb-3 font-semibold">
+            {checkItems.length - completedCount} items remaining - all must be completed
+          </div>
+        ) : (
+          <div className="text-center text-green-400 text-sm mb-3 flex items-center justify-center gap-2 font-semibold">
+            <Check className="w-4 h-4" />
+            All items complete - ready to submit
+          </div>
+        )}
+        <Button
+          onClick={handleSubmit}
+          disabled={submitCheckMutation.isPending}
+          className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-lg py-6 font-bold shadow-lg disabled:opacity-50"
+        >
+          {submitCheckMutation.isPending ? 'Submitting...' : 'Submit Check'}
+        </Button>
+      </GlassCard>
 
-        {/* Submit Button */}
-        <GlassCard className={`p-4 bg-slate-900/95 backdrop-blur-xl shadow-2xl border-2 ${completedCount === checkItems.length ? 'border-green-500/50' : 'border-slate-500/50'}`}>
-          {completedCount < checkItems.length ? (
-            <div className="text-center text-slate-400 text-sm mb-3 font-semibold">
-              {checkItems.length - completedCount} items remaining - all must be completed
-            </div>
-          ) : (
-            <div className="text-center text-green-400 text-sm mb-3 flex items-center justify-center gap-2 font-semibold">
-              <Check className="w-4 h-4" />
-              All items complete - ready to submit
-            </div>
-          )}
-          <Button
-            onClick={handleSubmit}
-            disabled={submitCheckMutation.isPending}
-            className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-lg py-6 font-bold shadow-lg disabled:opacity-50"
-          >
-            {submitCheckMutation.isPending ? 'Submitting...' : 'Submit Check'}
-          </Button>
-        </GlassCard>
-      </div>
+      {/* Alert Button */}
+      <GlassCard className="p-3 bg-red-900/30 backdrop-blur-xl border-2 border-red-500/50 shadow-2xl mb-20">
+        <Button
+          onClick={() => setShowAlertDialog(true)}
+          className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-lg py-6 font-bold shadow-lg"
+        >
+          <AlertCircle className="w-5 h-5 mr-2" />
+          SEND CRITICAL ALERT
+        </Button>
+      </GlassCard>
 
       {/* Failure Notes Dialog */}
       <Dialog open={showFailureDialog} onOpenChange={setShowFailureDialog}>
