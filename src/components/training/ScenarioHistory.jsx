@@ -39,21 +39,21 @@ export default function ScenarioHistory({ currentUser, onOpenScenario }) {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 max-h-[60vh] overflow-y-auto">
       {categories.map(category => (
         <div key={category.id} className="bg-slate-800/50 rounded-xl border border-slate-700/50">
           <button
             onClick={() => setExpandedCategory(expandedCategory === category.id ? null : category.id)}
-            className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-700/30 transition-colors rounded-xl"
+            className="w-full px-3 sm:px-4 py-3 flex items-center justify-between hover:bg-slate-700/30 transition-colors rounded-xl"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               {expandedCategory === category.id ? (
                 <ChevronDown className="w-4 h-4 text-slate-400" />
               ) : (
                 <ChevronRight className="w-4 h-4 text-slate-400" />
               )}
-              <span className={`font-semibold ${category.color}`}>{category.label}</span>
-              <span className="text-slate-500 text-sm">({category.items.length})</span>
+              <span className={`font-semibold text-sm sm:text-base ${category.color}`}>{category.label}</span>
+              <span className="text-slate-500 text-xs sm:text-sm">({category.items.length})</span>
             </div>
           </button>
           
@@ -65,29 +65,30 @@ export default function ScenarioHistory({ currentUser, onOpenScenario }) {
                 exit={{ height: 0, opacity: 0 }}
                 className="overflow-hidden"
               >
-                <div className="px-4 pb-3 space-y-2">
+                <div className="px-3 sm:px-4 pb-3 space-y-2">
                   {category.items.length === 0 ? (
-                    <p className="text-slate-500 text-sm py-2">No scenarios yet</p>
+                    <p className="text-slate-500 text-xs sm:text-sm py-2">No scenarios yet</p>
                   ) : (
                     category.items.map(scenario => (
                       <button
                         key={scenario.id}
                         onClick={() => onOpenScenario(scenario)}
-                        className="w-full text-left p-3 bg-slate-900/50 rounded-lg hover:bg-slate-700/50 transition-colors border border-slate-700/50"
+                        className="w-full text-left p-2 sm:p-3 bg-slate-900/50 rounded-lg hover:bg-slate-700/50 transition-colors border border-slate-700/50"
                       >
-                        <div className="flex items-start gap-3">
-                          <div className="text-2xl">{getScenarioIcon(scenario.scenario_type)}</div>
+                        <div className="flex items-start gap-2 sm:gap-3">
+                          <div className="text-xl sm:text-2xl">{getScenarioIcon(scenario.scenario_type)}</div>
                           <div className="flex-1 min-w-0">
-                            <h4 className="text-white font-medium truncate">{scenario.title}</h4>
-                            <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
+                            <h4 className="text-white font-medium text-sm sm:text-base truncate">{scenario.title}</h4>
+                            <div className="flex items-center gap-2 sm:gap-3 mt-1 text-xs text-slate-400">
                               <div className="flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
-                                {format(new Date(scenario.created_date), 'MMM d, yyyy')}
+                                <span className="hidden sm:inline">{format(new Date(scenario.created_date), 'MMM d, yyyy')}</span>
+                                <span className="sm:hidden">{format(new Date(scenario.created_date), 'MMM d')}</span>
                               </div>
                               {scenario.owner_email !== currentUser?.email && (
-                                <div className="flex items-center gap-1">
-                                  <User className="w-3 h-3" />
-                                  {scenario.owner_name}
+                                <div className="flex items-center gap-1 truncate">
+                                  <User className="w-3 h-3 flex-shrink-0" />
+                                  <span className="truncate">{scenario.owner_name}</span>
                                 </div>
                               )}
                             </div>

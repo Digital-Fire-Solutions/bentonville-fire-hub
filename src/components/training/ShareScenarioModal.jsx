@@ -112,7 +112,7 @@ export default function ShareScenarioModal({ isOpen, onClose, scenario, scenario
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl max-h-[80vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
         <DialogHeader>
           <DialogTitle className="text-white">Share Scenario</DialogTitle>
         </DialogHeader>
