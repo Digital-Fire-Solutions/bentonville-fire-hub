@@ -182,9 +182,9 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
           <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
             <h3 className="text-red-400 font-bold text-lg mb-3">Scenario Story</h3>
             <div className="text-white space-y-3 leading-relaxed">
-              {scenario.story.split('\n\n').map((paragraph, idx) => (
+              {scenario.story?.split('\n\n').map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
-              ))}
+              )) || <p>{scenario.story}</p>}
             </div>
           </div>
 
@@ -253,9 +253,9 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
           <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
             <h3 className="text-blue-400 font-bold text-lg mb-3">Scenario Story</h3>
             <div className="text-white space-y-3 leading-relaxed">
-              {scenario.story.split('\n\n').map((paragraph, idx) => (
+              {scenario.story?.split('\n\n').map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
-              ))}
+              )) || <p>{scenario.story}</p>}
             </div>
           </div>
 
@@ -472,47 +472,47 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
               {/* Scenario Content */}
               {isEditing ? (
                 <div className="space-y-4">
-                  {scenarioType === 'ems' && (
+                  {scenarioType === 'ems' && editedScenario && (
                     <>
                       <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
                         <Label className="text-white mb-2 block">Scene Overview</Label>
                         <Textarea
-                          value={editedScenario.sceneOverview}
+                          value={editedScenario.sceneOverview || ''}
                           onChange={(e) => setEditedScenario({...editedScenario, sceneOverview: e.target.value})}
                           className="bg-slate-900 border-slate-700 text-white"
                         />
                       </div>
                       <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
                         <Label className="text-white mb-2 block">Patient Age</Label>
-                        <Input value={editedScenario.patient.age} onChange={(e) => setEditedScenario({...editedScenario, patient: {...editedScenario.patient, age: e.target.value}})} className="bg-slate-900 border-slate-700 text-white" />
+                        <Input value={editedScenario.patient?.age || ''} onChange={(e) => setEditedScenario({...editedScenario, patient: {...editedScenario.patient, age: e.target.value}})} className="bg-slate-900 border-slate-700 text-white" />
                       </div>
                       <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
                         <Label className="text-white mb-2 block">Chief Complaint</Label>
-                        <Input value={editedScenario.patient.chiefComplaint} onChange={(e) => setEditedScenario({...editedScenario, patient: {...editedScenario.patient, chiefComplaint: e.target.value}})} className="bg-slate-900 border-slate-700 text-white" />
+                        <Input value={editedScenario.patient?.chiefComplaint || ''} onChange={(e) => setEditedScenario({...editedScenario, patient: {...editedScenario.patient, chiefComplaint: e.target.value}})} className="bg-slate-900 border-slate-700 text-white" />
                       </div>
                     </>
                   )}
-                  {scenarioType === 'fire' && (
+                  {scenarioType === 'fire' && editedScenario && (
                     <>
                       <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
                         <Label className="text-white mb-2 block">Initial Dispatch</Label>
-                        <Textarea value={editedScenario.dispatch} onChange={(e) => setEditedScenario({...editedScenario, dispatch: e.target.value})} className="bg-slate-900 border-slate-700 text-white" />
+                        <Textarea value={editedScenario.dispatch || ''} onChange={(e) => setEditedScenario({...editedScenario, dispatch: e.target.value})} className="bg-slate-900 border-slate-700 text-white" />
                       </div>
                       <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
                         <Label className="text-white mb-2 block">Story</Label>
-                        <Textarea value={editedScenario.story} onChange={(e) => setEditedScenario({...editedScenario, story: e.target.value})} className="bg-slate-900 border-slate-700 text-white h-32" />
+                        <Textarea value={editedScenario.story || ''} onChange={(e) => setEditedScenario({...editedScenario, story: e.target.value})} className="bg-slate-900 border-slate-700 text-white h-32" />
                       </div>
                     </>
                   )}
-                  {scenarioType === 'rescue' && (
+                  {scenarioType === 'rescue' && editedScenario && (
                     <>
                       <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
                         <Label className="text-white mb-2 block">Dispatch</Label>
-                        <Textarea value={editedScenario.dispatch} onChange={(e) => setEditedScenario({...editedScenario, dispatch: e.target.value})} className="bg-slate-900 border-slate-700 text-white" />
+                        <Textarea value={editedScenario.dispatch || ''} onChange={(e) => setEditedScenario({...editedScenario, dispatch: e.target.value})} className="bg-slate-900 border-slate-700 text-white" />
                       </div>
                       <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700">
                         <Label className="text-white mb-2 block">Story</Label>
-                        <Textarea value={editedScenario.story} onChange={(e) => setEditedScenario({...editedScenario, story: e.target.value})} className="bg-slate-900 border-slate-700 text-white h-32" />
+                        <Textarea value={editedScenario.story || ''} onChange={(e) => setEditedScenario({...editedScenario, story: e.target.value})} className="bg-slate-900 border-slate-700 text-white h-32" />
                       </div>
                     </>
                   )}
