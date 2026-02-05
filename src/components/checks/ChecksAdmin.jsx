@@ -242,17 +242,19 @@ export default function ChecksAdmin({ stations }) {
   return (
     <div className="space-y-4 sm:space-y-6">
       <Tabs defaultValue="apparatus" className="space-y-4">
-        <TabsList className="bg-slate-900/40 p-1">
-          <TabsTrigger value="apparatus">
-            <Truck className="w-4 h-4 mr-2" />
-            Apparatus Setup
+        <TabsList className="bg-slate-900/40 p-1 grid w-full grid-cols-3 h-auto">
+          <TabsTrigger value="apparatus" className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 sm:py-1.5 text-xs sm:text-sm">
+            <Truck className="w-4 h-4" />
+            <span className="hidden sm:inline">Apparatus Setup</span>
+            <span className="sm:hidden">Apparatus</span>
           </TabsTrigger>
-          <TabsTrigger value="narcotics">
-            <Shield className="w-4 h-4 mr-2" />
-            Narcotics Admin
+          <TabsTrigger value="narcotics" className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 sm:py-1.5 text-xs sm:text-sm">
+            <Shield className="w-4 h-4" />
+            <span className="hidden sm:inline">Narcotics Admin</span>
+            <span className="sm:hidden">Narcotics</span>
           </TabsTrigger>
-          <TabsTrigger value="alerts">
-            <SettingsIcon className="w-4 h-4 mr-2" />
+          <TabsTrigger value="alerts" className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 py-2 sm:py-1.5 text-xs sm:text-sm">
+            <SettingsIcon className="w-4 h-4" />
             <span className="hidden sm:inline">Alert Recipients</span>
             <span className="sm:hidden">Alerts</span>
           </TabsTrigger>
