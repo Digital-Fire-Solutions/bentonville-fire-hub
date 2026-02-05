@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { Label } from '../ui/label';
+import { Input } from '../ui/input';
 import { Checkbox } from '../ui/checkbox';
 import { Users, UserCheck, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
