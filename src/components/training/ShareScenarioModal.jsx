@@ -12,6 +12,7 @@ export default function ShareScenarioModal({ isOpen, onClose, scenario, scenario
   const [shareType, setShareType] = useState('shared');
   const [filterType, setFilterType] = useState('ALL');
   const [selectedUsers, setSelectedUsers] = useState([]);
+  const [scenarioName, setScenarioName] = useState('');
   const queryClient = useQueryClient();
 
   const isAdmin = currentUser?.role === 'admin';
@@ -97,17 +98,19 @@ export default function ShareScenarioModal({ isOpen, onClose, scenario, scenario
       return;
     }
 
-    const title = scenarioType === 'ems' 
-      ? scenario.sceneOverview?.slice(0, 60) 
-      : scenarioType === 'fire' 
-      ? scenario.dispatch?.slice(0, 60)
-      : scenario.dispatch?.slice(0, 60);
-
     shareScenarioMutation.mutate({
-      title: title || 'Training Scenario',
+      title: scenarioName || 'Training Scenario',
       sharedWith: selectedUsers,
       sharedType: shareType
     });
+  };
+
+  const handleSelectAll = () => {
+    if (selectedUsers.length === filteredUsers.length) {
+      setSelectedUsers([]);
+    } else {
+      setSelectedUsers(filteredUsers.map(u => u.email));
+    }
   };
 
   return (
@@ -118,6 +121,17 @@ export default function ShareScenarioModal({ isOpen, onClose, scenario, scenario
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* Scenario Name */}
+          <div>
+            <Label className="text-slate-300 mb-2 block">Scenario Name</Label>
+            <Input
+              placeholder="Enter scenario name..."
+              value={scenarioName}
+              onChange={(e) => setScenarioName(e.target.value)}
+              className="bg-slate-800 border-slate-700"
+            />
+          </div>
+
           {/* Share Type */}
           {isAdmin && (
             <div>
@@ -171,28 +185,51 @@ export default function ShareScenarioModal({ isOpen, onClose, scenario, scenario
 
           {/* User List */}
           <div>
-            <Label className="text-slate-300 mb-2 block">
-              Select Users ({selectedUsers.length} selected)
-            </Label>
+            <div className="flex items-center justify-between mb-2">
+              <Label className="text-slate-300 block">
+                Select Users ({selectedUsers.length} selected)
+              </Label>
+              <button
+                onClick={handleSelectAll}
+                className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
+              >
+                {selectedUsers.length === filteredUsers.length && filteredUsers.length > 0 ? 'Deselect All' : 'Select All'}
+              </button>
+            </div>
             <div className="bg-slate-800/50 rounded-lg border border-slate-700/50 max-h-64 overflow-y-auto">
               {filteredUsers.length === 0 ? (
                 <p className="text-slate-500 text-sm p-4 text-center">No users found</p>
               ) : (
-                filteredUsers.map(user => (
-                  <div
-                    key={user.email}
-                    className="flex items-center gap-3 p-3 hover:bg-slate-700/30 transition-colors border-b border-slate-700/30 last:border-0"
-                  >
-                    <Checkbox
-                      checked={selectedUsers.includes(user.email)}
-                      onCheckedChange={() => toggleUser(user.email)}
-                    />
-                    <div className="flex-1">
-                      <div className="text-white text-sm font-medium">{user.full_name}</div>
-                      <div className="text-slate-400 text-xs">{user.email}</div>
+                filteredUsers.map(user => {
+                  const userPrefs = preferences.find(p => p.created_by === user.email);
+                  return (
+                    <div
+                      key={user.email}
+                      className="flex items-center gap-3 p-3 hover:bg-slate-700/30 transition-colors border-b border-slate-700/30 last:border-0"
+                    >
+                      <Checkbox
+                        checked={selectedUsers.includes(user.email)}
+                        onCheckedChange={() => toggleUser(user.email)}
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <div className="text-white text-sm font-medium">{user.full_name}</div>
+                          {userPrefs?.shift && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-600 text-white">
+                              {userPrefs.shift}
+                            </span>
+                          )}
+                          {userPrefs?.specialty_team && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-purple-600 text-white">
+                              {userPrefs.specialty_team}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-slate-400 text-xs">{user.email}</div>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>

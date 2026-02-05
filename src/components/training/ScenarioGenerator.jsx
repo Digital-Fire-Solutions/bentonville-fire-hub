@@ -31,6 +31,8 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
   const [isExporting, setIsExporting] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [activeTab, setActiveTab] = useState('generator');
+  const [scenarioName, setScenarioName] = useState('');
+  const [showNameDialog, setShowNameDialog] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -48,16 +50,11 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
   const saveScenarioMutation = useMutation({
     mutationFn: async () => {
       const scenario = isEditing ? editedScenario : generatedScenario;
-      const title = scenarioType === 'ems' 
-        ? scenario.sceneOverview?.slice(0, 60) 
-        : scenarioType === 'fire' 
-        ? scenario.dispatch?.slice(0, 60)
-        : scenario.dispatch?.slice(0, 60);
 
       return await base44.entities.ScenarioRecord.create({
         scenario_type: scenarioType,
         scenario_data: scenario,
-        title: title || 'Training Scenario',
+        title: scenarioName || 'Training Scenario',
         shared_type: 'personal',
         shared_with: [],
         owner_email: currentUser.email,
@@ -67,8 +64,14 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
     onSuccess: () => {
       toast.success('Scenario saved!');
       queryClient.invalidateQueries(['scenario-records']);
+      setScenarioName('');
+      setShowNameDialog(false);
     }
   });
+
+  const handleSaveClick = () => {
+    setShowNameDialog(true);
+  };
 
   const handleClose = () => {
     if (generatedScenario) {
@@ -534,7 +537,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
                     {isEditing ? 'Save' : 'Edit'}
                   </Button>
                   <Button
-                    onClick={() => saveScenarioMutation.mutate()}
+                    onClick={handleSaveClick}
                     disabled={saveScenarioMutation.isPending}
                     size="sm"
                     className="bg-purple-600 hover:bg-purple-700"
@@ -614,6 +617,36 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
           </TabsContent>
         </Tabs>
       </DialogContent>
+
+      {/* Name Dialog */}
+      <Dialog open={showNameDialog} onOpenChange={setShowNameDialog}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>Name Your Scenario</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Input
+              placeholder="Enter scenario name..."
+              value={scenarioName}
+              onChange={(e) => setScenarioName(e.target.value)}
+              className="bg-slate-800 border-slate-700"
+              autoFocus
+            />
+            <div className="flex gap-3 justify-end">
+              <Button onClick={() => setShowNameDialog(false)} variant="outline" className="border-slate-700">
+                Cancel
+              </Button>
+              <Button
+                onClick={() => saveScenarioMutation.mutate()}
+                disabled={!scenarioName.trim() || saveScenarioMutation.isPending}
+                className="bg-purple-600 hover:bg-purple-700"
+              >
+                Save Scenario
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Dialog>
 
     <ShareScenarioModal 
