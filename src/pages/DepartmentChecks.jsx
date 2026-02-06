@@ -69,62 +69,62 @@ export default function DepartmentChecks() {
       />
 
       <ContentContainer maxWidth="7xl">
-        <div className="space-y-4 sm:space-y-6">
+        <div className="space-y-6">
           <Select value={activeSection} onValueChange={setActiveSection}>
-            <SelectTrigger className="w-full bg-slate-900/40 backdrop-blur-sm border-white/10 text-white h-12">
+            <SelectTrigger className="w-full bg-slate-900/50 backdrop-blur-xl border-white/20 text-white h-14 text-base font-medium shadow-lg hover:bg-slate-900/60 transition-all">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700 text-white">
-              <SelectItem value="checks" className="text-white">
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 bg-green-500 rounded flex items-center justify-center">
-                    <ClipboardCheck className="w-3 h-3 text-white" />
+            <SelectContent className="bg-slate-900 border-slate-700/50 text-white shadow-2xl backdrop-blur-xl">
+              <SelectItem value="checks" className="text-white hover:bg-slate-800/50 cursor-pointer transition-colors">
+                <div className="flex items-center gap-3 py-1">
+                  <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-lg">
+                    <ClipboardCheck className="w-4 h-4 text-white" />
                   </div>
-                  <span>Station Checks</span>
+                  <span className="font-medium">Station Checks</span>
                 </div>
               </SelectItem>
               {isParamedic && (
-                <SelectItem value="narcotic-checks" className="text-white">
-                  <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 bg-purple-500 rounded flex items-center justify-center">
-                      <Shield className="w-3 h-3 text-white" />
+                <SelectItem value="narcotic-checks" className="text-white hover:bg-slate-800/50 cursor-pointer transition-colors">
+                  <div className="flex items-center gap-3 py-1">
+                    <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center shadow-lg">
+                      <Shield className="w-4 h-4 text-white" />
                     </div>
-                    <span>Narcotics Checks</span>
+                    <span className="font-medium">Narcotics Checks</span>
                   </div>
                 </SelectItem>
               )}
-              <SelectItem value="receipts" className="text-white">
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 bg-blue-500 rounded flex items-center justify-center">
-                    <FileText className="w-3 h-3 text-white" />
+              <SelectItem value="receipts" className="text-white hover:bg-slate-800/50 cursor-pointer transition-colors">
+                <div className="flex items-center gap-3 py-1">
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center shadow-lg">
+                    <FileText className="w-4 h-4 text-white" />
                   </div>
-                  <span>Receipts & Invoices</span>
+                  <span className="font-medium">Receipts & Invoices</span>
                 </div>
               </SelectItem>
               {isAdmin && (
                 <>
-                  <SelectItem value="apparatus" className="text-white">
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 bg-amber-500 rounded flex items-center justify-center">
-                        <Package className="w-3 h-3 text-white" />
+                  <SelectItem value="apparatus" className="text-white hover:bg-slate-800/50 cursor-pointer transition-colors">
+                    <div className="flex items-center gap-3 py-1">
+                      <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center shadow-lg">
+                        <Package className="w-4 h-4 text-white" />
                       </div>
-                      <span>Apparatus Status</span>
+                      <span className="font-medium">Apparatus Status</span>
                     </div>
                   </SelectItem>
-                  <SelectItem value="maintenance" className="text-white">
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 bg-pink-500 rounded flex items-center justify-center">
-                        <FileBarChart className="w-3 h-3 text-white" />
+                  <SelectItem value="maintenance" className="text-white hover:bg-slate-800/50 cursor-pointer transition-colors">
+                    <div className="flex items-center gap-3 py-1">
+                      <div className="w-8 h-8 bg-gradient-to-br from-pink-500 to-pink-700 rounded-lg flex items-center justify-center shadow-lg">
+                        <FileBarChart className="w-4 h-4 text-white" />
                       </div>
-                      <span>Maintenance Calendar</span>
+                      <span className="font-medium">Maintenance Calendar</span>
                     </div>
                   </SelectItem>
-                  <SelectItem value="admin" className="text-white">
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 bg-indigo-500 rounded flex items-center justify-center">
-                        <Settings className="w-3 h-3 text-white" />
+                  <SelectItem value="admin" className="text-white hover:bg-slate-800/50 cursor-pointer transition-colors">
+                    <div className="flex items-center gap-3 py-1">
+                      <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-lg flex items-center justify-center shadow-lg">
+                        <Settings className="w-4 h-4 text-white" />
                       </div>
-                      <span>Admin Setup</span>
+                      <span className="font-medium">Admin Setup</span>
                     </div>
                   </SelectItem>
                 </>
