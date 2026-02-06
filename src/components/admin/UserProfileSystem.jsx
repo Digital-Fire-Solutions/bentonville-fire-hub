@@ -382,7 +382,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
             </Button>
             <Button
               onClick={handleSave}
-              disabled={updateUserMutation.isPending || isCurrentUser}
+              disabled={updateUserMutation.isPending}
               className="bg-green-600 hover:bg-green-700"
             >
               <Save className="w-4 h-4 mr-2" />
