@@ -96,7 +96,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
     }
   });
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const updates = {
       full_name: editedUser.full_name,
       phone_number: editedUser.phone_number,
@@ -107,10 +107,23 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
       assigned_role_secondary: editedUser.assigned_role_secondary
     };
     
+    // Update user record
     updateUserMutation.mutate({
       userId: editedUser.id,
       data: updates
     });
+
+    // Also update their display name in UserPreferences
+    try {
+      const prefs = await base44.entities.UserPreferences.filter({ created_by: user.email });
+      if (prefs.length > 0) {
+        await base44.entities.UserPreferences.update(prefs[0].id, {
+          chat_display_name: editedUser.full_name
+        });
+      }
+    } catch (error) {
+      console.error('Failed to update display name:', error);
+    }
   };
 
   if (!user) return null;

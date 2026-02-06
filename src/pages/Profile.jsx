@@ -50,7 +50,6 @@ export default function Profile() {
   });
 
   const [formData, setFormData] = useState({
-    chat_display_name: '',
     shift: '',
     specialty_team: '',
     profile_picture: '',
@@ -70,7 +69,6 @@ export default function Profile() {
   useEffect(() => {
     if (preferences) {
       setFormData({
-        chat_display_name: preferences.chat_display_name || '',
         shift: preferences.shift || '',
         specialty_team: preferences.specialty_team || '',
         profile_picture: preferences.profile_picture || '',
@@ -255,13 +253,10 @@ export default function Profile() {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-slate-300">Display Name (Chat)</Label>
-                  <Input
-                    value={formData.chat_display_name}
-                    onChange={(e) => setFormData({ ...formData, chat_display_name: e.target.value })}
-                    placeholder={currentUser.full_name || "Your name"}
-                    className="bg-slate-800/50 border-white/10 text-white focus:border-blue-500/50"
-                  />
-                  <p className="text-slate-500 text-sm">This name appears when you send messages</p>
+                  <div className="bg-slate-800/30 border border-white/10 rounded-lg p-3">
+                    <p className="text-white">{currentUser.full_name || "No name set"}</p>
+                  </div>
+                  <p className="text-slate-500 text-sm">Your display name is managed by administrators</p>
                 </div>
               </div>
             </GlassCard>
