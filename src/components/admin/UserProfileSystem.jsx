@@ -109,6 +109,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
       queryClient.invalidateQueries(['user-preferences']);
       toast.success('Profile updated successfully');
       setIsEditing(false);
+      onClose();
     }
   });
 
