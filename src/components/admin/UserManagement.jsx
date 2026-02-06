@@ -240,8 +240,8 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
 
   const updateUserMutation = useMutation({
     mutationFn: ({ userId, data }) => base44.entities.User.update(userId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries(['all-users-management']);
+    onSuccess: async () => {
+      await queryClient.refetchQueries(['all-users-management']);
       queryClient.invalidateQueries(['all-users']);
       setConfirmDialog({ open: false, user: null, action: null });
     }
