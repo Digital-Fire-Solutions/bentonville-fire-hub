@@ -30,9 +30,9 @@ export default function StandbyEventsWidget({
   return (
     <div className="bg-slate-800/50 rounded-lg border border-slate-700 flex flex-col">
       <div className="p-2 border-b border-slate-700/50 flex items-center justify-between flex-shrink-0">
-        <h3 className="text-xs font-semibold">Standby Events</h3>
+        <h3 className="text-xs font-semibold">Standby</h3>
         {isAdmin && (
-          <Button size="sm" onClick={onCreateEvent} className="bg-amber-600 hover:bg-amber-700 h-6 px-2 text-[10px]">
+          <Button size="sm" onClick={onCreateEvent} className="bg-amber-600 hover:bg-amber-700 h-6 px-2 text-[10px] whitespace-nowrap">
             + Event
           </Button>
         )}
