@@ -31,22 +31,36 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
 
   const getListForType = (type) => {
     const existing = callbackLists.find(l => l.list_type === type);
-    if (existing?.user_order?.length > 0) {
-      return existing;
-    }
-
-    const sorted = [...users]
-      .filter(u => !existing?.user_order?.find(o => o.email === u.email && o.hidden))
+    
+    // Get existing users in the list
+    const existingUsers = existing?.user_order || [];
+    const existingEmails = new Set(existingUsers.map(u => u.email));
+    
+    // Find new users that aren't in the list yet
+    const newUsers = users
+      .filter(u => !existingEmails.has(u.email))
       .sort((a, b) => a.full_name.localeCompare(b.full_name))
-      .map((u, idx) => ({
+      .map(u => ({
         email: u.email,
         name: u.full_name,
         role: u.role,
-        position: idx,
+        position: 0,
         hidden: false
       }));
+    
+    // Combine existing users with new users (new users go at the end)
+    const allUsers = [...existingUsers, ...newUsers].map((u, idx) => ({
+      ...u,
+      position: idx
+    }));
+    
+    // If there were no existing users, sort alphabetically
+    if (existingUsers.length === 0) {
+      allUsers.sort((a, b) => a.name.localeCompare(b.name));
+      allUsers.forEach((u, idx) => u.position = idx);
+    }
 
-    return { id: existing?.id, list_type: type, user_order: sorted };
+    return { id: existing?.id, list_type: type, user_order: allUsers };
   };
 
   const [standbyList, setStandbyList] = useState(getListForType('standby'));
