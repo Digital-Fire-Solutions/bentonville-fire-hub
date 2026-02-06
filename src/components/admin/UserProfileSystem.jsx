@@ -140,26 +140,6 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             <span>Edit User Profile</span>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => onClose()}
-                className="border-slate-600 text-slate-300"
-              >
-                <X className="w-4 h-4 mr-2" />
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                onClick={handleSave}
-                disabled={updateUserMutation.isPending || isCurrentUser}
-                className="bg-green-600 hover:bg-green-700"
-              >
-                <Save className="w-4 h-4 mr-2" />
-                {updateUserMutation.isPending ? 'Saving...' : 'Save'}
-              </Button>
-            </div>
           </DialogTitle>
         </DialogHeader>
 
@@ -225,9 +205,9 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="user">User</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="user" className="text-white">User</SelectItem>
+                    <SelectItem value="admin" className="text-white">Admin</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -250,12 +230,12 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue placeholder="Select shift" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="none">No Shift</SelectItem>
-                    <SelectItem value="A">A-Shift</SelectItem>
-                    <SelectItem value="B">B-Shift</SelectItem>
-                    <SelectItem value="C">C-Shift</SelectItem>
-                    <SelectItem value="Administration">Administration</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="none" className="text-white">No Shift</SelectItem>
+                    <SelectItem value="A" className="text-white">A-Shift</SelectItem>
+                    <SelectItem value="B" className="text-white">B-Shift</SelectItem>
+                    <SelectItem value="C" className="text-white">C-Shift</SelectItem>
+                    <SelectItem value="Administration" className="text-white">Administration</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -268,10 +248,10 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue placeholder="Select station" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="none">No Station</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="none" className="text-white">No Station</SelectItem>
                     {stations.map(station => (
-                      <SelectItem key={station.id} value={station.id}>
+                      <SelectItem key={station.id} value={station.id} className="text-white">
                         Station {station.number}
                       </SelectItem>
                     ))}
@@ -287,13 +267,13 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue placeholder="Select role" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="none">No Role</SelectItem>
-                    <SelectItem value="captain">Captain</SelectItem>
-                    <SelectItem value="engineer">Engineer</SelectItem>
-                    <SelectItem value="firefighter">Firefighter</SelectItem>
-                    <SelectItem value="paramedic">Paramedic</SelectItem>
-                    <SelectItem value="emt">EMT</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="none" className="text-white">No Role</SelectItem>
+                    <SelectItem value="captain" className="text-white">Captain</SelectItem>
+                    <SelectItem value="engineer" className="text-white">Engineer</SelectItem>
+                    <SelectItem value="firefighter" className="text-white">Firefighter</SelectItem>
+                    <SelectItem value="paramedic" className="text-white">Paramedic</SelectItem>
+                    <SelectItem value="emt" className="text-white">EMT</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -306,13 +286,13 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
                     <SelectValue placeholder="Select role" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="none">No Role</SelectItem>
-                    <SelectItem value="captain">Captain</SelectItem>
-                    <SelectItem value="engineer">Engineer</SelectItem>
-                    <SelectItem value="firefighter">Firefighter</SelectItem>
-                    <SelectItem value="paramedic">Paramedic</SelectItem>
-                    <SelectItem value="emt">EMT</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="none" className="text-white">No Role</SelectItem>
+                    <SelectItem value="captain" className="text-white">Captain</SelectItem>
+                    <SelectItem value="engineer" className="text-white">Engineer</SelectItem>
+                    <SelectItem value="firefighter" className="text-white">Firefighter</SelectItem>
+                    <SelectItem value="paramedic" className="text-white">Paramedic</SelectItem>
+                    <SelectItem value="emt" className="text-white">EMT</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
