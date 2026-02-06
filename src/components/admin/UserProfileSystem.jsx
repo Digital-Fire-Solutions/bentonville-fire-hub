@@ -108,7 +108,9 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
     onSuccess: async () => {
       await queryClient.refetchQueries(['all-users-profiles']);
       queryClient.invalidateQueries(['all-users']);
+      queryClient.invalidateQueries(['users-list']);
       queryClient.invalidateQueries(['user-preferences']);
+      queryClient.invalidateQueries(['employee-shifts']);
       toast.success('Profile updated successfully');
       setIsEditing(false);
       onClose();
