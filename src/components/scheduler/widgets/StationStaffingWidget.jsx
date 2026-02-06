@@ -163,21 +163,30 @@ export default function StationStaffingWidget({
             return (
               <div 
                 key={station.id}
-                className={`bg-slate-800/50 p-2 rounded border-2 transition-all duration-200 ${
+                className={`bg-slate-800/50 p-2 rounded-lg border-l-4 transition-all duration-200 relative overflow-hidden ${
+                  station.id === 'unassigned' 
+                    ? 'border-slate-600' 
+                    : station.color?.replace('bg-', 'border-') || 'border-blue-600'
+                } ${
                   dragOverStation === station.id && draggedShift?.station !== station.id
-                    ? 'border-blue-400 bg-blue-500/20 shadow-lg shadow-blue-500/50 ring-2 ring-blue-400/50' 
+                    ? 'ring-2 ring-blue-400 shadow-lg shadow-blue-500/50' 
                     : draggedShift && draggedShift.station !== station.id
-                    ? 'border-blue-500/30 bg-slate-800/70' 
-                    : 'border-slate-700'
+                    ? 'opacity-70' 
+                    : ''
                 }`}
                 onDragOver={(e) => handleDragOver(e, station.id)}
                 onDragLeave={handleDragLeave}
                 onDrop={(e) => handleDrop(e, station.id)}
               >
-                <div className="flex items-center justify-between mb-1">
+                {station.id !== 'unassigned' && (
+                  <div className={`absolute top-0 right-0 w-16 h-16 ${station.color || 'bg-blue-600'} opacity-5 rounded-full -mr-6 -mt-6`} />
+                )}
+                <div className="flex items-center justify-between mb-1 relative z-10">
                   <div className="flex items-center gap-2">
                     {station.id !== 'unassigned' && (
-                      <div className={`w-2.5 h-2.5 rounded-full ${station.color || 'bg-blue-600'} shadow-sm`} />
+                      <div className={`w-5 h-5 rounded ${station.color || 'bg-blue-600'} flex items-center justify-center text-[10px] font-bold text-white shadow-md`}>
+                        {station.number}
+                      </div>
                     )}
                     <h4 className="font-semibold text-white text-xs">
                       {getStationName(station.id)}

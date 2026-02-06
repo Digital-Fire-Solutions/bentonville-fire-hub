@@ -70,10 +70,12 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
 
     return (
       <div className="space-y-4">
-        <GlassCard className={`p-6 bg-gradient-to-br ${selectedStation.color || 'bg-blue-600'}/10 to-${selectedStation.color?.replace('bg-', '') || 'cyan-500'}/10 border-${selectedStation.color?.replace('bg-', '') || 'blue-500'}/20`}>
-          <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-lg ${selectedStation.color || 'bg-blue-600'} flex items-center justify-center shadow-lg`}>
-              <Building2 className="w-6 h-6 text-white" />
+        <GlassCard className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-slate-700/50 relative overflow-hidden">
+          <div className={`absolute inset-0 ${selectedStation.color || 'bg-blue-600'} opacity-10`} />
+          <div className={`absolute top-0 left-0 right-0 h-1.5 ${selectedStation.color || 'bg-blue-600'}`} />
+          <div className="flex items-center gap-3 relative z-10">
+            <div className={`w-14 h-14 rounded-xl ${selectedStation.color || 'bg-blue-600'} flex items-center justify-center shadow-xl`}>
+              <Building2 className="w-8 h-8 text-white" />
             </div>
             <div>
               <h2 className="text-2xl font-bold text-white">{selectedStation.name}</h2>
@@ -150,13 +152,16 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
           return (
             <GlassCard
               key={station.id}
-              className="p-4 hover:bg-slate-800/50 transition-colors cursor-pointer border border-slate-700/50 group"
+              className={`p-4 hover:bg-slate-800/50 transition-colors cursor-pointer border-2 group relative overflow-hidden ${station.color || 'border-blue-600'}`}
               onClick={() => setSelectedStation(station)}
             >
+              <div className={`absolute top-0 left-0 right-0 h-1 ${station.color || 'bg-blue-600'}`} />
               <div className="space-y-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3 flex-1">
-                    <div className={`w-3 h-3 rounded-full ${station.color || 'bg-blue-600'} shadow-lg`} />
+                    <div className={`w-10 h-10 rounded-lg ${station.color || 'bg-blue-600'} flex items-center justify-center shadow-lg flex-shrink-0`}>
+                      <span className="text-white font-bold text-sm">{station.number}</span>
+                    </div>
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{station.name}</h3>
                       <p className="text-xs text-slate-400 mt-1">{stationApparatus.length} apparatus</p>
