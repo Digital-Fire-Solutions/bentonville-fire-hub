@@ -18,7 +18,6 @@ import SectionManager from '../components/admin/SectionManager';
 import FeatureToggleManager from '../components/admin/FeatureToggleManager';
 import PdfIndexManager from '../components/admin/PdfIndexManager';
 import ITGuyAssistant from '../components/admin/ITGuyAssistant';
-import StationColorManager from '../components/admin/StationColorManager';
 
 import { motion } from 'framer-motion';
 import PageHeader from '../components/layout/PageHeader';
@@ -140,7 +139,6 @@ export default function AdminDashboard() {
             <div className="p-6 space-y-6">
               <HomeLayoutEditor defaultCollapsed={true} />
               <ThemeManager defaultCollapsed={true} />
-              <StationColorManager defaultCollapsed={true} />
               <FeatureToggleManager defaultCollapsed={true} />
               
               {/* PDF Indexing */}

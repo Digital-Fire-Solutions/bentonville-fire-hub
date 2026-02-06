@@ -71,82 +71,82 @@ export default function DepartmentChecks() {
       <ContentContainer maxWidth="7xl">
         <div className="space-y-6">
           {/* Section Selector Card */}
-          <div className="bg-gradient-to-br from-slate-900/90 to-slate-800/80 backdrop-blur-xl border border-white/10 rounded-xl p-4 shadow-xl">
-            <div className="mb-3">
-              <h2 className="text-base font-semibold text-white">Select Section</h2>
-              <p className="text-xs text-slate-400">Choose which checks or reports to view</p>
+          <div className="bg-gradient-to-br from-slate-900/90 to-slate-800/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-2xl">
+            <div className="mb-4">
+              <h2 className="text-lg font-semibold text-white mb-1">Select Section</h2>
+              <p className="text-sm text-slate-400">Choose which checks or reports to view</p>
             </div>
             <Select value={activeSection} onValueChange={setActiveSection}>
-              <SelectTrigger className="w-full bg-slate-800/60 backdrop-blur-xl border-white/20 text-white h-12 text-sm font-medium shadow-lg hover:bg-slate-800/80 hover:border-white/30 transition-all rounded-lg">
+              <SelectTrigger className="w-full bg-slate-800/60 backdrop-blur-xl border-white/20 text-white h-14 text-base font-medium shadow-lg hover:bg-slate-800/80 hover:border-white/30 transition-all rounded-xl">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900/95 border-slate-700/50 text-white shadow-2xl backdrop-blur-2xl rounded-lg">
-              <SelectItem value="checks" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all rounded-md focus:bg-slate-800/70">
-                <div className="flex items-center gap-2.5 py-1.5">
-                  <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md">
-                    <ClipboardCheck className="w-4 h-4 text-white" />
+              <SelectContent className="bg-slate-900/95 border-slate-700/50 text-white shadow-2xl backdrop-blur-2xl rounded-xl">
+              <SelectItem value="checks" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-1 rounded-lg focus:bg-slate-800/70">
+                <div className="flex items-center gap-3 py-2">
+                  <div className="w-9 h-9 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
+                    <ClipboardCheck className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <span className="font-medium text-white text-sm">Station Checks</span>
+                    <span className="font-semibold text-white">Station Checks</span>
                     <p className="text-xs text-slate-400">Daily equipment inspections</p>
                   </div>
                 </div>
               </SelectItem>
               {isParamedic && (
-                <SelectItem value="narcotic-checks" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all rounded-md focus:bg-slate-800/70">
-                  <div className="flex items-center gap-2.5 py-1.5">
-                    <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center shadow-md">
-                      <Shield className="w-4 h-4 text-white" />
+                <SelectItem value="narcotic-checks" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-1 rounded-lg focus:bg-slate-800/70">
+                  <div className="flex items-center gap-3 py-2">
+                    <div className="w-9 h-9 bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl flex items-center justify-center shadow-lg">
+                      <Shield className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <span className="font-medium text-white text-sm">Narcotics Checks</span>
+                      <span className="font-semibold text-white">Narcotics Checks</span>
                       <p className="text-xs text-slate-400">Controlled substance tracking</p>
                     </div>
                   </div>
                 </SelectItem>
               )}
-              <SelectItem value="receipts" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all rounded-md focus:bg-slate-800/70">
-                <div className="flex items-center gap-2.5 py-1.5">
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center shadow-md">
-                    <FileText className="w-4 h-4 text-white" />
+              <SelectItem value="receipts" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-1 rounded-lg focus:bg-slate-800/70">
+                <div className="flex items-center gap-3 py-2">
+                  <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
+                    <FileText className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <span className="font-medium text-white text-sm">Receipts & Invoices</span>
+                    <span className="font-semibold text-white">Receipts & Invoices</span>
                     <p className="text-xs text-slate-400">Document management</p>
                   </div>
                 </div>
               </SelectItem>
               {isAdmin && (
                 <>
-                  <SelectItem value="apparatus" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all rounded-md focus:bg-slate-800/70">
-                    <div className="flex items-center gap-2.5 py-1.5">
-                      <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center shadow-md">
-                        <Package className="w-4 h-4 text-white" />
+                  <SelectItem value="apparatus" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-1 rounded-lg focus:bg-slate-800/70">
+                    <div className="flex items-center gap-3 py-2">
+                      <div className="w-9 h-9 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
+                        <Package className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <span className="font-medium text-white text-sm">Apparatus Status</span>
+                        <span className="font-semibold text-white">Apparatus Status</span>
                         <p className="text-xs text-slate-400">Fleet overview & metrics</p>
                       </div>
                     </div>
                   </SelectItem>
-                  <SelectItem value="maintenance" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all rounded-md focus:bg-slate-800/70">
-                    <div className="flex items-center gap-2.5 py-1.5">
-                      <div className="w-8 h-8 bg-gradient-to-br from-pink-500 to-pink-700 rounded-lg flex items-center justify-center shadow-md">
-                        <FileBarChart className="w-4 h-4 text-white" />
+                  <SelectItem value="maintenance" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-1 rounded-lg focus:bg-slate-800/70">
+                    <div className="flex items-center gap-3 py-2">
+                      <div className="w-9 h-9 bg-gradient-to-br from-pink-500 to-pink-700 rounded-xl flex items-center justify-center shadow-lg">
+                        <FileBarChart className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <span className="font-medium text-white text-sm">Maintenance Calendar</span>
+                        <span className="font-semibold text-white">Maintenance Calendar</span>
                         <p className="text-xs text-slate-400">Service schedules & tasks</p>
                       </div>
                     </div>
                   </SelectItem>
-                  <SelectItem value="admin" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all rounded-md focus:bg-slate-800/70">
-                    <div className="flex items-center gap-2.5 py-1.5">
-                      <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-lg flex items-center justify-center shadow-md">
-                        <Settings className="w-4 h-4 text-white" />
+                  <SelectItem value="admin" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-1 rounded-lg focus:bg-slate-800/70">
+                    <div className="flex items-center gap-3 py-2">
+                      <div className="w-9 h-9 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-xl flex items-center justify-center shadow-lg">
+                        <Settings className="w-5 h-5 text-white" />
                       </div>
                       <div>
-                        <span className="font-medium text-white text-sm">Admin Setup</span>
+                        <span className="font-semibold text-white">Admin Setup</span>
                         <p className="text-xs text-slate-400">Configure checklists & alerts</p>
                       </div>
                     </div>
