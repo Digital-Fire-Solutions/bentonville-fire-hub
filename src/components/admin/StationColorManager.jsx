@@ -78,27 +78,27 @@ export default function StationColorManager({ defaultCollapsed = false }) {
             const hasChanges = editingColors[station.id] !== undefined && editingColors[station.id] !== station.color;
             
             const colorMap = {
-              blue: 'from-blue-500 to-blue-600',
-              red: 'from-red-500 to-red-600',
-              green: 'from-green-500 to-green-600',
-              purple: 'from-purple-500 to-purple-600',
-              orange: 'from-orange-500 to-orange-600',
-              pink: 'from-pink-500 to-pink-600',
-              cyan: 'from-cyan-500 to-cyan-600',
-              indigo: 'from-indigo-500 to-indigo-600',
-              emerald: 'from-emerald-500 to-emerald-600',
-              amber: 'from-amber-500 to-amber-600',
-              teal: 'from-teal-500 to-teal-600',
-              rose: 'from-rose-500 to-rose-600',
-              yellow: 'from-yellow-500 to-yellow-600',
-              lime: 'from-lime-500 to-lime-600',
-              sky: 'from-sky-500 to-sky-600',
-              violet: 'from-violet-500 to-violet-600',
-              fuchsia: 'from-fuchsia-500 to-fuchsia-600',
-              slate: 'from-slate-500 to-slate-600'
+              blue: { from: '#3b82f6', to: '#2563eb' },
+              red: { from: '#ef4444', to: '#dc2626' },
+              green: { from: '#22c55e', to: '#16a34a' },
+              purple: { from: '#a855f7', to: '#9333ea' },
+              orange: { from: '#f97316', to: '#ea580c' },
+              pink: { from: '#ec4899', to: '#db2777' },
+              cyan: { from: '#06b6d4', to: '#0891b2' },
+              indigo: { from: '#6366f1', to: '#4f46e5' },
+              emerald: { from: '#10b981', to: '#059669' },
+              amber: { from: '#f59e0b', to: '#d97706' },
+              teal: { from: '#14b8a6', to: '#0d9488' },
+              rose: { from: '#f43f5e', to: '#e11d48' },
+              yellow: { from: '#eab308', to: '#ca8a04' },
+              lime: { from: '#84cc16', to: '#65a30d' },
+              sky: { from: '#0ea5e9', to: '#0284c7' },
+              violet: { from: '#8b5cf6', to: '#7c3aed' },
+              fuchsia: { from: '#d946ef', to: '#c026d3' },
+              slate: { from: '#64748b', to: '#475569' }
             };
             
-            const gradientClass = colorMap[currentColor] || 'from-blue-500 to-blue-600';
+            const colors = colorMap[currentColor] || colorMap.blue;
             
             return (
               <div key={station.id} className="bg-slate-800/50 rounded-lg p-4 border border-white/5">
@@ -128,7 +128,12 @@ export default function StationColorManager({ defaultCollapsed = false }) {
                       )}
                     </div>
                   </div>
-                  <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${gradientClass} shadow-lg border border-white/10`} />
+                  <div 
+                    className="w-12 h-12 rounded-lg shadow-lg border border-white/10"
+                    style={{ 
+                      background: `linear-gradient(to bottom right, ${colors.from}, ${colors.to})` 
+                    }} 
+                  />
                 </div>
               </div>
             );
