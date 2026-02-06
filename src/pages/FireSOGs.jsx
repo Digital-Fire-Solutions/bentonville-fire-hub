@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Flame, Star, Search, HardDrive, X } from 'lucide-react';
+import { Flame, Star, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -14,9 +14,6 @@ import ContentContainer from '../components/layout/ContentContainer';
 
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
-import OfflineManager, { OfflineStatusBanner, useOfflineProtocols } from '../components/protocols/OfflineManager';
-import OfflineJarvis from '../components/protocols/OfflineJarvis';
-import PDFViewer from '../components/protocols/PDFViewer';
 
 const DEFAULT_FIRE_SECTIONS = [
   { name: 'Operations', icon: '🚒', color: 'from-orange-600 to-orange-700' },
@@ -34,9 +31,7 @@ export default function FireSOGs() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [showSearchModal, setShowSearchModal] = useState(false);
-  const [showOfflineManager, setShowOfflineManager] = useState(false);
   const queryClient = useQueryClient();
-  const { isOnline, offlineIndex } = useOfflineProtocols();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -205,15 +200,6 @@ export default function FireSOGs() {
             <span className="hidden sm:inline">Favorites</span>
             {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
           </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => setShowOfflineManager(true)}
-            className="flex items-center gap-2 px-4 py-3 rounded-xl border bg-slate-900/40 backdrop-blur-sm border-white/10 text-slate-400 hover:border-white/20 transition-all shadow-lg"
-          >
-            <HardDrive className={`w-4 h-4 ${isOnline ? 'text-emerald-400' : 'text-red-400'}`} />
-            <span className="hidden sm:inline">Offline</span>
-          </motion.button>
         </div>
 
 
@@ -253,14 +239,6 @@ export default function FireSOGs() {
         onClose={() => setShowSearchModal(false)}
         defaultType="Fire"
       />
-
-      <OfflineManager
-        isOpen={showOfflineManager}
-        onClose={() => setShowOfflineManager(false)}
-        protocolType="Fire"
-      />
-
-      <OfflineJarvis protocolType="Fire" />
     </PageContainer>
   );
 }
