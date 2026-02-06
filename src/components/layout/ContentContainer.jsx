@@ -11,7 +11,7 @@ const ContentContainer = React.memo(function ContentContainer({ children, classN
   };
   
   return (
-    <div className={`${maxWidthClasses[maxWidth] || 'max-w-7xl'} mx-auto px-4 sm:px-6 py-6 sm:py-8 ${className}`}>
+    <div className={`${maxWidthClasses[maxWidth] || 'max-w-7xl'} mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20 md:pb-8 ${className}`}>
       {children}
     </div>
   );
