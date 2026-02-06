@@ -149,18 +149,22 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
             return lastCheck.toDateString() === today.toDateString();
           }).length;
 
+          const stationColor = station.color || 'bg-blue-600';
+          const borderColor = stationColor.replace('bg-', 'border-');
+          
           return (
             <GlassCard
               key={station.id}
-              className={`p-4 hover:bg-slate-800/50 transition-colors cursor-pointer border-2 group relative overflow-hidden ${station.color || 'border-blue-600'}`}
+              className={`p-4 hover:bg-slate-800/50 transition-all cursor-pointer border-2 ${borderColor} group relative overflow-hidden shadow-lg`}
               onClick={() => setSelectedStation(station)}
             >
-              <div className={`absolute top-0 left-0 right-0 h-1 ${station.color || 'bg-blue-600'}`} />
-              <div className="space-y-3">
+              <div className={`absolute inset-0 ${stationColor} opacity-5`} />
+              <div className={`absolute top-0 left-0 right-0 h-2 ${stationColor}`} />
+              <div className="space-y-3 relative z-10">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3 flex-1">
-                    <div className={`w-10 h-10 rounded-lg ${station.color || 'bg-blue-600'} flex items-center justify-center shadow-lg flex-shrink-0`}>
-                      <span className="text-white font-bold text-sm">{station.number}</span>
+                    <div className={`w-12 h-12 rounded-xl ${stationColor} flex items-center justify-center shadow-xl flex-shrink-0 border-2 border-white/10`}>
+                      <span className="text-white font-bold text-lg">{station.number}</span>
                     </div>
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{station.name}</h3>

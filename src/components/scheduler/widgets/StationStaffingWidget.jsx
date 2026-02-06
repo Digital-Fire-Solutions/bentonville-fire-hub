@@ -161,13 +161,13 @@ export default function StationStaffingWidget({
             const meetsMin = station.id === 'unassigned' || currentStaffing >= minStaffing;
 
             return (
+              const stationColor = station.id === 'unassigned' ? 'bg-slate-600' : (station.color || 'bg-blue-600');
+              const borderColor = stationColor.replace('bg-', 'border-');
+              
+              return (
               <div 
                 key={station.id}
-                className={`bg-slate-800/50 p-2 rounded-lg border-l-4 transition-all duration-200 relative overflow-hidden ${
-                  station.id === 'unassigned' 
-                    ? 'border-slate-600' 
-                    : station.color?.replace('bg-', 'border-') || 'border-blue-600'
-                } ${
+                className={`bg-slate-800/50 p-2 rounded-lg border-l-4 ${borderColor} transition-all duration-200 relative overflow-hidden shadow-md ${
                   dragOverStation === station.id && draggedShift?.station !== station.id
                     ? 'ring-2 ring-blue-400 shadow-lg shadow-blue-500/50' 
                     : draggedShift && draggedShift.station !== station.id
@@ -179,12 +179,15 @@ export default function StationStaffingWidget({
                 onDrop={(e) => handleDrop(e, station.id)}
               >
                 {station.id !== 'unassigned' && (
-                  <div className={`absolute top-0 right-0 w-16 h-16 ${station.color || 'bg-blue-600'} opacity-5 rounded-full -mr-6 -mt-6`} />
+                  <>
+                    <div className={`absolute inset-0 ${stationColor} opacity-5`} />
+                    <div className={`absolute top-0 right-0 ${stationColor} w-12 h-12 rounded-full opacity-10 -mr-4 -mt-4`} />
+                  </>
                 )}
                 <div className="flex items-center justify-between mb-1 relative z-10">
                   <div className="flex items-center gap-2">
                     {station.id !== 'unassigned' && (
-                      <div className={`w-5 h-5 rounded ${station.color || 'bg-blue-600'} flex items-center justify-center text-[10px] font-bold text-white shadow-md`}>
+                      <div className={`w-6 h-6 rounded-md ${stationColor} flex items-center justify-center text-[10px] font-bold text-white shadow-lg border border-white/10`}>
                         {station.number}
                       </div>
                     )}
