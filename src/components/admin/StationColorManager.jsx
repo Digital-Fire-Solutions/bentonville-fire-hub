@@ -21,6 +21,7 @@ const COLOR_OPTIONS = [
   { name: 'Black', class: 'bg-black', hover: 'hover:bg-gray-900' },
   { name: 'Neon Green', class: 'bg-lime-400', hover: 'hover:bg-lime-500' },
   { name: 'Navy', class: 'bg-blue-950', hover: 'hover:bg-blue-900' },
+  { name: 'Bright Yellow', class: 'bg-yellow-400', hover: 'hover:bg-yellow-500' },
 ];
 
 export default function StationColorManager({ defaultCollapsed = false }) {
