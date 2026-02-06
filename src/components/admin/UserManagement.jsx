@@ -125,6 +125,17 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
           className="px-4 pb-4 border-t border-slate-700/30"
         >
           <div className="space-y-3 pt-4">
+            <div className="grid grid-cols-1 gap-3 mb-3">
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Full Name</label>
+                <Input
+                  value={user.full_name || ''}
+                  onChange={(e) => onScheduleChange(user, { full_name: e.target.value })}
+                  placeholder="Enter full name"
+                  className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8"
+                />
+              </div>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Assigned Shift</label>
@@ -271,7 +282,21 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
     });
   };
 
-  const handleScheduleChange = (user, updates) => {
+  const handleScheduleChange = async (user, updates) => {
+    // If updating full name, also update chat display name
+    if (updates.full_name) {
+      try {
+        const prefs = await base44.entities.UserPreferences.filter({ created_by: user.email });
+        if (prefs.length > 0) {
+          await base44.entities.UserPreferences.update(prefs[0].id, {
+            chat_display_name: updates.full_name
+          });
+        }
+      } catch (error) {
+        console.error('Failed to update display name:', error);
+      }
+    }
+    
     updateUserMutation.mutate({
       userId: user.id,
       data: updates
