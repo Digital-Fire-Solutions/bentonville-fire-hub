@@ -18,6 +18,9 @@ const COLOR_OPTIONS = [
   { name: 'Cyan', class: 'bg-cyan-600', hover: 'hover:bg-cyan-700' },
   { name: 'Emerald', class: 'bg-emerald-600', hover: 'hover:bg-emerald-700' },
   { name: 'Amber', class: 'bg-amber-600', hover: 'hover:bg-amber-700' },
+  { name: 'Black', class: 'bg-black', hover: 'hover:bg-gray-900' },
+  { name: 'Neon Green', class: 'bg-lime-400', hover: 'hover:bg-lime-500' },
+  { name: 'Navy', class: 'bg-blue-950', hover: 'hover:bg-blue-900' },
 ];
 
 export default function StationColorManager({ defaultCollapsed = false }) {
