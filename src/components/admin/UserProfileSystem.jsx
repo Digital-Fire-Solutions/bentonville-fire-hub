@@ -18,11 +18,8 @@ import { toast } from 'sonner';
 function UserProfileCard({ user, onClick }) {
   if (!user) return null;
   
-  const initials = user.full_name
-    ?.split(' ')
-    .map(n => n[0])
-    .join('')
-    .toUpperCase() || user.email?.[0]?.toUpperCase() || '?';
+  const displayName = user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.full_name || 'No name';
+  const initials = user.first_name?.charAt(0)?.toUpperCase() || user.full_name?.charAt(0)?.toUpperCase() || user.email?.[0]?.toUpperCase() || '?';
 
   return (
     <motion.div
@@ -40,7 +37,7 @@ function UserProfileCard({ user, onClick }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h4 className="text-white font-medium truncate">{user.full_name || 'No name'}</h4>
+            <h4 className="text-white font-medium truncate">{displayName}</h4>
             {user.role === 'admin' && (
               <Shield className="w-4 h-4 text-purple-400" />
             )}
@@ -65,11 +62,15 @@ function UserProfileCard({ user, onClick }) {
 function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
   const [isEditing, setIsEditing] = useState(true);
   const [editedUser, setEditedUser] = useState(user || {});
+  const [localFirstName, setLocalFirstName] = useState(user?.first_name || '');
+  const [localLastName, setLocalLastName] = useState(user?.last_name || '');
   const queryClient = useQueryClient();
 
   useEffect(() => {
     if (user && isOpen) {
       setEditedUser(user);
+      setLocalFirstName(user.first_name || '');
+      setLocalLastName(user.last_name || '');
     }
   }, [user, isOpen]);
 
@@ -92,13 +93,14 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
       // Update user record
       await base44.entities.User.update(userId, data);
       
-      // Also update their display name in UserPreferences if full_name changed
-      if (data.full_name) {
+      // Update display name in UserPreferences
+      if (data.first_name || data.last_name || data.full_name) {
+        const displayName = data.full_name || `${data.first_name || ''} ${data.last_name || ''}`.trim();
         const userEmail = user.email;
         const prefs = await base44.entities.UserPreferences.filter({ created_by: userEmail });
         if (prefs.length > 0) {
           await base44.entities.UserPreferences.update(prefs[0].id, {
-            chat_display_name: data.full_name
+            chat_display_name: displayName
           });
         }
       }
@@ -115,7 +117,9 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
 
   const handleSave = () => {
     const updates = {
-      full_name: editedUser.full_name,
+      first_name: localFirstName,
+      last_name: localLastName,
+      full_name: `${localFirstName} ${localLastName}`.trim(),
       phone_number: editedUser.phone_number,
       role: editedUser.role,
       assigned_shift: editedUser.assigned_shift,
@@ -152,7 +156,9 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
               {user?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || '?'}
             </div>
             <div>
-              <h3 className="text-2xl font-bold text-white">{user?.full_name || 'No name'}</h3>
+              <h3 className="text-2xl font-bold text-white">
+                {user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : user?.full_name || 'No name'}
+              </h3>
               <p className="text-slate-400">{user?.email}</p>
               <div className="flex gap-2 mt-1">
                 {user?.role === 'admin' && (
@@ -173,10 +179,20 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
             </h4>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Full Name</label>
+                <label className="text-xs text-slate-400 block mb-1">First Name</label>
                 <Input
-                  value={editedUser?.full_name || ''}
-                  onChange={(e) => setEditedUser({ ...editedUser, full_name: e.target.value })}
+                  value={localFirstName}
+                  onChange={(e) => setLocalFirstName(e.target.value)}
+                  placeholder="First name"
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Last Name</label>
+                <Input
+                  value={localLastName}
+                  onChange={(e) => setLocalLastName(e.target.value)}
+                  placeholder="Last name"
                   className="bg-slate-700 border-slate-600 text-white"
                 />
               </div>
@@ -380,8 +396,9 @@ export default function UserProfileSystem({ currentUserEmail }) {
   });
 
   const filteredUsers = users.filter(user => {
+    const fullName = user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.full_name || '';
     const matchesSearch = 
-      user.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesRole = roleFilter === 'all' || user.role === roleFilter;
     const matchesShift = shiftFilter === 'all' || user.assigned_shift === shiftFilter;

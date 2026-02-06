@@ -19,7 +19,8 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
   const isCurrentUser = user.email === currentUserEmail;
   const isActive = user.is_active !== false;
   const [isExpanded, setIsExpanded] = useState(false);
-  const [localFullName, setLocalFullName] = useState(user.full_name || '');
+  const [localFirstName, setLocalFirstName] = useState(user.first_name || '');
+  const [localLastName, setLocalLastName] = useState(user.last_name || '');
   
   return (
     <motion.div
@@ -30,11 +31,13 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
       <div className="flex items-center justify-between p-4 hover:bg-slate-700/30 transition-colors">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-medium ${user.role === 'admin' ? 'bg-purple-600' : 'bg-blue-600'}`}>
-            {user.full_name?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase() || '?'}
+            {user.first_name?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase() || '?'}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <p className="text-white font-medium truncate">{user.full_name || 'No name'}</p>
+              <p className="text-white font-medium truncate">
+                {user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.full_name || 'No name'}
+              </p>
               {isCurrentUser && (
                 <span className="text-xs bg-slate-600 text-slate-300 px-2 py-0.5 rounded">You</span>
               )}
@@ -126,18 +129,38 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
           className="px-4 pb-4 border-t border-slate-700/30"
         >
           <div className="space-y-3 pt-4">
-            <div className="grid grid-cols-1 gap-3 mb-3">
+            <div className="grid grid-cols-2 gap-3 mb-3">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Full Name</label>
+                <label className="text-xs text-slate-400 block mb-1">First Name</label>
                 <Input
-                  value={localFullName}
-                  onChange={(e) => setLocalFullName(e.target.value)}
+                  value={localFirstName}
+                  onChange={(e) => setLocalFirstName(e.target.value)}
                   onBlur={(e) => {
-                    if (e.target.value !== user.full_name) {
-                      onScheduleChange(user, { full_name: e.target.value });
+                    if (e.target.value !== user.first_name) {
+                      onScheduleChange(user, { 
+                        first_name: e.target.value,
+                        full_name: `${e.target.value} ${localLastName}`.trim()
+                      });
                     }
                   }}
-                  placeholder="Enter full name"
+                  placeholder="First name"
+                  className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">Last Name</label>
+                <Input
+                  value={localLastName}
+                  onChange={(e) => setLocalLastName(e.target.value)}
+                  onBlur={(e) => {
+                    if (e.target.value !== user.last_name) {
+                      onScheduleChange(user, { 
+                        last_name: e.target.value,
+                        full_name: `${localFirstName} ${e.target.value}`.trim()
+                      });
+                    }
+                  }}
+                  placeholder="Last name"
                   className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8"
                 />
               </div>
@@ -289,13 +312,14 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
   };
 
   const handleScheduleChange = async (user, updates) => {
-    // If updating full name, also update chat display name
-    if (updates.full_name) {
+    // Update chat display name if first/last name changed
+    if (updates.first_name || updates.last_name || updates.full_name) {
       try {
+        const displayName = updates.full_name || `${updates.first_name || user.first_name || ''} ${updates.last_name || user.last_name || ''}`.trim();
         const prefs = await base44.entities.UserPreferences.filter({ created_by: user.email });
         if (prefs.length > 0) {
           await base44.entities.UserPreferences.update(prefs[0].id, {
-            chat_display_name: updates.full_name
+            chat_display_name: displayName
           });
         }
       } catch (error) {
@@ -326,8 +350,9 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
   };
 
   const filteredUsers = users.filter(user => {
+    const fullName = user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.full_name || '';
     const matchesSearch = 
-      user.full_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesRole = roleFilter === 'all' || user.role === roleFilter;
     return matchesSearch && matchesRole;
@@ -415,18 +440,18 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
           <div className="py-4">
             {confirmDialog.action === 'role' ? (
               <p className="text-slate-300">
-                Are you sure you want to change <span className="text-white font-medium">{confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s role to <span className="text-white font-medium">{confirmDialog.newValue}</span>?
+                Are you sure you want to change <span className="text-white font-medium">{confirmDialog.user?.first_name && confirmDialog.user?.last_name ? `${confirmDialog.user.first_name} ${confirmDialog.user.last_name}` : confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s role to <span className="text-white font-medium">{confirmDialog.newValue}</span>?
               </p>
             ) : confirmDialog.action === 'delete' ? (
               <div>
                 <p className="text-red-400 font-medium mb-2">⚠️ This action cannot be undone!</p>
                 <p className="text-slate-300">
-                  This will permanently delete <span className="text-white font-medium">{confirmDialog.user?.full_name || confirmDialog.user?.email}</span> and all their data from the system.
+                  This will permanently delete <span className="text-white font-medium">{confirmDialog.user?.first_name && confirmDialog.user?.last_name ? `${confirmDialog.user.first_name} ${confirmDialog.user.last_name}` : confirmDialog.user?.full_name || confirmDialog.user?.email}</span> and all their data from the system.
                 </p>
               </div>
             ) : (
               <p className="text-slate-300">
-                Are you sure you want to {confirmDialog.newValue ? 'activate' : 'deactivate'} <span className="text-white font-medium">{confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s account?
+                Are you sure you want to {confirmDialog.newValue ? 'activate' : 'deactivate'} <span className="text-white font-medium">{confirmDialog.user?.first_name && confirmDialog.user?.last_name ? `${confirmDialog.user.first_name} ${confirmDialog.user.last_name}` : confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s account?
               </p>
             )}
           </div>
