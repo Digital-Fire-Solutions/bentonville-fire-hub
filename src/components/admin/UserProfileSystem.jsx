@@ -103,8 +103,8 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
         }
       }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries(['all-users-profiles']);
+    onSuccess: async () => {
+      await queryClient.refetchQueries(['all-users-profiles']);
       queryClient.invalidateQueries(['all-users']);
       queryClient.invalidateQueries(['user-preferences']);
       toast.success('Profile updated successfully');
