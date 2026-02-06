@@ -151,16 +151,15 @@ export default function StationStaffingWidget({
             </div>
           )}
 
-          {[...stations, { id: 'unassigned', number: 'N/A' }].map(station => {
+          {stations.map(station => {
             const stationShifts = shiftsByStation[station.id] || [];
             const stationData = stations.find(s => s.id === station.id);
             const minStaffing = stationData?.min_staffing 
               ? Object.values(stationData.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
               : 0;
             const currentStaffing = stationShifts.length;
-            const meetsMin = station.id === 'unassigned' || currentStaffing >= minStaffing;
-
-            const stationColor = station.id === 'unassigned' ? 'bg-slate-600' : (station.color || 'bg-blue-600');
+            const meetsMin = currentStaffing >= minStaffing;
+            const stationColor = station.color || 'bg-blue-600';
           const borderColor = stationColor.replace('bg-', 'border-');
           
           return (
@@ -177,30 +176,24 @@ export default function StationStaffingWidget({
                 onDragLeave={handleDragLeave}
                 onDrop={(e) => handleDrop(e, station.id)}
               >
-                {station.id !== 'unassigned' && (
-                  <>
-                    <div className={`absolute inset-0 ${stationColor} opacity-5`} />
-                    <div className={`absolute top-0 right-0 ${stationColor} w-12 h-12 rounded-full opacity-10 -mr-4 -mt-4`} />
-                  </>
-                )}
+                <>
+                  <div className={`absolute inset-0 ${stationColor} opacity-5`} />
+                  <div className={`absolute top-0 right-0 ${stationColor} w-12 h-12 rounded-full opacity-10 -mr-4 -mt-4`} />
+                </>
                 <div className="flex items-center justify-between mb-1 relative z-10">
                   <div className="flex items-center gap-2">
-                    {station.id !== 'unassigned' && (
-                      <div className={`w-6 h-6 rounded-md ${stationColor} flex items-center justify-center text-[10px] font-bold text-white shadow-lg border border-white/10`}>
-                        {station.number}
-                      </div>
-                    )}
+                    <div className={`w-6 h-6 rounded-md ${stationColor} flex items-center justify-center text-[10px] font-bold text-white shadow-lg border border-white/10`}>
+                      {station.number}
+                    </div>
                     <h4 className="font-semibold text-white text-xs">
                       {getStationName(station.id)}
                     </h4>
                   </div>
-                  {station.id !== 'unassigned' && (
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded ${
-                      meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-                    }`}>
-                      {currentStaffing}/{minStaffing}
-                    </span>
-                  )}
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded ${
+                    meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
+                  }`}>
+                    {currentStaffing}/{minStaffing}
+                  </span>
                 </div>
                 <div className="space-y-1">
                   {stationShifts.length === 0 ? (
@@ -287,7 +280,7 @@ export default function StationStaffingWidget({
                       </div>
                     ))
                   )}
-                  {!meetsMin && station.id !== 'unassigned' && (
+                  {!meetsMin && (
                     <Button
                       size="sm"
                       onClick={() => onOpenShift(station.id)}
