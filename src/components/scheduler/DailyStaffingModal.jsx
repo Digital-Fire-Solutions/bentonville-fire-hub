@@ -165,12 +165,15 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   });
 
   const createNoteMutation = useMutation({
-    mutationFn: (content) => base44.entities.DailyNote.create({
-      date: dateStr,
-      content: content,
-      author_name: currentUser.full_name,
-      author_email: currentUser.email
-    }),
+    mutationFn: (content) => {
+      const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+      return base44.entities.DailyNote.create({
+        date: dateStr,
+        content: content,
+        author_name: fullName,
+        author_email: currentUser.email
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['daily-notes']);
       toast.success('Note added');
@@ -225,7 +228,15 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   // Helper to get display name from preferences or fall back to full_name
   const getDisplayName = (email, fullName) => {
     const prefs = userPreferences.find(p => p.created_by === email);
-    return prefs?.chat_display_name || fullName;
+    if (prefs?.chat_display_name) return prefs.chat_display_name;
+    
+    // Try to get updated name from users list
+    const user = users?.find(u => u.email === email);
+    if (user?.first_name && user?.last_name) {
+      return `${user.first_name} ${user.last_name}`;
+    }
+    
+    return fullName;
   };
 
   const handleDragStart = (e, shift) => {
@@ -402,9 +413,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
 
+    const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
     createShiftMutation.mutate({
       employee_email: currentUser.email,
-      employee_name: currentUser.full_name,
+      employee_name: fullName,
       shift_type: getShiftForDate(date),
       station: openShiftStation,
       role: openShiftRole,
@@ -448,9 +460,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
 
+    const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
     const updatedSignups = [...(standbyEvent.signups || []), {
       employee_email: currentUser.email,
-      employee_name: currentUser.full_name,
+      employee_name: fullName,
       role: role
     }];
 
@@ -536,14 +549,17 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
               <div className="flex flex-wrap gap-2">
                 {users
                   .filter(u => u?.assigned_shift === 'Administration' && !timeOffEmails.includes(u?.email))
-                  .map(user => (
-                    <div 
-                      key={user?.id}
-                      className="bg-purple-900/30 border border-purple-600/50 rounded-lg px-3 py-2 text-sm text-white"
-                    >
-                      {getDisplayName(user?.email, user?.full_name)}
-                    </div>
-                  ))}
+                  .map(user => {
+                    const fullName = user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : user?.full_name || '';
+                    return (
+                      <div 
+                        key={user?.id}
+                        className="bg-purple-900/30 border border-purple-600/50 rounded-lg px-3 py-2 text-sm text-white"
+                      >
+                        {getDisplayName(user?.email, fullName)}
+                      </div>
+                    );
+                  })}
                 {users.filter(u => u?.assigned_shift === 'Administration').length === 0 && (
                   <p className="text-slate-500 text-sm">No administration staff assigned</p>
                 )}
