@@ -70,9 +70,11 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
 
     return (
       <div className="space-y-4">
-        <GlassCard className="p-6 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/20">
+        <GlassCard className={`p-6 bg-gradient-to-br ${selectedStation.color || 'bg-blue-600'}/10 to-${selectedStation.color?.replace('bg-', '') || 'cyan-500'}/10 border-${selectedStation.color?.replace('bg-', '') || 'blue-500'}/20`}>
           <div className="flex items-center gap-3">
-            <Building2 className="w-8 h-8 text-blue-400" />
+            <div className={`w-10 h-10 rounded-lg ${selectedStation.color || 'bg-blue-600'} flex items-center justify-center shadow-lg`}>
+              <Building2 className="w-6 h-6 text-white" />
+            </div>
             <div>
               <h2 className="text-2xl font-bold text-white">{selectedStation.name}</h2>
               <p className="text-slate-400 text-sm">Select an apparatus to perform checks</p>
@@ -153,9 +155,12 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{station.name}</h3>
-                    <p className="text-xs text-slate-400 mt-1">{stationApparatus.length} apparatus</p>
+                  <div className="flex items-center gap-3 flex-1">
+                    <div className={`w-3 h-3 rounded-full ${station.color || 'bg-blue-600'} shadow-lg`} />
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{station.name}</h3>
+                      <p className="text-xs text-slate-400 mt-1">{stationApparatus.length} apparatus</p>
+                    </div>
                   </div>
                   <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition" />
                 </div>

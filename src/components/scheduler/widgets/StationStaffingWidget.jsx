@@ -175,9 +175,14 @@ export default function StationStaffingWidget({
                 onDrop={(e) => handleDrop(e, station.id)}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <h4 className="font-semibold text-white text-xs">
-                    {getStationName(station.id)}
-                  </h4>
+                  <div className="flex items-center gap-2">
+                    {station.id !== 'unassigned' && (
+                      <div className={`w-2.5 h-2.5 rounded-full ${station.color || 'bg-blue-600'} shadow-sm`} />
+                    )}
+                    <h4 className="font-semibold text-white text-xs">
+                      {getStationName(station.id)}
+                    </h4>
+                  </div>
                   {station.id !== 'unassigned' && (
                     <span className={`text-[10px] px-1.5 py-0.5 rounded ${
                       meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
