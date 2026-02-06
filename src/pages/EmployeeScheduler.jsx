@@ -470,14 +470,12 @@ function EmployeeSchedulerContent() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-slate-800 border-slate-700 text-white">
-              {isAdmin && (
-                <SelectItem value="calendar" className="text-white">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-indigo-400" />
-                    <span>Calendar</span>
-                  </div>
-                </SelectItem>
-              )}
+              <SelectItem value="calendar" className="text-white">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-indigo-400" />
+                  <span>Calendar</span>
+                </div>
+              </SelectItem>
               <SelectItem value="my-schedule" className="text-white">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-blue-400" />
@@ -515,7 +513,7 @@ function EmployeeSchedulerContent() {
             </SelectContent>
           </Select>
 
-          {isAdmin && activeSection === 'calendar' && (
+          {activeSection === 'calendar' && (
             <div className="space-y-4">
               <div className="flex justify-center">
                 <div className="flex gap-2">
