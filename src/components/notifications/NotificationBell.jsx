@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -20,6 +20,7 @@ const NOTIFICATION_ICONS = {
 
 export default function NotificationBell({ userEmail }) {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const { data: notifications = [] } = useQuery({
@@ -54,6 +55,17 @@ export default function NotificationBell({ userEmail }) {
     const config = NOTIFICATION_ICONS[type] || NOTIFICATION_ICONS.system;
     const Icon = config.icon;
     return <Icon className={`w-4 h-4 ${config.color}`} />;
+  };
+
+  const handleNotificationClick = (notification) => {
+    if (!notification.is_read) {
+      markReadMutation.mutate(notification.id);
+    }
+    
+    if (notification.link) {
+      setOpen(false);
+      navigate(notification.link);
+    }
   };
 
   return (
@@ -99,7 +111,8 @@ export default function NotificationBell({ userEmail }) {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className={`px-4 py-3 border-b border-slate-700/50 hover:bg-slate-700/50 transition-colors ${
+                  onClick={() => handleNotificationClick(notification)}
+                  className={`px-4 py-3 border-b border-slate-700/50 hover:bg-slate-700/50 transition-colors cursor-pointer ${
                     !notification.is_read ? 'bg-slate-700/30' : ''
                   }`}
                 >
