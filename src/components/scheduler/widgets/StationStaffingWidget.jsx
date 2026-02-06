@@ -160,11 +160,10 @@ export default function StationStaffingWidget({
             const currentStaffing = stationShifts.length;
             const meetsMin = station.id === 'unassigned' || currentStaffing >= minStaffing;
 
-            return (
-              const stationColor = station.id === 'unassigned' ? 'bg-slate-600' : (station.color || 'bg-blue-600');
-              const borderColor = stationColor.replace('bg-', 'border-');
-              
-              return (
+            const stationColor = station.id === 'unassigned' ? 'bg-slate-600' : (station.color || 'bg-blue-600');
+          const borderColor = stationColor.replace('bg-', 'border-');
+          
+          return (
               <div 
                 key={station.id}
                 className={`bg-slate-800/50 p-2 rounded-lg border-l-4 ${borderColor} transition-all duration-200 relative overflow-hidden shadow-md ${
