@@ -17,12 +17,26 @@ export default function StationColorManager({ defaultCollapsed = false }) {
     queryFn: () => base44.entities.Station.filter({ is_active: true }, 'number')
   });
 
+  // Initialize editing colors when stations are loaded
+  React.useEffect(() => {
+    if (stations.length > 0) {
+      const initialColors = {};
+      stations.forEach(station => {
+        if (editingColors[station.id] === undefined) {
+          initialColors[station.id] = station.color || 'blue';
+        }
+      });
+      if (Object.keys(initialColors).length > 0) {
+        setEditingColors(prev => ({ ...prev, ...initialColors }));
+      }
+    }
+  }, [stations]);
+
   const updateStationMutation = useMutation({
     mutationFn: ({ stationId, color }) => 
       base44.entities.Station.update(stationId, { color }),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries(['stations']);
-      setEditingColors(prev => ({ ...prev, [variables.stationId]: undefined }));
       toast.success('Station color updated');
     }
   });
@@ -75,8 +89,8 @@ export default function StationColorManager({ defaultCollapsed = false }) {
         
         <div className="space-y-3">
           {stations.map(station => {
-            const currentColor = editingColors[station.id] !== undefined ? editingColors[station.id] : (station.color || 'blue');
-            const hasChanges = editingColors[station.id] !== undefined && editingColors[station.id] !== station.color;
+            const currentColor = editingColors[station.id] || station.color || 'blue';
+            const hasChanges = editingColors[station.id] !== station.color;
             const colors = getStationColors(currentColor);
             
             return (
