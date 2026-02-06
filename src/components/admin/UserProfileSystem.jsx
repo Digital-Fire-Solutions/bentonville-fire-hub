@@ -285,6 +285,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value="none" className="text-white">No Role</SelectItem>
+                    <SelectItem value="battalion_chief" className="text-white">Battalion Chief</SelectItem>
                     <SelectItem value="captain" className="text-white">Captain</SelectItem>
                     <SelectItem value="engineer" className="text-white">Engineer</SelectItem>
                     <SelectItem value="firefighter" className="text-white">Firefighter</SelectItem>
@@ -304,6 +305,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value="none" className="text-white">No Role</SelectItem>
+                    <SelectItem value="battalion_chief" className="text-white">Battalion Chief</SelectItem>
                     <SelectItem value="captain" className="text-white">Captain</SelectItem>
                     <SelectItem value="engineer" className="text-white">Engineer</SelectItem>
                     <SelectItem value="firefighter" className="text-white">Firefighter</SelectItem>
