@@ -152,7 +152,14 @@ function EmployeeSchedulerContent() {
     const endDate = new Date(currentMonth);
     endDate.setMonth(endDate.getMonth() + 1); // Reduced from +2 to +1 month
 
-    const activeUsers = users.filter((u) => u.assigned_shift && u.assigned_station && u.assigned_role && u.is_active !== false);
+    const activeUsers = users.filter((u) => 
+      u.assigned_shift && 
+      u.assigned_station && 
+      u.assigned_role && 
+      u.is_active !== false &&
+      !u.email?.toLowerCase().includes('test') &&
+      !u.full_name?.toLowerCase().includes('test')
+    );
 
     // Create a map of manual shifts by employee+date for quick lookup
     const manualShiftMap = new Map();

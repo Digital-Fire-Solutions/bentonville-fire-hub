@@ -47,10 +47,12 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
+import AdminDashboard from './pages/AdminDashboard';
 import Alerts from './pages/Alerts';
 import Analytics from './pages/Analytics';
 import ApparatusDetail from './pages/ApparatusDetail';
 import CategoryDetail from './pages/CategoryDetail';
+import DepartmentChecks from './pages/DepartmentChecks';
 import EMSProtocols from './pages/EMSProtocols';
 import EmployeeScheduler from './pages/EmployeeScheduler';
 import Events from './pages/Events';
@@ -66,16 +68,16 @@ import SectionSubcategories from './pages/SectionSubcategories';
 import Settings from './pages/Settings';
 import Training from './pages/Training';
 import Weather from './pages/Weather';
-import AdminDashboard from './pages/AdminDashboard';
-import DepartmentChecks from './pages/DepartmentChecks';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
+    "AdminDashboard": AdminDashboard,
     "Alerts": Alerts,
     "Analytics": Analytics,
     "ApparatusDetail": ApparatusDetail,
     "CategoryDetail": CategoryDetail,
+    "DepartmentChecks": DepartmentChecks,
     "EMSProtocols": EMSProtocols,
     "EmployeeScheduler": EmployeeScheduler,
     "Events": Events,
@@ -91,8 +93,6 @@ export const PAGES = {
     "Settings": Settings,
     "Training": Training,
     "Weather": Weather,
-    "AdminDashboard": AdminDashboard,
-    "DepartmentChecks": DepartmentChecks,
 }
 
 export const pagesConfig = {
