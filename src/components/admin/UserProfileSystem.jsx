@@ -409,11 +409,43 @@ export default function UserProfileSystem({ currentUserEmail }) {
   });
 
   const deleteUserMutation = useMutation({
-    mutationFn: (userId) => base44.entities.User.delete(userId),
+    mutationFn: async (userId) => {
+      const user = users.find(u => u.id === userId);
+      if (!user) throw new Error('User not found');
+      
+      // Delete all related scheduler records
+      const [shifts, timeOffRequests, swaps, leaveBalances, callbackOrders, preferences] = await Promise.all([
+        base44.entities.EmployeeShift.filter({ employee_email: user.email }),
+        base44.entities.TimeOffRequest.filter({ employee_email: user.email }),
+        base44.entities.ShiftSwap.list(),
+        base44.entities.LeaveBalance.filter({ employee_email: user.email }),
+        base44.entities.CallbackListOrder.list(),
+        base44.entities.UserPreferences.filter({ created_by: user.email })
+      ]);
+      
+      // Delete related records
+      await Promise.all([
+        ...shifts.map(s => base44.entities.EmployeeShift.delete(s.id)),
+        ...timeOffRequests.map(r => base44.entities.TimeOffRequest.delete(r.id)),
+        ...swaps.filter(s => s.requesting_employee_email === user.email || s.target_employee_email === user.email)
+          .map(s => base44.entities.ShiftSwap.delete(s.id)),
+        ...leaveBalances.map(b => base44.entities.LeaveBalance.delete(b.id)),
+        ...callbackOrders.filter(c => c.user_email === user.email)
+          .map(c => base44.entities.CallbackListOrder.delete(c.id)),
+        ...preferences.map(p => base44.entities.UserPreferences.delete(p.id))
+      ]);
+      
+      // Finally delete the user
+      await base44.entities.User.delete(userId);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['all-users-profiles']);
       queryClient.invalidateQueries(['all-users']);
-      toast.success('User deleted successfully');
+      queryClient.invalidateQueries(['employee-shifts']);
+      queryClient.invalidateQueries(['time-off-requests']);
+      queryClient.invalidateQueries(['shift-swaps']);
+      queryClient.invalidateQueries(['leave-balance']);
+      toast.success('User and all related records deleted successfully');
       setSelectedUser(null);
       setDeleteConfirm(false);
     }
