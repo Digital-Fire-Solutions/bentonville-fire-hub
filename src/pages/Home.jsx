@@ -225,26 +225,31 @@ export default function Home() {
                 )}
               </motion.a>
               
-              {[
-                { to: 'Events', icon: Calendar, color: 'text-amber-400', hoverBg: 'hover:bg-amber-500/10 hover:border-amber-500/30' },
-                { to: 'Weather', icon: Cloud, color: 'text-sky-400', hoverBg: 'hover:bg-sky-500/10 hover:border-sky-500/30', alert: hasActiveAlert },
-              ].map(({ to, icon: Icon, color, hoverBg, alert }) => (
-                <Link key={to} to={createPageUrl(to)}>
-                  <motion.button 
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={`relative p-2 sm:p-2.5 bg-slate-800/50 ${hoverBg} rounded-xl transition-all duration-300 border border-white/10 shadow-lg`}
-                  >
-                    <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${color}`} />
-                    {alert && (
-                      <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                      </span>
-                    )}
-                  </motion.button>
-                </Link>
-              ))}
+              <Link to={createPageUrl('Events')}>
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="relative p-2 sm:p-2.5 bg-slate-800/50 hover:bg-amber-500/10 hover:border-amber-500/30 rounded-xl transition-all duration-300 border border-white/10 shadow-lg"
+                >
+                  <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
+                </motion.button>
+              </Link>
+              
+              <Link to={createPageUrl('Weather')}>
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="relative p-2 sm:p-2.5 bg-slate-800/50 hover:bg-sky-500/10 hover:border-sky-500/30 rounded-xl transition-all duration-300 border border-white/10 shadow-lg"
+                >
+                  <Cloud className="w-4 h-4 sm:w-5 sm:h-5 text-sky-400" />
+                  {hasActiveAlert && (
+                    <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                    </span>
+                  )}
+                </motion.button>
+              </Link>
               
               {currentUser && (
                 <NotificationBell userEmail={currentUser.email} />
