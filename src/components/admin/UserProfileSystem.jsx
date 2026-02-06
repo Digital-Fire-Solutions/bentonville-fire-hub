@@ -97,9 +97,19 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
   });
 
   const handleSave = () => {
+    const updates = {
+      full_name: editedUser.full_name,
+      phone_number: editedUser.phone_number,
+      role: editedUser.role,
+      assigned_shift: editedUser.assigned_shift,
+      assigned_station: editedUser.assigned_station,
+      assigned_role: editedUser.assigned_role,
+      assigned_role_secondary: editedUser.assigned_role_secondary
+    };
+    
     updateUserMutation.mutate({
       userId: editedUser.id,
-      data: editedUser
+      data: updates
     });
   };
 
