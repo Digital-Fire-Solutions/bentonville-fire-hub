@@ -68,10 +68,10 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (user) {
+    if (user && isOpen) {
       setEditedUser(user);
     }
-  }, [user]);
+  }, [user, isOpen]);
 
   const { data: stations = [] } = useQuery({
     queryKey: ['stations-profiles'],
