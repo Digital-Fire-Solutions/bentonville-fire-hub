@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   Users, Search, UserPlus, Mail, Phone, Calendar, 
   MapPin, Shield, Briefcase, Clock, Award, FileText,
-  Edit2, Save, X, ChevronRight, Building
+  Edit2, Save, X, ChevronRight, Building, Trash2
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -59,7 +59,7 @@ function UserProfileCard({ user, onClick }) {
   );
 }
 
-function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
+function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete }) {
   const [isEditing, setIsEditing] = useState(true);
   const [editedUser, setEditedUser] = useState(user || {});
   const [localFirstName, setLocalFirstName] = useState(user?.first_name || '');
@@ -367,8 +367,17 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
             </div>
           </div>
 
-          {/* Save Button */}
-          <div className="flex justify-end pt-4 border-t border-slate-700">
+          {/* Action Buttons */}
+          <div className="flex justify-between pt-4 border-t border-slate-700">
+            <Button
+              onClick={onDelete}
+              disabled={isCurrentUser}
+              variant="destructive"
+              className="bg-red-600 hover:bg-red-700"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete User
+            </Button>
             <Button
               onClick={handleSave}
               disabled={updateUserMutation.isPending || isCurrentUser}
@@ -389,10 +398,23 @@ export default function UserProfileSystem({ currentUserEmail }) {
   const [roleFilter, setRoleFilter] = useState('all');
   const [shiftFilter, setShiftFilter] = useState('all');
   const [selectedUser, setSelectedUser] = useState(null);
+  const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: users = [], isLoading } = useQuery({
     queryKey: ['all-users-profiles'],
     queryFn: () => base44.entities.User.list()
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: (userId) => base44.entities.User.delete(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['all-users-profiles']);
+      queryClient.invalidateQueries(['all-users']);
+      toast.success('User deleted successfully');
+      setSelectedUser(null);
+      setDeleteConfirm(false);
+    }
   });
 
   const filteredUsers = users.filter(user => {
@@ -466,7 +488,35 @@ export default function UserProfileSystem({ currentUserEmail }) {
         isOpen={!!selectedUser}
         onClose={() => setSelectedUser(null)}
         currentUserEmail={currentUserEmail}
+        onDelete={() => setDeleteConfirm(true)}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteConfirm} onOpenChange={setDeleteConfirm}>
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>Delete User</DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="text-red-400 font-medium mb-2">⚠️ This action cannot be undone!</p>
+            <p className="text-slate-300">
+              This will permanently delete <span className="text-white font-medium">{selectedUser?.first_name && selectedUser?.last_name ? `${selectedUser.first_name} ${selectedUser.last_name}` : selectedUser?.full_name || selectedUser?.email}</span> and all their data from the system.
+            </p>
+          </div>
+          <div className="flex justify-end gap-3">
+            <Button variant="outline" onClick={() => setDeleteConfirm(false)} className="border-slate-600 text-slate-300 hover:bg-slate-800">
+              Cancel
+            </Button>
+            <Button 
+              onClick={() => deleteUserMutation.mutate(selectedUser.id)}
+              disabled={deleteUserMutation.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {deleteUserMutation.isPending ? 'Deleting...' : 'Delete User'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
