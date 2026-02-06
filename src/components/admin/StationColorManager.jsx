@@ -70,12 +70,35 @@ export default function StationColorManager({ defaultCollapsed = false }) {
       </button>
       
       <div className="p-6">
-        <p className="text-sm text-slate-400 mb-4">Enter a color name for each station (e.g., blue, red, emerald, indigo)</p>
+        <p className="text-sm text-slate-400 mb-4">Enter a Tailwind color name for each station (e.g., blue, red, emerald, indigo, purple, orange)</p>
         
         <div className="space-y-3">
           {stations.map(station => {
             const currentColor = editingColors[station.id] !== undefined ? editingColors[station.id] : (station.color || 'blue');
             const hasChanges = editingColors[station.id] !== undefined && editingColors[station.id] !== station.color;
+            
+            const colorMap = {
+              blue: 'from-blue-500 to-blue-600',
+              red: 'from-red-500 to-red-600',
+              green: 'from-green-500 to-green-600',
+              purple: 'from-purple-500 to-purple-600',
+              orange: 'from-orange-500 to-orange-600',
+              pink: 'from-pink-500 to-pink-600',
+              cyan: 'from-cyan-500 to-cyan-600',
+              indigo: 'from-indigo-500 to-indigo-600',
+              emerald: 'from-emerald-500 to-emerald-600',
+              amber: 'from-amber-500 to-amber-600',
+              teal: 'from-teal-500 to-teal-600',
+              rose: 'from-rose-500 to-rose-600',
+              yellow: 'from-yellow-500 to-yellow-600',
+              lime: 'from-lime-500 to-lime-600',
+              sky: 'from-sky-500 to-sky-600',
+              violet: 'from-violet-500 to-violet-600',
+              fuchsia: 'from-fuchsia-500 to-fuchsia-600',
+              slate: 'from-slate-500 to-slate-600'
+            };
+            
+            const gradientClass = colorMap[currentColor] || 'from-blue-500 to-blue-600';
             
             return (
               <div key={station.id} className="bg-slate-800/50 rounded-lg p-4 border border-white/5">
@@ -105,7 +128,7 @@ export default function StationColorManager({ defaultCollapsed = false }) {
                       )}
                     </div>
                   </div>
-                  <div className={`w-12 h-12 rounded-lg bg-gradient-to-br from-${currentColor}-500 to-${currentColor}-600 shadow-lg border border-white/10`} />
+                  <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${gradientClass} shadow-lg border border-white/10`} />
                 </div>
               </div>
             );
