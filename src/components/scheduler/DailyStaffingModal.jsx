@@ -500,9 +500,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             <DialogTitle className="text-sm">Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
-      <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)]">
-      <div className="grid grid-cols-3 gap-3 h-full">
-        <div className="col-span-2 space-y-3">
+      <div className="py-2 overflow-y-auto overflow-x-hidden max-h-[calc(90vh-80px)]">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 h-full">
+        <div className="lg:col-span-2 space-y-3">
           <StationStaffingWidget
             stations={stations}
             shifts={dayShifts}
@@ -529,24 +529,40 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
           
           {/* Administration Section - Monday to Friday only */}
           {date.getDay() >= 1 && date.getDay() <= 5 && users && (
-            <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
-              <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
-                <span className="text-purple-400">📋</span> Administration
-              </h3>
-              <div className="flex flex-wrap gap-2">
+            <div className="bg-slate-800/50 p-2 rounded-lg border-l-4 border-purple-600 transition-all duration-200 relative overflow-hidden shadow-md">
+              <div className="absolute inset-0 bg-purple-600 opacity-5" />
+              <div className="absolute top-0 right-0 bg-purple-600 w-12 h-12 rounded-full opacity-10 -mr-4 -mt-4" />
+              <div className="flex items-center justify-between mb-1 relative z-10">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-md bg-purple-600 flex items-center justify-center text-[10px] font-bold text-white shadow-lg border border-white/10">
+                    A
+                  </div>
+                  <h4 className="font-semibold text-white text-xs">
+                    Administration
+                  </h4>
+                </div>
+              </div>
+              <div className="space-y-1">
                 {users
                   .filter(u => u?.assigned_shift === 'Administration' && !timeOffEmails.includes(u?.email))
-                  .map(user => (
-                    <div 
-                      key={user?.id}
-                      className="bg-purple-900/30 border border-purple-600/50 rounded-lg px-3 py-2 text-sm text-white"
-                    >
-                      {getDisplayName(user?.email, user?.full_name)}
-                    </div>
-                  ))}
-                {users.filter(u => u?.assigned_shift === 'Administration').length === 0 && (
-                  <p className="text-slate-500 text-sm">No administration staff assigned</p>
-                )}
+                  .length === 0 ? (
+                    <p className="text-slate-500 text-[10px] py-1">No staff assigned</p>
+                  ) : (
+                    users
+                      .filter(u => u?.assigned_shift === 'Administration' && !timeOffEmails.includes(u?.email))
+                      .map(user => (
+                        <div 
+                          key={user?.id}
+                          className="flex items-center gap-1 p-1.5 rounded border bg-slate-700/50 border-slate-600/50"
+                        >
+                          <div className="flex-1 min-w-0">
+                            <span className="text-xs font-medium text-white">
+                              {getDisplayName(user?.email, user?.full_name)}
+                            </span>
+                          </div>
+                        </div>
+                      ))
+                  )}
               </div>
             </div>
           )}
