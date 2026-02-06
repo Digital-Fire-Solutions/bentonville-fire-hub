@@ -350,6 +350,18 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail }) {
               </div>
             </div>
           </div>
+
+          {/* Save Button */}
+          <div className="flex justify-end pt-4 border-t border-slate-700">
+            <Button
+              onClick={handleSave}
+              disabled={updateUserMutation.isPending || isCurrentUser}
+              className="bg-green-600 hover:bg-green-700"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              {updateUserMutation.isPending ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
