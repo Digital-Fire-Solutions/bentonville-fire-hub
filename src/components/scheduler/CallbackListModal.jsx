@@ -68,8 +68,22 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
 
   useEffect(() => {
     if (isOpen) {
-      setStandbyList(getListForType('standby'));
-      setShiftList(getListForType('shift'));
+      const standby = getListForType('standby');
+      const shift = getListForType('shift');
+      
+      setStandbyList(standby);
+      setShiftList(shift);
+      
+      // Auto-save if new users were added
+      const existingStandby = callbackLists.find(l => l.list_type === 'standby');
+      const existingShift = callbackLists.find(l => l.list_type === 'shift');
+      
+      if (standby.user_order.length > (existingStandby?.user_order?.length || 0)) {
+        updateListMutation.mutate({ id: standby.id, data: standby });
+      }
+      if (shift.user_order.length > (existingShift?.user_order?.length || 0)) {
+        updateListMutation.mutate({ id: shift.id, data: shift });
+      }
     }
   }, [isOpen, callbackLists, users]);
 
