@@ -152,14 +152,15 @@ function EmployeeSchedulerContent() {
     const endDate = new Date(currentMonth);
     endDate.setMonth(endDate.getMonth() + 1); // Reduced from +2 to +1 month
 
-    const activeUsers = users.filter((u) => 
-      u.assigned_shift && 
-      u.assigned_station && 
-      u.assigned_role && 
-      u.is_active !== false &&
-      !u.email?.toLowerCase().includes('test') &&
-      !u.full_name?.toLowerCase().includes('test')
-    );
+    const activeUsers = users.filter((u) => {
+      const fullName = u.first_name && u.last_name ? `${u.first_name} ${u.last_name}` : u.full_name || '';
+      return u.assigned_shift && 
+        u.assigned_station && 
+        u.assigned_role && 
+        u.is_active !== false &&
+        !u.email?.toLowerCase().includes('test') &&
+        !fullName?.toLowerCase().includes('test');
+    });
 
     // Create a map of manual shifts by employee+date for quick lookup
     const manualShiftMap = new Map();
@@ -177,10 +178,11 @@ function EmployeeSchedulerContent() {
           const key = `${user.email}-${dateStr}`;
           // Only generate auto shift if there's no manual override
           if (!manualShiftMap.has(key)) {
+            const fullName = user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.full_name || '';
             autoShifts.push({
               id: `auto-${user.email}-${dateStr}`,
               employee_email: user.email,
-              employee_name: user.full_name,
+              employee_name: fullName,
               shift_type: shiftType,
               station: user.assigned_station,
               role: user.assigned_role,
@@ -267,11 +269,14 @@ function EmployeeSchedulerContent() {
   });
 
   const createTimeOffMutation = useMutation({
-    mutationFn: (data) => base44.entities.TimeOffRequest.create({
-      ...data,
-      employee_email: currentUser.email,
-      employee_name: currentUser.full_name
-    }),
+    mutationFn: (data) => {
+      const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+      return base44.entities.TimeOffRequest.create({
+        ...data,
+        employee_email: currentUser.email,
+        employee_name: fullName
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['time-off-requests']);
       toast.success('Time off request submitted');
@@ -281,11 +286,14 @@ function EmployeeSchedulerContent() {
   });
 
   const approveTimeOffMutation = useMutation({
-    mutationFn: (request) => base44.entities.TimeOffRequest.update(request.id, {
-      status: 'approved',
-      reviewed_by: currentUser.full_name,
-      reviewed_date: new Date().toISOString()
-    }),
+    mutationFn: (request) => {
+      const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+      return base44.entities.TimeOffRequest.update(request.id, {
+        status: 'approved',
+        reviewed_by: fullName,
+        reviewed_date: new Date().toISOString()
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['time-off-requests']);
       toast.success('Request approved');
@@ -293,11 +301,14 @@ function EmployeeSchedulerContent() {
   });
 
   const denyTimeOffMutation = useMutation({
-    mutationFn: (request) => base44.entities.TimeOffRequest.update(request.id, {
-      status: 'denied',
-      reviewed_by: currentUser.full_name,
-      reviewed_date: new Date().toISOString()
-    }),
+    mutationFn: (request) => {
+      const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+      return base44.entities.TimeOffRequest.update(request.id, {
+        status: 'denied',
+        reviewed_by: fullName,
+        reviewed_date: new Date().toISOString()
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['time-off-requests']);
       toast.success('Request denied');
@@ -305,12 +316,15 @@ function EmployeeSchedulerContent() {
   });
 
   const createSwapMutation = useMutation({
-    mutationFn: (data) => base44.entities.ShiftSwap.create({
-      ...data,
-      requesting_employee_email: currentUser.email,
-      requesting_employee_name: currentUser.full_name,
-      status: 'pending'
-    }),
+    mutationFn: (data) => {
+      const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+      return base44.entities.ShiftSwap.create({
+        ...data,
+        requesting_employee_email: currentUser.email,
+        requesting_employee_name: fullName,
+        status: 'pending'
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['shift-swaps']);
       toast.success('Swap request sent to employee for approval');
@@ -797,7 +811,8 @@ function EmployeeSchedulerContent() {
                   value={shiftForm.employee_email}
                   onValueChange={(value) => {
                     const user = users.find((u) => u.email === value);
-                    setShiftForm({ ...shiftForm, employee_email: value, employee_name: user?.full_name || '' });
+                    const fullName = user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : user?.full_name || '';
+                    setShiftForm({ ...shiftForm, employee_email: value, employee_name: fullName });
                   }}
                   placeholder="Select employee"
                   className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9 w-full" />
@@ -980,7 +995,8 @@ function EmployeeSchedulerContent() {
                 value={swapForm.target_employee_email}
                 onValueChange={(value) => {
                   const user = users.find((u) => u.email === value);
-                  setSwapForm({ ...swapForm, target_employee_email: value, target_employee_name: user?.full_name || '' });
+                  const fullName = user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : user?.full_name || '';
+                  setSwapForm({ ...swapForm, target_employee_email: value, target_employee_name: fullName });
                 }}
                 placeholder="Select employee"
                 className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9 w-full" />
