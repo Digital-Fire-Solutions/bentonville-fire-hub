@@ -19,6 +19,7 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
   const isCurrentUser = user.email === currentUserEmail;
   const isActive = user.is_active !== false;
   const [isExpanded, setIsExpanded] = useState(false);
+  const [localFullName, setLocalFullName] = useState(user.full_name || '');
   
   return (
     <motion.div
@@ -129,8 +130,13 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
               <div>
                 <label className="text-xs text-slate-400 block mb-1">Full Name</label>
                 <Input
-                  value={user.full_name || ''}
-                  onChange={(e) => onScheduleChange(user, { full_name: e.target.value })}
+                  value={localFullName}
+                  onChange={(e) => setLocalFullName(e.target.value)}
+                  onBlur={(e) => {
+                    if (e.target.value !== user.full_name) {
+                      onScheduleChange(user, { full_name: e.target.value });
+                    }
+                  }}
                   placeholder="Enter full name"
                   className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8"
                 />
