@@ -110,9 +110,8 @@ export default function Home() {
   const { data: featureToggles = [] } = useQuery({
     queryKey: ['feature-toggles'],
     queryFn: () => base44.entities.FeatureToggle.list(),
-    staleTime: 60 * 60 * 1000,
-    cacheTime: 120 * 60 * 1000,
-    refetchOnWindowFocus: false,
+    staleTime: 5 * 1000, // 5 seconds - check for updates frequently
+    refetchOnWindowFocus: true,
     initialData: []
   });
 
@@ -133,24 +132,24 @@ export default function Home() {
     const config = layoutConfig.widgets || DEFAULT_WIDGETS;
     
     // Apply feature toggle overrides
-    const getToggle = (name) => featureToggles.find(t => t.feature_name === name && t.feature_category === 'general');
+    const getToggle = (name) => {
+      const toggle = featureToggles.find(t => t.feature_name === name && t.feature_category === 'general');
+      // If toggle exists, use its value; if not, default to enabled (true)
+      return toggle !== undefined ? toggle.is_enabled : true;
+    };
     
     return config.map(w => {
       if (w.id === 'ems') {
-        const toggle = getToggle('EMS Protocols Button');
-        return { ...w, enabled: toggle ? toggle.is_enabled : w.enabled };
+        return { ...w, enabled: getToggle('EMS Protocols Button') };
       }
       if (w.id === 'fire') {
-        const toggle = getToggle('Fire SOGs Button');
-        return { ...w, enabled: toggle ? toggle.is_enabled : w.enabled };
+        return { ...w, enabled: getToggle('Fire SOGs Button') };
       }
       if (w.id === 'training') {
-        const toggle = getToggle('Training Button');
-        return { ...w, enabled: toggle ? toggle.is_enabled : w.enabled };
+        return { ...w, enabled: getToggle('Training Button') };
       }
       if (w.id === 'bulletin') {
-        const toggle = getToggle('Bulletin Board');
-        return { ...w, enabled: toggle ? toggle.is_enabled : w.enabled };
+        return { ...w, enabled: getToggle('Bulletin Board') };
       }
       return w;
     }).sort((a, b) => a.order - b.order);
