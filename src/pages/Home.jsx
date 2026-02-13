@@ -302,7 +302,7 @@ export default function Home() {
 
       {/* Date - Mobile Only (under header) */}
       {showDateWidget && (
-        <div className="sticky top-[88px] md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-[900]">
+        <div className={`sticky ${isAdmin ? 'top-[110px]' : 'top-[88px]'} md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-[900]`}>
           <div>
             <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
             <h2 className="text-lg font-bold text-white tracking-wide">
@@ -317,7 +317,7 @@ export default function Home() {
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-8 mb-8" style={{ paddingTop: showDateWidget ? '1.5rem' : undefined }}>
         {/* Date - Desktop (sticky under header) */}
         {showDateWidget && (
-          <div className="hidden md:block sticky top-[88px] bg-slate-900/40 backdrop-blur-lg border-b border-white/5 z-[900] w-full">
+          <div className={`hidden md:block sticky ${isAdmin ? 'top-[110px]' : 'top-[88px]'} bg-slate-900/40 backdrop-blur-lg border-b border-white/5 z-[900] w-full`}>
             <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
               <div>
                 <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
