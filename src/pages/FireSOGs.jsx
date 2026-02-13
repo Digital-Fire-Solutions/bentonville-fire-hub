@@ -70,6 +70,14 @@ export default function FireSOGs() {
     refetchOnMount: 'always'
   });
 
+  const { data: featureToggles = [] } = useQuery({
+    queryKey: ['feature-toggles'],
+    queryFn: () => base44.entities.FeatureToggle.list(),
+    initialData: []
+  });
+
+  const aiAssistantsEnabled = featureToggles.find(t => t.feature_name === 'AI Assistants' && t.feature_category === 'general')?.is_enabled !== false;
+
   // Use custom sections if available, otherwise fall back to defaults
   const FIRE_SECTIONS = isLoadingSections ? [] : (customSections.length > 0 ? customSections : DEFAULT_FIRE_SECTIONS);
 
