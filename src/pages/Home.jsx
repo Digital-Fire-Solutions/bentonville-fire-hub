@@ -107,6 +107,15 @@ export default function Home() {
     retry: 2
   });
 
+  const { data: featureToggles = [] } = useQuery({
+    queryKey: ['feature-toggles'],
+    queryFn: () => base44.entities.FeatureToggle.list(),
+    staleTime: 60 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    initialData: []
+  });
+
   const { data: appCustomization } = useQuery({
     queryKey: ['app-customization'],
     queryFn: async () => {
@@ -122,8 +131,30 @@ export default function Home() {
   const widgets = useMemo(() => {
     if (!layoutConfig) return DEFAULT_WIDGETS;
     const config = layoutConfig.widgets || DEFAULT_WIDGETS;
-    return config.sort((a, b) => a.order - b.order);
-  }, [layoutConfig]);
+    
+    // Apply feature toggle overrides
+    const getToggle = (name) => featureToggles.find(t => t.feature_name === name && t.feature_category === 'general');
+    
+    return config.map(w => {
+      if (w.id === 'ems') {
+        const toggle = getToggle('EMS Protocols Button');
+        return { ...w, enabled: toggle ? toggle.is_enabled : w.enabled };
+      }
+      if (w.id === 'fire') {
+        const toggle = getToggle('Fire SOGs Button');
+        return { ...w, enabled: toggle ? toggle.is_enabled : w.enabled };
+      }
+      if (w.id === 'training') {
+        const toggle = getToggle('Training Button');
+        return { ...w, enabled: toggle ? toggle.is_enabled : w.enabled };
+      }
+      if (w.id === 'bulletin') {
+        const toggle = getToggle('Bulletin Board');
+        return { ...w, enabled: toggle ? toggle.is_enabled : w.enabled };
+      }
+      return w;
+    }).sort((a, b) => a.order - b.order);
+  }, [layoutConfig, featureToggles]);
 
   const getWidget = (id) => widgets.find(w => w.id === id) || DEFAULT_WIDGETS.find(w => w.id === id);
 
