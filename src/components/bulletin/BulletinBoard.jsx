@@ -73,7 +73,7 @@ const BulletinBoard = React.memo(function BulletinBoard({ isAdmin, notifications
   }
 
   return (
-    <div className={`relative overflow-hidden backdrop-blur-xl rounded-2xl border shadow-2xl shadow-black/20 ${isHoliday ? `${decorations.borderAccent} bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/40 border-white/10'}`} style={{ zIndex: 1 }}>
+    <div className={`relative overflow-hidden backdrop-blur-xl rounded-2xl border shadow-2xl shadow-black/20 ${isHoliday ? `${decorations.borderAccent} bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/40 border-white/10'}`}>
       {/* Subtle gradient accent */}
       <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${isHoliday ? decorations.primaryColor : 'from-amber-500/50 via-orange-500/50 to-amber-500/50'}`} />
       {isHoliday && (

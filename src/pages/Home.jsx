@@ -301,7 +301,7 @@ export default function Home() {
 
       {/* Date - Mobile Only (under header) */}
       {showDateWidget && (
-        <div className="sticky top-[72px] md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-40" style={{ zIndex: 40 }}>
+        <div className="sticky top-[72px] md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-[1000]">
           <div>
             <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
             <h2 className="text-lg font-bold text-white tracking-wide">
@@ -320,7 +320,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="hidden md:block text-center mb-4 md:mb-10"
+            className="hidden md:block text-center mb-4 md:mb-10 relative z-[1000]"
           >
             <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20">
               <div className="text-left">
