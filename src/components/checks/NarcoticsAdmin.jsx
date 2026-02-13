@@ -82,6 +82,9 @@ export default function NarcoticsAdmin({ stations }) {
   const [medicationForm, setMedicationForm] = useState({
     medication_name: '',
     dea_schedule: 'II',
+    ndc_number: '',
+    concentration: '',
+    vial_volume: '',
     default_unit: 'vials',
     min_quantity: 2,
     max_quantity: 20
@@ -147,15 +150,18 @@ export default function NarcoticsAdmin({ stations }) {
     location_id: '',
     lot_number: '',
     expiration_date: '',
-    vial_count: 1
+    vial_count: 1,
+    ndc_number: '',
+    concentration: '',
+    vial_volume: ''
   });
 
   const CONTROLLED_SUBSTANCES = [
-    { name: 'Fentanyl', schedule: 'II', unit: 'vials', min: 2, max: 20 },
-    { name: 'Morphine', schedule: 'II', unit: 'vials', min: 2, max: 20 },
-    { name: 'Ketamine', schedule: 'III', unit: 'vials', min: 2, max: 20 },
-    { name: 'Lorazepam', schedule: 'IV', unit: 'vials', min: 2, max: 20 },
-    { name: 'Midazolam', schedule: 'IV', unit: 'vials', min: 2, max: 20 }
+    { name: 'Fentanyl', schedule: 'II', unit: 'vials', min: 2, max: 20, ndc: '12345-678-90', concentration: '100mcg/2ml', volume: '2ml' },
+    { name: 'Morphine', schedule: 'II', unit: 'vials', min: 2, max: 20, ndc: '12345-679-90', concentration: '10mg/ml', volume: '1ml' },
+    { name: 'Ketamine', schedule: 'III', unit: 'vials', min: 2, max: 20, ndc: '12345-680-90', concentration: '500mg/10ml', volume: '10ml' },
+    { name: 'Lorazepam', schedule: 'IV', unit: 'vials', min: 2, max: 20, ndc: '12345-681-90', concentration: '4mg/ml', volume: '1ml' },
+    { name: 'Midazolam', schedule: 'IV', unit: 'vials', min: 2, max: 20, ndc: '12345-682-90', concentration: '5mg/ml', volume: '2ml' }
   ];
 
   const createLocationMutation = useMutation({
@@ -181,7 +187,7 @@ export default function NarcoticsAdmin({ stations }) {
     onSuccess: () => {
       queryClient.invalidateQueries(['narcotics-medications']);
       setShowMedicationModal(false);
-      setMedicationForm({ medication_name: '', dea_schedule: 'II', default_unit: 'vials', min_quantity: 2, max_quantity: 20 });
+      setMedicationForm({ medication_name: '', dea_schedule: 'II', ndc_number: '', concentration: '', vial_volume: '', default_unit: 'vials', min_quantity: 2, max_quantity: 20 });
       toast.success('Medication added');
     }
   });
@@ -275,7 +281,7 @@ export default function NarcoticsAdmin({ stations }) {
     onSuccess: (_, { vials }) => {
       queryClient.invalidateQueries(['narcotics-inventory-all']);
       setShowAddInventoryModal(false);
-      setInventoryForm({ medication_name: '', location_id: '', lot_number: '', expiration_date: '', vial_count: 1 });
+      setInventoryForm({ medication_name: '', location_id: '', lot_number: '', expiration_date: '', vial_count: 1, ndc_number: '', concentration: '', vial_volume: '' });
       const count = Array.isArray(vials) ? vials.length : 1;
       toast.success(`${count} vial(s) added to inventory`);
     }
@@ -289,10 +295,16 @@ export default function NarcoticsAdmin({ stations }) {
     
     const user = await base44.auth.me();
     
+    // Use form values if provided, otherwise use defaults from med
+    const ndc = inventoryForm.ndc_number || med.ndc;
+    const concentration = inventoryForm.concentration || med.concentration;
+    const volume = inventoryForm.vial_volume || med.volume;
+    
     // Create individual vial records
     const vials = Array.from({ length: inventoryForm.vial_count }, () => ({
       medication_name: med.name,
       dea_schedule: med.schedule,
+      ndc_number: ndc,
       location_id: inventoryForm.location_id,
       station_id: loc.station_id,
       lot_number: inventoryForm.lot_number,
@@ -1253,6 +1265,48 @@ export default function NarcoticsAdmin({ stations }) {
           </TabsContent>
 
           <TabsContent value="reports" className="space-y-6">
+            <div className="bg-gradient-to-r from-red-500/10 to-orange-500/10 border border-red-500/20 rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-white mb-1">🚨 DEA Compliance Report</h3>
+                  <p className="text-sm text-slate-400">Generate official DEA compliance documentation</p>
+                </div>
+                <Button 
+                  onClick={async () => {
+                    const now = new Date();
+                    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                    
+                    toast.info('Generating DEA report...');
+                    try {
+                      const response = await base44.functions.invoke('generateDEAReport', {
+                        startDate: thirtyDaysAgo.toISOString(),
+                        endDate: now.toISOString()
+                      });
+                      
+                      const blob = new Blob([response.data], { type: 'application/pdf' });
+                      const url = window.URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `DEA_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+                      document.body.appendChild(a);
+                      a.click();
+                      window.URL.revokeObjectURL(url);
+                      a.remove();
+                      
+                      toast.success('DEA report generated and sent to alert recipients');
+                    } catch (error) {
+                      toast.error('Failed to generate DEA report');
+                      console.error(error);
+                    }
+                  }}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Generate DEA Report (Last 30 Days)
+                </Button>
+              </div>
+            </div>
+
             <div className="bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/20 rounded-lg p-4">
               <h3 className="text-lg font-semibold text-white mb-1">📊 Vial Transaction Reports</h3>
               <p className="text-sm text-slate-400">Generate detailed reports with advanced filtering</p>
@@ -1546,6 +1600,35 @@ export default function NarcoticsAdmin({ stations }) {
               />
             </div>
             <div>
+              <Label>NDC Number</Label>
+              <Input
+                value={medicationForm.ndc_number}
+                onChange={(e) => setMedicationForm({ ...medicationForm, ndc_number: e.target.value })}
+                placeholder="e.g., 12345-678-90"
+                className="bg-slate-800/50 border-slate-700/50 mt-1"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Concentration</Label>
+                <Input
+                  value={medicationForm.concentration}
+                  onChange={(e) => setMedicationForm({ ...medicationForm, concentration: e.target.value })}
+                  placeholder="e.g., 10mg/ml"
+                  className="bg-slate-800/50 border-slate-700/50 mt-1"
+                />
+              </div>
+              <div>
+                <Label>Vial Volume</Label>
+                <Input
+                  value={medicationForm.vial_volume}
+                  onChange={(e) => setMedicationForm({ ...medicationForm, vial_volume: e.target.value })}
+                  placeholder="e.g., 5ml"
+                  className="bg-slate-800/50 border-slate-700/50 mt-1"
+                />
+              </div>
+            </div>
+            <div>
               <Label>DEA Schedule</Label>
               <Select value={medicationForm.dea_schedule} onValueChange={(v) => setMedicationForm({ ...medicationForm, dea_schedule: v })}>
                 <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
@@ -1614,18 +1697,37 @@ export default function NarcoticsAdmin({ stations }) {
           <div className="space-y-4">
             <div>
               <Label>Medication</Label>
-              <Select value={inventoryForm.medication_name} onValueChange={(v) => setInventoryForm({ ...inventoryForm, medication_name: v })}>
+              <Select 
+                value={inventoryForm.medication_name} 
+                onValueChange={(v) => {
+                  const med = CONTROLLED_SUBSTANCES.find(m => m.name === v);
+                  setInventoryForm({ 
+                    ...inventoryForm, 
+                    medication_name: v,
+                    ndc_number: med?.ndc || '',
+                    concentration: med?.concentration || '',
+                    vial_volume: med?.volume || ''
+                  });
+                }}
+              >
                 <SelectTrigger className="bg-slate-700 border-slate-600 mt-1">
                   <SelectValue placeholder="Select medication" />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-800 border-slate-700 text-white">
                   {CONTROLLED_SUBSTANCES.map(m => (
                     <SelectItem key={m.name} value={m.name} className="text-white">
-                      {m.name} (Schedule {m.schedule})
+                      {m.name} ({m.concentration}) - Schedule {m.schedule}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              {inventoryForm.medication_name && (
+                <div className="mt-2 p-2 bg-slate-800/50 rounded text-xs text-slate-400">
+                  <div>NDC: {inventoryForm.ndc_number}</div>
+                  <div>Concentration: {inventoryForm.concentration}</div>
+                  <div>Volume: {inventoryForm.vial_volume}</div>
+                </div>
+              )}
             </div>
             <div>
               <Label>Location</Label>
