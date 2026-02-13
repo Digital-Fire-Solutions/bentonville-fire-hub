@@ -50,7 +50,8 @@ export default function FeatureToggleManager({ defaultCollapsed = true }) {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['feature-toggles']);
+      queryClient.invalidateQueries({ queryKey: ['feature-toggles'] });
+      queryClient.refetchQueries({ queryKey: ['feature-toggles'] });
     }
   });
 
