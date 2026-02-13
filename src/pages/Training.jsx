@@ -54,6 +54,14 @@ export default function Training() {
     staleTime: 5 * 60 * 1000
   });
 
+  const { data: featureToggles = [] } = useQuery({
+    queryKey: ['feature-toggles'],
+    queryFn: () => base44.entities.FeatureToggle.list(),
+    initialData: []
+  });
+
+  const aiAssistantsEnabled = featureToggles.find(t => t.feature_name === 'AI Assistants' && t.feature_category === 'general')?.is_enabled !== false;
+
   const addEventMutation = useMutation({
     mutationFn: (eventData) => base44.entities.Event.create({ ...eventData, type: 'training' }),
     onSuccess: () => queryClient.invalidateQueries(['training-events'])
@@ -243,17 +251,19 @@ export default function Training() {
       </ContentContainer>
 
       <ResourceUploadModal isOpen={showUploadModal} onClose={() => setShowUploadModal(false)} />
-      <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />
+      {aiAssistantsEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
 
       {/* Floating AI Scenario Button */}
-      <motion.button
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        onClick={() => setShowScenarioGen(true)}
-        className="fixed right-6 bottom-24 md:bottom-8 z-40 w-14 h-14 bg-gradient-to-br from-purple-500 to-blue-600 rounded-full shadow-2xl shadow-purple-500/50 flex items-center justify-center"
-      >
-        <Sparkles className="w-6 h-6 text-white" />
-      </motion.button>
+      {aiAssistantsEnabled && (
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => setShowScenarioGen(true)}
+          className="fixed right-6 bottom-24 md:bottom-8 z-40 w-14 h-14 bg-gradient-to-br from-purple-500 to-blue-600 rounded-full shadow-2xl shadow-purple-500/50 flex items-center justify-center"
+        >
+          <Sparkles className="w-6 h-6 text-white" />
+        </motion.button>
+      )}
     </PageContainer>
   );
 }
