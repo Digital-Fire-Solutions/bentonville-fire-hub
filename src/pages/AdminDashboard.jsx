@@ -5,7 +5,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { 
   Shield, Settings, CheckSquare, Calendar, Users, 
-  ChevronRight, ChevronDown, Palette, Layout, Bell,
+  ChevronRight, ChevronDown, Bell,
   Database, Layers, BarChart3
 } from 'lucide-react';
 import UserProfileSystem from '../components/admin/UserProfileSystem';
@@ -13,7 +13,6 @@ import ScheduleReports from '../components/admin/ScheduleReports';
 import ChecklistManager from '../components/admin/ChecklistManager';
 import ChecklistAlertManager from '../components/admin/ChecklistAlertManager';
 import HomeLayoutEditor from '../components/admin/HomeLayoutEditor';
-import ThemeManager from '../components/admin/ThemeManager';
 import SectionManager from '../components/admin/SectionManager';
 import FeatureToggleManager from '../components/admin/FeatureToggleManager';
 import PdfIndexManager from '../components/admin/PdfIndexManager';
@@ -132,14 +131,13 @@ export default function AdminDashboard() {
           <CategoryCard
             icon={Settings}
             title="General Settings"
-            description="App customization, themes, and feature toggles"
+            description="App customization and feature toggles"
             color="bg-gradient-to-br from-blue-500 to-blue-600"
             isExpanded={expandedSections.general}
             onToggle={() => toggleSection('general')}
           >
             <div className="p-6 space-y-6">
               <HomeLayoutEditor defaultCollapsed={true} />
-              <ThemeManager defaultCollapsed={true} />
               <StationColorManager defaultCollapsed={true} />
               <FeatureToggleManager defaultCollapsed={true} />
               

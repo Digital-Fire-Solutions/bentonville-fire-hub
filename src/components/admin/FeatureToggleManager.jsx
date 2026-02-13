@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Switch } from '@/components/ui/switch';
-import { Calendar, CheckSquare, BarChart3, ChevronDown, ChevronRight } from 'lucide-react';
+import { Calendar, CheckSquare, BarChart3, ChevronDown, ChevronRight, Home, Bot } from 'lucide-react';
 import GlassCard from '../ui/GlassCard';
 
 const FEATURE_CONFIGS = {
@@ -15,6 +15,13 @@ const FEATURE_CONFIGS = {
     { name: 'Chore Scheduler', description: 'Automated chore assignment and rotation' },
     { name: 'Equipment Tracker', description: 'Equipment status and maintenance tracking' },
     { name: 'Blood Products', description: 'Blood product inventory and expiration tracking' }
+  ],
+  general: [
+    { name: 'AI Assistants', description: 'Enable AI protocol assistants across the app' },
+    { name: 'EMS Protocols Button', description: 'Show EMS Protocols button on home page' },
+    { name: 'Fire SOGs Button', description: 'Show Fire SOGs button on home page' },
+    { name: 'Training Button', description: 'Show Training button on home page' },
+    { name: 'Bulletin Board', description: 'Show Bulletin Board on home page' }
   ]
 };
 
@@ -117,6 +124,33 @@ export default function FeatureToggleManager({ defaultCollapsed = true }) {
                       onCheckedChange={(checked) => toggleMutation.mutate({
                         featureName: feature.name,
                         category: 'department_checks',
+                        isEnabled: checked
+                      })}
+                    />
+                  </div>
+                </GlassCard>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <Home className="w-5 h-5 text-purple-400" />
+              <h4 className="text-white font-medium">Home Page & AI Features</h4>
+            </div>
+            <div className="space-y-3">
+              {FEATURE_CONFIGS.general.map(feature => (
+                <GlassCard key={feature.name} className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <p className="text-white font-medium text-sm">{feature.name}</p>
+                      <p className="text-slate-400 text-xs mt-0.5">{feature.description}</p>
+                    </div>
+                    <Switch
+                      checked={isFeatureEnabled(feature.name, 'general')}
+                      onCheckedChange={(checked) => toggleMutation.mutate({
+                        featureName: feature.name,
+                        category: 'general',
                         isEnabled: checked
                       })}
                     />
