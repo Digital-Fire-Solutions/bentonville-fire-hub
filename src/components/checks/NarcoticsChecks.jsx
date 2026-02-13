@@ -294,7 +294,8 @@ export default function NarcoticsChecks({ stations, currentUser }) {
               reason: runNumber ? `Run #${runNumber}: ${reasonParts.join(', ')}` : reasonParts.join(', '),
               notes: notes || '',
               witness_name: witnessName,
-              transaction_date: new Date().toISOString()
+              transaction_date: new Date().toISOString(),
+              session_id: crypto.randomUUID()
             })
           );
         } else if (eventType === 'expiration') {
@@ -330,7 +331,8 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                   performed_by_email: currentUser.email,
                   reason: 'Expired - removed from inventory',
                   notes: notes || '',
-                  transaction_date: new Date().toISOString()
+                  transaction_date: new Date().toISOString(),
+                  session_id: crypto.randomUUID()
                 })
               );
 

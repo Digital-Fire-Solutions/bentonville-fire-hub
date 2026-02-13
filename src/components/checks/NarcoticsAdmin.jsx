@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Shield, Users, Pill, Bell, Settings, Download } from 'lucide-react';
+import { Plus, Trash2, Shield, Users, Pill, Bell, Settings, Download, AlertTriangle, Calendar } from 'lucide-react';
 import { format } from 'date-fns';
 import { jsPDF } from 'jspdf';
 import GlassCard from '../ui/GlassCard';
@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { toast } from 'sonner';
 import UserSearchSelect from '../ui/UserSearchSelect';
+import TheftLossReporting from './TheftLossReporting';
 
 function VialCard({ vial, location, station, onViewLog, onTransfer, showMedName = false }) {
   const isExpired = new Date(vial.expiration_date) < new Date();
@@ -53,7 +54,7 @@ function VialCard({ vial, location, station, onViewLog, onTransfer, showMedName 
   );
 }
 
-export default function NarcoticsAdmin({ stations }) {
+export default function NarcoticsAdmin({ stations, currentUser }) {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [showMedicationModal, setShowMedicationModal] = useState(false);
   const [showAddInventoryModal, setShowAddInventoryModal] = useState(false);
@@ -65,6 +66,7 @@ export default function NarcoticsAdmin({ stations }) {
   const [vialToTransfer, setVialToTransfer] = useState(null);
   const [transferDestination, setTransferDestination] = useState('');
   const [searchLotNumber, setSearchLotNumber] = useState('');
+  const [showTheftLossModal, setShowTheftLossModal] = useState(false);
   const [reportFilters, setReportFilters] = useState({
     medication: 'all',
     lotNumber: '',
@@ -118,6 +120,61 @@ export default function NarcoticsAdmin({ stations }) {
     queryKey: ['narcotics-inventory-all'],
     queryFn: () => base44.entities.NarcoticsInventory.list()
   });
+
+  const { data: lastBiennial } = useQuery({
+    queryKey: ['last-biennial-inventory'],
+    queryFn: () => base44.entities.BiennialInventory.list('-inventory_date', 1).then(arr => arr[0] || null)
+  });
+
+  // Check for biennial inventory due
+  useEffect(() => {
+    const checkBiennialDue = async () => {
+      if (!lastBiennial) {
+        // Never done - alert
+        const existing = await base44.entities.NarcoticsAlert.filter({ 
+          alert_type: 'biennial_inventory_due',
+          is_resolved: false
+        });
+        
+        if (existing.length === 0) {
+          await base44.entities.NarcoticsAlert.create({
+            location_id: 'system',
+            station_id: 'system',
+            medication_name: 'All Medications',
+            alert_type: 'biennial_inventory_due',
+            message: 'Biennial inventory has never been performed. DEA requires full inventory every 2 years.',
+            severity: 'high',
+            is_resolved: false
+          });
+        }
+      } else {
+        const nextDue = new Date(lastBiennial.next_due_date);
+        const now = new Date();
+        const daysUntilDue = Math.floor((nextDue - now) / (1000 * 60 * 60 * 24));
+        
+        if (daysUntilDue <= 30 && daysUntilDue >= 0) {
+          const existing = await base44.entities.NarcoticsAlert.filter({ 
+            alert_type: 'biennial_inventory_due',
+            is_resolved: false
+          });
+          
+          if (existing.length === 0) {
+            await base44.entities.NarcoticsAlert.create({
+              location_id: 'system',
+              station_id: 'system',
+              medication_name: 'All Medications',
+              alert_type: 'biennial_inventory_due',
+              message: `Biennial inventory due in ${daysUntilDue} days (${nextDue.toLocaleDateString()}). DEA requires full inventory every 2 years.`,
+              severity: 'high',
+              is_resolved: false
+            });
+          }
+        }
+      }
+    };
+    
+    checkBiennialDue();
+  }, [lastBiennial]);
 
   const { data: vialTransactions = [] } = useQuery({
     queryKey: ['narcotics-vial-transactions', selectedInventoryForLog?.id],
@@ -231,7 +288,8 @@ export default function NarcoticsAdmin({ stations }) {
         performed_by: user.full_name,
         performed_by_email: user.email,
         reason: `Transferred from ${oldLoc?.name} to ${newLoc?.name}`,
-        transaction_date: new Date().toISOString()
+        transaction_date: new Date().toISOString(),
+        session_id: crypto.randomUUID()
       });
       
       return vial;
@@ -1038,6 +1096,7 @@ export default function NarcoticsAdmin({ stations }) {
           <TabsList className="bg-slate-900/40 p-1">
             <TabsTrigger value="locations">Locations</TabsTrigger>
             <TabsTrigger value="medications">Medications</TabsTrigger>
+            <TabsTrigger value="compliance">Compliance</TabsTrigger>
             <TabsTrigger value="reports">Reports</TabsTrigger>
           </TabsList>
 
@@ -1261,6 +1320,97 @@ export default function NarcoticsAdmin({ stations }) {
                   </div>
                 );
               })}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="compliance" className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              {/* Theft/Loss Reporting */}
+              <div className="bg-gradient-to-br from-red-500/10 to-orange-500/10 border border-red-500/20 rounded-lg p-4">
+                <div className="flex items-start gap-3 mb-3">
+                  <AlertTriangle className="w-6 h-6 text-red-400" />
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">Theft/Loss Reporting</h3>
+                    <p className="text-sm text-slate-400 mt-1">DEA Form 106 - Must report within 1 business day</p>
+                  </div>
+                </div>
+                <Button 
+                  onClick={() => setShowTheftLossModal(true)}
+                  className="w-full bg-red-600 hover:bg-red-700"
+                >
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  Report Theft/Loss
+                </Button>
+              </div>
+
+              {/* Biennial Inventory */}
+              <div className="bg-gradient-to-br from-blue-500/10 to-indigo-500/10 border border-blue-500/20 rounded-lg p-4">
+                <div className="flex items-start gap-3 mb-3">
+                  <Calendar className="w-6 h-6 text-blue-400" />
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">Biennial Inventory</h3>
+                    <p className="text-sm text-slate-400 mt-1">
+                      {lastBiennial 
+                        ? `Last completed: ${new Date(lastBiennial.inventory_date).toLocaleDateString()}`
+                        : 'Never completed'}
+                    </p>
+                    {lastBiennial && (
+                      <p className="text-xs text-slate-500 mt-1">
+                        Next due: {new Date(lastBiennial.next_due_date).toLocaleDateString()}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <Button 
+                  onClick={async () => {
+                    if (!confirm('Perform biennial inventory? This will snapshot all current inventory.')) return;
+                    
+                    const user = await base44.auth.me();
+                    const inventoryItems = allInventory.map(inv => {
+                      const loc = locations.find(l => l.id === inv.location_id);
+                      return {
+                        medication_name: inv.medication_name,
+                        location_name: loc?.name || 'Unknown',
+                        quantity: inv.quantity,
+                        lot_number: inv.lot_number
+                      };
+                    });
+
+                    const now = new Date();
+                    const nextDue = new Date(now);
+                    nextDue.setFullYear(nextDue.getFullYear() + 2);
+
+                    await base44.entities.BiennialInventory.create({
+                      inventory_date: now.toISOString(),
+                      next_due_date: nextDue.toISOString().split('T')[0],
+                      performed_by: user.full_name,
+                      performed_by_email: user.email,
+                      inventory_items: inventoryItems,
+                      total_items_counted: inventoryItems.length
+                    });
+
+                    // Resolve any biennial due alerts
+                    const alerts = await base44.entities.NarcoticsAlert.filter({ 
+                      alert_type: 'biennial_inventory_due',
+                      is_resolved: false
+                    });
+                    await Promise.all(alerts.map(a => 
+                      base44.entities.NarcoticsAlert.update(a.id, { 
+                        is_resolved: true,
+                        resolved_by: user.full_name,
+                        resolved_date: now.toISOString()
+                      })
+                    ));
+
+                    queryClient.invalidateQueries(['last-biennial-inventory']);
+                    toast.success('Biennial inventory completed');
+                  }}
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                >
+                  <Calendar className="w-4 h-4 mr-2" />
+                  Perform Biennial Inventory
+                </Button>
+              </div>
             </div>
           </TabsContent>
 
@@ -1933,6 +2083,21 @@ export default function NarcoticsAdmin({ stations }) {
               })
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Theft/Loss Reporting Modal */}
+      <Dialog open={showTheftLossModal} onOpenChange={setShowTheftLossModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-2xl shadow-2xl max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle>Report Theft or Loss - DEA Form 106</DialogTitle>
+          </DialogHeader>
+          <TheftLossReporting 
+            stations={stations}
+            locations={locations}
+            currentUser={currentUser}
+            onClose={() => setShowTheftLossModal(false)}
+          />
         </DialogContent>
       </Dialog>
 
