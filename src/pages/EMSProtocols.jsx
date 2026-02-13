@@ -88,7 +88,7 @@ export default function EMSProtocols() {
     initialData: []
   });
 
-  const aiAssistantsEnabled = featureToggles.find(t => t.feature_name === 'AI Assistants' && t.feature_category === 'general')?.is_enabled !== false;
+  const aiAssistantsEnabled = featureToggles.find(t => t.feature_name === 'Protocol Navigator' && t.feature_category === 'general')?.is_enabled !== false;
 
   // Use custom sections if available, otherwise fall back to defaults
   const EMS_SECTIONS = customSections.length > 0 ? customSections : DEFAULT_EMS_SECTIONS;
