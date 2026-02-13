@@ -57,7 +57,9 @@ export default function FeatureToggleManager({ defaultCollapsed = true }) {
 
   const isFeatureEnabled = (featureName, category) => {
     const feature = features.find(f => f.feature_name === featureName && f.feature_category === category);
-    return feature?.is_enabled !== false;
+    // If no toggle exists, default to true (enabled)
+    // If toggle exists, use its is_enabled value
+    return feature ? feature.is_enabled : true;
   };
 
   return (
