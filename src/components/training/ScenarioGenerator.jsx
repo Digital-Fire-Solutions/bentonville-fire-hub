@@ -374,7 +374,7 @@ export default function ScenarioGenerator({ isOpen, onClose }) {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
               <BookOpen className="w-6 h-6 text-blue-400" />
-              Training Scenarios
+              Automated Scenario Generator
             </DialogTitle>
           </DialogHeader>
 
