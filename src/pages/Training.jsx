@@ -60,7 +60,7 @@ export default function Training() {
     initialData: []
   });
 
-  const aiAssistantsEnabled = featureToggles.find(t => t.feature_name === 'AI Assistants' && t.feature_category === 'general')?.is_enabled !== false;
+  const aiAssistantsEnabled = featureToggles.find(t => t.feature_name === 'Protocol Navigator' && t.feature_category === 'general')?.is_enabled !== false;
 
   const addEventMutation = useMutation({
     mutationFn: (eventData) => base44.entities.Event.create({ ...eventData, type: 'training' }),
@@ -253,7 +253,7 @@ export default function Training() {
       <ResourceUploadModal isOpen={showUploadModal} onClose={() => setShowUploadModal(false)} />
       {aiAssistantsEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
 
-      {/* Floating AI Scenario Button */}
+      {/* Floating Automated Scenario Button */}
       {aiAssistantsEnabled && (
         <motion.button
           whileHover={{ scale: 1.1 }}
