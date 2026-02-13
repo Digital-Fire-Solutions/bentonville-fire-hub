@@ -20,7 +20,7 @@ const CATEGORY_TYPES = [
   { value: 'supplies', label: 'Supplies', icon: '📋' }
 ];
 
-export default function ChecksAdmin({ stations }) {
+export default function ChecksAdmin({ stations, currentUser }) {
   const [showApparatusModal, setShowApparatusModal] = useState(false);
   const [showCheckItemModal, setShowCheckItemModal] = useState(false);
   const [showCopyModal, setShowCopyModal] = useState(false);
@@ -522,7 +522,7 @@ export default function ChecksAdmin({ stations }) {
         </TabsContent>
 
         <TabsContent value="narcotics">
-          <NarcoticsAdmin stations={stations} />
+          <NarcoticsAdmin stations={stations} currentUser={currentUser} />
         </TabsContent>
 
         <TabsContent value="alerts">
