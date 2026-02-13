@@ -82,6 +82,14 @@ export default function EMSProtocols() {
     }
   });
 
+  const { data: featureToggles = [] } = useQuery({
+    queryKey: ['feature-toggles'],
+    queryFn: () => base44.entities.FeatureToggle.list(),
+    initialData: []
+  });
+
+  const aiAssistantsEnabled = featureToggles.find(t => t.feature_name === 'AI Assistants' && t.feature_category === 'general')?.is_enabled !== false;
+
   // Use custom sections if available, otherwise fall back to defaults
   const EMS_SECTIONS = customSections.length > 0 ? customSections : DEFAULT_EMS_SECTIONS;
 
@@ -352,7 +360,7 @@ export default function EMSProtocols() {
         onClose={() => setShowMedicationCalc(false)}
       />
 
-      <OfflineJarvis protocolType="EMS" />
+      {aiAssistantsEnabled && <OfflineJarvis protocolType="EMS" />}
     </PageContainer>
   );
 }
