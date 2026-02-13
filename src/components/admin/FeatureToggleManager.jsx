@@ -17,7 +17,7 @@ const FEATURE_CONFIGS = {
     { name: 'Blood Products', description: 'Blood product inventory and expiration tracking' }
   ],
   general: [
-    { name: 'AI Assistants', description: 'Enable AI protocol assistants across the app' },
+    { name: 'Protocol Navigator', description: 'Enable Protocol Navigator across the app' },
     { name: 'EMS Protocols Button', description: 'Show EMS Protocols button on home page' },
     { name: 'Fire SOGs Button', description: 'Show Fire SOGs button on home page' },
     { name: 'Training Button', description: 'Show Training button on home page' },
@@ -139,7 +139,7 @@ export default function FeatureToggleManager({ defaultCollapsed = true }) {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Home className="w-5 h-5 text-purple-400" />
-              <h4 className="text-white font-medium">Home Page & AI Features</h4>
+              <h4 className="text-white font-medium">Home Page & Protocol Navigator</h4>
             </div>
             <div className="space-y-3">
               {FEATURE_CONFIGS.general.map(feature => (
