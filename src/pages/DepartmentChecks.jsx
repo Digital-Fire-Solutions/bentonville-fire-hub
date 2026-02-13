@@ -164,7 +164,7 @@ export default function DepartmentChecks() {
             {activeSection === 'receipts' && <ApparatusDocumentManager stations={stations} currentUser={currentUser} />}
             {isAdmin && activeSection === 'apparatus' && <ApparatusStatus />}
             {isAdmin && activeSection === 'maintenance' && <MaintenanceCalendar stations={stations} currentUser={currentUser} />}
-            {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} />}
+            {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} currentUser={currentUser} />}
           </div>
         </div>
       </ContentContainer>
