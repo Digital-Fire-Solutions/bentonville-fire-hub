@@ -315,27 +315,17 @@ export default function Home() {
 
       {/* Main Content */}
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-8 mb-8">
-        {/* Date - Desktop Only */}
+        {/* Date - Desktop (sticky under header) */}
         {showDateWidget && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="hidden md:block text-center mb-4 md:mb-10 relative z-[1000]"
-          >
-            <div className="inline-flex items-center gap-6 px-8 py-4 rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/20">
-              <div className="text-left">
-                <p className="text-slate-400 text-sm font-medium uppercase tracking-widest mb-1">{format(new Date(), 'EEEE')}</p>
-                <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent tracking-tight">
-                  {format(new Date(), 'MMMM d, yyyy')}
-                </h2>
-              </div>
-              <div className="w-px h-12 bg-gradient-to-b from-transparent via-white/20 to-transparent" />
-              <div className="relative">
-                <QuickLinksMenu />
-              </div>
+          <div className="hidden md:block sticky top-[89px] bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-[900] mb-6">
+            <div>
+              <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
+              <h2 className="text-lg font-bold text-white tracking-wide">
+                {format(new Date(), 'MMMM d, yyyy')}
+              </h2>
             </div>
-          </motion.div>
+            <QuickLinksMenu />
+          </div>
         )}
 
         <motion.div 
