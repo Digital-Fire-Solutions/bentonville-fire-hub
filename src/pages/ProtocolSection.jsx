@@ -61,6 +61,14 @@ export default function ProtocolSection() {
     enabled: !!currentUser?.email
   });
 
+  const { data: featureToggles = [] } = useQuery({
+    queryKey: ['feature-toggles'],
+    queryFn: () => base44.entities.FeatureToggle.list(),
+    initialData: []
+  });
+
+  const aiAssistantsEnabled = featureToggles.find(t => t.feature_name === 'AI Assistants' && t.feature_category === 'general')?.is_enabled !== false;
+
   const favoriteProtocols = preferences?.favorite_protocols || [];
 
   const updateFavoritesMutation = useMutation({
@@ -420,7 +428,7 @@ export default function ProtocolSection() {
       />
       
       {/* Captain Cold for HazMat */}
-      {isHazMat && <ProtocolAssistant protocolType="Fire" isHazMat={true} />}
+      {isHazMat && aiAssistantsEnabled && <ProtocolAssistant protocolType="Fire" isHazMat={true} />}
       
       {/* Medication Calculator */}
       <MedicationCalculator
