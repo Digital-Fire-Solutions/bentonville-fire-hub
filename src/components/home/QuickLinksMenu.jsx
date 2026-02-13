@@ -75,12 +75,12 @@ export default function QuickLinksMenu() {
   }, [quickLinks, updateMutation]);
 
   return (
-    <div className="relative">
+    <>
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2.5 bg-slate-800/50 hover:bg-cyan-500/10 rounded-xl transition-all duration-300 border border-white/10 hover:border-cyan-500/30 shadow-lg group"
+        className="relative p-2.5 bg-slate-800/50 hover:bg-cyan-500/10 rounded-xl transition-all duration-300 border border-white/10 hover:border-cyan-500/30 shadow-lg group z-[1000]"
       >
         <Zap className="w-5 h-5 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
       </motion.button>
@@ -93,17 +93,17 @@ export default function QuickLinksMenu() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[200]" 
+              className="fixed inset-0 bg-black/20 backdrop-blur-sm z-[9998]" 
               onClick={() => setIsOpen(false)}
             />
             
-            {/* Dropdown */}
+            {/* Dropdown - using fixed positioning to escape stacking context */}
             <motion.div
               initial={{ opacity: 0, y: -10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="absolute right-0 top-full mt-2 w-64 bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-black/40 overflow-hidden z-[201]"
+              className="fixed top-20 right-6 w-64 bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-black/40 overflow-hidden z-[9999]"
             >
               {/* Header */}
               <div className="px-4 py-3 border-b border-white/5 bg-gradient-to-r from-cyan-500/10 to-transparent flex items-center justify-between">
@@ -166,6 +166,6 @@ export default function QuickLinksMenu() {
           </>
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 }
