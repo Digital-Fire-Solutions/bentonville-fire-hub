@@ -105,7 +105,7 @@ export default function BulkCertUpload({ onClose }) {
     }
   };
 
-  const allSelected = allUsers.length > 0 && selectedEmails.size === allUsers.length;
+  const allSelected = filteredUsers.length > 0 && filteredUsers.every(u => selectedEmails.has(u.email));
 
   return (
     <div className="space-y-5">
