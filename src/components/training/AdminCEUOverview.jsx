@@ -83,7 +83,7 @@ function UserCEURow({ user, ceuRecords, certifications, minHours }) {
           </div>
           <div>
             <p className="text-xs text-slate-400 uppercase font-semibold mb-2">Hours by Category</p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {TRAINING_TYPES.map(t => (
                 <div key={t} className="flex items-center justify-between bg-slate-800/50 rounded-lg px-3 py-1.5">
                   <span className={`text-xs px-1.5 py-0.5 rounded border ${TYPE_COLORS[t]}`}>{t}</span>
