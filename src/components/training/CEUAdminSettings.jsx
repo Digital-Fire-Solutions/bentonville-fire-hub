@@ -1,0 +1,222 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Settings, Plus, Trash2, Save, RefreshCw } from 'lucide-react';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import GlassCard from '../ui/GlassCard';
+import { toast } from 'sonner';
+
+const DEFAULT_HOUR_REQUIREMENTS = {
+  EMS: 24,
+  Fire: 12,
+  HazMat: 8,
+  TRT: 8,
+  General: 4,
+  Leadership: 4,
+  total: 48,
+};
+
+const DEFAULT_CATEGORIES = [
+  { name: 'EMS', color: 'blue', description: 'Emergency Medical Services training' },
+  { name: 'Fire', color: 'red', description: 'Firefighting and suppression' },
+  { name: 'HazMat', color: 'yellow', description: 'Hazardous Materials operations' },
+  { name: 'TRT', color: 'purple', description: 'Technical Rescue Team training' },
+  { name: 'General', color: 'slate', description: 'General department training' },
+  { name: 'Leadership', color: 'green', description: 'Leadership and command development' },
+];
+
+export default function CEUAdminSettings() {
+  const queryClient = useQueryClient();
+  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: 'blue' });
+  const [hourReqs, setHourReqs] = useState(null);
+  const [dirty, setDirty] = useState(false);
+
+  const { data: settingsList = [], isLoading } = useQuery({
+    queryKey: ['ceu-settings'],
+    queryFn: () => base44.entities.CEUSettings.list(),
+    onSuccess: (data) => {
+      const hourSetting = data.find(s => s.setting_key === 'hour_requirements');
+      if (hourSetting && !dirty) {
+        setHourReqs(hourSetting.setting_value);
+      }
+    }
+  });
+
+  const hourSetting = settingsList.find(s => s.setting_key === 'hour_requirements');
+  const categorySetting = settingsList.find(s => s.setting_key === 'categories');
+
+  const currentHours = hourReqs || hourSetting?.setting_value || DEFAULT_HOUR_REQUIREMENTS;
+  const currentCategories = categorySetting?.setting_value?.list || DEFAULT_CATEGORIES;
+
+  const saveMutation = useMutation({
+    mutationFn: async ({ key, value }) => {
+      const existing = settingsList.find(s => s.setting_key === key);
+      if (existing) {
+        return base44.entities.CEUSettings.update(existing.id, { setting_value: value });
+      } else {
+        return base44.entities.CEUSettings.create({ setting_key: key, setting_value: value });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['ceu-settings']);
+      toast.success('Settings saved');
+      setDirty(false);
+    }
+  });
+
+  const handleSaveHours = () => {
+    saveMutation.mutate({ key: 'hour_requirements', value: currentHours });
+  };
+
+  const handleAddCategory = () => {
+    if (!newCategory.name.trim()) return;
+    const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim() }];
+    saveMutation.mutate({ key: 'categories', value: { list: updated } });
+    setNewCategory({ name: '', description: '', color: 'blue' });
+  };
+
+  const handleRemoveCategory = (name) => {
+    const updated = currentCategories.filter(c => c.name !== name);
+    saveMutation.mutate({ key: 'categories', value: { list: updated } });
+  };
+
+  const updateHour = (key, val) => {
+    setHourReqs(prev => ({ ...(prev || currentHours), [key]: parseFloat(val) || 0 }));
+    setDirty(true);
+  };
+
+  const colorOptions = ['blue', 'red', 'yellow', 'purple', 'slate', 'green', 'orange', 'pink', 'teal', 'indigo'];
+
+  const colorPreview = {
+    blue: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+    red: 'bg-red-500/20 text-red-300 border-red-500/30',
+    yellow: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+    purple: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+    slate: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
+    green: 'bg-green-500/20 text-green-300 border-green-500/30',
+    orange: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+    pink: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
+    teal: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
+    indigo: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Hour Requirements */}
+      <GlassCard padding="p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-white font-semibold flex items-center gap-2">
+            <Settings className="w-4 h-4 text-amber-400" /> Annual Hour Requirements
+          </h3>
+          <Button
+            size="sm"
+            onClick={handleSaveHours}
+            disabled={!dirty || saveMutation.isPending}
+            className="bg-amber-600 hover:bg-amber-700 text-white"
+          >
+            <Save className="w-3.5 h-3.5 mr-1" /> {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </div>
+        <p className="text-slate-400 text-sm mb-4">Set the minimum required CEU hours per category per year. Members below these thresholds will be flagged.</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <Label className="text-slate-300 text-xs">Total Hours (all categories)</Label>
+            <Input
+              type="number"
+              min="0"
+              step="1"
+              value={currentHours.total ?? 48}
+              onChange={e => updateHour('total', e.target.value)}
+              className="bg-slate-800 border-slate-700 text-white mt-1"
+            />
+          </div>
+          {currentCategories.map(cat => (
+            <div key={cat.name}>
+              <Label className="text-slate-300 text-xs">{cat.name} Hours</Label>
+              <Input
+                type="number"
+                min="0"
+                step="0.5"
+                value={currentHours[cat.name] ?? 0}
+                onChange={e => updateHour(cat.name, e.target.value)}
+                className="bg-slate-800 border-slate-700 text-white mt-1"
+              />
+            </div>
+          ))}
+        </div>
+        {dirty && <p className="text-amber-400 text-xs mt-3">* You have unsaved changes</p>}
+      </GlassCard>
+
+      {/* CEU Categories */}
+      <GlassCard padding="p-5">
+        <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
+          <Settings className="w-4 h-4 text-amber-400" /> CEU Categories
+        </h3>
+        <p className="text-slate-400 text-sm mb-4">Manage the training categories available when logging CEUs.</p>
+
+        <div className="space-y-2 mb-4">
+          {currentCategories.map(cat => (
+            <div key={cat.name} className="flex items-center gap-3 bg-slate-800/50 rounded-lg px-3 py-2.5">
+              <span className={`text-xs px-2 py-0.5 rounded border font-medium ${colorPreview[cat.color] || colorPreview.slate}`}>{cat.name}</span>
+              <span className="text-slate-300 text-sm flex-1">{cat.description || '—'}</span>
+              <button
+                onClick={() => handleRemoveCategory(cat.name)}
+                className="text-slate-600 hover:text-red-400 transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="border-t border-white/5 pt-4">
+          <p className="text-xs text-slate-400 uppercase font-semibold mb-3">Add New Category</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <Label className="text-slate-300 text-xs">Category Name</Label>
+              <Input
+                value={newCategory.name}
+                onChange={e => setNewCategory({ ...newCategory, name: e.target.value })}
+                className="bg-slate-800 border-slate-700 text-white mt-1"
+                placeholder="e.g., Wildland"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-xs">Description</Label>
+              <Input
+                value={newCategory.description}
+                onChange={e => setNewCategory({ ...newCategory, description: e.target.value })}
+                className="bg-slate-800 border-slate-700 text-white mt-1"
+                placeholder="Short description"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300 text-xs">Color</Label>
+              <Select value={newCategory.color} onValueChange={v => setNewCategory({ ...newCategory, color: v })}>
+                <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                  {colorOptions.map(c => (
+                    <SelectItem key={c} value={c} className="text-white capitalize">{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <Button
+            onClick={handleAddCategory}
+            disabled={!newCategory.name.trim() || saveMutation.isPending}
+            className="mt-3 bg-amber-600 hover:bg-amber-700 text-white"
+            size="sm"
+          >
+            <Plus className="w-3.5 h-3.5 mr-1" /> Add Category
+          </Button>
+        </div>
+      </GlassCard>
+    </div>
+  );
+}
