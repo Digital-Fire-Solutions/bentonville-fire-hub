@@ -167,6 +167,19 @@ export default function BulkCertUpload({ onClose }) {
           </div>
         </div>
 
+        {/* Role filter */}
+        <div className="flex flex-wrap gap-2 mb-3">
+          {roles.map(r => (
+            <button
+              key={r}
+              onClick={() => setRoleFilter(r)}
+              className={`text-xs px-3 py-1.5 rounded-full border transition-all capitalize ${roleFilter === r ? 'bg-purple-500/20 border-purple-500/40 text-purple-300' : 'bg-slate-700/50 border-slate-600 text-slate-400 hover:text-white'}`}
+            >
+              {r === 'all' ? 'All Roles' : r}
+            </button>
+          ))}
+        </div>
+
         {/* Shift quick-selects */}
         <div className="flex flex-wrap gap-2 mb-4">
           {shifts.map(s => {
