@@ -46,6 +46,11 @@ export default function Training() {
 
   useEffect(() => {
     base44.auth.me().then(setCurrentUser).catch(() => {});
+
+    // Handle deep-link from CEU assignment notifications
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab) setActiveTab(tab);
   }, []);
 
   const isAdmin = currentUser?.role === 'admin';
@@ -249,7 +254,7 @@ export default function Training() {
         {activeTab === 'calendar' && <TrainingCalendar isAdmin={isAdmin} currentUser={currentUser} />}
         {activeTab === 'ceu' && currentUser && <CEUTracker currentUser={currentUser} isAdmin={isAdmin} />}
         {activeTab === 'resources' && <TrainingResources isAdmin={isAdmin} />}
-        {activeTab === 'admin' && isAdmin && <AdminCEUOverview />}
+        {activeTab === 'admin' && isAdmin && <AdminCEUOverview currentUser={currentUser} />}
       </ContentContainer>
 
       {aiEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
