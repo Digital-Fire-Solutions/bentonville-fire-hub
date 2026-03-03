@@ -168,6 +168,8 @@ export default function FireSOGs() {
         icon={Flame}
         iconColor="bg-gradient-to-br from-orange-500 to-red-600"
         iconGlow="bg-orange-500/40"
+        headerBg="linear-gradient(135deg, rgba(60,5,2,0.97) 0%, rgba(80,20,5,0.93) 40%, rgba(15,23,42,0.95) 100%)"
+        accentColor="#f97316"
         rightContent={
           <motion.button
             whileHover={{ scale: 1.05 }}

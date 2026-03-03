@@ -110,6 +110,8 @@ export default function Training() {
         icon={GraduationCap}
         iconColor="bg-gradient-to-br from-emerald-500 to-teal-600"
         iconGlow="bg-emerald-500/40"
+        headerBg="linear-gradient(135deg, rgba(2,40,35,0.97) 0%, rgba(5,50,42,0.93) 40%, rgba(15,23,42,0.95) 100%)"
+        accentColor="#10b981"
         rightContent={
           <a href="https://www.nwatoa.site/training-calendar/" target="_blank" rel="noopener noreferrer">
             <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex items-center gap-1.5 px-3 py-2 bg-slate-700/60 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition-all text-sm border border-white/10">

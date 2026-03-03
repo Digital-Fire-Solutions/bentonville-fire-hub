@@ -64,6 +64,8 @@ export default function DepartmentChecks() {
         icon={ClipboardCheck}
         iconColor="bg-gradient-to-br from-green-500 to-emerald-600"
         iconGlow="bg-green-500/40"
+        headerBg="linear-gradient(135deg, rgba(2,44,20,0.95) 0%, rgba(5,46,22,0.92) 40%, rgba(15,23,42,0.95) 100%)"
+        accentColor="#22c55e"
         showBack={navigationState?.onBack || activeSection !== 'checks'}
         onBackClick={navigationState?.onBack || (() => navigate(createPageUrl('Home')))}
       />

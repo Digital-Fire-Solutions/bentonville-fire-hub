@@ -208,6 +208,8 @@ export default function EMSProtocols() {
         icon={Activity}
         iconColor="bg-gradient-to-br from-blue-500 to-blue-700"
         iconGlow="bg-blue-500/40"
+        headerBg="linear-gradient(135deg, rgba(2,15,60,0.97) 0%, rgba(5,25,80,0.93) 40%, rgba(15,23,42,0.95) 100%)"
+        accentColor="#3b82f6"
         rightContent={
           <motion.button
             whileHover={{ scale: 1.05 }}
