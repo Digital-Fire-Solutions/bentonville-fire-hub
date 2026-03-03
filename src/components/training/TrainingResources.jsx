@@ -78,7 +78,7 @@ export default function TrainingResources({ isAdmin }) {
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 {category} <span className="text-slate-500 font-normal normal-case tracking-normal">({items.length})</span>
               </h3>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {items.map(r => (
                   <div key={r.id} className={`bg-gradient-to-br ${CATEGORY_COLORS[category] || CATEGORY_COLORS.General} rounded-xl border p-4 transition-all hover:scale-[1.01]`}>
                     <div className="flex items-start gap-3">
