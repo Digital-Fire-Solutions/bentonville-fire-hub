@@ -227,7 +227,7 @@ export default function BulkCertUpload({ onClose }) {
             );
           })}
           {/* Users with no shift */}
-          {allUsers.filter(u => !u.assigned_shift).map(u => {
+          {filteredUsers.filter(u => !u.assigned_shift).map(u => {
             const checked = selectedEmails.has(u.email);
             return (
               <button
