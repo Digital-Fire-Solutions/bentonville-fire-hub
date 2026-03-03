@@ -121,7 +121,7 @@ export default function CEUAdminSettings() {
           </Button>
         </div>
         <p className="text-slate-400 text-sm mb-4">Set the minimum required CEU hours per category per year. Members below these thresholds will be flagged.</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <Label className="text-slate-300 text-xs">Total Hours (all categories)</Label>
             <Input
@@ -174,7 +174,7 @@ export default function CEUAdminSettings() {
 
         <div className="border-t border-white/5 pt-4">
           <p className="text-xs text-slate-400 uppercase font-semibold mb-3">Add New Category</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2">
             <div>
               <Label className="text-slate-300 text-xs">Category Name</Label>
               <Input
