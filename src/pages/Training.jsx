@@ -11,12 +11,16 @@ import TrainingCalendar from '../components/training/TrainingCalendar';
 import CEUTracker from '../components/training/CEUTracker';
 import TrainingResources from '../components/training/TrainingResources';
 import ScenarioGenerator from '../components/training/ScenarioGenerator';
+import AdminCEUOverview from '../components/training/AdminCEUOverview';
+
+import { ShieldCheck } from 'lucide-react';
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard', icon: TrendingUp },
   { id: 'calendar', label: 'Calendar', icon: Calendar },
   { id: 'ceu', label: 'My CEUs', icon: Award },
   { id: 'resources', label: 'Resources', icon: FolderOpen },
+  { id: 'admin', label: 'CEU Admin', icon: ShieldCheck, adminOnly: true },
 ];
 
 function StatCard({ label, value, icon: Icon, color }) {
