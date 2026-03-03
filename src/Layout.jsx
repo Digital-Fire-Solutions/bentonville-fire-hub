@@ -379,7 +379,7 @@ export default function Layout({ children }) {
 
         <div className="mt-2 mb-1 px-2">
           <div className="h-px bg-white/10" />
-          <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-2 mb-1 px-1">Protocols</p>
+          <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-2 mb-1 px-1">Learning</p>
         </div>
 
         <button
