@@ -1,8 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Award, AlertTriangle, Clock, TrendingUp, Search, ChevronDown, ChevronRight, CheckCircle, Plus, Settings, ClipboardList, Trash2, Bell, X, FileText } from 'lucide-react';
-import CertExpirationReport from './CertExpirationReport';
+import { Users, Award, AlertTriangle, Clock, TrendingUp, Search, ChevronDown, ChevronRight, CheckCircle, Plus, Settings, ClipboardList, Trash2, X, FileText, Upload } from 'lucide-react';
 import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
@@ -10,6 +9,8 @@ import GlassCard from '../ui/GlassCard';
 import { differenceInDays, format, isBefore } from 'date-fns';
 import CEUAdminSettings from './CEUAdminSettings';
 import AssignCEUModal from './AssignCEUModal';
+import BulkCertUpload from './BulkCertUpload';
+import CertExpirationReport from './CertExpirationReport';
 import { Button } from '../ui/button';
 import { toast } from 'sonner';
 
@@ -106,11 +107,14 @@ function UserCEURow({ user, ceuRecords, certifications, minHours }) {
                       <div>
                         <p className="text-white text-sm">{c.certification_name}</p>
                         {c.certifying_body && <p className="text-xs text-slate-400">{c.certifying_body}</p>}
+                        {c.needs_completion && <p className="text-xs text-amber-400">⚠ Needs completion by member</p>}
                       </div>
-                      {days !== null && (
+                      {days !== null ? (
                         <span className={`text-xs font-semibold ${isExp ? 'text-red-400' : isWarn ? 'text-yellow-400' : 'text-green-400'}`}>
                           {isExp ? `Exp. ${Math.abs(days)}d ago` : `${days}d left`}
                         </span>
+                      ) : (
+                        <span className="text-xs text-slate-500">No exp. date</span>
                       )}
                     </div>
                   );
@@ -158,6 +162,7 @@ export default function AdminCEUOverview({ currentUser }) {
   const [typeFilter, setTypeFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showAssignModal, setShowAssignModal] = useState(false);
+  const [showBulkUpload, setShowBulkUpload] = useState(false);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
   const queryClient = useQueryClient();
   const now = new Date();
@@ -332,9 +337,14 @@ export default function AdminCEUOverview({ currentUser }) {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-white font-semibold">All CEU Assignments</h3>
-            <Button onClick={() => setShowAssignModal(true)} size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">
-              <Plus className="w-4 h-4 mr-1" /> New Assignment
-            </Button>
+            <div className="flex gap-2">
+              <Button onClick={() => setShowBulkUpload(true)} size="sm" variant="outline" className="border-amber-500/40 text-amber-400 hover:bg-amber-500/10">
+                <Upload className="w-4 h-4 mr-1" /> Bulk Cert Upload
+              </Button>
+              <Button onClick={() => setShowAssignModal(true)} size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">
+                <Plus className="w-4 h-4 mr-1" /> New Assignment
+              </Button>
+            </div>
           </div>
 
           {assignments.length === 0 ? (
@@ -391,6 +401,16 @@ export default function AdminCEUOverview({ currentUser }) {
         currentUser={currentUser}
       />
 
+      {/* Bulk Cert Upload Dialog */}
+      <Dialog open={showBulkUpload} onOpenChange={setShowBulkUpload}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle className="text-white">Bulk Certification Upload</DialogTitle>
+          </DialogHeader>
+          <BulkCertUpload onClose={() => setShowBulkUpload(false)} />
+        </DialogContent>
+      </Dialog>
+
       {/* Assignment Detail Dialog */}
       <Dialog open={!!selectedAssignment} onOpenChange={() => setSelectedAssignment(null)}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md w-[95vw] !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
@@ -438,18 +458,11 @@ export default function AdminCEUOverview({ currentUser }) {
               )}
               <div className="flex gap-3 pt-1">
                 {selectedAssignment.status === 'pending' && (
-                  <Button
-                    onClick={() => { markCompletedMutation.mutate(selectedAssignment.id); setSelectedAssignment(null); }}
-                    className="flex-1 bg-green-600 hover:bg-green-700"
-                  >
+                  <Button onClick={() => { markCompletedMutation.mutate(selectedAssignment.id); setSelectedAssignment(null); }} className="flex-1 bg-green-600 hover:bg-green-700">
                     <CheckCircle className="w-4 h-4 mr-2" /> Mark Completed
                   </Button>
                 )}
-                <Button
-                  variant="outline"
-                  onClick={() => { deleteAssignmentMutation.mutate(selectedAssignment.id); setSelectedAssignment(null); }}
-                  className="flex-1 border-red-500/40 text-red-400 hover:bg-red-500/10"
-                >
+                <Button variant="outline" onClick={() => { deleteAssignmentMutation.mutate(selectedAssignment.id); setSelectedAssignment(null); }} className="flex-1 border-red-500/40 text-red-400 hover:bg-red-500/10">
                   <Trash2 className="w-4 h-4 mr-2" /> Delete
                 </Button>
               </div>
