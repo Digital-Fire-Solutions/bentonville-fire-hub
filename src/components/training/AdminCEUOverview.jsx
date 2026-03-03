@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Award, AlertTriangle, Clock, TrendingUp, Search, ChevronDown, ChevronRight, CheckCircle, Plus, Settings, ClipboardList, Trash2, Bell } from 'lucide-react';
+import { Users, Award, AlertTriangle, Clock, TrendingUp, Search, ChevronDown, ChevronRight, CheckCircle, Plus, Settings, ClipboardList, Trash2, Bell, X } from 'lucide-react';
 import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import GlassCard from '../ui/GlassCard';
 import { differenceInDays, format, isBefore } from 'date-fns';
 import CEUAdminSettings from './CEUAdminSettings';
