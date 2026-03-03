@@ -156,6 +156,7 @@ export default function AdminCEUOverview({ currentUser }) {
   const [typeFilter, setTypeFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showAssignModal, setShowAssignModal] = useState(false);
+  const [selectedAssignment, setSelectedAssignment] = useState(null);
   const queryClient = useQueryClient();
   const now = new Date();
 
