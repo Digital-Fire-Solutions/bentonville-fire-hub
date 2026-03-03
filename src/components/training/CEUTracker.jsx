@@ -182,7 +182,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
       )}
 
       {/* CEU Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <GlassCard padding="p-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
@@ -260,7 +260,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
             <p className="text-slate-400">No certifications added yet</p>
           </GlassCard>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {certifications.map(cert => {
               const daysLeft = differenceInDays(new Date(cert.expiration_date), now);
               const isExpired = daysLeft < 0;
