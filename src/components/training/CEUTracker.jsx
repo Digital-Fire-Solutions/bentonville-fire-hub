@@ -148,6 +148,8 @@ export default function CEUTracker({ currentUser, isAdmin }) {
   }, {});
 
   const now = new Date();
+  const pendingAssignments = myAssignments.filter(a => a.status === 'pending');
+
   const expiringSoon = certifications.filter(c => {
     const exp = new Date(c.expiration_date);
     return isAfter(exp, now) && differenceInDays(exp, now) <= 60;
