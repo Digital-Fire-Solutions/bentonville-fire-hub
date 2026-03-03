@@ -52,7 +52,7 @@ export default function BulkCertUpload({ onClose }) {
     });
   };
 
-  const selectAll = () => setSelectedEmails(new Set(allUsers.map(u => u.email)));
+  const selectAll = () => setSelectedEmails(new Set(filteredUsers.map(u => u.email)));
   const deselectAll = () => setSelectedEmails(new Set());
 
   const selectShift = (shift) => {
