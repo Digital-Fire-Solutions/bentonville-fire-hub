@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Plus, X, Filter, Calendar, Clock, MapPin, User } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, X, Filter, Calendar, Clock, MapPin, User, Trash2 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -313,6 +313,3 @@ export default function TrainingCalendar({ isAdmin, currentUser }) {
     </div>
   );
 }
-
-// Need to import Trash2 - add to existing import
-import { Trash2 } from 'lucide-react';
