@@ -66,7 +66,7 @@ export default function ResourceUploadModal({ isOpen, onClose }) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-slate-800 border-slate-700 text-white max-w-md">
+      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md w-[95vw] fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
         <DialogHeader>
           <DialogTitle>Upload Training Resource</DialogTitle>
         </DialogHeader>

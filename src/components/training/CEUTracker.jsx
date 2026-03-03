@@ -303,7 +303,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
 
       {/* Add CEU Modal */}
       <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg w-[95vw] max-h-[90vh] overflow-y-auto fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
           <DialogHeader><DialogTitle>Log CEU Training</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div>
@@ -352,7 +352,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
 
       {/* Add Certification Modal */}
       <Dialog open={showCertModal} onOpenChange={setShowCertModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg w-[95vw] max-h-[90vh] overflow-y-auto fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
           <DialogHeader><DialogTitle>Add Certification</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div>
