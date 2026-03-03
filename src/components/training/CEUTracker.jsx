@@ -58,6 +58,12 @@ export default function CEUTracker({ currentUser, isAdmin }) {
     enabled: isAdmin
   });
 
+  const { data: myAssignments = [] } = useQuery({
+    queryKey: ['ceu-assignments', currentUser?.email],
+    queryFn: () => base44.entities.CEUAssignment.filter({ assigned_to_email: currentUser.email }),
+    enabled: !!currentUser?.email
+  });
+
   const { data: ceuRecords = [] } = useQuery({
     queryKey: ['ceu-records', viewUser],
     queryFn: () => isAdmin && viewUser !== currentUser?.email
