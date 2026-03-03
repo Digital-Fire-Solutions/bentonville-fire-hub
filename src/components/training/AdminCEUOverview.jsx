@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Users, Award, AlertTriangle, Clock, TrendingUp, Search, ChevronDown, ChevronRight, CheckCircle, Plus, Settings, ClipboardList, Trash2, Bell, X } from 'lucide-react';
+import { Users, Award, AlertTriangle, Clock, TrendingUp, Search, ChevronDown, ChevronRight, CheckCircle, Plus, Settings, ClipboardList, Trash2, Bell, X, FileText } from 'lucide-react';
+import CertExpirationReport from './CertExpirationReport';
 import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
@@ -147,6 +148,7 @@ function UserCEURow({ user, ceuRecords, certifications, minHours }) {
 const ADMIN_TABS = [
   { id: 'overview', label: 'Overview', icon: Users },
   { id: 'assignments', label: 'Assignments', icon: ClipboardList },
+  { id: 'reports', label: 'Cert Report', icon: FileText },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -375,6 +377,9 @@ export default function AdminCEUOverview({ currentUser }) {
           )}
         </div>
       )}
+
+      {/* Cert Report Tab */}
+      {adminTab === 'reports' && <CertExpirationReport />}
 
       {/* Settings Tab */}
       {adminTab === 'settings' && <CEUAdminSettings />}
