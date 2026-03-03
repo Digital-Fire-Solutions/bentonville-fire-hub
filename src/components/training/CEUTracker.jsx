@@ -39,12 +39,16 @@ function CEUProgressBar({ earned, required, label }) {
 }
 
 export default function CEUTracker({ currentUser, isAdmin }) {
-  const [showAddModal, setShowAddModal] = useState(false);
+  // Check for deep-link from assignment notification
+  const params = new URLSearchParams(window.location.search);
+  const linkedType = params.get('type') || 'EMS';
+
+  const [showAddModal, setShowAddModal] = useState(() => !!params.get('assignment'));
   const [showCertModal, setShowCertModal] = useState(false);
   const [viewUser, setViewUser] = useState(currentUser?.email);
   const [certFile, setCertFile] = useState(null);
   const [uploading, setUploading] = useState(false);
-  const [form, setForm] = useState({ training_title: '', provider_name: '', ceu_hours: '', training_type: 'EMS', completion_date: '', expiration_date: '', notes: '' });
+  const [form, setForm] = useState({ training_title: '', provider_name: '', ceu_hours: '', training_type: linkedType, completion_date: '', expiration_date: '', notes: '' });
   const [certForm, setCertForm] = useState({ certification_name: '', certifying_body: '', certification_number: '', issue_date: '', expiration_date: '', required_ceus: '' });
   const queryClient = useQueryClient();
 
