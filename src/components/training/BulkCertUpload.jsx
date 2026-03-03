@@ -27,14 +27,11 @@ export default function BulkCertUpload({ onClose }) {
 
   const shifts = ['A', 'B', 'C', 'Administration'];
 
-  const roles = useMemo(() => {
-    const roleSet = new Set(allUsers.map(u => u.role).filter(Boolean));
-    return ['all', ...Array.from(roleSet)];
-  }, [allUsers]);
+  const ASSIGNED_ROLES = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
   const filteredUsers = useMemo(() => {
     if (roleFilter === 'all') return allUsers;
-    return allUsers.filter(u => u.role === roleFilter);
+    return allUsers.filter(u => u.assigned_role === roleFilter || u.assigned_role_secondary === roleFilter);
   }, [allUsers, roleFilter]);
 
   const usersByShift = useMemo(() => {
