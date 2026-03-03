@@ -122,17 +122,26 @@ export default function Training() {
 
       <ContentContainer>
         {/* Tab Navigation */}
-        <div className="flex items-center gap-1 bg-slate-900/60 backdrop-blur rounded-xl p-1 mb-6">
+        <div className="flex bg-slate-800/60 backdrop-blur rounded-2xl p-1 mb-6 gap-1">
           {TABS.filter(tab => !tab.adminOnly || isAdmin).map(tab => {
             const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex-1 justify-center ${activeTab === tab.id ? tab.adminOnly ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/25' : 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
+                className={`flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-semibold transition-all duration-200 flex-1 min-w-0 ${
+                  isActive
+                    ? tab.adminOnly
+                      ? 'bg-gradient-to-b from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/30'
+                      : 'bg-gradient-to-b from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/30'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                }`}
               >
-                <Icon className="w-4 h-4" />
-                <span className="leading-tight text-center">{tab.adminOnly ? 'Admin' : tab.label.split(' ')[0]}</span>
+                <Icon className="w-4 h-4 flex-shrink-0" />
+                <span className="truncate w-full text-center leading-tight px-1">
+                  {tab.adminOnly ? 'Admin' : tab.label.split(' ')[0]}
+                </span>
               </button>
             );
           })}
