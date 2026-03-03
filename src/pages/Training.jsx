@@ -249,6 +249,7 @@ export default function Training() {
         {activeTab === 'calendar' && <TrainingCalendar isAdmin={isAdmin} currentUser={currentUser} />}
         {activeTab === 'ceu' && currentUser && <CEUTracker currentUser={currentUser} isAdmin={isAdmin} />}
         {activeTab === 'resources' && <TrainingResources isAdmin={isAdmin} />}
+        {activeTab === 'admin' && isAdmin && <AdminCEUOverview />}
       </ContentContainer>
 
       {aiEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
