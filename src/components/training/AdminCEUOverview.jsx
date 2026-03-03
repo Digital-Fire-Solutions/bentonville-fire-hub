@@ -260,7 +260,7 @@ export default function AdminCEUOverview({ currentUser }) {
       {/* Overview Tab */}
       {adminTab === 'overview' && (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {[
               { icon: TrendingUp, color: 'emerald', value: totalCEUHours.toFixed(0), label: 'Dept CEU Hours' },
               { icon: Users, color: 'blue', value: `${usersWithCEUs}/${allUsers.length}`, label: 'Members w/ CEUs' },
@@ -282,31 +282,33 @@ export default function AdminCEUOverview({ currentUser }) {
           </div>
 
           <GlassCard padding="p-4">
-            <div className="flex flex-wrap gap-3">
-              <div className="relative flex-1 min-w-[180px]">
+            <div className="space-y-2">
+              <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or email..." className="bg-slate-800 border-slate-700 text-white pl-9" />
+                <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search members..." className="bg-slate-800 border-slate-700 text-white pl-9 w-full" />
               </div>
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="bg-slate-800 border-slate-700 text-white w-36"><SelectValue placeholder="CEU Type" /></SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                  <SelectItem value="all" className="text-white">All Types</SelectItem>
-                  {TRAINING_TYPES.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="bg-slate-800 border-slate-700 text-white w-44"><SelectValue placeholder="Status" /></SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                  <SelectItem value="all" className="text-white">All Members</SelectItem>
-                  <SelectItem value="lacking" className="text-white">Lacking Hours (&lt;{minHoursTotal}h)</SelectItem>
-                  <SelectItem value="expired" className="text-white">Has Expired Certs</SelectItem>
-                  <SelectItem value="expiring" className="text-white">Certs Expiring Soon</SelectItem>
-                  <SelectItem value="ok" className="text-white">All Good ✓</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button onClick={() => setShowAssignModal(true)} className="bg-amber-600 hover:bg-amber-700 text-white flex-shrink-0">
-                <Plus className="w-4 h-4 mr-1" /> Assign CEU
-              </Button>
+              <div className="flex gap-2">
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white flex-1"><SelectValue placeholder="Type" /></SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="all" className="text-white">All Types</SelectItem>
+                    {TRAINING_TYPES.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white flex-1"><SelectValue placeholder="Status" /></SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="all" className="text-white">All</SelectItem>
+                    <SelectItem value="lacking" className="text-white">Low Hours</SelectItem>
+                    <SelectItem value="expired" className="text-white">Expired Certs</SelectItem>
+                    <SelectItem value="expiring" className="text-white">Expiring Soon</SelectItem>
+                    <SelectItem value="ok" className="text-white">All Good ✓</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button onClick={() => setShowAssignModal(true)} className="bg-amber-600 hover:bg-amber-700 text-white flex-shrink-0 px-3">
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
             <p className="text-xs text-slate-500 mt-2">Showing {filteredUsers.length} of {allUsers.length} members</p>
           </GlassCard>
