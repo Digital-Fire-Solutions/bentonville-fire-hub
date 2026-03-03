@@ -341,7 +341,7 @@ export default function AdminCEUOverview({ currentUser }) {
                 const isOverdue = a.due_date && isBefore(new Date(a.due_date + 'T12:00:00'), now) && a.status !== 'completed';
                 const displayStatus = isOverdue ? 'overdue' : a.status;
                 return (
-                  <GlassCard key={a.id} padding="p-4">
+                  <GlassCard key={a.id} padding="p-4" className="cursor-pointer hover:bg-white/5 transition-colors" onClick={() => setSelectedAssignment({ ...a, displayStatus })}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
@@ -353,11 +353,9 @@ export default function AdminCEUOverview({ currentUser }) {
                         <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
                           <span>{a.required_hours}h required</span>
                           {a.due_date && <span>Due: {format(new Date(a.due_date + 'T12:00:00'), 'MMM d, yyyy')}</span>}
-                          <span>Assigned by {a.assigned_by_name}</span>
                         </div>
-                        {a.notes && <p className="text-xs text-slate-500 mt-1 italic">{a.notes}</p>}
                       </div>
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex items-center gap-2 flex-shrink-0" onClick={e => e.stopPropagation()}>
                         {a.status === 'pending' && (
                           <button onClick={() => markCompletedMutation.mutate(a.id)} title="Mark completed" className="text-slate-500 hover:text-green-400 transition-colors">
                             <CheckCircle className="w-4 h-4" />
