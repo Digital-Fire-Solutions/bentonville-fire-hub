@@ -1,0 +1,394 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Award, Plus, Upload, CheckCircle, Clock, AlertTriangle, TrendingUp, Trash2, X } from 'lucide-react';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Label } from '../ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Badge } from '../ui/badge';
+import GlassCard from '../ui/GlassCard';
+import { format, differenceInDays, isAfter, isBefore, addDays } from 'date-fns';
+import { toast } from 'sonner';
+
+const TRAINING_TYPES = ['EMS', 'Fire', 'HazMat', 'TRT', 'General', 'Leadership'];
+const TYPE_COLORS = {
+  EMS: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+  Fire: 'bg-red-500/20 text-red-300 border-red-500/30',
+  HazMat: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+  TRT: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+  General: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
+  Leadership: 'bg-green-500/20 text-green-300 border-green-500/30',
+};
+
+function CEUProgressBar({ earned, required, label }) {
+  const pct = Math.min((earned / required) * 100, 100);
+  const color = pct >= 100 ? 'bg-green-500' : pct >= 60 ? 'bg-yellow-500' : 'bg-red-500';
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between text-xs text-slate-400">
+        <span>{label}</span>
+        <span className={pct >= 100 ? 'text-green-400 font-semibold' : ''}>{earned}/{required} hrs</span>
+      </div>
+      <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+        <div className={`h-full ${color} rounded-full transition-all duration-700`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export default function CEUTracker({ currentUser, isAdmin }) {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showCertModal, setShowCertModal] = useState(false);
+  const [viewUser, setViewUser] = useState(currentUser?.email);
+  const [certFile, setCertFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [form, setForm] = useState({ training_title: '', provider_name: '', ceu_hours: '', training_type: 'EMS', completion_date: '', expiration_date: '', notes: '' });
+  const [certForm, setCertForm] = useState({ certification_name: '', certifying_body: '', certification_number: '', issue_date: '', expiration_date: '', required_ceus: '' });
+  const queryClient = useQueryClient();
+
+  const { data: allUsers = [] } = useQuery({
+    queryKey: ['users-list'],
+    queryFn: () => base44.entities.User.list(),
+    enabled: isAdmin
+  });
+
+  const { data: ceuRecords = [] } = useQuery({
+    queryKey: ['ceu-records', viewUser],
+    queryFn: () => isAdmin && viewUser !== currentUser?.email
+      ? base44.entities.CEURecord.filter({ user_email: viewUser })
+      : base44.entities.CEURecord.filter({ user_email: currentUser?.email })
+  });
+
+  const { data: certifications = [] } = useQuery({
+    queryKey: ['certifications', viewUser],
+    queryFn: () => isAdmin && viewUser !== currentUser?.email
+      ? base44.entities.TrainingCertification.filter({ user_email: viewUser })
+      : base44.entities.TrainingCertification.filter({ user_email: currentUser?.email })
+  });
+
+  const addCEUMutation = useMutation({
+    mutationFn: async (data) => {
+      let cert_url = '';
+      if (certFile) {
+        setUploading(true);
+        const res = await base44.integrations.Core.UploadFile({ file: certFile });
+        cert_url = res.file_url;
+        setUploading(false);
+      }
+      return base44.entities.CEURecord.create({
+        ...data,
+        user_email: currentUser.email,
+        user_name: currentUser.full_name,
+        certificate_url: cert_url,
+        ceu_hours: parseFloat(data.ceu_hours)
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['ceu-records']);
+      setShowAddModal(false);
+      setForm({ training_title: '', provider_name: '', ceu_hours: '', training_type: 'EMS', completion_date: '', expiration_date: '', notes: '' });
+      setCertFile(null);
+      toast.success('CEU record added');
+    }
+  });
+
+  const addCertMutation = useMutation({
+    mutationFn: async (data) => {
+      let cert_url = '';
+      if (certFile) {
+        setUploading(true);
+        const res = await base44.integrations.Core.UploadFile({ file: certFile });
+        cert_url = res.file_url;
+        setUploading(false);
+      }
+      return base44.entities.TrainingCertification.create({
+        ...data,
+        user_email: currentUser.email,
+        user_name: currentUser.full_name,
+        certificate_url: cert_url,
+        required_ceus: parseFloat(data.required_ceus) || 0
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['certifications']);
+      setShowCertModal(false);
+      setCertForm({ certification_name: '', certifying_body: '', certification_number: '', issue_date: '', expiration_date: '', required_ceus: '' });
+      setCertFile(null);
+      toast.success('Certification added');
+    }
+  });
+
+  const deleteCEUMutation = useMutation({
+    mutationFn: (id) => base44.entities.CEURecord.delete(id),
+    onSuccess: () => queryClient.invalidateQueries(['ceu-records'])
+  });
+
+  const deleteCertMutation = useMutation({
+    mutationFn: (id) => base44.entities.TrainingCertification.delete(id),
+    onSuccess: () => queryClient.invalidateQueries(['certifications'])
+  });
+
+  // Summary stats
+  const totalHours = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
+  const byType = TRAINING_TYPES.reduce((acc, t) => {
+    acc[t] = ceuRecords.filter(r => r.training_type === t).reduce((s, r) => s + r.ceu_hours, 0);
+    return acc;
+  }, {});
+
+  const now = new Date();
+  const expiringSoon = certifications.filter(c => {
+    const exp = new Date(c.expiration_date);
+    return isAfter(exp, now) && differenceInDays(exp, now) <= 60;
+  });
+  const expired = certifications.filter(c => isBefore(new Date(c.expiration_date), now));
+
+  return (
+    <div className="space-y-6">
+      {/* CEU Summary */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <GlassCard padding="p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
+              <TrendingUp className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-white">{totalHours.toFixed(1)}</p>
+              <p className="text-xs text-slate-400">Total CEU Hours</p>
+            </div>
+          </div>
+        </GlassCard>
+        <GlassCard padding="p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center">
+              <Award className="w-5 h-5 text-blue-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-white">{certifications.length}</p>
+              <p className="text-xs text-slate-400">Certifications</p>
+            </div>
+          </div>
+        </GlassCard>
+        <GlassCard padding="p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-yellow-500/20 rounded-xl flex items-center justify-center">
+              <Clock className="w-5 h-5 text-yellow-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-white">{expiringSoon.length}</p>
+              <p className="text-xs text-slate-400">Expiring Soon</p>
+            </div>
+          </div>
+        </GlassCard>
+        <GlassCard padding="p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5 text-red-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-white">{expired.length}</p>
+              <p className="text-xs text-slate-400">Expired</p>
+            </div>
+          </div>
+        </GlassCard>
+      </div>
+
+      {/* CEU by Type Breakdown */}
+      <GlassCard padding="p-5">
+        <h3 className="text-white font-semibold mb-4">CEU Hours by Category</h3>
+        <div className="grid sm:grid-cols-2 gap-4">
+          {TRAINING_TYPES.map(t => byType[t] > 0 && (
+            <div key={t} className="flex items-center gap-3">
+              <span className={`text-xs px-2 py-1 rounded-full border ${TYPE_COLORS[t]} font-medium w-20 text-center`}>{t}</span>
+              <div className="flex-1 h-2 bg-slate-700 rounded-full">
+                <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style={{ width: `${Math.min((byType[t] / Math.max(totalHours, 1)) * 100, 100)}%` }} />
+              </div>
+              <span className="text-white font-semibold text-sm w-12 text-right">{byType[t]}h</span>
+            </div>
+          ))}
+          {totalHours === 0 && <p className="text-slate-400 text-sm col-span-2">No CEU records yet. Add your first training!</p>}
+        </div>
+      </GlassCard>
+
+      {/* Certifications */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-white font-semibold text-lg">My Certifications</h3>
+          <Button size="sm" onClick={() => setShowCertModal(true)} className="bg-blue-600 hover:bg-blue-700">
+            <Plus className="w-4 h-4 mr-1" /> Add Cert
+          </Button>
+        </div>
+        {certifications.length === 0 ? (
+          <GlassCard padding="p-6" className="text-center">
+            <Award className="w-10 h-10 text-slate-600 mx-auto mb-2" />
+            <p className="text-slate-400">No certifications added yet</p>
+          </GlassCard>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {certifications.map(cert => {
+              const daysLeft = differenceInDays(new Date(cert.expiration_date), now);
+              const isExpired = daysLeft < 0;
+              const isWarning = !isExpired && daysLeft <= 60;
+              return (
+                <GlassCard key={cert.id} padding="p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-white truncate">{cert.certification_name}</p>
+                      <p className="text-xs text-slate-400">{cert.certifying_body}</p>
+                      {cert.certification_number && <p className="text-xs text-slate-500 mt-1">#{cert.certification_number}</p>}
+                    </div>
+                    <button onClick={() => deleteCertMutation.mutate(cert.id)} className="text-slate-600 hover:text-red-400 transition-colors">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="mt-3 pt-3 border-t border-white/5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-slate-400">Expires</span>
+                      <span className={`text-xs font-semibold ${isExpired ? 'text-red-400' : isWarning ? 'text-yellow-400' : 'text-green-400'}`}>
+                        {isExpired ? `Expired ${Math.abs(daysLeft)}d ago` : `${daysLeft}d remaining`}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-300 mt-1">{format(new Date(cert.expiration_date), 'MMM d, yyyy')}</p>
+                  </div>
+                  {isExpired && <div className="mt-2 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 rounded-lg px-2 py-1"><AlertTriangle className="w-3 h-3" /> EXPIRED</div>}
+                  {isWarning && <div className="mt-2 flex items-center gap-1.5 text-xs text-yellow-400 bg-yellow-500/10 rounded-lg px-2 py-1"><Clock className="w-3 h-3" /> Renew Soon</div>}
+                </GlassCard>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* CEU Records */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-white font-semibold text-lg">CEU Training History</h3>
+          <Button size="sm" onClick={() => setShowAddModal(true)} className="bg-emerald-600 hover:bg-emerald-700">
+            <Plus className="w-4 h-4 mr-1" /> Log Training
+          </Button>
+        </div>
+        {ceuRecords.length === 0 ? (
+          <GlassCard padding="p-6" className="text-center">
+            <p className="text-slate-400">No CEU records yet</p>
+          </GlassCard>
+        ) : (
+          <div className="space-y-2">
+            {[...ceuRecords].sort((a, b) => new Date(b.completion_date) - new Date(a.completion_date)).map(rec => (
+              <GlassCard key={rec.id} padding="p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <span className={`text-xs px-2 py-1 rounded-full border flex-shrink-0 ${TYPE_COLORS[rec.training_type] || TYPE_COLORS.General}`}>{rec.training_type}</span>
+                    <div className="min-w-0">
+                      <p className="font-medium text-white truncate">{rec.training_title}</p>
+                      <p className="text-xs text-slate-400">{rec.provider_name} · {format(new Date(rec.completion_date), 'MMM d, yyyy')}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span className="text-lg font-bold text-emerald-400">{rec.ceu_hours}h</span>
+                    {rec.is_verified && <CheckCircle className="w-4 h-4 text-green-400" title="Verified" />}
+                    {rec.certificate_url && (
+                      <button onClick={() => window.open(rec.certificate_url, '_blank')} className="text-blue-400 hover:text-blue-300 text-xs underline">Cert</button>
+                    )}
+                    <button onClick={() => deleteCEUMutation.mutate(rec.id)} className="text-slate-600 hover:text-red-400 transition-colors">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </GlassCard>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Add CEU Modal */}
+      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader><DialogTitle>Log CEU Training</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Training Title</Label>
+              <Input value={form.training_title} onChange={e => setForm({ ...form, training_title: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" placeholder="e.g., Advanced Airway Management" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Provider</Label>
+                <Input value={form.provider_name} onChange={e => setForm({ ...form, provider_name: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" placeholder="e.g., CAPCE, AFA" />
+              </div>
+              <div>
+                <Label>CEU Hours</Label>
+                <Input type="number" step="0.5" min="0" value={form.ceu_hours} onChange={e => setForm({ ...form, ceu_hours: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Training Type</Label>
+                <Select value={form.training_type} onValueChange={v => setForm({ ...form, training_type: v })}>
+                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue /></SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    {TRAINING_TYPES.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Completion Date</Label>
+                <Input type="date" value={form.completion_date} onChange={e => setForm({ ...form, completion_date: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" />
+              </div>
+            </div>
+            <div>
+              <Label>Certificate Upload (optional)</Label>
+              <Input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setCertFile(e.target.files[0])} className="bg-slate-800 border-slate-700 text-white mt-1" />
+            </div>
+            <div>
+              <Label>Notes</Label>
+              <Input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" placeholder="Optional notes..." />
+            </div>
+            <Button onClick={() => addCEUMutation.mutate(form)} disabled={!form.training_title || !form.ceu_hours || !form.completion_date || addCEUMutation.isPending || uploading} className="w-full bg-emerald-600 hover:bg-emerald-700">
+              {uploading || addCEUMutation.isPending ? 'Saving...' : 'Save CEU Record'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Certification Modal */}
+      <Dialog open={showCertModal} onOpenChange={setShowCertModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader><DialogTitle>Add Certification</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>Certification Name</Label>
+              <Input value={certForm.certification_name} onChange={e => setCertForm({ ...certForm, certification_name: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" placeholder="e.g., NREMT Paramedic, Firefighter II" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Certifying Body</Label>
+                <Input value={certForm.certifying_body} onChange={e => setCertForm({ ...certForm, certifying_body: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" placeholder="e.g., NREMT, IFSAC" />
+              </div>
+              <div>
+                <Label>Cert Number</Label>
+                <Input value={certForm.certification_number} onChange={e => setCertForm({ ...certForm, certification_number: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Issue Date</Label>
+                <Input type="date" value={certForm.issue_date} onChange={e => setCertForm({ ...certForm, issue_date: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" />
+              </div>
+              <div>
+                <Label>Expiration Date</Label>
+                <Input type="date" value={certForm.expiration_date} onChange={e => setCertForm({ ...certForm, expiration_date: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" />
+              </div>
+            </div>
+            <div>
+              <Label>Certificate Upload (optional)</Label>
+              <Input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setCertFile(e.target.files[0])} className="bg-slate-800 border-slate-700 text-white mt-1" />
+            </div>
+            <Button onClick={() => addCertMutation.mutate(certForm)} disabled={!certForm.certification_name || !certForm.expiration_date || addCertMutation.isPending} className="w-full bg-blue-600 hover:bg-blue-700">
+              {addCertMutation.isPending ? 'Saving...' : 'Save Certification'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
