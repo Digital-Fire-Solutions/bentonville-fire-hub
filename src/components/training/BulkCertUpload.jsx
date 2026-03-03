@@ -17,8 +17,8 @@ export default function BulkCertUpload({ onClose }) {
   const [certifyingBody, setCertifyingBody] = useState('');
   const [trainingType, setTrainingType] = useState('');
   const [selectedEmails, setSelectedEmails] = useState(new Set());
-  const [shiftExpanded, setShiftExpanded] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [roleFilter, setRoleFilter] = useState('all');
 
   const { data: allUsers = [] } = useQuery({
     queryKey: ['users-list-admin'],
