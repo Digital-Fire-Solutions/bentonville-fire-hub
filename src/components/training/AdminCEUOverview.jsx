@@ -1,12 +1,15 @@
 import React, { useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
-import { Users, Award, AlertTriangle, Clock, TrendingUp, Search, Filter, ChevronDown, ChevronRight, CheckCircle } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Users, Award, AlertTriangle, Clock, TrendingUp, Search, ChevronDown, ChevronRight, CheckCircle, Plus, Settings, ClipboardList, Trash2 } from 'lucide-react';
 import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Badge } from '../ui/badge';
 import GlassCard from '../ui/GlassCard';
-import { differenceInDays, format, isAfter, isBefore } from 'date-fns';
+import { differenceInDays, format, isBefore } from 'date-fns';
+import CEUAdminSettings from './CEUAdminSettings';
+import AssignCEUModal from './AssignCEUModal';
+import { Button } from '../ui/button';
+import { toast } from 'sonner';
 
 const TRAINING_TYPES = ['EMS', 'Fire', 'HazMat', 'TRT', 'General', 'Leadership'];
 const TYPE_COLORS = {
@@ -17,38 +20,32 @@ const TYPE_COLORS = {
   General: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
   Leadership: 'bg-green-500/20 text-green-300 border-green-500/30',
 };
+const STATUS_COLORS = {
+  pending: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+  completed: 'bg-green-500/20 text-green-300 border-green-500/30',
+  overdue: 'bg-red-500/20 text-red-300 border-red-500/30',
+};
 
-const MIN_HOURS_THRESHOLD = 12; // hours per year considered "lacking"
-
-function UserCEURow({ user, ceuRecords, certifications }) {
+function UserCEURow({ user, ceuRecords, certifications, minHours }) {
   const [expanded, setExpanded] = useState(false);
   const now = new Date();
-
-  const userRecords = ceuRecords.filter(r => r.user_email === user.email);
-  const userCerts = certifications.filter(c => c.user_email === user.email);
-  const totalHours = userRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
-
+  const totalHours = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
   const byType = TRAINING_TYPES.reduce((acc, t) => {
-    acc[t] = userRecords.filter(r => r.training_type === t).reduce((s, r) => s + r.ceu_hours, 0);
+    acc[t] = ceuRecords.filter(r => r.training_type === t).reduce((s, r) => s + r.ceu_hours, 0);
     return acc;
   }, {});
-
-  const expiredCerts = userCerts.filter(c => c.expiration_date && isBefore(new Date(c.expiration_date), now));
-  const expiringSoon = userCerts.filter(c => {
+  const expiredCerts = certifications.filter(c => c.expiration_date && isBefore(new Date(c.expiration_date), now));
+  const expiringSoon = certifications.filter(c => {
     if (!c.expiration_date) return false;
-    const days = differenceInDays(new Date(c.expiration_date), now);
-    return days >= 0 && days <= 60;
+    const d = differenceInDays(new Date(c.expiration_date), now);
+    return d >= 0 && d <= 60;
   });
-
-  const isLacking = totalHours < MIN_HOURS_THRESHOLD;
+  const isLacking = totalHours < minHours;
   const hasAlerts = expiredCerts.length > 0 || expiringSoon.length > 0;
 
   return (
     <div className="border border-white/5 rounded-xl overflow-hidden">
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center gap-3 p-4 hover:bg-white/3 transition-colors text-left"
-      >
+      <button onClick={() => setExpanded(!expanded)} className="w-full flex items-center gap-3 p-4 hover:bg-white/3 transition-colors text-left">
         <div className="flex-1 min-w-0 flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center flex-shrink-0">
             <span className="text-white font-bold text-sm">{(user.full_name || user.email).charAt(0).toUpperCase()}</span>
@@ -58,41 +55,31 @@ function UserCEURow({ user, ceuRecords, certifications }) {
             <p className="text-xs text-slate-400 truncate">{user.email}</p>
           </div>
         </div>
-
         <div className="flex items-center gap-3 flex-shrink-0">
-          {/* Total hours */}
           <div className="text-right hidden sm:block">
             <p className={`font-bold text-lg ${isLacking ? 'text-red-400' : 'text-emerald-400'}`}>{totalHours.toFixed(1)}h</p>
             <p className="text-xs text-slate-500">CEU hrs</p>
           </div>
-
-          {/* Certs count */}
           <div className="text-right hidden sm:block">
-            <p className="font-bold text-lg text-white">{userCerts.length}</p>
+            <p className="font-bold text-lg text-white">{certifications.length}</p>
             <p className="text-xs text-slate-500">certs</p>
           </div>
-
-          {/* Status badges */}
           <div className="flex gap-1">
             {isLacking && <span className="text-xs px-2 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/25 hidden sm:block">Low Hours</span>}
             {expiredCerts.length > 0 && <span className="text-xs px-2 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/25">{expiredCerts.length} Expired</span>}
             {expiringSoon.length > 0 && <span className="text-xs px-2 py-1 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/25">{expiringSoon.length} Expiring</span>}
             {!isLacking && !hasAlerts && <CheckCircle className="w-4 h-4 text-green-400" />}
           </div>
-
           {expanded ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
         </div>
       </button>
 
       {expanded && (
         <div className="px-4 pb-4 space-y-4 border-t border-white/5 pt-4 bg-slate-900/40">
-          {/* Mobile stats */}
           <div className="flex gap-4 sm:hidden">
             <div><p className={`font-bold text-xl ${isLacking ? 'text-red-400' : 'text-emerald-400'}`}>{totalHours.toFixed(1)}h</p><p className="text-xs text-slate-400">Total CEUs</p></div>
-            <div><p className="font-bold text-xl text-white">{userCerts.length}</p><p className="text-xs text-slate-400">Certifications</p></div>
+            <div><p className="font-bold text-xl text-white">{certifications.length}</p><p className="text-xs text-slate-400">Certifications</p></div>
           </div>
-
-          {/* CEU by type */}
           <div>
             <p className="text-xs text-slate-400 uppercase font-semibold mb-2">Hours by Category</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -104,13 +91,11 @@ function UserCEURow({ user, ceuRecords, certifications }) {
               ))}
             </div>
           </div>
-
-          {/* Certifications */}
-          {userCerts.length > 0 && (
+          {certifications.length > 0 && (
             <div>
               <p className="text-xs text-slate-400 uppercase font-semibold mb-2">Certifications</p>
               <div className="space-y-2">
-                {userCerts.map(c => {
+                {certifications.map(c => {
                   const days = c.expiration_date ? differenceInDays(new Date(c.expiration_date), now) : null;
                   const isExp = days !== null && days < 0;
                   const isWarn = days !== null && days >= 0 && days <= 60;
@@ -131,13 +116,11 @@ function UserCEURow({ user, ceuRecords, certifications }) {
               </div>
             </div>
           )}
-
-          {/* Recent records */}
-          {userRecords.length > 0 && (
+          {ceuRecords.length > 0 && (
             <div>
-              <p className="text-xs text-slate-400 uppercase font-semibold mb-2">Recent Training ({userRecords.length} records)</p>
+              <p className="text-xs text-slate-400 uppercase font-semibold mb-2">Recent Training ({ceuRecords.length} records)</p>
               <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                {[...userRecords].sort((a, b) => new Date(b.completion_date) - new Date(a.completion_date)).slice(0, 8).map(r => (
+                {[...ceuRecords].sort((a, b) => new Date(b.completion_date) - new Date(a.completion_date)).slice(0, 8).map(r => (
                   <div key={r.id} className="flex items-center justify-between bg-slate-800/50 rounded-lg px-3 py-1.5">
                     <div className="min-w-0 flex items-center gap-2">
                       <span className={`text-[10px] px-1.5 py-0.5 rounded border flex-shrink-0 ${TYPE_COLORS[r.training_type] || TYPE_COLORS.General}`}>{r.training_type}</span>
@@ -153,20 +136,26 @@ function UserCEURow({ user, ceuRecords, certifications }) {
               </div>
             </div>
           )}
-
-          {userRecords.length === 0 && (
-            <p className="text-slate-500 text-sm italic">No CEU records logged yet.</p>
-          )}
+          {ceuRecords.length === 0 && <p className="text-slate-500 text-sm italic">No CEU records logged yet.</p>}
         </div>
       )}
     </div>
   );
 }
 
-export default function AdminCEUOverview() {
+const ADMIN_TABS = [
+  { id: 'overview', label: 'Overview', icon: Users },
+  { id: 'assignments', label: 'Assignments', icon: ClipboardList },
+  { id: 'settings', label: 'Settings', icon: Settings },
+];
+
+export default function AdminCEUOverview({ currentUser }) {
+  const [adminTab, setAdminTab] = useState('overview');
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all'); // all, lacking, expiring, expired, ok
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const queryClient = useQueryClient();
   const now = new Date();
 
   const { data: allUsers = [] } = useQuery({
@@ -184,7 +173,29 @@ export default function AdminCEUOverview() {
     queryFn: () => base44.entities.TrainingCertification.list()
   });
 
-  // Department-wide stats
+  const { data: assignments = [] } = useQuery({
+    queryKey: ['ceu-assignments-admin'],
+    queryFn: () => base44.entities.CEUAssignment.list('-created_date')
+  });
+
+  const { data: settingsList = [] } = useQuery({
+    queryKey: ['ceu-settings'],
+    queryFn: () => base44.entities.CEUSettings.list()
+  });
+
+  const hourSetting = settingsList.find(s => s.setting_key === 'hour_requirements');
+  const minHoursTotal = hourSetting?.setting_value?.total ?? 12;
+
+  const deleteAssignmentMutation = useMutation({
+    mutationFn: (id) => base44.entities.CEUAssignment.delete(id),
+    onSuccess: () => { queryClient.invalidateQueries(['ceu-assignments-admin']); toast.success('Assignment removed'); }
+  });
+
+  const markCompletedMutation = useMutation({
+    mutationFn: (id) => base44.entities.CEUAssignment.update(id, { status: 'completed' }),
+    onSuccess: () => queryClient.invalidateQueries(['ceu-assignments-admin'])
+  });
+
   const totalCEUHours = allCEURecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
   const totalExpiredCerts = allCertifications.filter(c => c.expiration_date && isBefore(new Date(c.expiration_date), now)).length;
   const totalExpiringSoon = allCertifications.filter(c => {
@@ -192,10 +203,8 @@ export default function AdminCEUOverview() {
     const d = differenceInDays(new Date(c.expiration_date), now);
     return d >= 0 && d <= 60;
   }).length;
-
   const usersWithCEUs = new Set(allCEURecords.map(r => r.user_email)).size;
 
-  // Per-user computed data for filtering
   const userStats = useMemo(() => {
     return allUsers.map(u => {
       const recs = allCEURecords.filter(r => r.user_email === u.email);
@@ -214,126 +223,166 @@ export default function AdminCEUOverview() {
 
   const filteredUsers = useMemo(() => {
     return userStats.filter(({ user, totalHours, expiredCerts, expiringSoon, hasTypeHours }) => {
-      // Search filter
       if (search) {
         const q = search.toLowerCase();
         if (!user.full_name?.toLowerCase().includes(q) && !user.email?.toLowerCase().includes(q)) return false;
       }
-      // Type filter: only show users that have hours in that type
       if (typeFilter !== 'all' && !hasTypeHours) return false;
-      // Status filter
-      if (statusFilter === 'lacking' && totalHours >= MIN_HOURS_THRESHOLD) return false;
+      if (statusFilter === 'lacking' && totalHours >= minHoursTotal) return false;
       if (statusFilter === 'expired' && expiredCerts.length === 0) return false;
       if (statusFilter === 'expiring' && expiringSoon.length === 0) return false;
-      if (statusFilter === 'ok' && (totalHours < MIN_HOURS_THRESHOLD || expiredCerts.length > 0 || expiringSoon.length > 0)) return false;
+      if (statusFilter === 'ok' && (totalHours < minHoursTotal || expiredCerts.length > 0 || expiringSoon.length > 0)) return false;
       return true;
     });
-  }, [userStats, search, typeFilter, statusFilter]);
+  }, [userStats, search, typeFilter, statusFilter, minHoursTotal]);
 
   return (
-    <div className="space-y-6">
-      {/* Department stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-emerald-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{totalCEUHours.toFixed(0)}</p>
-              <p className="text-xs text-slate-400">Dept CEU Hours</p>
-            </div>
-          </div>
-        </GlassCard>
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center">
-              <Users className="w-5 h-5 text-blue-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{usersWithCEUs}/{allUsers.length}</p>
-              <p className="text-xs text-slate-400">Members w/ CEUs</p>
-            </div>
-          </div>
-        </GlassCard>
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-yellow-500/20 rounded-xl flex items-center justify-center">
-              <Clock className="w-5 h-5 text-yellow-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{totalExpiringSoon}</p>
-              <p className="text-xs text-slate-400">Certs Expiring</p>
-            </div>
-          </div>
-        </GlassCard>
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-red-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{totalExpiredCerts}</p>
-              <p className="text-xs text-slate-400">Expired Certs</p>
-            </div>
-          </div>
-        </GlassCard>
+    <div className="space-y-5">
+      {/* Sub-tabs */}
+      <div className="flex items-center gap-1 bg-slate-800/50 rounded-xl p-1">
+        {ADMIN_TABS.map(tab => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setAdminTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all flex-1 justify-center ${adminTab === tab.id ? 'bg-amber-600 text-white shadow-lg' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}
+            >
+              <Icon className="w-4 h-4" />
+              <span className="hidden sm:inline">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Filters */}
-      <GlassCard padding="p-4">
-        <div className="flex flex-wrap gap-3">
-          <div className="relative flex-1 min-w-[180px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-            <Input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search by name or email..."
-              className="bg-slate-800 border-slate-700 text-white pl-9"
-            />
+      {/* Overview Tab */}
+      {adminTab === 'overview' && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { icon: TrendingUp, color: 'emerald', value: totalCEUHours.toFixed(0), label: 'Dept CEU Hours' },
+              { icon: Users, color: 'blue', value: `${usersWithCEUs}/${allUsers.length}`, label: 'Members w/ CEUs' },
+              { icon: Clock, color: 'yellow', value: totalExpiringSoon, label: 'Certs Expiring' },
+              { icon: AlertTriangle, color: 'red', value: totalExpiredCerts, label: 'Expired Certs' },
+            ].map(({ icon: Icon, color, value, label }) => (
+              <GlassCard key={label} padding="p-4">
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 bg-${color}-500/20 rounded-xl flex items-center justify-center`}>
+                    <Icon className={`w-5 h-5 text-${color}-400`} />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-white">{value}</p>
+                    <p className="text-xs text-slate-400">{label}</p>
+                  </div>
+                </div>
+              </GlassCard>
+            ))}
           </div>
-          <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="bg-slate-800 border-slate-700 text-white w-40">
-              <SelectValue placeholder="CEU Type" />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700 text-white">
-              <SelectItem value="all" className="text-white">All Types</SelectItem>
-              {TRAINING_TYPES.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="bg-slate-800 border-slate-700 text-white w-44">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700 text-white">
-              <SelectItem value="all" className="text-white">All Members</SelectItem>
-              <SelectItem value="lacking" className="text-white">Lacking Hours (&lt;{MIN_HOURS_THRESHOLD}h)</SelectItem>
-              <SelectItem value="expired" className="text-white">Has Expired Certs</SelectItem>
-              <SelectItem value="expiring" className="text-white">Certs Expiring Soon</SelectItem>
-              <SelectItem value="ok" className="text-white">All Good ✓</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <p className="text-xs text-slate-500 mt-2">Showing {filteredUsers.length} of {allUsers.length} members</p>
-      </GlassCard>
 
-      {/* User rows */}
-      <div className="space-y-2">
-        {filteredUsers.length === 0 ? (
-          <GlassCard padding="p-8">
-            <p className="text-center text-slate-400">No members match the current filters.</p>
+          <GlassCard padding="p-4">
+            <div className="flex flex-wrap gap-3">
+              <div className="relative flex-1 min-w-[180px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by name or email..." className="bg-slate-800 border-slate-700 text-white pl-9" />
+              </div>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="bg-slate-800 border-slate-700 text-white w-36"><SelectValue placeholder="CEU Type" /></SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                  <SelectItem value="all" className="text-white">All Types</SelectItem>
+                  {TRAINING_TYPES.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="bg-slate-800 border-slate-700 text-white w-44"><SelectValue placeholder="Status" /></SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                  <SelectItem value="all" className="text-white">All Members</SelectItem>
+                  <SelectItem value="lacking" className="text-white">Lacking Hours (&lt;{minHoursTotal}h)</SelectItem>
+                  <SelectItem value="expired" className="text-white">Has Expired Certs</SelectItem>
+                  <SelectItem value="expiring" className="text-white">Certs Expiring Soon</SelectItem>
+                  <SelectItem value="ok" className="text-white">All Good ✓</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button onClick={() => setShowAssignModal(true)} className="bg-amber-600 hover:bg-amber-700 text-white flex-shrink-0">
+                <Plus className="w-4 h-4 mr-1" /> Assign CEU
+              </Button>
+            </div>
+            <p className="text-xs text-slate-500 mt-2">Showing {filteredUsers.length} of {allUsers.length} members</p>
           </GlassCard>
-        ) : (
-          filteredUsers.map(({ user, recs, certs }) => (
-            <UserCEURow
-              key={user.id}
-              user={user}
-              ceuRecords={recs}
-              certifications={certs}
-            />
-          ))
-        )}
-      </div>
+
+          <div className="space-y-2">
+            {filteredUsers.length === 0 ? (
+              <GlassCard padding="p-8"><p className="text-center text-slate-400">No members match the current filters.</p></GlassCard>
+            ) : (
+              filteredUsers.map(({ user, recs, certs }) => (
+                <UserCEURow key={user.id} user={user} ceuRecords={recs} certifications={certs} minHours={minHoursTotal} />
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Assignments Tab */}
+      {adminTab === 'assignments' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-white font-semibold">All CEU Assignments</h3>
+            <Button onClick={() => setShowAssignModal(true)} size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">
+              <Plus className="w-4 h-4 mr-1" /> New Assignment
+            </Button>
+          </div>
+
+          {assignments.length === 0 ? (
+            <GlassCard padding="p-8"><p className="text-center text-slate-400">No assignments yet. Use "Assign CEU" to notify a member.</p></GlassCard>
+          ) : (
+            <div className="space-y-2">
+              {assignments.map(a => {
+                const isOverdue = a.due_date && isBefore(new Date(a.due_date + 'T12:00:00'), now) && a.status !== 'completed';
+                const displayStatus = isOverdue ? 'overdue' : a.status;
+                return (
+                  <GlassCard key={a.id} padding="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                          <span className="text-white font-medium">{a.assigned_to_name}</span>
+                          <span className={`text-xs px-2 py-0.5 rounded-full border ${TYPE_COLORS[a.training_type] || TYPE_COLORS.General}`}>{a.training_type}</span>
+                          <span className={`text-xs px-2 py-0.5 rounded-full border capitalize ${STATUS_COLORS[displayStatus] || STATUS_COLORS.pending}`}>{displayStatus}</span>
+                        </div>
+                        <p className="text-slate-300 text-sm">{a.training_title}</p>
+                        <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
+                          <span>{a.required_hours}h required</span>
+                          {a.due_date && <span>Due: {format(new Date(a.due_date + 'T12:00:00'), 'MMM d, yyyy')}</span>}
+                          <span>Assigned by {a.assigned_by_name}</span>
+                        </div>
+                        {a.notes && <p className="text-xs text-slate-500 mt-1 italic">{a.notes}</p>}
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        {a.status === 'pending' && (
+                          <button onClick={() => markCompletedMutation.mutate(a.id)} title="Mark completed" className="text-slate-500 hover:text-green-400 transition-colors">
+                            <CheckCircle className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button onClick={() => deleteAssignmentMutation.mutate(a.id)} className="text-slate-500 hover:text-red-400 transition-colors">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </GlassCard>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Settings Tab */}
+      {adminTab === 'settings' && <CEUAdminSettings />}
+
+      <AssignCEUModal
+        isOpen={showAssignModal}
+        onClose={() => setShowAssignModal(false)}
+        users={allUsers}
+        currentUser={currentUser}
+      />
     </div>
   );
 }
