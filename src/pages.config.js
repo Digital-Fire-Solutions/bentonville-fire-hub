@@ -67,6 +67,7 @@ import Reports from './pages/Reports';
 import SectionSubcategories from './pages/SectionSubcategories';
 import Settings from './pages/Settings';
 import Weather from './pages/Weather';
+import Training from './pages/Training';
 import __Layout from './Layout.jsx';
 
 
@@ -91,6 +92,7 @@ export const PAGES = {
     "SectionSubcategories": SectionSubcategories,
     "Settings": Settings,
     "Weather": Weather,
+    "Training": Training,
 }
 
 export const pagesConfig = {
