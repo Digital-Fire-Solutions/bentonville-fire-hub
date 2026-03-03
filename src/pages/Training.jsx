@@ -53,7 +53,7 @@ export default function Training() {
     if (tab) setActiveTab(tab);
   }, []);
 
-  const isAdmin = currentUser?.role === 'admin';
+  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'training_officer';
 
   const { data: featureToggles = [] } = useQuery({
     queryKey: ['feature-toggles'],
@@ -264,7 +264,7 @@ export default function Training() {
         {activeTab === 'calendar' && <TrainingCalendar isAdmin={isAdmin} currentUser={currentUser} />}
         {activeTab === 'ceu' && currentUser && <CEUTracker currentUser={currentUser} isAdmin={isAdmin} />}
         {activeTab === 'resources' && <TrainingResources isAdmin={isAdmin} />}
-        {activeTab === 'admin' && isAdmin && <AdminCEUOverview currentUser={currentUser} />}
+        {activeTab === 'admin' && isAdmin && <AdminCEUOverview currentUser={currentUser} isTrainingOfficer={currentUser?.role === 'training_officer'} />}
       </ContentContainer>
 
       {aiEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
