@@ -488,7 +488,11 @@ export default function CEUTracker({ currentUser, isAdmin }) {
             </div>
             <div>
               <Label>Certificate Upload (optional)</Label>
-              <Input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setCertFile(e.target.files[0])} className="bg-slate-800 border-slate-700 text-white mt-1" />
+              <label className="mt-1 flex items-center gap-3 cursor-pointer w-full rounded-md border border-slate-600 bg-slate-700 hover:bg-slate-600 transition-colors px-3 py-2">
+                <Upload className="w-4 h-4 text-slate-300 flex-shrink-0" />
+                <span className="text-sm text-slate-200 truncate">{certFile ? certFile.name : 'Choose file… (PDF, JPG, PNG)'}</span>
+                <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setCertFile(e.target.files[0])} className="sr-only" />
+              </label>
             </div>
             <Button onClick={() => addCertMutation.mutate(certForm)} disabled={!certForm.certification_name || addCertMutation.isPending} className="w-full bg-blue-600 hover:bg-blue-700">
               {addCertMutation.isPending ? 'Saving...' : 'Save Certification'}
