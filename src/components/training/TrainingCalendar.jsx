@@ -76,28 +76,28 @@ export default function TrainingCalendar({ isAdmin, currentUser }) {
   return (
     <div className="space-y-5">
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-slate-400" />
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <Filter className="w-4 h-4 text-slate-400 flex-shrink-0" />
           <span className="text-sm text-slate-400">Shift:</span>
           {['All', 'A', 'B', 'C'].map(s => (
             <button key={s} onClick={() => setShiftFilter(s)} className={`px-3 py-1 rounded-full text-sm font-semibold border transition-all ${shiftFilter === s ? SHIFT_BADGE[s] + ' border opacity-100' : 'bg-slate-800 text-slate-400 border-slate-700 opacity-60 hover:opacity-80'}`}>{s}</button>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="text-sm text-slate-400">Type:</span>
-          {[['all', 'All'], ['training', 'Training'], ['afa', 'AFA/IFSTA']].map(([v, l]) => (
+          {[['all', 'All'], ['training', 'Training'], ['afa', 'AFA']].map(([v, l]) => (
             <button key={v} onClick={() => setTypeFilter(v)} className={`px-3 py-1 rounded-full text-sm border transition-all ${typeFilter === v ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-600'}`}>{l}</button>
           ))}
+          {isAdmin && (
+            <Button size="sm" onClick={() => setShowAddModal(true)} className="ml-auto bg-emerald-600 hover:bg-emerald-700">
+              <Plus className="w-4 h-4 mr-1" /> Add Event
+            </Button>
+          )}
         </div>
-        {isAdmin && (
-          <Button size="sm" onClick={() => setShowAddModal(true)} className="ml-auto bg-emerald-600 hover:bg-emerald-700">
-            <Plus className="w-4 h-4 mr-1" /> Add Event
-          </Button>
-        )}
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Calendar */}
         <div className="lg:col-span-2">
           <GlassCard padding="p-4">
