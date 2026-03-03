@@ -158,6 +158,29 @@ export default function CEUTracker({ currentUser, isAdmin }) {
 
   return (
     <div className="space-y-6">
+      {/* Pending assignments banner */}
+      {pendingAssignments.length > 0 && (
+        <div className="space-y-2">
+          {pendingAssignments.map(a => (
+            <div key={a.id} className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
+              <Award className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-amber-300 font-semibold text-sm">Assigned Training</p>
+                <p className="text-white text-sm">{a.training_title} — <span className="text-amber-400">{a.required_hours}h {a.training_type}</span></p>
+                {a.due_date && <p className="text-slate-400 text-xs mt-0.5">Due: {new Date(a.due_date + 'T12:00:00').toLocaleDateString()}</p>}
+                {a.notes && <p className="text-slate-400 text-xs mt-0.5 italic">{a.notes}</p>}
+              </div>
+              <button
+                onClick={() => { setForm(f => ({ ...f, training_title: a.training_title, training_type: a.training_type, ceu_hours: String(a.required_hours) })); setShowAddModal(true); }}
+                className="text-xs bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg flex-shrink-0"
+              >
+                Log It
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* CEU Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <GlassCard padding="p-4">
