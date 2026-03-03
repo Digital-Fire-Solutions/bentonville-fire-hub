@@ -151,7 +151,7 @@ function UserCEURow({ user, ceuRecords, certifications, minHours }) {
 
 const ADMIN_TABS = [
   { id: 'overview', label: 'Overview', icon: Users },
-  { id: 'assignments', label: 'Assignments', icon: ClipboardList },
+  { id: 'assignments', label: 'Upload', icon: ClipboardList },
   { id: 'reports', label: 'Cert Report', icon: FileText },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -338,7 +338,7 @@ export default function AdminCEUOverview({ currentUser }) {
           <div className="flex items-center justify-between">
             <h3 className="text-white font-semibold">All CEU Assignments</h3>
             <div className="flex gap-2">
-              <Button onClick={() => setShowBulkUpload(true)} size="sm" variant="outline" className="border-amber-500/40 text-amber-400 hover:bg-amber-500/10">
+              <Button onClick={() => setShowBulkUpload(true)} size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white">
                 <Upload className="w-4 h-4 mr-1" /> Bulk Cert Upload
               </Button>
               <Button onClick={() => setShowAssignModal(true)} size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">
