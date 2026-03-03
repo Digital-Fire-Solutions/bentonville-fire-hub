@@ -62,10 +62,10 @@ export default function DepartmentChecks() {
         title="Department Checks"
         subtitle="Equipment & Station Inspections"
         icon={ClipboardCheck}
-        iconColor="bg-gradient-to-br from-green-500 to-emerald-600"
-        iconGlow="bg-green-500/40"
-        headerBg="linear-gradient(135deg, rgba(2,44,20,0.95) 0%, rgba(5,46,22,0.92) 40%, rgba(15,23,42,0.95) 100%)"
-        accentColor="#22c55e"
+        iconColor="bg-gradient-to-br from-sky-500 to-cyan-600"
+        iconGlow="bg-sky-500/40"
+        headerBg="linear-gradient(135deg, rgba(10,35,55,0.97) 0%, rgba(5,45,65,0.93) 40%, rgba(15,23,42,0.95) 100%)"
+        accentColor="#0ea5e9"
         showBack={navigationState?.onBack || activeSection !== 'checks'}
         onBackClick={navigationState?.onBack || (() => navigate(createPageUrl('Home')))}
       />
