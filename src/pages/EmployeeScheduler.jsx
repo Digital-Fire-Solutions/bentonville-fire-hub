@@ -442,6 +442,8 @@ function EmployeeSchedulerContent() {
           icon={Calendar}
           iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
           iconGlow="bg-indigo-500/40"
+          headerBg="linear-gradient(135deg, rgba(10,5,55,0.97) 0%, rgba(20,10,70,0.93) 40%, rgba(15,23,42,0.95) 100%)"
+          accentColor="#6366f1"
         />
         <ContentContainer maxWidth="7xl">
           <div className="flex items-center justify-center min-h-[60vh]">
@@ -463,6 +465,8 @@ function EmployeeSchedulerContent() {
         icon={Calendar}
         iconColor="bg-gradient-to-br from-indigo-500 to-purple-600"
         iconGlow="bg-indigo-500/40"
+        headerBg="linear-gradient(135deg, rgba(10,5,55,0.97) 0%, rgba(20,10,70,0.93) 40%, rgba(15,23,42,0.95) 100%)"
+        accentColor="#6366f1"
         rightContent={isAdmin &&
         <div className="flex items-center gap-1 sm:gap-2">
             <Button
