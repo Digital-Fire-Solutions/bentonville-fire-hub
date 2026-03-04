@@ -48,7 +48,7 @@ const designClasses = {
 };
 
 function SingleWidget({ widget, config, isHoliday, decorations }) {
-  const Icon = config.icon;
+  const IconComponent = config.icon;
   const colors = isHoliday ? { gradient: decorations.primaryColor, text: 'text-white', secondary: 'text-white/70' } : config.colors;
 
   return (
