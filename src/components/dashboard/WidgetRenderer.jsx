@@ -4,16 +4,6 @@ import { createPageUrl } from '@/utils';
 import { Activity, Flame, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const Icon = ({ id, size = 'medium' }) => {
-  const iconMap = {
-    ems: Activity,
-    fire: Flame,
-    training: BookOpen
-  };
-  const IconComponent = iconMap[id];
-  return IconComponent;
-};
-
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } }
