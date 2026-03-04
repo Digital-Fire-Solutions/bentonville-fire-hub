@@ -9,6 +9,7 @@ import { Label } from '../ui/label';
 import GlassCard from '../ui/GlassCard';
 import { differenceInDays, format, isBefore, addMonths } from 'date-fns';
 import { toast } from 'sonner';
+import { getUserDisplayName } from '../utils/userUtils';
 import jsPDF from 'jspdf';
 
 const WINDOW_OPTIONS = [
