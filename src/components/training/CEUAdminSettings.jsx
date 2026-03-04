@@ -217,49 +217,61 @@ export default function CEUAdminSettings() {
         </div>
 
         <div className="border-t border-white/5 pt-4">
-          <p className="text-xs text-slate-400 uppercase font-semibold mb-3">Add New Category</p>
-          <div className="grid grid-cols-1 gap-2">
-            <div>
-              <Label className="text-slate-300 text-xs">Category Name</Label>
-              <Input
-                value={newCategory.name}
-                onChange={e => setNewCategory({ ...newCategory, name: e.target.value })}
-                className="bg-slate-800 border-slate-700 text-white mt-1"
-                placeholder="e.g., Wildland"
-              />
-            </div>
-            <div>
-              <Label className="text-slate-300 text-xs">Description</Label>
-              <Input
-                value={newCategory.description}
-                onChange={e => setNewCategory({ ...newCategory, description: e.target.value })}
-                className="bg-slate-800 border-slate-700 text-white mt-1"
-                placeholder="Short description"
-              />
-            </div>
-            <div>
-              <Label className="text-slate-300 text-xs">Color</Label>
-              <Select value={newCategory.color} onValueChange={v => setNewCategory({ ...newCategory, color: v })}>
-                <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                  {colorOptions.map(c => (
-                    <SelectItem key={c} value={c} className="text-white capitalize">{c}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <Button
-            onClick={handleAddCategory}
-            disabled={!newCategory.name.trim() || saveMutation.isPending}
-            className="mt-3 bg-amber-600 hover:bg-amber-700 text-white"
-            size="sm"
-          >
-            <Plus className="w-3.5 h-3.5 mr-1" /> Add Category
-          </Button>
-        </div>
+           <p className="text-xs text-slate-400 uppercase font-semibold mb-3">Add New Category</p>
+           <div className="grid grid-cols-1 gap-2">
+             <div>
+               <Label className="text-slate-300 text-xs">Category Name</Label>
+               <Input
+                 value={newCategory.name}
+                 onChange={e => setNewCategory({ ...newCategory, name: e.target.value })}
+                 className="bg-slate-800 border-slate-700 text-white mt-1"
+                 placeholder="e.g., Wildland"
+               />
+             </div>
+             <div>
+               <Label className="text-slate-300 text-xs">Description</Label>
+               <Input
+                 value={newCategory.description}
+                 onChange={e => setNewCategory({ ...newCategory, description: e.target.value })}
+                 className="bg-slate-800 border-slate-700 text-white mt-1"
+                 placeholder="Short description"
+               />
+             </div>
+             <div>
+               <Label className="text-slate-300 text-xs">Required Hours per Year</Label>
+               <Input
+                 type="number"
+                 min="0"
+                 step="0.5"
+                 value={newCategory.required_hours}
+                 onChange={e => setNewCategory({ ...newCategory, required_hours: e.target.value })}
+                 className="bg-slate-800 border-slate-700 text-white mt-1"
+                 placeholder="e.g., 24"
+               />
+             </div>
+             <div>
+               <Label className="text-slate-300 text-xs">Color</Label>
+               <Select value={newCategory.color} onValueChange={v => setNewCategory({ ...newCategory, color: v })}>
+                 <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1">
+                   <SelectValue />
+                 </SelectTrigger>
+                 <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                   {colorOptions.map(c => (
+                     <SelectItem key={c} value={c} className="text-white capitalize">{c}</SelectItem>
+                   ))}
+                 </SelectContent>
+               </Select>
+             </div>
+           </div>
+           <Button
+             onClick={handleAddCategory}
+             disabled={!newCategory.name.trim() || newCategory.required_hours <= 0 || saveMutation.isPending}
+             className="mt-3 bg-amber-600 hover:bg-amber-700 text-white"
+             size="sm"
+           >
+             <Plus className="w-3.5 h-3.5 mr-1" /> Add Category
+           </Button>
+         </div>
       </GlassCard>
     </div>
   );
