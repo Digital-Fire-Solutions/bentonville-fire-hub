@@ -91,9 +91,9 @@ export default function CEUTracker({ currentUser, isAdmin }) {
         setUploading(false);
       }
       return base44.entities.CEURecord.create({
-        ...data,
-        user_email: currentUser.email,
-        user_name: currentUser.full_name,
+      ...data,
+      user_email: currentUser.email,
+      user_name: getUserDisplayName(currentUser),
         certificate_url: cert_url,
         ceu_hours: parseFloat(data.ceu_hours)
       });
@@ -119,7 +119,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
       return base44.entities.TrainingCertification.create({
         ...data,
         user_email: currentUser.email,
-        user_name: currentUser.full_name,
+        user_name: getUserDisplayName(currentUser),
         certificate_url: cert_url,
         required_ceus: parseFloat(data.required_ceus) || 0
       });
