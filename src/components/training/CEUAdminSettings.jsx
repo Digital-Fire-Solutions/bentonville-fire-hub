@@ -194,7 +194,10 @@ export default function CEUAdminSettings() {
         <p className="text-slate-400 text-sm mb-4">Manage training categories, set required hours, and define subcategories with individual hour requirements.</p>
 
         <div className="space-y-2 mb-4">
-          {currentCategories.map(cat => (
+          {currentCategories.map(cat => {
+            const totalEMT = (cat.sub_types || []).reduce((sum, st) => sum + (st.emt_hours || 0), 0);
+            const totalPM = (cat.sub_types || []).reduce((sum, st) => sum + (st.paramedic_hours || 0), 0);
+            return (
             <div key={cat.name} className="bg-slate-800/50 rounded-lg overflow-hidden border border-white/5">
               <div className="flex items-center gap-3 px-3 py-2.5">
                 <button onClick={() => setExpandedCat(expandedCat === cat.name ? null : cat.name)} className="text-slate-400 hover:text-white">
@@ -204,7 +207,11 @@ export default function CEUAdminSettings() {
                 <div className="flex-1 flex items-center justify-between">
                   <div>
                     <span className="text-slate-300 text-sm">{cat.description || '—'}</span>
-                    <span className="text-xs text-slate-500 ml-2">• EMT: {cat.emt_hours || 0}h / PM: {cat.paramedic_hours || 0}h</span>
+                    {cat.uses_cert_levels ? (
+                      <span className="text-xs text-slate-500 ml-2">• EMT: {totalEMT}h / PM: {totalPM}h {cat.sub_types?.length > 0 ? '(from subtypes)' : ''}</span>
+                    ) : (
+                      <span className="text-xs text-slate-500 ml-2">• {cat.required_hours || 0}h</span>
+                    )}
                   </div>
                   <span className="text-xs text-slate-500">{(cat.sub_types || []).length} sub</span>
                 </div>
