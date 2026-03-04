@@ -206,7 +206,7 @@ export default function CertExpirationReport() {
           <Filter className="w-4 h-4 text-amber-400" />
           <h3 className="text-white font-semibold">Report Filters</h3>
         </div>
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid sm:grid-cols-2 gap-3">
           <div>
             <Label className="text-slate-400 text-xs mb-1 block">Time Window</Label>
             <Select value={window} onValueChange={setWindow}>
@@ -217,6 +217,18 @@ export default function CertExpirationReport() {
                 {WINDOW_OPTIONS.map(o => (
                   <SelectItem key={o.value} value={o.value} className="text-white">{o.label}</SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label className="text-slate-400 text-xs mb-1 block">Category</Label>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="bg-slate-800 border-slate-700 text-white">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                <SelectItem value="all" className="text-white">All Categories</SelectItem>
+                {categoryNames.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
