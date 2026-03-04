@@ -161,6 +161,9 @@ export default function CEUTracker({ currentUser, isAdmin }) {
           categories={careerGroups}
           myAssignments={myAssignments}
           onAddCEU={() => setShowAddModal(true)}
+          onSelectCertification={(cert) => {
+            setEditingCert(cert);
+          }}
         />
 
         {/* CEU Training History */}
