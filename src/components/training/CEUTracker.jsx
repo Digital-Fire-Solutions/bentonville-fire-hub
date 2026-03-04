@@ -12,8 +12,8 @@ import GlassCard from '../ui/GlassCard';
 import { format, differenceInDays, isAfter, isBefore } from 'date-fns';
 import { toast } from 'sonner';
 import EditCertModal from './EditCertModal';
+import CEUDashboard from './CEUDashboard';
 import CEUCertifications from './CEUCertifications';
-import RecertProgressChart from './RecertProgressChart';
 import { getUserDisplayName } from '../utils/userUtils';
 import { useCEUCategories } from './useCEUCategories';
 
@@ -148,25 +148,19 @@ export default function CEUTracker({ currentUser, isAdmin }) {
   return (
     <>
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-4">
-      <TabsList className="grid w-full grid-cols-1 bg-slate-800/50 border border-white/10">
+      <TabsList className="grid w-full grid-cols-2 bg-slate-800/50 border border-white/10">
         <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+        <TabsTrigger value="certifications">Certifications</TabsTrigger>
       </TabsList>
 
       <TabsContent value="dashboard" className="space-y-4">
-        {/* Recertification Tracker */}
-        <RecertProgressChart 
-          userCerts={certifications} 
-          userCEUs={ceuRecords}
-          emsCategory={careerGroups.find(c => c.name === 'EMS')}
-        />
-
-        {/* Certifications */}
-        <CEUCertifications
+        <CEUDashboard
+          currentUser={currentUser}
+          ceuRecords={ceuRecords}
           certifications={certifications}
           categories={careerGroups}
-          onAdd={() => setShowCertModal(true)}
-          onEdit={setEditingCert}
-          onDelete={(id) => deleteCertMutation.mutate(id)}
+          myAssignments={myAssignments}
+          onAddCEU={() => setShowAddModal(true)}
         />
 
         {/* CEU Training History */}
@@ -198,6 +192,16 @@ export default function CEUTracker({ currentUser, isAdmin }) {
             </div>
           )}
         </div>
+      </TabsContent>
+
+      <TabsContent value="certifications" className="space-y-4">
+        <CEUCertifications
+          certifications={certifications}
+          categories={careerGroups}
+          onAdd={() => setShowCertModal(true)}
+          onEdit={setEditingCert}
+          onDelete={(id) => deleteCertMutation.mutate(id)}
+        />
       </TabsContent>
     </Tabs>
 
