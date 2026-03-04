@@ -113,9 +113,8 @@ export default function Home() {
   const { data: featureToggles = [] } = useQuery({
     queryKey: ['feature-toggles'],
     queryFn: () => base44.entities.FeatureToggle.list(),
-    staleTime: 0, // Always consider stale - check for updates immediately
-    refetchOnWindowFocus: true,
-    refetchInterval: 2000, // Poll every 2 seconds
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
     initialData: []
   });
 
