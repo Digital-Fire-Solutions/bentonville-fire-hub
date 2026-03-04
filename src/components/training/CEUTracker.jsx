@@ -136,7 +136,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
   });
 
   const totalHours = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
-  const byType = categoryNames.reduce((acc, t) => {
+  const byType = (categoryNames.length ? categoryNames : ['EMS','Fire','HazMat','TRT','General','Leadership']).reduce((acc, t) => {
     acc[t] = ceuRecords.filter(r => r.training_type === t).reduce((s, r) => s + r.ceu_hours, 0);
     return acc;
   }, {});
