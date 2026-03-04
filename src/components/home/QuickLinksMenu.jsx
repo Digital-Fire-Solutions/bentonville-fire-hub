@@ -113,7 +113,8 @@ export default function QuickLinksMenu({ compact = false }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="fixed top-28 right-4 w-64 bg-slate-900 border border-white/15 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden z-[99999]"
+              style={{ top: dropdownPos.top, right: dropdownPos.right }}
+              className="fixed w-64 bg-slate-900 border border-white/15 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden z-[99999]"
             >
               {/* Header */}
               <div className="px-4 py-3 border-b border-white/5 bg-gradient-to-r from-cyan-500/10 to-transparent flex items-center justify-between">
