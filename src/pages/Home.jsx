@@ -328,32 +328,24 @@ export default function Home() {
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          onClick={() => setIsEditMode(!isEditMode)}
+          onClick={() => setShowCatalog(!showCatalog)}
           className="flex items-center gap-1.5 px-3 py-2 bg-purple-500/20 hover:bg-purple-500/30 rounded-xl transition-all duration-200 border border-purple-500/30 hover:border-purple-400/50 shadow-lg text-purple-300 text-xs font-semibold"
         >
           <Sliders className="w-4 h-4" />
-          <span>{isEditMode ? 'Done Editing' : 'Edit Dashboard'}</span>
+          <span>Customize Widgets</span>
         </motion.button>
       </div>
 
-      {/* Dashboard Editor Modal */}
-      {isEditMode && (
-        <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8">
-          <WidgetCatalog
-            onAddWidget={(widgetId) => {
-              setSelectedWidgets(prev => {
-                const newWidgets = [...prev];
-                const widget = newWidgets.find(w => w.id === widgetId);
-                if (!widget) {
-                  newWidgets.push({ id: widgetId, order: newWidgets.length });
-                }
-                return newWidgets;
-              });
-            }}
-            addedWidgets={selectedWidgets.map(w => w.id)}
-          />
-        </div>
-      )}
+      {/* Widget Catalog Modal */}
+      <WidgetCatalog
+        isOpen={showCatalog}
+        onClose={() => setShowCatalog(false)}
+        onAddWidget={(widget) => {
+          // Widget adding logic can be implemented here if needed
+          setShowCatalog(false);
+        }}
+        addedWidgetIds={[]}
+      />
 
       {/* Main Content */}
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8">
