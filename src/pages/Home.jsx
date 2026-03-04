@@ -369,7 +369,12 @@ export default function Home() {
 
 
       {/* Main Content */}
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8">
+      <div 
+        className={`relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8 transition-all duration-200 ${dragOverZone ? 'ring-2 ring-emerald-500/50 bg-emerald-500/5 rounded-2xl' : ''}`}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
 
         <motion.div 
           variants={containerVariants}
@@ -583,6 +588,24 @@ export default function Home() {
           })}
         </motion.div>
       </div>
+
+      {/* Widget Catalog Modal */}
+      <WidgetCatalog
+        isOpen={showCatalog}
+        onClose={() => setShowCatalog(false)}
+        onAddWidget={handleAddWidget}
+        addedWidgetIds={preferences?.dashboard_widgets?.map(w => w.id) || DEFAULT_WIDGETS.map(w => w.id)}
+      />
+
+      {/* Drag hint */}
+      {dragOverZone && (
+        <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-50">
+          <div className="bg-emerald-500/90 text-white px-6 py-3 rounded-xl font-semibold shadow-2xl">
+            Release to add widget
+          </div>
+        </div>
+      )}
+
       <ChatBubble />
     </PageContainer>
   );
