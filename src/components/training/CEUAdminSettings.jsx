@@ -169,7 +169,7 @@ export default function CEUAdminSettings() {
                 <div className="flex-1 flex items-center justify-between">
                   <div>
                     <span className="text-slate-300 text-sm">{cat.description || '—'}</span>
-                    <span className="text-xs text-slate-500 ml-2">• {cat.required_hours || 0}h required</span>
+                    <span className="text-xs text-slate-500 ml-2">• EMT: {cat.emt_hours || 0}h / PM: {cat.paramedic_hours || 0}h</span>
                   </div>
                   <span className="text-xs text-slate-500">{(cat.sub_types || []).length} sub</span>
                 </div>
