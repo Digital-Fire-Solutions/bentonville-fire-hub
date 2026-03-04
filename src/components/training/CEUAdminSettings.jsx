@@ -92,9 +92,10 @@ export default function CEUAdminSettings() {
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
   };
 
-  const handleUpdateCategoryHours = (catName, hours) => {
+  const handleUpdateCategoryHours = (catName, level, hours) => {
+    const key = level === 'emt' ? 'emt_hours' : 'paramedic_hours';
     const updated = currentCategories.map(c =>
-      c.name === catName ? { ...c, required_hours: parseFloat(hours) || 0 } : c
+      c.name === catName ? { ...c, [key]: parseFloat(hours) || 0 } : c
     );
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
   };
