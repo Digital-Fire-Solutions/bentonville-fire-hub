@@ -55,23 +55,14 @@ export default function AssignedPathProgress({ userEmail }) {
 
   // Load collapsed paths from preferences on mount
   useEffect(() => {
-    if (preferences?.collapsed_paths) {
-      setExpandedPaths(
-        assignedPaths.reduce((acc, path) => {
-          acc[path.id] = !preferences.collapsed_paths.includes(path.id);
-          return acc;
-        }, {})
-      );
-    } else {
-      // Default: all paths expanded
-      setExpandedPaths(
-        assignedPaths.reduce((acc, path) => {
-          acc[path.id] = true;
-          return acc;
-        }, {})
-      );
-    }
-  }, [preferences, assignedPaths]);
+    const collapsed = preferences?.collapsed_paths || [];
+    setExpandedPaths(
+      assignedPaths.reduce((acc, path) => {
+        acc[path.id] = !collapsed.includes(path.id);
+        return acc;
+      }, {})
+    );
+  }, [preferences]);
 
   const togglePath = (pathId) => {
     const newExpanded = { ...expandedPaths, [pathId]: !expandedPaths[pathId] };

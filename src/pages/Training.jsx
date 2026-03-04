@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { BookOpen, Award, Calendar, FolderOpen, Sparkles, ExternalLink, GraduationCap, TrendingUp, AlertTriangle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -44,6 +45,7 @@ export default function Training() {
   const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [showScenarioGen, setShowScenarioGen] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     base44.auth.me().then(setCurrentUser).catch(() => {});
@@ -213,26 +215,34 @@ export default function Training() {
             {(expired.length > 0 || expiringSoon.length > 0) && (
               <div className="space-y-2">
                 {expired.map(c => (
-                  <div key={c.id} className="flex items-center gap-3 bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+                  <button
+                    key={c.id}
+                    onClick={() => setActiveTab('ceu')}
+                    className="w-full flex items-center gap-3 bg-red-500/10 border border-red-500/30 rounded-xl p-3 hover:bg-red-500/20 transition-colors text-left"
+                  >
                     <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0" />
                     <div className="flex-1">
                       <span className="text-red-400 font-bold text-xs uppercase">Expired</span>
                       <p className="text-white text-sm">{c.certification_name}</p>
                     </div>
                     <span className="text-slate-400 text-xs">{new Date(c.expiration_date).toLocaleDateString()}</span>
-                  </div>
+                  </button>
                 ))}
                 {expiringSoon.map(c => {
                   const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
                   return (
-                    <div key={c.id} className="flex items-center gap-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-3">
+                    <button
+                      key={c.id}
+                      onClick={() => setActiveTab('ceu')}
+                      className="w-full flex items-center gap-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-3 hover:bg-yellow-500/20 transition-colors text-left"
+                    >
                       <AlertTriangle className="w-4 h-4 text-yellow-400 flex-shrink-0" />
                       <div className="flex-1">
                         <span className="text-yellow-400 font-bold text-xs uppercase">Renew Soon</span>
                         <p className="text-white text-sm">{c.certification_name}</p>
                       </div>
                       <span className="text-yellow-400 text-xs font-semibold">{days}d left</span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
