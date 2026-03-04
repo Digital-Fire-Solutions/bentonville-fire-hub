@@ -18,8 +18,10 @@ export default function RecertProgressChart({ userCerts, userCEUs, emsCategory }
   const subTypes = getSubTypes('EMS');
   const emsSettings = emsCategory?.sub_types || [];
 
-  const recertData = subTypes.map(subType => {
-    const settings = emsSettings.find(st => (typeof st === 'string' ? st : st.name) === subType);
+  const recertData = subTypes.map(st => {
+    // Extract the actual subtype name (could be string or object)
+    const subType = typeof st === 'string' ? st : st.name;
+    const settings = emsSettings.find(s => (typeof s === 'string' ? s : s.name) === subType);
     const isObjSettings = settings && typeof settings === 'object';
     
     // Get required hours based on user level
