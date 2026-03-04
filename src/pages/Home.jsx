@@ -2,12 +2,13 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Cloud, Calendar, Loader2, Settings } from 'lucide-react';
 import { motion } from 'framer-motion';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import NewsTicker from '../components/home/NewsTicker';
 import WidgetCatalog from '../components/dashboard/WidgetCatalog';
+import WidgetRenderer from '../components/dashboard/WidgetRenderer';
 
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
