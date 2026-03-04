@@ -173,6 +173,7 @@ export default function ERStatusInline() {
   const [currentUser, setCurrentUser] = useState(null);
   const [hospitals, setHospitals] = useState([]);
   const queryClient = useQueryClient();
+  const debounceTimer = useRef(null);
 
   React.useEffect(() => {
     base44.auth.me().then(setCurrentUser).catch(() => {});
@@ -180,18 +181,33 @@ export default function ERStatusInline() {
 
   React.useEffect(() => {
     const fetchHospitals = async () => {
-      const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
-      setHospitals(data);
+      try {
+        const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
+        setHospitals(data);
+      } catch (error) {
+        console.error('Failed to fetch hospitals:', error);
+      }
     };
     fetchHospitals();
 
     const unsubscribe = base44.entities.Hospital.subscribe((event) => {
       if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
-        fetchHospitals();
+        // Debounce to prevent rate limiting
+        if (debounceTimer.current) {
+          clearTimeout(debounceTimer.current);
+        }
+        debounceTimer.current = setTimeout(() => {
+          fetchHospitals();
+        }, 500);
       }
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      if (debounceTimer.current) {
+        clearTimeout(debounceTimer.current);
+      }
+    };
   }, []);
 
   const isAdmin = currentUser?.role === 'admin';
