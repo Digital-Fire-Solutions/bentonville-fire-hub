@@ -222,12 +222,19 @@ export default function CEUAssignmentBubbles({ currentUser, allUsers }) {
         </DialogContent>
       </Dialog>
 
-      <AssignCEUModal
-        isOpen={showAssignModal}
-        onClose={() => setShowAssignModal(false)}
-        users={allUsers}
-        currentUser={currentUser}
-      />
+      <Dialog open={showAssignModal} onOpenChange={setShowAssignModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+          <DialogHeader>
+            <DialogTitle className="text-white">New CEU Assignment</DialogTitle>
+          </DialogHeader>
+          <AssignCEUModal
+            isOpen={showAssignModal}
+            onClose={() => setShowAssignModal(false)}
+            users={allUsers}
+            currentUser={currentUser}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
