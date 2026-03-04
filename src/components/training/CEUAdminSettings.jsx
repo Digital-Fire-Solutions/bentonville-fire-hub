@@ -30,7 +30,9 @@ const DEFAULT_CATEGORIES = [
 
 export default function CEUAdminSettings() {
   const queryClient = useQueryClient();
-  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: 'blue' });
+  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: 'blue', sub_types: [] });
+  const [newSubType, setNewSubType] = useState({});  // { [catName]: string }
+  const [expandedCat, setExpandedCat] = useState(null);
   const [hourReqs, setHourReqs] = useState(null);
   const [dirty, setDirty] = useState(false);
 
