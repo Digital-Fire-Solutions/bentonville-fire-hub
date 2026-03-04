@@ -205,7 +205,7 @@ export default function Home() {
 
 
 
-  const handleAddWidget = (widget) => {
+  const handleAddWidget = useCallback((widget) => {
     const currentWidgets = layoutConfig?.widgets || DEFAULT_WIDGETS;
     const widgetExists = currentWidgets.some(w => w.id === widget.id);
     if (widgetExists) return;
@@ -214,14 +214,13 @@ export default function Home() {
     const newWidget = { ...widget, order: newOrder, enabled: true };
     const updatedWidgets = [...currentWidgets, newWidget];
     
-    // Save to HomeLayoutConfig (admin setting)
     base44.entities.HomeLayoutConfig.update(layoutConfig.id, { widgets: updatedWidgets })
       .then(() => {
         queryClient.invalidateQueries({ queryKey: ['home-layout-config'] });
       });
     
     setShowCatalog(false);
-  };
+  }, [layoutConfig, queryClient]);
 
   const handleDragOver = (e) => {
     e.preventDefault();
