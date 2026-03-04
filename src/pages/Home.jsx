@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings, Hospital } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings, Hospital, Edit3, Check, Plus, X } from 'lucide-react';
 import { isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import { useSwipeable } from 'react-swipeable';
