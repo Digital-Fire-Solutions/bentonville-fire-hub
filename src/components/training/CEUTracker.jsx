@@ -13,16 +13,7 @@ import { format, differenceInDays, isAfter, isBefore, addDays } from 'date-fns';
 import { toast } from 'sonner';
 import EditCertModal from './EditCertModal';
 import { getUserDisplayName } from '../utils/userUtils';
-
-const TRAINING_TYPES = ['EMS', 'Fire', 'HazMat', 'TRT', 'General', 'Leadership'];
-const TYPE_COLORS = {
-  EMS: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  Fire: 'bg-red-500/20 text-red-300 border-red-500/30',
-  HazMat: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-  TRT: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-  General: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
-  Leadership: 'bg-green-500/20 text-green-300 border-green-500/30',
-};
+import { useCEUCategories } from './useCEUCategories';
 
 function CEUProgressBar({ earned, required, label }) {
   const pct = Math.min((earned / required) * 100, 100);
