@@ -44,13 +44,18 @@ export default function CEUTracker({ currentUser, isAdmin }) {
   const [certFile, setCertFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState({ training_title: '', provider_name: '', ceu_hours: '', training_type: linkedType, training_sub_type: '', completion_date: '', expiration_date: '', notes: '' });
-  const [certForm, setCertForm] = useState({ certification_name: '', certifying_body: '', certification_number: '', training_type: '', issue_date: '', expiration_date: '', required_ceus: '' });
+  const [certForm, setCertForm] = useState({ certification_name: '', certifying_body: '', certification_number: '', training_type: '', issue_date: '', expiration_date: '', required_ceus: '', career_group_id: '' });
   const queryClient = useQueryClient();
 
   const { data: allUsers = [] } = useQuery({
     queryKey: ['users-list'],
     queryFn: () => base44.entities.User.list(),
     enabled: isAdmin
+  });
+
+  const { data: careerGroups = [] } = useQuery({
+    queryKey: ['career-development-groups'],
+    queryFn: () => base44.entities.CareerDevelopmentGroup.list(),
   });
 
   const { data: myAssignments = [] } = useQuery({
