@@ -154,7 +154,7 @@ function EmployeeSchedulerContent() {
     endDate.setMonth(endDate.getMonth() + 1); // Reduced from +2 to +1 month
 
     const activeUsers = users.filter((u) => {
-      const fullName = u.first_name && u.last_name ? `${u.first_name} ${u.last_name}` : u.full_name || '';
+      const fullName = getUserDisplayName(u);
       return u.assigned_shift && 
         u.assigned_station && 
         u.assigned_role && 
