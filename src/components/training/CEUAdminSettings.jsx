@@ -284,15 +284,38 @@ export default function CEUAdminSettings() {
                       className="bg-slate-700 border-slate-600 text-white text-xs h-8"
                       placeholder="e.g., Cardiac, Trauma…"
                     />
-                    <Input
-                      type="number"
-                      min="0"
-                      step="0.5"
-                      value={subTypeHours[cat.name] || 0}
-                      onChange={e => setSubTypeHours(prev => ({ ...prev, [cat.name]: e.target.value }))}
-                      className="bg-slate-700 border-slate-600 text-white text-xs h-8"
-                      placeholder="Required hours"
-                    />
+                    {cat.uses_cert_levels ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.5"
+                          value={subTypeHours[`${cat.name}-emt`] || 0}
+                          onChange={e => setSubTypeHours(prev => ({ ...prev, [`${cat.name}-emt`]: e.target.value }))}
+                          className="bg-slate-700 border-slate-600 text-white text-xs h-8"
+                          placeholder="EMT hours"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.5"
+                          value={subTypeHours[`${cat.name}-pm`] || 0}
+                          onChange={e => setSubTypeHours(prev => ({ ...prev, [`${cat.name}-pm`]: e.target.value }))}
+                          className="bg-slate-700 border-slate-600 text-white text-xs h-8"
+                          placeholder="PM hours"
+                        />
+                      </div>
+                    ) : (
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        value={subTypeHours[cat.name] || 0}
+                        onChange={e => setSubTypeHours(prev => ({ ...prev, [cat.name]: e.target.value }))}
+                        className="bg-slate-700 border-slate-600 text-white text-xs h-8"
+                        placeholder="Required hours"
+                      />
+                    )}
                     <Button size="sm" onClick={() => handleAddSubTypeWithHours(cat.name)} disabled={!newSubType[cat.name]?.trim()} className="w-full bg-slate-600 hover:bg-slate-500 h-8">
                       <Plus className="w-3 h-3 mr-1" /> Add Sub-category
                     </Button>
