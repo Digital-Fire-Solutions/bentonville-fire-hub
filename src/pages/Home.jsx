@@ -273,7 +273,7 @@ export default function Home() {
   const showDateWidget = appCustomization?.show_date_widget !== false;
 
   return (
-    <PageContainer {...swipeHandlers} className="bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+    <PageContainer {...swipeHandlers} className="bg-slate-950 bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
       {/* Overlay gradient for better readability */}
       <div className="fixed inset-0 bg-gradient-to-b from-slate-950/85 via-slate-900/75 to-slate-950/95 pointer-events-none" />
       
