@@ -7,9 +7,9 @@ import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings } from 'l
 import { format, isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import { useSwipeable } from 'react-swipeable';
-import BulletinBoard from '../components/bulletin/BulletinBoard';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import QuickLinksMenu from '../components/home/QuickLinksMenu';
+import NewsTicker from '../components/home/NewsTicker';
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
 import ChatBubble from '../components/chat/ChatBubble';
