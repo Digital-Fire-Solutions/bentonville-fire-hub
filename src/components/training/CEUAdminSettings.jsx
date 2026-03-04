@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Settings, Plus, Trash2, Save, ChevronDown, ChevronRight, Pencil } from 'lucide-react';
+import { Settings, Plus, Trash2, Save, ChevronDown, ChevronRight } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import GlassCard from '../ui/GlassCard';
 import { toast } from 'sonner';
 
@@ -36,9 +35,6 @@ export default function CEUAdminSettings() {
   const [expandedCat, setExpandedCat] = useState(null);
   const [hourReqs, setHourReqs] = useState(null);
   const [dirty, setDirty] = useState(false);
-  const [showSubcatModal, setShowSubcatModal] = useState(false);
-  const [editingSubcat, setEditingSubcat] = useState(null);
-  const [subcatForm, setSubcatForm] = useState({ name: '', description: '', training_type: 'EMS', cert_level: 'Both', required_hours: '', keywords: '' });
 
   const { data: settingsList = [], isLoading } = useQuery({
     queryKey: ['ceu-settings'],
@@ -49,11 +45,6 @@ export default function CEUAdminSettings() {
         setHourReqs(hourSetting.setting_value);
       }
     }
-  });
-
-  const { data: subcategories = [] } = useQuery({
-    queryKey: ['ceu-subcategories'],
-    queryFn: () => base44.entities.CEUSubcategory.list()
   });
 
   const hourSetting = settingsList.find(s => s.setting_key === 'hour_requirements');
@@ -77,58 +68,6 @@ export default function CEUAdminSettings() {
       setDirty(false);
     }
   });
-
-  const saveSubcatMutation = useMutation({
-    mutationFn: async (data) => {
-      const keywordsArray = data.keywords.split(',').map(k => k.trim()).filter(k => k);
-      if (editingSubcat) {
-        return base44.entities.CEUSubcategory.update(editingSubcat.id, {
-          ...data,
-          keywords: keywordsArray,
-          required_hours: parseFloat(data.required_hours)
-        });
-      }
-      return base44.entities.CEUSubcategory.create({
-        ...data,
-        keywords: keywordsArray,
-        required_hours: parseFloat(data.required_hours)
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ceu-subcategories'] });
-      setShowSubcatModal(false);
-      setEditingSubcat(null);
-      setSubcatForm({ name: '', description: '', training_type: 'EMS', cert_level: 'Both', required_hours: '', keywords: '' });
-      toast.success(editingSubcat ? 'Subcategory updated' : 'Subcategory created');
-    }
-  });
-
-  const deleteSubcatMutation = useMutation({
-    mutationFn: (id) => base44.entities.CEUSubcategory.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ceu-subcategories'] });
-      toast.success('Subcategory deleted');
-    }
-  });
-
-  const handleEditSubcat = (sub) => {
-    setEditingSubcat(sub);
-    setSubcatForm({
-      name: sub.name,
-      description: sub.description || '',
-      training_type: sub.training_type,
-      cert_level: sub.cert_level,
-      required_hours: String(sub.required_hours),
-      keywords: (sub.keywords || []).join(', ')
-    });
-    setShowSubcatModal(true);
-  };
-
-  const handleAddSubcat = () => {
-    setEditingSubcat(null);
-    setSubcatForm({ name: '', description: '', training_type: 'EMS', cert_level: 'Both', required_hours: '', keywords: '' });
-    setShowSubcatModal(true);
-  };
 
   const handleSaveHours = () => {
     saveMutation.mutate({ key: 'hour_requirements', value: currentHours });
@@ -189,53 +128,6 @@ export default function CEUAdminSettings() {
 
   return (
     <div className="space-y-6">
-      {/* Subcategories for Hour Tracking */}
-      <GlassCard padding="p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-semibold flex items-center gap-2">
-            <Settings className="w-4 h-4 text-cyan-400" /> CEU Subcategories
-          </h3>
-          <Button size="sm" onClick={handleAddSubcat} className="bg-cyan-600 hover:bg-cyan-700">
-            <Plus className="w-3.5 h-3.5 mr-1" /> Add
-          </Button>
-        </div>
-        <p className="text-slate-400 text-sm mb-4">Define subcategories for tracking hours (e.g., Cardiac, Trauma). Keywords auto-assign training to these categories.</p>
-        
-        {subcategories.length === 0 ? (
-          <p className="text-slate-500 italic text-sm">No subcategories yet.</p>
-        ) : (
-          <div className="space-y-2">
-            {subcategories.map(sub => (
-              <div key={sub.id} className="bg-slate-800/50 rounded-lg p-3 border border-white/5 flex items-start justify-between">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-semibold text-white text-sm">{sub.name}</p>
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">{sub.cert_level}</span>
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">{sub.required_hours}h</span>
-                  </div>
-                  {sub.description && <p className="text-xs text-slate-400 mb-1">{sub.description}</p>}
-                  {sub.keywords?.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {sub.keywords.map(kw => (
-                        <span key={kw} className="text-xs bg-slate-700/50 text-slate-400 px-1.5 py-0.5 rounded">{kw}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="flex gap-1 flex-shrink-0 ml-2">
-                  <button onClick={() => handleEditSubcat(sub)} className="text-slate-500 hover:text-cyan-400 p-1">
-                    <Pencil className="w-3.5 h-3.5" />
-                  </button>
-                  <button onClick={() => deleteSubcatMutation.mutate(sub.id)} className="text-slate-600 hover:text-red-400 p-1">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </GlassCard>
-
       {/* Hour Requirements */}
       <GlassCard padding="p-5">
         <div className="flex items-center justify-between mb-4">
@@ -380,86 +272,6 @@ export default function CEUAdminSettings() {
           </Button>
         </div>
       </GlassCard>
-
-      {/* Subcategory Modal */}
-      <Dialog open={showSubcatModal} onOpenChange={setShowSubcatModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md w-[95vw]">
-          <DialogHeader>
-            <DialogTitle>{editingSubcat ? 'Edit Subcategory' : 'Add Subcategory'}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div>
-              <Label className="text-slate-300">Name</Label>
-              <Input
-                value={subcatForm.name}
-                onChange={e => setSubcatForm({ ...subcatForm, name: e.target.value })}
-                className="bg-slate-800 border-slate-700 text-white mt-1"
-                placeholder="e.g., Cardiac Management"
-              />
-            </div>
-            <div>
-              <Label className="text-slate-300">Description</Label>
-              <Input
-                value={subcatForm.description}
-                onChange={e => setSubcatForm({ ...subcatForm, description: e.target.value })}
-                className="bg-slate-800 border-slate-700 text-white mt-1"
-                placeholder="Optional details"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label className="text-slate-300 text-xs">Training Type</Label>
-                <Select value={subcatForm.training_type} onValueChange={v => setSubcatForm({ ...subcatForm, training_type: v })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    {['EMS', 'Fire', 'General'].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="text-slate-300 text-xs">Cert Level</Label>
-                <Select value={subcatForm.cert_level} onValueChange={v => setSubcatForm({ ...subcatForm, cert_level: v })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1 text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    {['EMT', 'Paramedic', 'Both'].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div>
-              <Label className="text-slate-300">Required Hours/Year</Label>
-              <Input
-                type="number"
-                step="0.5"
-                min="0"
-                value={subcatForm.required_hours}
-                onChange={e => setSubcatForm({ ...subcatForm, required_hours: e.target.value })}
-                className="bg-slate-800 border-slate-700 text-white mt-1"
-              />
-            </div>
-            <div>
-              <Label className="text-slate-300">Keywords (comma-separated)</Label>
-              <Input
-                value={subcatForm.keywords}
-                onChange={e => setSubcatForm({ ...subcatForm, keywords: e.target.value })}
-                className="bg-slate-800 border-slate-700 text-white mt-1"
-                placeholder="cardiac, heart, STEMI, ACS"
-              />
-            </div>
-            <Button
-              onClick={() => saveSubcatMutation.mutate(subcatForm)}
-              disabled={!subcatForm.name || !subcatForm.required_hours || saveSubcatMutation.isPending}
-              className="w-full bg-cyan-600 hover:bg-cyan-700"
-            >
-              {saveSubcatMutation.isPending ? 'Saving...' : 'Save'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
