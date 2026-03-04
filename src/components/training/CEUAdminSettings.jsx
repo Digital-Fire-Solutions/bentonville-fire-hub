@@ -32,6 +32,11 @@ export default function CEUAdminSettings() {
     queryFn: () => base44.entities.CEUSettings.list(),
   });
 
+  const { data: careerGroups = [] } = useQuery({
+    queryKey: ['career-development-groups'],
+    queryFn: () => base44.entities.CareerDevelopmentGroup.list(),
+  });
+
   const categorySetting = settingsList.find(s => s.setting_key === 'categories');
   const currentCategories = categorySetting?.setting_value?.list || DEFAULT_CATEGORIES;
 
