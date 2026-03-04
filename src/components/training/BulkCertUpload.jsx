@@ -80,8 +80,8 @@ export default function BulkCertUpload({ onClose }) {
     try {
       const selectedUsers = allUsers.filter(u => selectedEmails.has(u.email));
       const records = selectedUsers.map(u => ({
-        user_email: u.email,
-        user_name: u.full_name || u.email,
+      user_email: u.email,
+      user_name: getUserDisplayName(u),
         certification_name: certName,
         certifying_body: certifyingBody || '',
         training_type: trainingType || 'General',
@@ -215,7 +215,7 @@ export default function BulkCertUpload({ onClose }) {
                         {checked
                           ? <CheckSquare className="w-4 h-4 text-blue-400 flex-shrink-0" />
                           : <Square className="w-4 h-4 text-slate-500 flex-shrink-0" />}
-                        <span className="text-white text-sm font-medium">{u.full_name || u.email}</span>
+                        <span className="text-white text-sm font-medium">{getUserDisplayName(u)}</span>
                         <span className="text-slate-500 text-xs ml-auto">{u.assigned_role || ''}</span>
                       </button>
                     );
@@ -234,7 +234,7 @@ export default function BulkCertUpload({ onClose }) {
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg border transition-all text-left ${checked ? 'bg-blue-500/10 border-blue-500/30' : 'bg-slate-800/40 border-white/5 hover:bg-white/5'}`}
               >
                 {checked ? <CheckSquare className="w-4 h-4 text-blue-400 flex-shrink-0" /> : <Square className="w-4 h-4 text-slate-500 flex-shrink-0" />}
-                <span className="text-white text-sm font-medium">{u.full_name || u.email}</span>
+                <span className="text-white text-sm font-medium">{getUserDisplayName(u)}</span>
               </button>
             );
           })}
