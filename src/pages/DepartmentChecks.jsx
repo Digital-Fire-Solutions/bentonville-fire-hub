@@ -3,7 +3,6 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PageHeader from '../components/layout/PageHeader';
@@ -21,21 +20,6 @@ export default function DepartmentChecks() {
   const [activeSection, setActiveSection] = useState('checks');
   const [navigationState, setNavigationState] = useState(null);
   const navigate = useNavigate();
-
-  const swipeHandlers = useSwipeable({
-    onSwipedRight: () => {
-      if (activeSection === 'checks' && !navigationState?.onBack) {
-        navigate(createPageUrl('Home'));
-      }
-    },
-    onSwipedLeft: () => {
-      if (activeSection === 'checks' && !navigationState?.onBack) {
-        navigate(createPageUrl('EmployeeScheduler'));
-      }
-    },
-    preventScrollOnSwipe: true,
-    trackMouse: false
-  });
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -57,7 +41,7 @@ export default function DepartmentChecks() {
   if (!currentUser) return null;
 
   return (
-    <PageContainer {...swipeHandlers}>
+    <PageContainer>
       <PageHeader
         title="Department Checks"
         subtitle="Equipment & Station Inspections"
