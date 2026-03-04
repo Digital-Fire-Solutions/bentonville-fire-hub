@@ -29,9 +29,9 @@ export default function AssignCEUModal({ isOpen, onClose, users, currentUser }) 
       // Create assignment record
       const assignment = await base44.entities.CEUAssignment.create({
         ...data,
-        assigned_to_name: targetUser?.full_name || data.assigned_to_email,
+        assigned_to_name: targetUser ? getUserDisplayName(targetUser) : data.assigned_to_email,
         assigned_by_email: currentUser.email,
-        assigned_by_name: currentUser.full_name,
+        assigned_by_name: getUserDisplayName(currentUser),
         required_hours: parseFloat(data.required_hours) || 0,
         status: 'pending',
       });
@@ -75,9 +75,9 @@ export default function AssignCEUModal({ isOpen, onClose, users, currentUser }) 
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 {users.filter(u => u.email !== currentUser?.email).map(u => (
-                  <SelectItem key={u.email} value={u.email} className="text-white">
-                    {u.full_name || u.email}
-                  </SelectItem>
+                <SelectItem key={u.email} value={u.email} className="text-white">
+                  {getUserDisplayName(u)}
+                </SelectItem>
                 ))}
               </SelectContent>
             </Select>
