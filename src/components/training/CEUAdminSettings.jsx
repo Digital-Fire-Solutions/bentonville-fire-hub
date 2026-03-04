@@ -20,9 +20,10 @@ const DEFAULT_CATEGORIES = [
 
 export default function CEUAdminSettings() {
   const queryClient = useQueryClient();
-  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: 'blue', emt_hours: 0, paramedic_hours: 0, sub_types: [] });
+  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: 'blue', uses_cert_levels: false, required_hours: 0, sub_types: [] });
   const [newSubType, setNewSubType] = useState({});
   const [subTypeHours, setSubTypeHours] = useState({});
+  const [subTypeCertLevel, setSubTypeCertLevel] = useState({});
   const [expandedCat, setExpandedCat] = useState(null);
   const [newGroup, setNewGroup] = useState({ name: '', description: '', required_certifications: [] });
   const [newGroupCert, setNewGroupCert] = useState({});
