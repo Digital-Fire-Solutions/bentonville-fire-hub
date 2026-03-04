@@ -323,9 +323,7 @@ export default function AdminCEUOverview({ currentUser }) {
                     <SelectItem value="ok" className="text-white">All Good ✓</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button onClick={() => setShowAssignModal(true)} className="bg-amber-600 hover:bg-amber-700 text-white flex-shrink-0 px-3">
-                  <Plus className="w-4 h-4" />
-                </Button>
+
               </div>
             </div>
             <p className="text-xs text-slate-500 mt-2">Showing {filteredUsers.length} of {allUsers.length} members</p>
