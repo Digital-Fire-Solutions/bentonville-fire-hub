@@ -164,6 +164,8 @@ export default function CEUTracker({ currentUser, isAdmin }) {
 
   return (
     <div className="space-y-6">
+      {/* Career Development Paths Section */}
+      <AssignedPathProgress userEmail={currentUser?.email} />
       {/* Needs completion banner */}
       {needsCompletion.length > 0 && (
         <div className="space-y-2">
