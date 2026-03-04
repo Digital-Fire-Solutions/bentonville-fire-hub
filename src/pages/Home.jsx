@@ -182,6 +182,15 @@ export default function Home() {
 
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
+  // Hospital data for logo color
+  const { data: hospitals = [] } = useQuery({
+    queryKey: ['hospitals'],
+    queryFn: () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50),
+    refetchInterval: 60000, staleTime: 30000,
+  });
+  const hasDivert = hospitals.some(h => h.status === 'divert');
+  const hasDelay = hospitals.some(h => h.status === 'delay');
+
   const headerText = appCustomization?.header_text || 'Bentonville Fire Hub';
   const headerSubtitle = appCustomization?.header_subtitle || 'Fire & EMS Operations Center';
   const logoUrl = appCustomization?.logo_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/155d70d43_CroptheBentonville.png';
