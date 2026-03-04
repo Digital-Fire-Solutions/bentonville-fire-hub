@@ -19,7 +19,6 @@ export default function QuickLinksMenu({ compact = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 });
   const buttonRef = React.useRef(null);
   const queryClient = useQueryClient();
 
