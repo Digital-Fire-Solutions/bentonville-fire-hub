@@ -75,9 +75,30 @@ export default function CEUAdminSettings() {
 
   const handleAddCategory = () => {
     if (!newCategory.name.trim()) return;
-    const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim() }];
+    const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim(), sub_types: [] }];
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
-    setNewCategory({ name: '', description: '', color: 'blue' });
+    setNewCategory({ name: '', description: '', color: 'blue', sub_types: [] });
+  };
+
+  const handleAddSubType = (catName) => {
+    const val = (newSubType[catName] || '').trim();
+    if (!val) return;
+    const updated = currentCategories.map(c =>
+      c.name === catName
+        ? { ...c, sub_types: [...(c.sub_types || []), val] }
+        : c
+    );
+    saveMutation.mutate({ key: 'categories', value: { list: updated } });
+    setNewSubType(prev => ({ ...prev, [catName]: '' }));
+  };
+
+  const handleRemoveSubType = (catName, subType) => {
+    const updated = currentCategories.map(c =>
+      c.name === catName
+        ? { ...c, sub_types: (c.sub_types || []).filter(s => s !== subType) }
+        : c
+    );
+    saveMutation.mutate({ key: 'categories', value: { list: updated } });
   };
 
   const handleRemoveCategory = (name) => {
