@@ -140,7 +140,7 @@ export default function CertExpirationReport() {
         for (const c of members.sort((a, b) => new Date(a.expiration_date) - new Date(b.expiration_date))) {
           if (y > pageH - 16) { doc.addPage(); y = margin; }
           const u = userMap[c.user_email];
-          const name = c.user_name || u?.full_name || c.user_email || 'Unknown';
+          const name = u ? getUserDisplayName(u) : (c.user_name || c.user_email || 'Unknown');
           const { label: dLabel, color: dColor } = getDaysLabel(c);
           const expDate = format(new Date(c.expiration_date), 'MMM d, yyyy');
           const days = differenceInDays(new Date(c.expiration_date), now);
