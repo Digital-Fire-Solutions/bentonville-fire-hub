@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -173,7 +173,6 @@ export default function ERStatusInline() {
   const [currentUser, setCurrentUser] = useState(null);
   const [hospitals, setHospitals] = useState([]);
   const queryClient = useQueryClient();
-  const debounceTimer = useRef(null);
 
   React.useEffect(() => {
     base44.auth.me().then(setCurrentUser).catch(() => {});
@@ -181,33 +180,18 @@ export default function ERStatusInline() {
 
   React.useEffect(() => {
     const fetchHospitals = async () => {
-      try {
-        const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
-        setHospitals(data);
-      } catch (error) {
-        console.error('Failed to fetch hospitals:', error);
-      }
+      const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
+      setHospitals(data);
     };
     fetchHospitals();
 
     const unsubscribe = base44.entities.Hospital.subscribe((event) => {
       if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
-        // Debounce to prevent rate limiting
-        if (debounceTimer.current) {
-          clearTimeout(debounceTimer.current);
-        }
-        debounceTimer.current = setTimeout(() => {
-          fetchHospitals();
-        }, 500);
+        fetchHospitals();
       }
     });
 
-    return () => {
-      unsubscribe();
-      if (debounceTimer.current) {
-        clearTimeout(debounceTimer.current);
-      }
-    };
+    return unsubscribe;
   }, []);
 
   const isAdmin = currentUser?.role === 'admin';
