@@ -77,7 +77,7 @@ export default function TrainingHistoryView({ records, onEdit, onDelete }) {
           <p className="text-slate-400">No matching records</p>
         </GlassCard>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="space-y-3">
           {filteredRecords.map(rec => (
             <GlassCard
               key={rec.id}
@@ -114,17 +114,19 @@ export default function TrainingHistoryView({ records, onEdit, onDelete }) {
                     variant="ghost"
                     size="sm"
                     onClick={() => onEdit(rec)}
-                    className="flex-1 text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 h-8"
+                    className="flex-1 text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 h-8 text-xs"
                   >
-                    <Edit2 className="w-3.5 h-3.5 mr-1.5" /> Edit
+                    <Edit2 className="w-3 h-3 mr-1" />
+                    <span className="hidden sm:inline">Edit</span>
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => onDelete(rec.id)}
-                    className="flex-1 text-red-400 hover:text-red-300 hover:bg-red-500/10 h-8"
+                    className="flex-1 text-red-400 hover:text-red-300 hover:bg-red-500/10 h-8 text-xs"
                   >
-                    <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Delete
+                    <Trash2 className="w-3 h-3 mr-1" />
+                    <span className="hidden sm:inline">Delete</span>
                   </Button>
                 </div>
               </div>
