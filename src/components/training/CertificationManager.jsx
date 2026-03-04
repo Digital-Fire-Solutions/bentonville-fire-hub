@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Upload, Award, Trash2, ChevronDown, ChevronRight, Plus, X } from 'lucide-react';
+import { Upload, Award, Trash2, ChevronDown, ChevronRight, Plus, X, Users } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -10,12 +10,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import GlassCard from '../ui/GlassCard';
 import { toast } from 'sonner';
 import BulkCertUpload from './BulkCertUpload';
+import PathAssignmentModal from './PathAssignmentModal';
 import { getUserDisplayName } from '../utils/userUtils';
 
 export default function CertificationManager() {
   const queryClient = useQueryClient();
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [expandedGroup, setExpandedGroup] = useState(null);
+  const [assignmentPath, setAssignmentPath] = useState(null);
   const [newGroup, setNewGroup] = useState({ name: '', description: '', required_certifications: [] });
   const [newGroupCert, setNewGroupCert] = useState({});
   const [certFilter, setCertFilter] = useState('all');
@@ -148,13 +150,20 @@ export default function CertificationManager() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 flex-shrink-0 ml-4">
+                    <div className="flex items-center gap-2 flex-shrink-0 ml-4">
                       <span className="text-xs bg-slate-700/50 text-slate-300 px-2 py-1 rounded-full">
                         {group.required_certifications?.length || 0} certs
                       </span>
                       <span className="text-xs bg-blue-500/20 text-blue-300 px-2 py-1 rounded-full">
                         {groupCerts.length} assigned
                       </span>
+                      <Button
+                        size="sm"
+                        onClick={() => setAssignmentPath(group)}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-6 px-2"
+                      >
+                        <Users className="w-3 h-3 mr-1" /> Assign
+                      </Button>
                     </div>
                   </button>
 
@@ -402,14 +411,31 @@ export default function CertificationManager() {
       </div>
 
       {/* Bulk Upload Modal */}
-      <Dialog open={showBulkModal} onOpenChange={setShowBulkModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
-          <DialogHeader>
-            <DialogTitle className="text-white">Bulk Certification Upload</DialogTitle>
-          </DialogHeader>
-          <BulkCertUpload onClose={() => setShowBulkModal(false)} />
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
+       <Dialog open={showBulkModal} onOpenChange={setShowBulkModal}>
+         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+           <DialogHeader>
+             <DialogTitle className="text-white">Bulk Certification Upload</DialogTitle>
+           </DialogHeader>
+           <BulkCertUpload onClose={() => setShowBulkModal(false)} />
+         </DialogContent>
+       </Dialog>
+
+       {/* Path Assignment Modal */}
+       {assignmentPath && (
+         <Dialog open={!!assignmentPath} onOpenChange={(open) => !open && setAssignmentPath(null)}>
+           <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
+             <DialogHeader>
+               <DialogTitle className="text-white">Assign Path: {assignmentPath.name}</DialogTitle>
+             </DialogHeader>
+             <PathAssignmentModal
+               pathId={assignmentPath.id}
+               pathName={assignmentPath.name}
+               isOpen={!!assignmentPath}
+               onClose={() => setAssignmentPath(null)}
+             />
+           </DialogContent>
+         </Dialog>
+       )}
+      </div>
+      );
+      }
