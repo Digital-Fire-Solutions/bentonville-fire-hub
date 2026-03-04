@@ -171,19 +171,30 @@ function ERStatusModal({ onClose, hospitals, isAdmin, currentUser, onUpdate, onA
 export default function ERStatusInline() {
   const [open, setOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [hospitals, setHospitals] = useState([]);
   const queryClient = useQueryClient();
 
   React.useEffect(() => {
     base44.auth.me().then(setCurrentUser).catch(() => {});
   }, []);
 
-  const isAdmin = currentUser?.role === 'admin';
+  React.useEffect(() => {
+    const fetchHospitals = async () => {
+      const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
+      setHospitals(data);
+    };
+    fetchHospitals();
 
-  const { data: hospitals = [] } = useQuery({
-    queryKey: ['hospitals'],
-    queryFn: () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50),
-    refetchInterval: 60000, staleTime: 30000,
-  });
+    const unsubscribe = base44.entities.Hospital.subscribe((event) => {
+      if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
+        fetchHospitals();
+      }
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const isAdmin = currentUser?.role === 'admin';
 
   const updateMutation = useMutation({
     mutationFn: async ({ hospital, newStatus, note }) => {
