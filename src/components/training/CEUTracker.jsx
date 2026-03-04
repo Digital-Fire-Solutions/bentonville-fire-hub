@@ -465,11 +465,11 @@ export default function CEUTracker({ currentUser, isAdmin }) {
             <div>
               <Label>Category</Label>
               <Select value={certForm.training_type} onValueChange={v => setCertForm({ ...certForm, training_type: v })}>
-                <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select a category…" /></SelectTrigger>
-                <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                  {TRAINING_TYPES.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
-                </SelectContent>
-              </Select>
+                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select a category…" /></SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    {categoryNames.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
+                  </SelectContent>
+                </Select>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
