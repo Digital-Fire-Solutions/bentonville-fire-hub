@@ -20,12 +20,12 @@ const DEFAULT_HOUR_REQUIREMENTS = {
 };
 
 const DEFAULT_CATEGORIES = [
-  { name: 'EMS', color: 'blue', description: 'Emergency Medical Services training' },
-  { name: 'Fire', color: 'red', description: 'Firefighting and suppression' },
-  { name: 'HazMat', color: 'yellow', description: 'Hazardous Materials operations' },
-  { name: 'TRT', color: 'purple', description: 'Technical Rescue Team training' },
-  { name: 'General', color: 'slate', description: 'General department training' },
-  { name: 'Leadership', color: 'green', description: 'Leadership and command development' },
+  { name: 'EMS', color: 'blue', description: 'Emergency Medical Services training', sub_types: [] },
+  { name: 'Fire', color: 'red', description: 'Firefighting and suppression', sub_types: [] },
+  { name: 'HazMat', color: 'yellow', description: 'Hazardous Materials operations', sub_types: [] },
+  { name: 'TRT', color: 'purple', description: 'Technical Rescue Team training', sub_types: [] },
+  { name: 'General', color: 'slate', description: 'General department training', sub_types: [] },
+  { name: 'Leadership', color: 'green', description: 'Leadership and command development', sub_types: [] },
 ];
 
 export default function CEUAdminSettings() {

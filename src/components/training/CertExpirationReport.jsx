@@ -26,6 +26,8 @@ export default function CertExpirationReport() {
   const [window, setWindow] = useState('90');
   const [certFilter, setCertFilter] = useState('');
   const [shiftFilter, setShiftFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [expandedCerts, setExpandedCerts] = useState(new Set());
   const [generating, setGenerating] = useState(false);
   const now = new Date();
 
