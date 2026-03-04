@@ -2,13 +2,12 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Cloud, Calendar, Loader2, Settings, Flame } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings } from 'lucide-react';
 import { motion } from 'framer-motion';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import NewsTicker from '../components/home/NewsTicker';
 import WidgetCatalog from '../components/dashboard/WidgetCatalog';
-import WidgetRenderer from '../components/dashboard/WidgetRenderer';
 
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
@@ -20,6 +19,11 @@ const containerVariants = {
     opacity: 1,
     transition: { staggerChildren: 0.1, delayChildren: 0.2 }
   }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } }
 };
 
 const DEFAULT_WIDGETS = [
@@ -69,9 +73,9 @@ export default function Home() {
     },
     enabled: !!currentUser?.email,
     staleTime: 60 * 60 * 1000,
-    gcTime: 120 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 1
+    retry: 2
   });
 
   const bulletinNotificationsEnabled = preferences?.bulletin_notifications_enabled !== false;
@@ -87,9 +91,9 @@ export default function Home() {
   const { data: alerts = [] } = useQuery({
     queryKey: ['weather-alerts'],
     queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true }),
-    refetchInterval: 20 * 60 * 1000,
-    staleTime: 15 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
+    refetchInterval: 15 * 60 * 1000,
+    staleTime: 10 * 60 * 1000,
+    cacheTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
     retry: 1
   });
@@ -101,17 +105,17 @@ export default function Home() {
       return configs[0] || null;
     },
     staleTime: 60 * 60 * 1000,
-    gcTime: 120 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 1
+    retry: 2
   });
 
   const { data: featureToggles = [] } = useQuery({
     queryKey: ['feature-toggles'],
     queryFn: () => base44.entities.FeatureToggle.list(),
-    staleTime: 30 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    refetchInterval: false,
+    staleTime: 0, // Always consider stale - check for updates immediately
+    refetchOnWindowFocus: true,
+    refetchInterval: 2000, // Poll every 2 seconds
     initialData: []
   });
 
@@ -122,9 +126,9 @@ export default function Home() {
       return configs[0] || null;
     },
     staleTime: 60 * 60 * 1000,
-    gcTime: 120 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 1
+    retry: 2
   });
 
   const widgets = useMemo(() => {
@@ -155,7 +159,7 @@ export default function Home() {
     }).sort((a, b) => a.order - b.order);
   }, [layoutConfig, featureToggles]);
 
-
+  const getWidget = (id) => widgets.find(w => w.id === id) || DEFAULT_WIDGETS.find(w => w.id === id);
 
   // Query hourly weather data for burn status
   const { data: hourlyWeather } = useQuery({
@@ -164,9 +168,8 @@ export default function Home() {
       const response = await base44.functions.invoke('getHourlyWeather');
       return response.data;
     },
-    staleTime: 12 * 60 * 60 * 1000,
-    refetchInterval: 12 * 60 * 60 * 1000,
-    refetchOnWindowFocus: false
+    staleTime: 6 * 60 * 60 * 1000,
+    refetchInterval: 6 * 60 * 60 * 1000
   });
 
   const burnStatus = React.useMemo(() => {
@@ -182,13 +185,23 @@ export default function Home() {
   const hasActiveAlert = alerts.some(a => new Date(a.expires_at) > new Date());
 
   // Hospital data for logo color
-  const { data: hospitals = [] } = useQuery({
-    queryKey: ['hospitals-status'],
-    queryFn: () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50),
-    staleTime: 30 * 60 * 1000,
-    refetchInterval: 30 * 60 * 1000,
-    refetchOnWindowFocus: false
-  });
+  const [hospitals, setHospitals] = useState([]);
+  
+  useEffect(() => {
+    const fetchHospitals = async () => {
+      const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
+      setHospitals(data);
+    };
+    fetchHospitals();
+
+    const unsubscribe = base44.entities.Hospital.subscribe((event) => {
+      if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
+        fetchHospitals();
+      }
+    });
+
+    return unsubscribe;
+  }, []);
 
   const hasDivert = hospitals.some(h => h.status === 'divert');
   const hasDelay = hospitals.some(h => h.status === 'delay');
@@ -201,7 +214,7 @@ export default function Home() {
 
 
 
-  const handleAddWidget = useCallback((widget) => {
+  const handleAddWidget = (widget) => {
     const currentWidgets = layoutConfig?.widgets || DEFAULT_WIDGETS;
     const widgetExists = currentWidgets.some(w => w.id === widget.id);
     if (widgetExists) return;
@@ -210,25 +223,26 @@ export default function Home() {
     const newWidget = { ...widget, order: newOrder, enabled: true };
     const updatedWidgets = [...currentWidgets, newWidget];
     
+    // Save to HomeLayoutConfig (admin setting)
     base44.entities.HomeLayoutConfig.update(layoutConfig.id, { widgets: updatedWidgets })
       .then(() => {
         queryClient.invalidateQueries({ queryKey: ['home-layout-config'] });
       });
     
     setShowCatalog(false);
-  }, [layoutConfig, queryClient]);
+  };
 
-  const handleDragOver = useCallback((e) => {
+  const handleDragOver = (e) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
     setDragOverZone(true);
-  }, []);
+  };
 
-  const handleDragLeave = useCallback(() => {
+  const handleDragLeave = () => {
     setDragOverZone(false);
-  }, []);
+  };
 
-  const handleDrop = useCallback((e) => {
+  const handleDrop = (e) => {
     e.preventDefault();
     setDragOverZone(false);
     
@@ -238,7 +252,7 @@ export default function Home() {
     } catch (error) {
       console.error('Failed to parse dropped widget:', error);
     }
-  }, [handleAddWidget]);
+  };
 
   return (
     <PageContainer className="bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
@@ -372,15 +386,210 @@ export default function Home() {
           animate="visible"
           className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
         >
-          {widgets.filter(w => w.enabled && w.id !== 'bulletin').map((widget) => (
-            <WidgetRenderer 
-              key={widget.id} 
-              widget={widget} 
-              widgets={widgets}
-              isHoliday={isHoliday}
-              decorations={decorations}
-            />
-          ))}
+          {widgets.filter(w => w.enabled).map((widget) => {
+            const sizeClasses = {
+              small: 'col-span-1',
+              medium: 'col-span-1',
+              large: 'col-span-2',
+              full: 'col-span-2'
+            };
+            
+            const designClasses = {
+              default: '',
+              minimal: 'opacity-90',
+              compact: 'scale-95',
+              expanded: ''
+            };
+
+            const heightClasses = {
+              small: 'min-h-[100px] md:min-h-[160px]',
+              medium: 'min-h-[140px] md:min-h-[220px]',
+              large: 'min-h-[160px] md:min-h-[260px]',
+              full: ''
+            };
+
+            if (widget.id === 'bulletin') return null;
+
+            if (widget.id === 'ems') {
+              const emsWidget = getWidget('ems');
+              const fireWidget = getWidget('fire');
+              const showInRow = emsWidget.size === 'medium' && fireWidget.size === 'medium' && fireWidget.enabled;
+              
+              if (!showInRow) {
+                return (
+                  <motion.div key={widget.id} variants={itemVariants} className={designClasses[widget.design]}>
+                    <Link to={createPageUrl('EMSProtocols')} className="block h-full">
+                      <motion.div 
+                        whileHover={{ scale: 1.02, y: -4 }}
+                        whileTap={{ scale: 0.98 }}
+                        className={`group relative overflow-hidden rounded-2xl h-full ${heightClasses[widget.size]}`}
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-br from-blue-400 via-blue-500 to-indigo-600 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+                        <div className="absolute inset-[2px] bg-slate-900/95 backdrop-blur-xl rounded-2xl" />
+                        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                          <div className="absolute inset-0 bg-blue-500/20 blur-xl" />
+                        </div>
+                        <div className={`relative p-5 md:p-10 h-full flex items-center justify-center ${heightClasses[widget.size]}`}>
+                          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-blue-500/10 via-transparent to-transparent rounded-2xl" />
+                          <div className="relative z-10 flex flex-col items-center text-center">
+                            <div className={`relative ${widget.size === 'small' ? 'w-12 h-12 md:w-14 md:h-14' : 'w-16 h-16 md:w-20 md:h-20'} mb-4 md:mb-5`}>
+                              <div className="absolute inset-0 bg-blue-500/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500" />
+                              <div className="relative w-full h-full rounded-2xl bg-gradient-to-br from-blue-500/30 to-blue-600/20 border border-blue-400/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                                <Activity className={`${widget.size === 'small' ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-10 md:h-10'} text-blue-400`} />
+                              </div>
+                            </div>
+                            <h3 className={`${widget.size === 'small' ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'} font-bold text-white mb-1 tracking-tight`}>EMS</h3>
+                            <p className="text-blue-300/70 text-sm md:text-base font-medium">Protocols</p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </Link>
+                  </motion.div>
+                );
+              }
+              
+              // Render EMS and Fire together in a row
+              return (
+                <div key="ems-fire-row" className="grid grid-cols-2 gap-4 md:gap-6">
+                  <motion.div variants={itemVariants} className={designClasses[emsWidget.design]}>
+                    <Link to={createPageUrl('EMSProtocols')} className="block h-full">
+                      <motion.div 
+                        whileHover={{ scale: 1.02, y: -4 }}
+                        whileTap={{ scale: 0.98 }}
+                        className={`group relative overflow-hidden rounded-2xl h-full ${heightClasses[emsWidget.size]}`}
+                      >
+                        <div className={`absolute inset-0 bg-gradient-to-br ${isHoliday ? decorations.primaryColor : 'from-blue-400 via-blue-500 to-indigo-600'} opacity-80 group-hover:opacity-100 transition-opacity duration-500`} />
+                        <div className={`absolute inset-[2px] backdrop-blur-xl rounded-2xl ${isHoliday ? `bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/95'}`} />
+                        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                          <div className={`absolute inset-0 bg-${decorations.glowColor || 'blue-500'}/20 blur-xl`} />
+                        </div>
+                        {isHoliday && <span className="absolute top-3 right-3 text-xl opacity-70 z-20">{decorations.particles?.[0]}</span>}
+                        <div className={`relative p-5 md:p-10 h-full flex items-center justify-center ${heightClasses[emsWidget.size]}`}>
+                          <div className={`absolute top-0 left-0 w-full h-full bg-gradient-to-br ${isHoliday ? 'from-white/5' : 'from-blue-500/10'} via-transparent to-transparent rounded-2xl`} />
+                          <div className="relative z-10 flex flex-col items-center text-center">
+                            <div className={`relative ${emsWidget.size === 'small' ? 'w-12 h-12 md:w-14 md:h-14' : 'w-16 h-16 md:w-20 md:h-20'} mb-4 md:mb-5`}>
+                              <div className={`absolute inset-0 bg-${decorations.glowColor || 'blue-500'}/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500`} />
+                              <div className={`relative w-full h-full rounded-2xl bg-gradient-to-br ${isHoliday ? decorations.primaryColor : 'from-blue-500/30 to-blue-600/20'} border border-white/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 ${decorations.buttonGlow || ''}`}>
+                                <Activity className={`${emsWidget.size === 'small' ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-10 md:h-10'} ${isHoliday ? 'text-white' : 'text-blue-400'}`} />
+                              </div>
+                            </div>
+                            <h3 className={`${emsWidget.size === 'small' ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'} font-bold text-white mb-1 tracking-tight`}>EMS</h3>
+                            <p className={`${isHoliday ? 'text-white/70' : 'text-blue-300/70'} text-sm md:text-base font-medium`}>Protocols</p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </Link>
+                  </motion.div>
+
+                  <motion.div variants={itemVariants} className={designClasses[fireWidget.design]}>
+                    <Link to={createPageUrl('FireSOGs')} className="block h-full">
+                      <motion.div 
+                        whileHover={{ scale: 1.02, y: -4 }}
+                        whileTap={{ scale: 0.98 }}
+                        className={`group relative overflow-hidden rounded-2xl h-full ${heightClasses[fireWidget.size]}`}
+                      >
+                        <div className={`absolute inset-0 bg-gradient-to-br ${isHoliday ? decorations.secondaryColor : 'from-orange-400 via-orange-500 to-red-600'} opacity-80 group-hover:opacity-100 transition-opacity duration-500`} />
+                        <div className={`absolute inset-[2px] backdrop-blur-xl rounded-2xl ${isHoliday ? `bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/95'}`} />
+                        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                          <div className={`absolute inset-0 bg-${decorations.glowColor || 'orange-500'}/20 blur-xl`} />
+                        </div>
+                        {isHoliday && <span className="absolute top-3 right-3 text-xl opacity-70 z-20">{decorations.particles?.[1]}</span>}
+                        <div className={`relative p-5 md:p-10 h-full flex items-center justify-center ${heightClasses[fireWidget.size]}`}>
+                          <div className={`absolute top-0 left-0 w-full h-full bg-gradient-to-br ${isHoliday ? 'from-white/5' : 'from-orange-500/10'} via-transparent to-transparent rounded-2xl`} />
+                          <div className="relative z-10 flex flex-col items-center text-center">
+                            <div className={`relative ${fireWidget.size === 'small' ? 'w-12 h-12 md:w-14 md:h-14' : 'w-16 h-16 md:w-20 md:h-20'} mb-4 md:mb-5`}>
+                              <div className={`absolute inset-0 bg-${decorations.glowColor || 'orange-500'}/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500`} />
+                              <div className={`relative w-full h-full rounded-2xl bg-gradient-to-br ${isHoliday ? decorations.secondaryColor : 'from-orange-500/30 to-red-600/20'} border border-white/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 ${decorations.buttonGlow || ''}`}>
+                                <Flame className={`${fireWidget.size === 'small' ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-10 md:h-10'} ${isHoliday ? 'text-white' : 'text-orange-400'}`} />
+                              </div>
+                            </div>
+                            <h3 className={`${fireWidget.size === 'small' ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'} font-bold text-white mb-1 tracking-tight`}>Fire</h3>
+                            <p className={`${isHoliday ? 'text-white/70' : 'text-orange-300/70'} text-sm md:text-base font-medium`}>SOGs</p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </Link>
+                  </motion.div>
+                </div>
+              );
+            }
+
+            // Skip fire if it was already rendered with EMS
+            if (widget.id === 'fire') {
+              const emsWidget = getWidget('ems');
+              if (emsWidget.size === 'medium' && widget.size === 'medium' && emsWidget.enabled) {
+                return null;
+              }
+              return (
+                <motion.div key={widget.id} variants={itemVariants} className={designClasses[widget.design]}>
+                  <Link to={createPageUrl('FireSOGs')} className="block h-full">
+                    <motion.div 
+                      whileHover={{ scale: 1.02, y: -4 }}
+                      whileTap={{ scale: 0.98 }}
+                      className={`group relative overflow-hidden rounded-2xl h-full ${heightClasses[widget.size]}`}
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-br from-orange-400 via-orange-500 to-red-600 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
+                      <div className="absolute inset-[2px] bg-slate-900/95 backdrop-blur-xl rounded-2xl" />
+                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                        <div className="absolute inset-0 bg-orange-500/20 blur-xl" />
+                      </div>
+                      <div className={`relative p-5 md:p-10 h-full flex items-center justify-center ${heightClasses[widget.size]}`}>
+                        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-orange-500/10 via-transparent to-transparent rounded-2xl" />
+                        <div className="relative z-10 flex flex-col items-center text-center">
+                          <div className={`relative ${widget.size === 'small' ? 'w-12 h-12 md:w-14 md:h-14' : 'w-16 h-16 md:w-20 md:h-20'} mb-4 md:mb-5`}>
+                            <div className="absolute inset-0 bg-orange-500/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500" />
+                            <div className="relative w-full h-full rounded-2xl bg-gradient-to-br from-orange-500/30 to-red-600/20 border border-orange-400/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
+                              <Flame className={`${widget.size === 'small' ? 'w-6 h-6 md:w-7 md:h-7' : 'w-8 h-8 md:w-10 md:h-10'} text-orange-400`} />
+                            </div>
+                          </div>
+                          <h3 className={`${widget.size === 'small' ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl'} font-bold text-white mb-1 tracking-tight`}>Fire</h3>
+                          <p className="text-orange-300/70 text-sm md:text-base font-medium">SOGs</p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </Link>
+                </motion.div>
+              );
+            }
+
+            if (widget.id === 'training') {
+              return (
+                <motion.div key={widget.id} variants={itemVariants} className={designClasses[widget.design]}>
+                  <Link to={createPageUrl('Training')} className="block">
+                    <motion.div 
+                      whileHover={{ scale: 1.01, y: -2 }}
+                      whileTap={{ scale: 0.99 }}
+                      className="group relative overflow-hidden rounded-2xl"
+                    >
+                      <div className={`absolute inset-0 bg-gradient-to-r ${isHoliday ? decorations.accentColor : 'from-emerald-400 via-emerald-500 to-teal-600'} opacity-80 group-hover:opacity-100 transition-opacity duration-500`} />
+                      <div className={`absolute inset-[2px] backdrop-blur-xl rounded-2xl ${isHoliday ? `bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/95'}`} />
+                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                        <div className={`absolute inset-0 bg-${decorations.glowColor || 'emerald-500'}/20 blur-xl`} />
+                      </div>
+                      {isHoliday && <span className="absolute top-3 right-3 text-xl opacity-70 z-20">{decorations.particles?.[2]}</span>}
+                      <div className={`relative ${widget.size === 'small' ? 'p-3 md:p-4' : 'p-5 md:p-6'}`}>
+                        <div className={`absolute top-0 left-0 w-full h-full bg-gradient-to-br ${isHoliday ? 'from-white/5' : 'from-emerald-500/10'} via-transparent to-transparent rounded-2xl`} />
+                        <div className="relative z-10 flex items-center justify-center gap-4">
+                          <div className={`relative ${widget.size === 'small' ? 'w-10 h-10 md:w-12 md:h-12' : 'w-12 h-12 md:w-14 md:h-14'}`}>
+                            <div className={`absolute inset-0 bg-${decorations.glowColor || 'emerald-500'}/30 rounded-xl blur-lg group-hover:blur-xl transition-all duration-500`} />
+                            <div className={`relative w-full h-full rounded-xl bg-gradient-to-br ${isHoliday ? decorations.accentColor : 'from-emerald-500/30 to-teal-600/20'} border border-white/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 ${decorations.buttonGlow || ''}`}>
+                              <BookOpen className={`${widget.size === 'small' ? 'w-5 h-5 md:w-6 md:h-6' : 'w-6 h-6 md:w-7 md:h-7'} ${isHoliday ? 'text-white' : 'text-emerald-400'}`} />
+                            </div>
+                          </div>
+                          <div>
+                            <h3 className={`${widget.size === 'small' ? 'text-lg md:text-xl' : 'text-xl md:text-2xl'} font-bold text-white tracking-tight`}>Training</h3>
+                            <p className={`${isHoliday ? 'text-white/70' : 'text-emerald-300/70'} text-sm font-medium`}>Resources & Schedule</p>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  </Link>
+                </motion.div>
+              );
+            }
+
+            return null;
+          })}
         </motion.div>
       </div>
 
