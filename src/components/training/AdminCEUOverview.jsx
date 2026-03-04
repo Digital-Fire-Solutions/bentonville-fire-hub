@@ -193,8 +193,11 @@ export default function AdminCEUOverview({ currentUser }) {
     queryFn: () => base44.entities.CEUSettings.list()
   });
 
-  const hourSetting = settingsList.find(s => s.setting_key === 'hour_requirements');
-  const minHoursTotal = hourSetting?.setting_value?.total ?? 12;
+  const categorySetting = settingsList.find(s => s.setting_key === 'categories');
+  const categories = categorySetting?.setting_value?.list || TRAINING_TYPES.map(t => ({ name: t, required_hours: 0 }));
+  
+  // Calculate total minimum hours from all categories
+  const minHoursTotal = categories.reduce((sum, cat) => sum + (cat.required_hours || 0), 0);
 
   const deleteAssignmentMutation = useMutation({
     mutationFn: (id) => base44.entities.CEUAssignment.delete(id),
