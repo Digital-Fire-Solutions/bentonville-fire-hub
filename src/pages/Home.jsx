@@ -183,11 +183,24 @@ export default function Home() {
   const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
 
   // Hospital data for logo color
-  const { data: hospitals = [] } = useQuery({
-    queryKey: ['hospitals'],
-    queryFn: () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50),
-    refetchInterval: 60000, staleTime: 30000,
-  });
+  const [hospitals, setHospitals] = useState([]);
+  
+  useEffect(() => {
+    const fetchHospitals = async () => {
+      const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
+      setHospitals(data);
+    };
+    fetchHospitals();
+
+    const unsubscribe = base44.entities.Hospital.subscribe((event) => {
+      if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
+        fetchHospitals();
+      }
+    });
+
+    return unsubscribe;
+  }, []);
+
   const hasDivert = hospitals.some(h => h.status === 'divert');
   const hasDelay = hospitals.some(h => h.status === 'delay');
 
