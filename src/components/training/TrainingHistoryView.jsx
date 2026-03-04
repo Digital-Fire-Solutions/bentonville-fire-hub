@@ -44,48 +44,29 @@ export default function TrainingHistoryView({ records, onEdit, onDelete }) {
   return (
     <div className="space-y-4">
       {/* Filters */}
-      <div className="space-y-2">
-        <div>
-          <p className="text-xs text-slate-400 font-semibold uppercase mb-2">Training Type</p>
-          <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col sm:flex-row gap-2">
+        <Select value={typeFilter} onValueChange={(v) => { setTypeFilter(v); setSubTypeFilter('all'); }}>
+          <SelectTrigger className="bg-slate-800 border-slate-700 text-white w-full sm:w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="bg-slate-800 border-slate-700 text-white">
             {typeOptions.map(t => (
-              <button
-                key={t}
-                onClick={() => {
-                  setTypeFilter(t);
-                  setSubTypeFilter('all');
-                }}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
-                  typeFilter === t
-                    ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                    : 'bg-slate-700/50 border-slate-600 text-slate-400 hover:text-white'
-                }`}
-              >
-                {t === 'all' ? 'All' : t}
-              </button>
+              <SelectItem key={t} value={t} className="text-white">{t === 'all' ? 'All Types' : t}</SelectItem>
             ))}
-          </div>
-        </div>
+          </SelectContent>
+        </Select>
 
         {subTypeOptions.length > 1 && (
-          <div>
-            <p className="text-xs text-slate-400 font-semibold uppercase mb-2">Sub-category</p>
-            <div className="flex flex-wrap gap-2">
+          <Select value={subTypeFilter} onValueChange={setSubTypeFilter}>
+            <SelectTrigger className="bg-slate-800 border-slate-700 text-white w-full sm:w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-slate-800 border-slate-700 text-white">
               {subTypeOptions.map(s => (
-                <button
-                  key={s}
-                  onClick={() => setSubTypeFilter(s)}
-                  className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
-                    subTypeFilter === s
-                      ? 'bg-blue-500/20 border-blue-500/40 text-blue-300'
-                      : 'bg-slate-700/50 border-slate-600 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {s === 'all' ? 'All' : s}
-                </button>
+                <SelectItem key={s} value={s} className="text-white">{s === 'all' ? 'All Sub-categories' : s}</SelectItem>
               ))}
-            </div>
-          </div>
+            </SelectContent>
+          </Select>
         )}
       </div>
 
