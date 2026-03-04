@@ -80,9 +80,10 @@ export default function QuickLinksMenu({ compact = false }) {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
-        className={`relative bg-slate-800/50 hover:bg-cyan-500/10 rounded-xl transition-all duration-300 border border-white/10 hover:border-cyan-500/30 shadow-lg group z-[1000] ${compact ? 'p-1.5' : 'p-2.5'}`}
+        className="relative bg-cyan-500/20 hover:bg-cyan-500/30 rounded-xl transition-all duration-200 border border-cyan-500/30 hover:border-cyan-400/50 shadow-lg group px-3 py-2 flex items-center gap-2"
       >
-        <Zap className={`text-cyan-400 group-hover:text-cyan-300 transition-colors ${compact ? 'w-4 h-4' : 'w-5 h-5'}`} />
+        <Zap className="w-4 h-4 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
+        <span className="text-cyan-300 text-xs font-semibold hidden sm:inline">Quick Links</span>
       </motion.button>
 
       <AnimatePresence>
