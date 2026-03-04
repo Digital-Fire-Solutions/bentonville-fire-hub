@@ -72,10 +72,10 @@ export default function CEUAdminSettings() {
     setNewSubType(prev => ({ ...prev, [catName]: '' }));
   };
 
-  const handleRemoveSubType = (catName, subType) => {
+  const handleRemoveSubType = (catName, subTypeName) => {
     const updated = currentCategories.map(c =>
       c.name === catName
-        ? { ...c, sub_types: (c.sub_types || []).filter(s => s !== subType) }
+        ? { ...c, sub_types: (c.sub_types || []).filter(s => (typeof s === 'string' ? s : s.name) !== subTypeName) }
         : c
     );
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
