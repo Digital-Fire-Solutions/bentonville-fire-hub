@@ -182,7 +182,7 @@ export default function Home() {
     return { canBurn: !hasHighWinds, loading: false };
   }, [hourlyWeather, burnThreshold]);
 
-  const hasActiveAlert = alerts.some(a => !isPast(new Date(a.expires_at)));
+  const hasActiveAlert = alerts.some(a => new Date(a.expires_at) > new Date());
 
   // Hospital data for logo color
   const [hospitals, setHospitals] = useState([]);
