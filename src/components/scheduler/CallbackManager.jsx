@@ -41,7 +41,7 @@ export default function CallbackManager({ stations, currentUser }) {
   const createCallbackMutation = useMutation({
     mutationFn: (data) => base44.entities.CallbackRequest.create({
       ...data,
-      created_by: currentUser.full_name
+      created_by: getUserDisplayName(currentUser)
     }),
     onSuccess: async (callback) => {
       queryClient.invalidateQueries(['callback-requests']);
@@ -178,10 +178,10 @@ export default function CallbackManager({ stations, currentUser }) {
                             callbackId: callback.id,
                             response: 'interested',
                             employeeEmail: currentUser.email,
-                            employeeName: currentUser.full_name
-                          })
-                        }>
-                          <CheckCircle className="w-3 h-3 mr-1" />
+                            employeeName: getUserDisplayName(currentUser)
+                            })
+                            }>
+                            <CheckCircle className="w-3 h-3 mr-1" />
                           Interested
                         </Button>
                         <Button size="sm" variant="outline" className="border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() =>
@@ -189,10 +189,10 @@ export default function CallbackManager({ stations, currentUser }) {
                             callbackId: callback.id,
                             response: 'declined',
                             employeeEmail: currentUser.email,
-                            employeeName: currentUser.full_name
-                          })
-                        }>
-                          <XCircle className="w-3 h-3 mr-1" />
+                            employeeName: getUserDisplayName(currentUser)
+                            })
+                            }>
+                            <XCircle className="w-3 h-3 mr-1" />
                           Decline
                         </Button>
                       </>
