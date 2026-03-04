@@ -1,0 +1,102 @@
+import React, { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Plus, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+
+const AVAILABLE_WIDGETS = [
+  {
+    id: 'upcoming-training',
+    name: 'Upcoming Training',
+    description: 'Next 3 scheduled training events',
+    category: 'Training',
+    icon: '📅'
+  },
+  {
+    id: 'certification-expiration',
+    name: 'Certification Status',
+    description: 'Expiring and expired certifications',
+    category: 'Training',
+    icon: '🎖️'
+  },
+  {
+    id: 'hospital-status',
+    name: 'Hospital Status',
+    description: 'Quick view of hospital ER status',
+    category: 'Operations',
+    icon: '🏥'
+  }
+];
+
+export default function WidgetCatalog({ isOpen, onClose, onAddWidget, addedWidgetIds }) {
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const categories = ['All', ...new Set(AVAILABLE_WIDGETS.map(w => w.category))];
+  const filteredWidgets = selectedCategory === 'All' 
+    ? AVAILABLE_WIDGETS 
+    : AVAILABLE_WIDGETS.filter(w => w.category === selectedCategory);
+
+  const availableWidgets = filteredWidgets.filter(w => !addedWidgetIds.includes(w.id));
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Add Widgets to Dashboard</DialogTitle>
+        </DialogHeader>
+
+        {/* Category filter */}
+        <div className="flex gap-2 flex-wrap">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
+                selectedCategory === cat
+                  ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                  : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {/* Widgets grid */}
+        <div className="grid gap-3 max-h-96 overflow-y-auto">
+          {availableWidgets.length > 0 ? (
+            availableWidgets.map(widget => (
+              <motion.div
+                key={widget.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 hover:border-emerald-500/30 transition-all"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-lg">{widget.icon}</span>
+                      <h4 className="font-semibold text-white text-sm">{widget.name}</h4>
+                    </div>
+                    <p className="text-xs text-slate-400">{widget.description}</p>
+                  </div>
+                  <Button
+                    size="sm"
+                    onClick={() => onAddWidget(widget)}
+                    className="bg-emerald-600 hover:bg-emerald-700 flex-shrink-0"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+              </motion.div>
+            ))
+          ) : (
+            <div className="text-center py-8 text-slate-400">
+              <p className="text-sm">All available widgets in this category have been added.</p>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
