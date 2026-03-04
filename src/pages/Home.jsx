@@ -12,6 +12,7 @@ import QuickLinksMenu from '../components/home/QuickLinksMenu';
 import NewsTicker from '../components/home/NewsTicker';
 import UpcomingBadge from '../components/home/UpcomingBadge';
 import ERStatusBadge from '../components/home/ERStatusBadge';
+import FireQuickBadge from '../components/home/FireQuickBadge';
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
 import ChatBubble from '../components/chat/ChatBubble';
