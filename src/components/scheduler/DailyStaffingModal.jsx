@@ -167,7 +167,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   const createNoteMutation = useMutation({
     mutationFn: (content) => {
-      const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+      const fullName = getUserDisplayName(currentUser);
       return base44.entities.DailyNote.create({
         date: dateStr,
         content: content,
@@ -414,7 +414,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
 
-    const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+    const fullName = getUserDisplayName(currentUser);
     createShiftMutation.mutate({
       employee_email: currentUser.email,
       employee_name: fullName,
@@ -461,7 +461,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
 
-    const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+    const fullName = getUserDisplayName(currentUser);
     const updatedSignups = [...(standbyEvent.signups || []), {
       employee_email: currentUser.email,
       employee_name: fullName,
@@ -551,7 +551,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 {users
                   .filter(u => u?.assigned_shift === 'Administration' && !timeOffEmails.includes(u?.email))
                   .map(user => {
-                    const fullName = user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : user?.full_name || '';
+                    const fullName = getUserDisplayName(user);
                     return (
                       <div 
                         key={user?.id}
