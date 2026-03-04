@@ -255,9 +255,9 @@ export default function CEUTracker({ currentUser, isAdmin }) {
       <GlassCard padding="p-5">
         <h3 className="text-white font-semibold mb-4">CEU Hours by Category</h3>
         <div className="grid sm:grid-cols-2 gap-4">
-          {TRAINING_TYPES.map(t => byType[t] > 0 && (
+          {categoryNames.map(t => byType[t] > 0 && (
             <div key={t} className="flex items-center gap-3">
-              <span className={`text-xs px-2 py-1 rounded-full border ${TYPE_COLORS[t]} font-medium w-20 text-center`}>{t}</span>
+              <span className={`text-xs px-2 py-1 rounded-full border ${getColor(t)} font-medium w-20 text-center`}>{t}</span>
               <div className="flex-1 h-2 bg-slate-700 rounded-full">
                 <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style={{ width: `${Math.min((byType[t] / Math.max(totalHours, 1)) * 100, 100)}%` }} />
               </div>
