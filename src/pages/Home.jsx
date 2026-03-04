@@ -2,12 +2,13 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings, Hospital } from 'lucide-react';
 import { isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import NewsTicker from '../components/home/NewsTicker';
+import WidgetCatalog from '../components/dashboard/WidgetCatalog';
 
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
@@ -36,8 +37,11 @@ const DEFAULT_WIDGETS = [
 export default function Home() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [showCatalog, setShowCatalog] = useState(false);
+  const [dragOverZone, setDragOverZone] = useState(false);
   const { themeId, decorations, isHoliday } = useTheme();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
 
   useEffect(() => {
@@ -200,6 +204,51 @@ export default function Home() {
   const logoUrl = appCustomization?.logo_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/155d70d43_CroptheBentonville.png';
   const backgroundUrl = appCustomization?.background_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg';
   const showDateWidget = appCustomization?.show_date_widget !== false;
+
+  // Mutation to save dashboard widgets to preferences
+  const saveWidgetsMutation = useMutation({
+    mutationFn: async (dashboardWidgets) => {
+      if (!preferences?.id) {
+        // Create new preferences if doesn't exist
+        return await base44.entities.UserPreferences.create({ dashboard_widgets: dashboardWidgets });
+      }
+      return await base44.entities.UserPreferences.update(preferences.id, { dashboard_widgets: dashboardWidgets });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-preferences', currentUser?.email] });
+    }
+  });
+
+  const handleAddWidget = (widget) => {
+    const currentWidgets = preferences?.dashboard_widgets || DEFAULT_WIDGETS;
+    const newOrder = Math.max(...currentWidgets.map(w => w.order), -1) + 1;
+    const newWidget = { id: widget.id, order: newOrder };
+    const updatedWidgets = [...currentWidgets, newWidget];
+    saveWidgetsMutation.mutate(updatedWidgets);
+    setShowCatalog(false);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    setDragOverZone(true);
+  };
+
+  const handleDragLeave = () => {
+    setDragOverZone(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragOverZone(false);
+    
+    try {
+      const widget = JSON.parse(e.dataTransfer.getData('application/json'));
+      handleAddWidget(widget);
+    } catch (error) {
+      console.error('Failed to parse dropped widget:', error);
+    }
+  };
 
   return (
     <PageContainer className="bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
