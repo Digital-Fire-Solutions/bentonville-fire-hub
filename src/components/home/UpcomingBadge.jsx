@@ -176,20 +176,15 @@ export default function UpcomingBadge({ userShift }) {
   return (
     <>
       <motion.button
-        whileTap={{ scale: 0.88 }}
+        whileTap={{ scale: 0.9 }}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen(true); }}
-        className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1 bg-slate-900/80 backdrop-blur-sm border border-white/10 rounded-xl px-2 py-1.5 shadow-lg hover:bg-slate-800/90 transition-colors"
+        className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5 backdrop-blur-md bg-black/30 border border-white/10 rounded-lg px-2 py-1 shadow-lg transition-all hover:bg-black/40"
       >
-        <span className="text-sm">📅</span>
+        <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${hasToday ? 'bg-blue-400' : 'bg-emerald-400/60'}`} />
+        <span className="text-[11px] font-semibold text-white/70 leading-none">Events</span>
         {count > 0 && (
-          <span className={`text-[11px] font-bold leading-none ${hasToday ? 'text-blue-300' : 'text-slate-400'}`}>
+          <span className={`text-[10px] font-bold leading-none ${hasToday ? 'text-blue-300' : 'text-white/40'}`}>
             {count}
-          </span>
-        )}
-        {hasToday && (
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-70" />
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-blue-400" />
           </span>
         )}
       </motion.button>
