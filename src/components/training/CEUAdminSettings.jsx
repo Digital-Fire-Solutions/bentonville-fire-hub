@@ -323,7 +323,8 @@ export default function CEUAdminSettings() {
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="border-t border-white/5 pt-4">
