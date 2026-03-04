@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Settings, Plus, Trash2, ChevronDown, ChevronRight, Award, X } from 'lucide-react';
+import { Settings, Plus, Trash2, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -25,17 +25,10 @@ export default function CEUAdminSettings() {
   const [subTypeHours, setSubTypeHours] = useState({});
   const [subTypeCertLevel, setSubTypeCertLevel] = useState({});
   const [expandedCat, setExpandedCat] = useState(null);
-  const [newGroup, setNewGroup] = useState({ name: '', description: '', required_certifications: [] });
-  const [newGroupCert, setNewGroupCert] = useState({});
 
   const { data: settingsList = [], isLoading } = useQuery({
     queryKey: ['ceu-settings'],
     queryFn: () => base44.entities.CEUSettings.list(),
-  });
-
-  const { data: careerGroups = [] } = useQuery({
-    queryKey: ['career-development-groups'],
-    queryFn: () => base44.entities.CareerDevelopmentGroup.list(),
   });
 
   const categorySetting = settingsList.find(s => s.setting_key === 'categories');
@@ -71,22 +64,7 @@ export default function CEUAdminSettings() {
     setNewCategory({ name: '', description: '', color: 'blue', uses_cert_levels: false, required_hours: 0, sub_types: [] });
   };
 
-  const addGroupMutation = useMutation({
-    mutationFn: async (data) => {
-      return base44.entities.CareerDevelopmentGroup.create(data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['career-development-groups'] });
-      setNewGroup({ name: '', description: '', required_certifications: [] });
-      setNewGroupCert({});
-      toast.success('Career development group created');
-    }
-  });
 
-  const deleteGroupMutation = useMutation({
-    mutationFn: (id) => base44.entities.CareerDevelopmentGroup.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['career-development-groups'] })
-  });
 
   const handleAddSubType = (catName) => {
     const val = (newSubType[catName] || '').trim();
@@ -395,127 +373,6 @@ export default function CEUAdminSettings() {
              size="sm"
            >
              <Plus className="w-3.5 h-3.5 mr-1" /> Add Category
-           </Button>
-           </div>
-           </GlassCard>
-
-           {/* Career Development Groups */}
-           <GlassCard padding="p-5">
-           <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
-           <Award className="w-4 h-4 text-emerald-400" /> Career Development Paths
-           </h3>
-           <p className="text-slate-400 text-sm mb-4">Create certification groups to track career progression (e.g., Captain Promotion, Paramedic Certification).</p>
-
-           <div className="space-y-2 mb-4">
-           {careerGroups.map(group => (
-             <div key={group.id} className="bg-slate-800/50 rounded-lg overflow-hidden border border-white/5 p-3">
-               <div className="flex items-center justify-between mb-2">
-                 <div className="flex-1">
-                   <p className="font-semibold text-white">{group.name}</p>
-                   <p className="text-xs text-slate-400">{group.description}</p>
-                 </div>
-                 <button onClick={() => deleteGroupMutation.mutate(group.id)} className="text-slate-600 hover:text-red-400 transition-colors">
-                   <Trash2 className="w-3.5 h-3.5" />
-                 </button>
-               </div>
-               {group.required_certifications?.length > 0 && (
-                 <div className="flex flex-wrap gap-1">
-                   {group.required_certifications.map((cert, idx) => (
-                     <span key={idx} className="text-xs bg-slate-700 text-slate-200 px-2 py-1 rounded">{cert.certification_name}</span>
-                   ))}
-                 </div>
-               )}
-             </div>
-           ))}
-           </div>
-
-           <div className="border-t border-white/5 pt-4">
-           <p className="text-xs text-slate-400 uppercase font-semibold mb-3">Create New Group</p>
-           <div className="grid grid-cols-1 gap-2">
-             <div>
-               <Label className="text-slate-300 text-xs">Group Name</Label>
-               <Input
-                 value={newGroup.name}
-                 onChange={e => setNewGroup({ ...newGroup, name: e.target.value })}
-                 className="bg-slate-800 border-slate-700 text-white mt-1"
-                 placeholder="e.g., Captain Promotion, Paramedic Certification"
-               />
-             </div>
-             <div>
-               <Label className="text-slate-300 text-xs">Description</Label>
-               <Input
-                 value={newGroup.description}
-                 onChange={e => setNewGroup({ ...newGroup, description: e.target.value })}
-                 className="bg-slate-800 border-slate-700 text-white mt-1"
-                 placeholder="What is the purpose of this group?"
-               />
-             </div>
-             <div>
-               <Label className="text-slate-300 text-xs">Add Required Certification</Label>
-               <div className="flex gap-2 mt-1">
-                 <Input
-                   value={newGroupCert.name || ''}
-                   onChange={e => setNewGroupCert({ ...newGroupCert, name: e.target.value })}
-                   className="bg-slate-800 border-slate-700 text-white text-xs flex-1"
-                   placeholder="Certification name"
-                 />
-                 <Input
-                   value={newGroupCert.body || ''}
-                   onChange={e => setNewGroupCert({ ...newGroupCert, body: e.target.value })}
-                   className="bg-slate-800 border-slate-700 text-white text-xs flex-1"
-                   placeholder="Certifying body (optional)"
-                 />
-                 <Button
-                   size="sm"
-                   onClick={() => {
-                     if (!newGroupCert.name?.trim()) return;
-                     setNewGroup(prev => ({
-                       ...prev,
-                       required_certifications: [
-                         ...prev.required_certifications,
-                         { certification_name: newGroupCert.name, certifying_body: newGroupCert.body || '' }
-                       ]
-                     }));
-                     setNewGroupCert({});
-                   }}
-                   className="bg-slate-600 hover:bg-slate-500 h-8"
-                 >
-                   <Plus className="w-3 h-3" />
-                 </Button>
-               </div>
-             </div>
-             {newGroup.required_certifications.length > 0 && (
-               <div className="bg-slate-700/50 rounded p-2 space-y-1">
-                 {newGroup.required_certifications.map((cert, idx) => (
-                   <div key={idx} className="flex items-center justify-between text-xs bg-slate-700 px-2 py-1 rounded">
-                     <span>{cert.certification_name}</span>
-                     <button
-                       onClick={() => setNewGroup(prev => ({
-                         ...prev,
-                         required_certifications: prev.required_certifications.filter((_, i) => i !== idx)
-                       }))}
-                       className="text-slate-500 hover:text-red-400"
-                     >
-                       <X className="w-2.5 h-2.5" />
-                     </button>
-                   </div>
-                 ))}
-               </div>
-             )}
-           </div>
-           <Button
-             onClick={() => {
-               if (!newGroup.name.trim()) {
-                 toast.error('Please enter a group name');
-                 return;
-               }
-               addGroupMutation.mutate(newGroup);
-             }}
-             disabled={!newGroup.name.trim() || addGroupMutation.isPending}
-             className="mt-3 bg-emerald-600 hover:bg-emerald-700 text-white"
-             size="sm"
-           >
-             <Plus className="w-3.5 h-3.5 mr-1" /> Create Group
            </Button>
            </div>
            </GlassCard>
