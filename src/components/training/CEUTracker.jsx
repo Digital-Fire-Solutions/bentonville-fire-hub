@@ -32,6 +32,7 @@ function CEUProgressBar({ earned, required, label }) {
 }
 
 export default function CEUTracker({ currentUser, isAdmin }) {
+  const { categoryNames, getSubTypes, getColor } = useCEUCategories();
   const params = new URLSearchParams(window.location.search);
   const linkedType = params.get('type') || 'EMS';
 
