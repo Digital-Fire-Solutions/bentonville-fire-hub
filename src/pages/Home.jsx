@@ -138,32 +138,23 @@ export default function Home() {
   });
 
   const widgets = useMemo(() => {
-    if (!layoutConfig) return DEFAULT_WIDGETS;
-    const config = layoutConfig.widgets || DEFAULT_WIDGETS;
-    
-    // Apply feature toggle overrides
-    const getToggle = (name) => {
-      const toggle = featureToggles.find(t => t.feature_name === name && t.feature_category === 'general');
-      // If toggle exists, use its value; if not, default to enabled (true)
-      return toggle !== undefined ? toggle.is_enabled : true;
-    };
-    
-    return config.map(w => {
-      if (w.id === 'ems') {
-        return { ...w, enabled: getToggle('EMS Protocols Button') };
-      }
-      if (w.id === 'fire') {
-        return { ...w, enabled: getToggle('Fire SOGs Button') };
-      }
-      if (w.id === 'training') {
-        return { ...w, enabled: getToggle('Training Button') };
-      }
-      if (w.id === 'bulletin') {
-        return { ...w, enabled: getToggle('Bulletin Board') };
-      }
-      return w;
-    }).sort((a, b) => a.order - b.order);
-  }, [layoutConfig, featureToggles]);
+    return (preferences?.dashboard_widgets || DEFAULT_WIDGETS).filter(w => {
+      // Apply feature toggles
+      const getToggle = (name) => {
+        const toggle = featureToggles.find(t => t.feature_name === name && t.feature_category === 'general');
+        return toggle !== undefined ? toggle.is_enabled : true;
+      };
+      
+      const toggleMap = {
+        'ems': 'EMS Protocols Button',
+        'fire': 'Fire SOGs Button',
+        'training': 'Training Button',
+        'bulletin': 'Bulletin Board'
+      };
+      
+      return getToggle(toggleMap[w.id] || w.id);
+    });
+  }, [preferences?.dashboard_widgets, featureToggles]);
 
   // Update sortedWidgets when widgets change
   useEffect(() => {
