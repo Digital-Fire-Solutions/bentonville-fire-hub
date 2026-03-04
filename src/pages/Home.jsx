@@ -329,23 +329,6 @@ export default function Home() {
                 <NotificationBell userEmail={currentUser.email} />
               )}
 
-              <motion.button 
-                onClick={() => setIsEditMode(!isEditMode)}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`p-2 sm:p-2.5 rounded-xl transition-all duration-300 border shadow-lg ${
-                  isEditMode 
-                    ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/50' 
-                    : 'bg-slate-800/50 hover:bg-slate-700/50 border-white/10'
-                }`}
-              >
-                {isEditMode ? (
-                  <Check className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
-                ) : (
-                  <Edit3 className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400" />
-                )}
-              </motion.button>
-
               <Link to={createPageUrl('Profile')}>
                 <motion.button 
                   whileHover={{ scale: 1.05 }}
