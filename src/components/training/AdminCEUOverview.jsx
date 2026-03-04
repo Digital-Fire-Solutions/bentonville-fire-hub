@@ -30,21 +30,29 @@ const STATUS_COLORS = {
   overdue: 'bg-red-500/20 text-red-300 border-red-500/30',
 };
 
-function UserCEURow({ user, ceuRecords, certifications, minHours }) {
+function UserCEURow({ user, ceuRecords, certifications, categories }) {
   const [expanded, setExpanded] = useState(false);
   const now = new Date();
   const totalHours = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
-  const byType = TRAINING_TYPES.reduce((acc, t) => {
-    acc[t] = ceuRecords.filter(r => r.training_type === t).reduce((s, r) => s + r.ceu_hours, 0);
-    return acc;
-  }, {});
+  
+  // Calculate hours by category (with subcategory support)
+  const byCategory = {};
+  categories.forEach(cat => {
+    const catHours = ceuRecords
+      .filter(r => r.training_type === cat.name || (r.training_sub_type && cat.sub_types?.some(st => (typeof st === 'string' ? st : st.name) === r.training_sub_type)))
+      .reduce((s, r) => s + r.ceu_hours, 0);
+    byCategory[cat.name] = { earned: catHours, required: cat.required_hours || 0 };
+  });
+  
   const expiredCerts = certifications.filter(c => c.expiration_date && isBefore(new Date(c.expiration_date), now));
   const expiringSoon = certifications.filter(c => {
     if (!c.expiration_date) return false;
     const d = differenceInDays(new Date(c.expiration_date), now);
     return d >= 0 && d <= 60;
   });
-  const isLacking = totalHours < minHours;
+  
+  const minHoursTotal = categories.reduce((s, c) => s + (c.required_hours || 0), 0);
+  const isLacking = totalHours < minHoursTotal;
   const hasAlerts = expiredCerts.length > 0 || expiringSoon.length > 0;
 
   return (
