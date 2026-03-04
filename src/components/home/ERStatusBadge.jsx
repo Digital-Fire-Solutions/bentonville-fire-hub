@@ -269,8 +269,8 @@ export default function ERStatusBadge({ isAdmin, currentUser }) {
         )}
       </motion.button>
 
-      <AnimatePresence>
-        {open && (
+      {open && createPortal(
+        <AnimatePresence>
           <ERStatusModal
             onClose={() => setOpen(false)}
             hospitals={hospitals}
@@ -280,8 +280,9 @@ export default function ERStatusBadge({ isAdmin, currentUser }) {
             onAdd={(name, abbr) => addMutation.mutate({ name, abbr })}
             onDelete={(id) => deleteMutation.mutate(id)}
           />
-        )}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   );
 }
