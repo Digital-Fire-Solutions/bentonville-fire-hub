@@ -180,16 +180,29 @@ export default function CEUAdminSettings() {
 
               {expandedCat === cat.name && (
                 <div className="px-3 pb-3 border-t border-white/5 pt-3 space-y-4">
-                  <div>
-                    <Label className="text-slate-300 text-xs">Category Required Hours</Label>
-                    <Input
-                      type="number"
-                      min="0"
-                      step="0.5"
-                      value={cat.required_hours || 0}
-                      onChange={e => handleUpdateCategoryHours(cat.name, e.target.value)}
-                      className="bg-slate-700 border-slate-600 text-white mt-1 text-sm"
-                    />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label className="text-slate-300 text-xs">EMT Required Hours</Label>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        value={cat.emt_hours || 0}
+                        onChange={e => handleUpdateCategoryHours(cat.name, 'emt', e.target.value)}
+                        className="bg-slate-700 border-slate-600 text-white mt-1 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-slate-300 text-xs">Paramedic Required Hours</Label>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.5"
+                        value={cat.paramedic_hours || 0}
+                        onChange={e => handleUpdateCategoryHours(cat.name, 'paramedic', e.target.value)}
+                        className="bg-slate-700 border-slate-600 text-white mt-1 text-sm"
+                      />
+                    </div>
                   </div>
 
                   <div>
