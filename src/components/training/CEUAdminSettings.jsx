@@ -51,6 +51,11 @@ export default function CEUAdminSettings() {
     }
   });
 
+  const { data: subcategories = [] } = useQuery({
+    queryKey: ['ceu-subcategories'],
+    queryFn: () => base44.entities.CEUSubcategory.list()
+  });
+
   const hourSetting = settingsList.find(s => s.setting_key === 'hour_requirements');
   const categorySetting = settingsList.find(s => s.setting_key === 'categories');
 
