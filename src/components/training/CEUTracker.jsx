@@ -83,9 +83,9 @@ export default function CEUTracker({ currentUser, isAdmin }) {
         setUploading(false);
       }
       return base44.entities.CEURecord.create({
-      ...data,
-      user_email: currentUser.email,
-      user_name: getUserDisplayName(currentUser),
+        ...data,
+        user_email: currentUser.email,
+        user_name: getUserDisplayName(currentUser),
         certificate_url: cert_url,
         ceu_hours: parseFloat(data.ceu_hours)
       });
