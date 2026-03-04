@@ -1000,7 +1000,7 @@ function EmployeeSchedulerContent() {
                 value={swapForm.target_employee_email}
                 onValueChange={(value) => {
                   const user = users.find((u) => u.email === value);
-                  const fullName = user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : user?.full_name || '';
+                  const fullName = getUserDisplayName(user);
                   setSwapForm({ ...swapForm, target_employee_email: value, target_employee_name: fullName });
                 }}
                 placeholder="Select employee"
