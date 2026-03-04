@@ -214,7 +214,7 @@ function UpcomingWidget({ userShift }) {
       <button
         ref={btnRef}
         onClick={() => setOpen(o => !o)}
-        className="flex-1 h-full flex items-center gap-2 px-3 md:px-4 hover:bg-white/4 transition-colors border-r border-white/8 min-w-0"
+        className={`flex-1 h-full flex items-center gap-2 px-3 md:px-4 transition-colors border-r border-white/8 min-w-0 ${open ? 'bg-white/6' : 'hover:bg-white/4'}`}
       >
         <span className="text-xs font-semibold text-slate-400 flex-shrink-0">Upcoming</span>
         {/* Visual indicator dots */}
