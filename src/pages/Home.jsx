@@ -246,21 +246,38 @@ export default function Home() {
 
   // Hospital data for logo color
   const [hospitals, setHospitals] = useState([]);
+  const hospitalDebounceTimer = useRef(null);
   
   useEffect(() => {
     const fetchHospitals = async () => {
-      const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
-      setHospitals(data);
+      try {
+        const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
+        setHospitals(data);
+      } catch (error) {
+        console.error('Failed to fetch hospitals:', error);
+      }
     };
+    
     fetchHospitals();
 
     const unsubscribe = base44.entities.Hospital.subscribe((event) => {
       if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
-        fetchHospitals();
+        // Debounce the fetch to prevent rate limiting
+        if (hospitalDebounceTimer.current) {
+          clearTimeout(hospitalDebounceTimer.current);
+        }
+        hospitalDebounceTimer.current = setTimeout(() => {
+          fetchHospitals();
+        }, 500);
       }
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      if (hospitalDebounceTimer.current) {
+        clearTimeout(hospitalDebounceTimer.current);
+      }
+    };
   }, []);
 
   const hasDivert = hospitals.some(h => h.status === 'divert');
