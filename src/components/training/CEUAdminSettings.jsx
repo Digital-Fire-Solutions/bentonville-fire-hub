@@ -10,12 +10,12 @@ import GlassCard from '../ui/GlassCard';
 import { toast } from 'sonner';
 
 const DEFAULT_CATEGORIES = [
-  { name: 'EMS', color: 'blue', description: 'Emergency Medical Services training', emt_hours: 12, paramedic_hours: 20, sub_types: [] },
-  { name: 'Fire', color: 'red', description: 'Firefighting and suppression', emt_hours: 8, paramedic_hours: 12, sub_types: [] },
-  { name: 'HazMat', color: 'yellow', description: 'Hazardous Materials operations', emt_hours: 4, paramedic_hours: 8, sub_types: [] },
-  { name: 'TRT', color: 'purple', description: 'Technical Rescue Team training', emt_hours: 4, paramedic_hours: 8, sub_types: [] },
-  { name: 'General', color: 'slate', description: 'General department training', emt_hours: 2, paramedic_hours: 4, sub_types: [] },
-  { name: 'Leadership', color: 'green', description: 'Leadership and command development', emt_hours: 0, paramedic_hours: 4, sub_types: [] },
+  { name: 'EMS', color: 'blue', description: 'Emergency Medical Services training', uses_cert_levels: true, sub_types: [] },
+  { name: 'Fire', color: 'red', description: 'Firefighting and suppression', uses_cert_levels: false, required_hours: 8, sub_types: [] },
+  { name: 'HazMat', color: 'yellow', description: 'Hazardous Materials operations', uses_cert_levels: false, required_hours: 4, sub_types: [] },
+  { name: 'TRT', color: 'purple', description: 'Technical Rescue Team training', uses_cert_levels: false, required_hours: 4, sub_types: [] },
+  { name: 'General', color: 'slate', description: 'General department training', uses_cert_levels: false, required_hours: 2, sub_types: [] },
+  { name: 'Leadership', color: 'green', description: 'Leadership and command development', uses_cert_levels: false, required_hours: 4, sub_types: [] },
 ];
 
 export default function CEUAdminSettings() {
