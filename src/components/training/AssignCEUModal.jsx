@@ -18,10 +18,12 @@ const SHIFTS = ['A', 'B', 'C', 'Administration'];
 
 export default function AssignCEUModal({ isOpen, onClose, users, currentUser }) {
   const queryClient = useQueryClient();
+  const { categoryNames, getSubTypes } = useCEUCategories();
 
   const [form, setForm] = useState({
     training_title: '',
     training_type: 'EMS',
+    training_sub_type: '',
     required_hours: '',
     accreditation_body: '',
     due_date: '',
