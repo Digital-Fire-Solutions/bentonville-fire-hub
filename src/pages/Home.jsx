@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings, Hospital, Edit3, Check, Plus, X } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings, Hospital } from 'lucide-react';
 import { isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import { useSwipeable } from 'react-swipeable';
@@ -38,7 +38,6 @@ const DEFAULT_WIDGETS = [
 export default function Home() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [isEditMode, setIsEditMode] = useState(false);
   const { themeId, decorations, isHoliday } = useTheme();
   const navigate = useNavigate();
 
@@ -253,26 +252,7 @@ export default function Home() {
                 <p className="text-slate-400 text-sm font-medium">{headerSubtitle}</p>
               </div>
             </div>
-            <div className="flex items-center gap-1 sm:gap-2 justify-end flex-shrink-0">
-              {/* Edit Mode Button - Always Visible */}
-              <motion.button 
-                onClick={() => setIsEditMode(!isEditMode)}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`p-2 sm:p-3 rounded-xl transition-all duration-300 border shadow-lg flex-shrink-0 ${
-                  isEditMode 
-                    ? 'bg-emerald-500/30 hover:bg-emerald-500/40 border-emerald-500/60' 
-                    : 'bg-slate-800/60 hover:bg-slate-700/60 border-white/20'
-                }`}
-                title={isEditMode ? 'Done Editing' : 'Edit Dashboard'}
-              >
-                {isEditMode ? (
-                  <Check className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-300" />
-                ) : (
-                  <Edit3 className="w-5 h-5 sm:w-6 sm:h-6 text-slate-300" />
-                )}
-              </motion.button>
-
+            <div className="flex items-center gap-1 sm:gap-2 flex-wrap justify-end">
               {/* Burn Status Box */}
               <motion.a 
                 whileHover={{ scale: 1.02 }}
