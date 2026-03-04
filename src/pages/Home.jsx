@@ -113,8 +113,9 @@ export default function Home() {
   const { data: featureToggles = [] } = useQuery({
     queryKey: ['feature-toggles'],
     queryFn: () => base44.entities.FeatureToggle.list(),
-    staleTime: 5 * 60 * 1000,
+    staleTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
+    refetchInterval: false,
     initialData: []
   });
 
@@ -167,8 +168,9 @@ export default function Home() {
       const response = await base44.functions.invoke('getHourlyWeather');
       return response.data;
     },
-    staleTime: 6 * 60 * 60 * 1000,
-    refetchInterval: 6 * 60 * 60 * 1000
+    staleTime: 12 * 60 * 60 * 1000,
+    refetchInterval: 12 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const burnStatus = React.useMemo(() => {
@@ -386,13 +388,26 @@ export default function Home() {
           className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
         >
           {widgets.filter(w => w.enabled).map((widget) => {
+            const sizeClasses = {
+              small: 'col-span-1',
+              medium: 'col-span-1',
+              large: 'col-span-2',
+              full: 'col-span-2'
+            };
+            
+            const designClasses = {
+              default: '',
+              minimal: 'opacity-90',
+              compact: 'scale-95',
+              expanded: ''
+            };
+
             const heightClasses = {
               small: 'min-h-[100px] md:min-h-[160px]',
               medium: 'min-h-[140px] md:min-h-[220px]',
               large: 'min-h-[160px] md:min-h-[260px]',
               full: ''
             };
-            const designClass = widget.design === 'minimal' ? 'opacity-90' : '';
 
             if (widget.id === 'bulletin') return null;
 
