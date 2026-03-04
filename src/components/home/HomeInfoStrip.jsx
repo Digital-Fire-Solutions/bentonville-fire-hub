@@ -256,9 +256,9 @@ function UpcomingWidget({ userShift }) {
               </BottomSheet>
             </div>
 
-            {/* Desktop: floating dropdown */}
+            {/* Desktop: attached dropdown */}
             <div className="hidden md:block">
-              <Dropdown anchorRef={btnRef} onClose={() => setOpen(false)} width={320}>
+              <Dropdown anchorRef={btnRef} onClose={() => setOpen(false)} width={320} align="left">
                 <div className="px-4 pt-4 pb-2 border-b border-white/5">
                   <h3 className="text-white font-bold text-sm">Upcoming Events</h3>
                   {userShift && <p className="text-slate-500 text-xs mt-0.5">Shift {userShift} + All</p>}
