@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -42,6 +42,7 @@ export default function Home() {
   const { themeId, decorations, isHoliday } = useTheme();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
 
 
   useEffect(() => {
@@ -56,6 +57,13 @@ export default function Home() {
     };
     checkAdmin();
   }, []);
+
+  useEffect(() => {
+    if (searchParams.get('editDashboard') === 'true') {
+      setShowCatalog(true);
+      setSearchParams({});
+    }
+  }, [searchParams, setSearchParams]);
 
   const { data: preferences } = useQuery({
     queryKey: ['user-preferences', currentUser?.email],
