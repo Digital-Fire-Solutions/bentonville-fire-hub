@@ -31,6 +31,7 @@ export default function CertExpirationReport() {
   const [expandedCerts, setExpandedCerts] = useState(new Set());
   const [generating, setGenerating] = useState(false);
   const now = new Date();
+  const { categoryNames } = useCEUCategories();
 
   const { data: allCerts = [] } = useQuery({
     queryKey: ['all-certs-report'],
