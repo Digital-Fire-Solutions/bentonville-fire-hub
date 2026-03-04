@@ -222,17 +222,17 @@ export default function Home() {
     setShowCatalog(false);
   }, [layoutConfig, queryClient]);
 
-  const handleDragOver = (e) => {
+  const handleDragOver = useCallback((e) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
     setDragOverZone(true);
-  };
+  }, []);
 
-  const handleDragLeave = () => {
+  const handleDragLeave = useCallback(() => {
     setDragOverZone(false);
-  };
+  }, []);
 
-  const handleDrop = (e) => {
+  const handleDrop = useCallback((e) => {
     e.preventDefault();
     setDragOverZone(false);
     
@@ -242,7 +242,7 @@ export default function Home() {
     } catch (error) {
       console.error('Failed to parse dropped widget:', error);
     }
-  };
+  }, [handleAddWidget]);
 
   return (
     <PageContainer className="bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
