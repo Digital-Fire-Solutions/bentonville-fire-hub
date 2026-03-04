@@ -212,19 +212,7 @@ export default function Home() {
   const backgroundUrl = appCustomization?.background_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg';
   const showDateWidget = appCustomization?.show_date_widget !== false;
 
-  // Mutation to save dashboard widgets to preferences
-  const saveWidgetsMutation = useMutation({
-    mutationFn: async (dashboardWidgets) => {
-      if (!preferences?.id) {
-        // Create new preferences if doesn't exist
-        return await base44.entities.UserPreferences.create({ dashboard_widgets: dashboardWidgets });
-      }
-      return await base44.entities.UserPreferences.update(preferences.id, { dashboard_widgets: dashboardWidgets });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user-preferences', currentUser?.email] });
-    }
-  });
+
 
   const handleAddWidget = (widget) => {
     const currentWidgets = layoutConfig?.widgets || DEFAULT_WIDGETS;
