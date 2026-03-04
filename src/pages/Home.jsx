@@ -32,10 +32,10 @@ const itemVariants = {
 };
 
 const DEFAULT_WIDGETS = [
-  { id: 'bulletin', name: 'Bulletin Board', enabled: true, size: 'full', order: 0, design: 'default' },
-  { id: 'ems', name: 'EMS Protocols', enabled: true, size: 'medium', order: 1, design: 'default' },
-  { id: 'fire', name: 'Fire SOGs', enabled: true, size: 'medium', order: 2, design: 'default' },
-  { id: 'training', name: 'Training', enabled: true, size: 'full', order: 3, design: 'default' },
+  { id: 'bulletin', name: 'Bulletin Board', width: 4, height: 2, x: 0, y: 0 },
+  { id: 'ems', name: 'EMS Protocols', width: 2, height: 2, x: 0, y: 2 },
+  { id: 'fire', name: 'Fire SOGs', width: 2, height: 2, x: 2, y: 2 },
+  { id: 'training', name: 'Training', width: 4, height: 2, x: 0, y: 4 },
 ];
 
 export default function Home() {
