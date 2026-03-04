@@ -98,7 +98,7 @@ const AVAILABLE_WIDGETS = [
   }
 ];
 
-export default function WidgetCatalog({ isOpen, onClose, onAddWidget, addedWidgetIds }) {
+export default function WidgetCatalog({ isOpen, onClose, onAddWidget, addedWidgetIds = [] }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const categories = ['All', ...new Set(AVAILABLE_WIDGETS.map(w => w.category))];
@@ -106,7 +106,7 @@ export default function WidgetCatalog({ isOpen, onClose, onAddWidget, addedWidge
     ? AVAILABLE_WIDGETS 
     : AVAILABLE_WIDGETS.filter(w => w.category === selectedCategory);
 
-  const availableWidgets = filteredWidgets.filter(w => !addedWidgetIds.includes(w.id));
+  const availableWidgets = filteredWidgets.filter(w => !addedWidgetIds?.includes?.(w.id));
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
