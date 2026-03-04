@@ -146,6 +146,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
   const pendingAssignments = myAssignments.filter(a => a.status === 'pending');
 
   return (
+    <>
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-4">
       <TabsList className="grid w-full grid-cols-2 bg-slate-800/50 border border-white/10">
         <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
@@ -336,6 +337,6 @@ export default function CEUTracker({ currentUser, isAdmin }) {
 
     {/* Edit Cert Modal */}
     {editingCert && <EditCertModal cert={editingCert} onClose={() => setEditingCert(null)} />}
-    </div>
+    </>
   );
 }
