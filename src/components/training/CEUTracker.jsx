@@ -245,7 +245,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
             {getSubTypes(form.training_type).length > 0 && (
               <div>
                 <Label>Sub-category</Label>
-                <Select value={form.training_sub_type} onValueChange={v => setForm({ ...form, training_sub_type: v })}>
+                <Select value={form.training_sub_type || ''} onValueChange={v => setForm({ ...form, training_sub_type: v || '' })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select sub-category…" /></SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value={null} className="text-white">None</SelectItem>
@@ -294,7 +294,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
               </div>
               <div>
                 <Label>Career Development Group (optional)</Label>
-                <Select value={certForm.career_group_id} onValueChange={v => setCertForm({ ...certForm, career_group_id: v })}>
+                <Select value={certForm.career_group_id || ''} onValueChange={v => setCertForm({ ...certForm, career_group_id: v || '' })}>
                     <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select group…" /></SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
                       <SelectItem value={null} className="text-white">None</SelectItem>
