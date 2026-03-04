@@ -186,6 +186,7 @@ export default function Home() {
 
   // Hospital data for logo color
   const [hospitals, setHospitals] = useState([]);
+  const fetchTimeoutRef = React.useRef(null);
   
   useEffect(() => {
     const fetchHospitals = async () => {
@@ -196,11 +197,18 @@ export default function Home() {
 
     const unsubscribe = base44.entities.Hospital.subscribe((event) => {
       if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
-        fetchHospitals();
+        // Debounce rapid successive updates to avoid rate limiting
+        clearTimeout(fetchTimeoutRef.current);
+        fetchTimeoutRef.current = setTimeout(() => {
+          fetchHospitals();
+        }, 500);
       }
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      clearTimeout(fetchTimeoutRef.current);
+    };
   }, []);
 
   const hasDivert = hospitals.some(h => h.status === 'divert');
