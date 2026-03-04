@@ -533,9 +533,9 @@ function ERStatusWidget({ isAdmin, currentUser }) {
               </BottomSheet>
             </div>
 
-            {/* Desktop: dropdown */}
+            {/* Desktop: attached dropdown */}
             <div className="hidden md:block">
-              <Dropdown anchorRef={btnRef} onClose={() => setOpen(false)} width={380}>
+              <Dropdown anchorRef={btnRef} onClose={() => setOpen(false)} width={380} align="right">
                 <DetailContent />
               </Dropdown>
             </div>
