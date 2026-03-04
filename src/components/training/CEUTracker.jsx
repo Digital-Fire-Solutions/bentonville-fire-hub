@@ -309,7 +309,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
                       <p className="font-semibold text-white truncate">{cert.certification_name}</p>
                       <p className="text-xs text-slate-400">{cert.certifying_body}</p>
                       {cert.training_type && (
-                        <span className={`inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full border ${TYPE_COLORS[cert.training_type] || TYPE_COLORS.General}`}>{cert.training_type}</span>
+                        <span className={`inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full border ${getColor(cert.training_type)}`}>{cert.training_type}</span>
                       )}
                       {cert.certification_number && <p className="text-xs text-slate-500 mt-1">#{cert.certification_number}</p>}
                     </div>
