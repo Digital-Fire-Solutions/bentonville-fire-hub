@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Megaphone, Plus, Pencil, Trash2, X, Check } from 'lucide-react';
 import QuickLinksMenu from './QuickLinksMenu';
+import ERStatusBadge from './ERStatusBadge';
 
 const PRIORITY_CONFIG = {
   urgent:    { label: 'URGENT',    bar: 'bg-red-600',    text: 'text-red-400',    dot: 'bg-red-500',    badge: 'bg-red-600 text-white',      left: 'bg-red-700' },
