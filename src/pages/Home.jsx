@@ -187,9 +187,29 @@ export default function Home() {
     const [movedWidget] = newWidgets.splice(source.index, 1);
     newWidgets.splice(destination.index, 0, movedWidget);
 
-    const reorderedWidgets = newWidgets.map((w, idx) => ({ ...w, order: idx }));
-    setSortedWidgets(reorderedWidgets);
-    saveWidgetOrder.mutate(reorderedWidgets);
+    setSortedWidgets(newWidgets);
+    saveWidgetLayout.mutate(newWidgets);
+  };
+
+  const handleAddWidget = (widget) => {
+    const newWidget = {
+      id: widget.id,
+      name: widget.name,
+      width: 2,
+      height: 2,
+      x: 0,
+      y: 0
+    };
+    const updated = [...sortedWidgets, newWidget];
+    setSortedWidgets(updated);
+    saveWidgetLayout.mutate(updated);
+    setShowAddWidget(false);
+  };
+
+  const handleDeleteWidget = (widgetId) => {
+    const updated = sortedWidgets.filter(w => w.id !== widgetId);
+    setSortedWidgets(updated);
+    saveWidgetLayout.mutate(updated);
   };
 
   const handleLongPress = useCallback(() => {
