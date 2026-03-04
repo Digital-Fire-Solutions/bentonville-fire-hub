@@ -114,10 +114,16 @@ export default function CEUAdminSettings() {
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
   };
 
-  const handleUpdateCategoryHours = (catName, level, hours) => {
-    const key = level === 'emt' ? 'emt_hours' : 'paramedic_hours';
+  const handleUpdateCategoryHours = (catName, hours) => {
     const updated = currentCategories.map(c =>
-      c.name === catName ? { ...c, [key]: parseFloat(hours) || 0 } : c
+      c.name === catName ? { ...c, required_hours: parseFloat(hours) || 0 } : c
+    );
+    saveMutation.mutate({ key: 'categories', value: { list: updated } });
+  };
+
+  const handleToggleCertLevels = (catName) => {
+    const updated = currentCategories.map(c =>
+      c.name === catName ? { ...c, uses_cert_levels: !c.uses_cert_levels } : c
     );
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
   };
