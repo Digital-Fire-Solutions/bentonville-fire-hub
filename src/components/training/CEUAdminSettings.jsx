@@ -254,11 +254,18 @@ export default function CEUAdminSettings() {
                     <div className="space-y-1.5">
                       {(cat.sub_types || []).map((st, idx) => {
                         const subName = typeof st === 'string' ? st : st.name;
-                        const subHours = typeof st === 'string' ? 0 : st.required_hours;
+                        const isEmtLevel = cat.uses_cert_levels && st.emt_hours !== undefined;
+                        const emtHours = isEmtLevel ? st.emt_hours : 0;
+                        const pmHours = isEmtLevel ? st.paramedic_hours : 0;
+                        const simpleHours = isEmtLevel ? 0 : st.required_hours;
                         return (
                           <div key={idx} className="flex items-center gap-2 text-xs bg-slate-700 text-slate-300 px-2 py-1.5 rounded border border-white/10">
                             <span className="flex-1">{subName}</span>
-                            <span className="text-slate-400">{subHours}h</span>
+                            {isEmtLevel ? (
+                              <span className="text-slate-400">EMT: {emtHours}h / PM: {pmHours}h</span>
+                            ) : (
+                              <span className="text-slate-400">{simpleHours}h</span>
+                            )}
                             <button onClick={() => handleRemoveSubType(cat.name, subName)} className="text-slate-500 hover:text-red-400">
                               <Trash2 className="w-2.5 h-2.5" />
                             </button>
