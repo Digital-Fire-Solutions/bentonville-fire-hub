@@ -3,6 +3,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Check, ChevronsUpDown } from 'lucide-react';
+import { getUserDisplayName } from '../utils/userUtils';
 
 export default function UserSearchSelect({ users, value, onValueChange, placeholder = "Select user", className }) {
   const [open, setOpen] = useState(false);
@@ -10,7 +11,7 @@ export default function UserSearchSelect({ users, value, onValueChange, placehol
   const selectedUser = users.find(u => u.email === value);
 
   const getUserDisplay = (user) => {
-    const name = user.full_name || user.email;
+    const name = getUserDisplayName(user);
     const roles = [];
     if (user.assigned_role) roles.push(user.assigned_role);
     if (user.assigned_role_secondary) roles.push(user.assigned_role_secondary);
@@ -39,7 +40,7 @@ export default function UserSearchSelect({ users, value, onValueChange, placehol
               {users.map((user) => (
                 <CommandItem
                   key={user.email}
-                  value={user.full_name || user.email}
+                  value={getUserDisplayName(user) || user.email}
                   onSelect={() => {
                     onValueChange(user.email);
                     setOpen(false);
