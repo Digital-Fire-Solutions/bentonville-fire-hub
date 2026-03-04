@@ -243,16 +243,19 @@ export default function CEUTracker({ currentUser, isAdmin }) {
               </div>
             </div>
             {getSubTypes(form.training_type).length > 0 && (
-              <div>
-                <Label>Sub-category</Label>
-                <Select value={form.training_sub_type || ''} onValueChange={v => setForm({ ...form, training_sub_type: v || '' })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select sub-category…" /></SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value={null} className="text-white">None</SelectItem>
-                    {getSubTypes(form.training_type).map(s => <SelectItem key={s} value={s} className="text-white">{s}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
+             <div>
+               <Label>Sub-category</Label>
+               <Select value={form.training_sub_type || ''} onValueChange={v => setForm({ ...form, training_sub_type: v || '' })}>
+                 <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select sub-category…" /></SelectTrigger>
+                 <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                   <SelectItem value={null} className="text-white">None</SelectItem>
+                   {getSubTypes(form.training_type).map(s => {
+                     const subName = typeof s === 'string' ? s : s.name;
+                     return <SelectItem key={subName} value={subName} className="text-white">{subName}</SelectItem>;
+                   })}
+                 </SelectContent>
+               </Select>
+             </div>
             )}
             <div>
               <Label>Certificate Upload (optional)</Label>
