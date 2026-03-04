@@ -10,11 +10,6 @@ const PRIORITY_CONFIG = {
   normal:    { label: 'BULLETIN',  bar: 'bg-blue-600',   text: 'text-blue-400',   dot: 'bg-blue-400',   badge: 'bg-blue-600 text-white',      left: 'bg-blue-700' },
 };
 
-const LEFT_LABELS = {
-  urgent:    'ALERT',
-  important: 'NOTICE',
-  normal:    'BULLETIN',
-};
 
 function BulletinAdminModal({ isOpen, onClose }) {
   const queryClient = useQueryClient();
