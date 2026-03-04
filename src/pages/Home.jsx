@@ -213,14 +213,27 @@ export default function Home() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="flex flex-col items-center gap-1.5">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-br from-amber-500/30 to-orange-500/30 rounded-xl blur-lg" />
-                  <img 
-                    src={logoUrl}
-                    alt="Logo"
-                    loading="eager"
-                    className="relative w-14 h-14 rounded-xl object-contain border border-white/10 shadow-lg"
-                  />
+                <div className="relative flex gap-2 items-start">
+                  <div className="relative">
+                    <div className="absolute inset-0 bg-gradient-to-br from-amber-500/30 to-orange-500/30 rounded-xl blur-lg" />
+                    <img 
+                      src={logoUrl}
+                      alt="Logo"
+                      loading="eager"
+                      className="relative w-14 h-14 rounded-xl object-contain border border-white/10 shadow-lg"
+                    />
+                  </div>
+                  {/* ER Status hospital icon */}
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shadow-md transition-all duration-500 cursor-pointer ${
+                      hasDivert ? 'bg-red-500/80 shadow-red-500/30' :
+                      hasDelay  ? 'bg-amber-400/80 shadow-amber-400/30' :
+                      'bg-emerald-500/70 shadow-emerald-500/20'
+                    }`}
+                    title="ER Status"
+                  >
+                    <Hospital className="w-4 h-4 text-white" />
+                  </div>
                 </div>
                 {isAdmin && (
                   <Link to={createPageUrl('AdminDashboard')}>
