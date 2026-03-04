@@ -307,17 +307,27 @@ export default function Home() {
 
       {/* Info Strip: Upcoming Events + ER Status Board */}
       <div
-        className="sticky z-[9998] flex items-stretch border-b shadow-sm backdrop-blur-xl overflow-visible border-white/8 bg-slate-950/90"
-        style={{ top: 'calc(var(--header-height, 82px) + 40px)', height: '36px' }}
+        className="sticky z-[9998] border-b border-white/8 bg-slate-950/90 backdrop-blur-xl shadow-sm"
+        style={{ top: 'calc(var(--header-height, 82px) + 40px)' }}
       >
-        {/* Upcoming events */}
-        <div className="flex items-center px-3 flex-1 min-w-0 border-r border-white/8 overflow-hidden">
-          <UpcomingEventWidget userShift={preferences?.shift} />
+        {/* Desktop: single row side by side */}
+        <div className="hidden md:flex items-stretch h-9">
+          <div className="flex items-center px-3 flex-1 min-w-0 border-r border-white/8 overflow-hidden">
+            <UpcomingEventWidget userShift={preferences?.shift} />
+          </div>
+          <div className="relative flex items-center px-3 flex-1 min-w-0 overflow-visible">
+            <ERStatusBoard isAdmin={isAdmin} currentUser={currentUser} />
+          </div>
         </div>
 
-        {/* ER Status Board */}
-        <div className="relative flex items-center px-3 flex-1 min-w-0 overflow-visible">
-          <ERStatusBoard isAdmin={isAdmin} currentUser={currentUser} />
+        {/* Mobile: two stacked rows */}
+        <div className="flex flex-col md:hidden">
+          <div className="flex items-center px-3 h-9 border-b border-white/8 overflow-hidden">
+            <UpcomingEventWidget userShift={preferences?.shift} />
+          </div>
+          <div className="relative flex items-center px-3 h-9 overflow-visible">
+            <ERStatusBoard isAdmin={isAdmin} currentUser={currentUser} />
+          </div>
         </div>
       </div>
 
