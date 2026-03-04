@@ -86,9 +86,28 @@ export default function CEUAdminSettings() {
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
   };
 
-  const updateHour = (key, val) => {
-    setHourReqs(prev => ({ ...(prev || currentHours), [key]: parseFloat(val) || 0 }));
-    setDirty(true);
+  const handleUpdateCategoryHours = (catName, hours) => {
+    const updated = currentCategories.map(c =>
+      c.name === catName ? { ...c, required_hours: parseFloat(hours) || 0 } : c
+    );
+    saveMutation.mutate({ key: 'categories', value: { list: updated } });
+  };
+
+  const handleAddSubTypeWithHours = (catName) => {
+    const val = (newSubType[catName] || '').trim();
+    const hours = parseFloat(subTypeHours[catName] || 0);
+    if (!val) {
+      toast.error('Please enter subcategory name');
+      return;
+    }
+    const updated = currentCategories.map(c =>
+      c.name === catName
+        ? { ...c, sub_types: [...(c.sub_types || []), { name: val, required_hours: hours }] }
+        : c
+    );
+    saveMutation.mutate({ key: 'categories', value: { list: updated } });
+    setNewSubType(prev => ({ ...prev, [catName]: '' }));
+    setSubTypeHours(prev => ({ ...prev, [catName]: 0 }));
   };
 
   const colorOptions = ['blue', 'red', 'yellow', 'purple', 'slate', 'green', 'orange', 'pink', 'teal', 'indigo'];
