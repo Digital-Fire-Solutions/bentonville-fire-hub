@@ -305,8 +305,6 @@ export default function Home() {
       {/* News Ticker */}
       <NewsTicker />
 
-      <HomeInfoStrip isAdmin={isAdmin} currentUser={currentUser} userShift={preferences?.shift} />
-
       {/* Main Content */}
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8">
 
