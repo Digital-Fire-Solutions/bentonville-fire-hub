@@ -334,13 +334,7 @@ export default function Home() {
               full: ''
             };
 
-            if (widget.id === 'bulletin') {
-              return (
-                <motion.div key={widget.id} variants={itemVariants} className={designClasses[widget.design]}>
-                  <BulletinBoard isAdmin={isAdmin} notificationsEnabled={bulletinNotificationsEnabled} compact={widget.design === 'compact' || widget.design === 'minimal'} />
-                </motion.div>
-              );
-            }
+            if (widget.id === 'bulletin') return null;
 
             if (widget.id === 'ems') {
               const emsWidget = getWidget('ems');
