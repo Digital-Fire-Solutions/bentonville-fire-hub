@@ -300,18 +300,8 @@ export default function Home() {
         </div>
       </motion.div>
 
-      {/* Date - Mobile Only (under header) */}
-      {showDateWidget && (
-        <div className="sticky top-[72px] md:hidden bg-slate-900/40 backdrop-blur-lg border-b border-white/5 py-3 px-4 flex items-center justify-between z-[900]">
-          <div>
-            <p className="text-slate-400 text-xs font-medium uppercase tracking-wider">{format(new Date(), 'EEEE')}</p>
-            <h2 className="text-lg font-bold text-white tracking-wide">
-              {format(new Date(), 'MMMM d, yyyy')}
-            </h2>
-          </div>
-          <QuickLinksMenu />
-        </div>
-      )}
+      {/* News Ticker (replaces bulletin board + date widget) */}
+      <NewsTicker />
 
       {/* Main Content */}
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-16 md:pt-6 pb-8 mb-8">
