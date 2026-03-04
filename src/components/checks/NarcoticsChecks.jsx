@@ -248,7 +248,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
       station_id: selectedStation,
       event_type: eventType,
       check_date: new Date().toISOString(),
-      checked_by: currentUser.full_name,
+      checked_by: getUserDisplayName(currentUser),
       checked_by_email: currentUser.email,
       witness_name: witnessName,
       witness_email: witnessEmail,
@@ -290,7 +290,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
               quantity_change: -1,
               quantity_before: 1,
               quantity_after: 0,
-              performed_by: currentUser.full_name,
+              performed_by: getUserDisplayName(currentUser),
               performed_by_email: currentUser.email,
               reason: runNumber ? `Run #${runNumber}: ${reasonParts.join(', ')}` : reasonParts.join(', '),
               notes: notes || '',
@@ -328,7 +328,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                   quantity_change: -1,
                   quantity_before: 1,
                   quantity_after: 0,
-                  performed_by: currentUser.full_name,
+                  performed_by: getUserDisplayName(currentUser),
                   performed_by_email: currentUser.email,
                   reason: 'Expired - removed from inventory',
                   notes: notes || '',
@@ -392,7 +392,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
             subject: '🚨 Narcotics Discrepancy Alert',
             body: `<h2>Narcotics Discrepancy Detected</h2>
                    <p>${alertMessage}</p>
-                   <p><strong>Checked by:</strong> ${currentUser.full_name}</p>
+                   <p><strong>Checked by:</strong> ${getUserDisplayName(currentUser)}</p>
                    <p><strong>Witness:</strong> ${witnessName}</p>
                    <p><strong>Time:</strong> ${new Date().toLocaleString()}</p>
                    <p>Please review this alert in the Department Checks system.</p>`
@@ -690,7 +690,7 @@ export default function NarcoticsChecks({ stations, currentUser }) {
                 onValueChange={(value) => {
                   const user = users.find(u => u.email === value);
                   setWitnessEmail(value);
-                  setWitnessName(user?.full_name || '');
+                  setWitnessName(user ? getUserDisplayName(user) : '');
                 }}
                 placeholder="Select witness"
                 className="bg-slate-700 border-slate-600 text-white mt-1 w-full"
