@@ -125,52 +125,7 @@ export default function CEUAdminSettings() {
     indigo: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Hour Requirements */}
-      <GlassCard padding="p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-semibold flex items-center gap-2">
-            <Settings className="w-4 h-4 text-amber-400" /> Annual Hour Requirements
-          </h3>
-          <Button
-            size="sm"
-            onClick={handleSaveHours}
-            disabled={!dirty || saveMutation.isPending}
-            className="bg-amber-600 hover:bg-amber-700 text-white"
-          >
-            <Save className="w-3.5 h-3.5 mr-1" /> {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
-          </Button>
-        </div>
-        <p className="text-slate-400 text-sm mb-4">Set the minimum required CEU hours per category per year. Members below these thresholds will be flagged.</p>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <Label className="text-slate-300 text-xs">Total Hours (all categories)</Label>
-            <Input
-              type="number"
-              min="0"
-              step="1"
-              value={currentHours.total ?? 48}
-              onChange={e => updateHour('total', e.target.value)}
-              className="bg-slate-800 border-slate-700 text-white mt-1"
-            />
-          </div>
-          {currentCategories.map(cat => (
-            <div key={cat.name}>
-              <Label className="text-slate-300 text-xs">{cat.name} Hours</Label>
-              <Input
-                type="number"
-                min="0"
-                step="0.5"
-                value={currentHours[cat.name] ?? 0}
-                onChange={e => updateHour(cat.name, e.target.value)}
-                className="bg-slate-800 border-slate-700 text-white mt-1"
-              />
-            </div>
-          ))}
-        </div>
-        {dirty && <p className="text-amber-400 text-xs mt-3">* You have unsaved changes</p>}
-      </GlassCard>
+
 
       {/* CEU Categories */}
       <GlassCard padding="p-5">
