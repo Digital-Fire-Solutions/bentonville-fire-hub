@@ -50,10 +50,6 @@ export default function CEUAdminSettings() {
     }
   });
 
-  const handleSaveHours = () => {
-    saveMutation.mutate({ key: 'hour_requirements', value: currentHours });
-  };
-
   const handleAddCategory = () => {
     if (!newCategory.name.trim()) return;
     const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim(), sub_types: [] }];
