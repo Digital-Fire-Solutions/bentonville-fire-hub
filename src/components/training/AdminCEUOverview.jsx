@@ -343,7 +343,12 @@ export default function AdminCEUOverview({ currentUser }) {
 
       {/* Assignments Tab */}
       {adminTab === 'assignments' && (
-        <CEUAssignmentBubbles currentUser={currentUser} allUsers={allUsers} />
+        <div className="space-y-4">
+          <CEUAssignmentBubbles currentUser={currentUser} allUsers={allUsers} />
+          <Button onClick={() => setShowBulkUpload(true)} size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white">
+            <Upload className="w-4 h-4 mr-1" /> Bulk Certification Upload
+          </Button>
+        </div>
       )}
 
       {/* Cert Report Tab */}
