@@ -107,7 +107,7 @@ export default function AssignCEUModal({ isOpen, onClose, users, currentUser }) 
   });
 
   const handleClose = () => {
-    setForm({ training_title: '', training_type: 'EMS', required_hours: '', accreditation_body: '', due_date: '', notes: '' });
+    setForm({ training_title: '', training_type: 'EMS', training_sub_type: '', required_hours: '', accreditation_body: '', due_date: '', notes: '' });
     setSelectedEmails(new Set());
     setRoleFilter('all');
     onClose();
