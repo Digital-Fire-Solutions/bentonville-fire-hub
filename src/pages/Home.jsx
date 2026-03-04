@@ -302,8 +302,29 @@ export default function Home() {
         </div>
       </motion.div>
 
-      {/* News Ticker (replaces bulletin board + date widget) */}
+      {/* News Ticker */}
       <NewsTicker />
+
+      {/* Split Widget: Upcoming Events + ER Status Board */}
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4">
+        <div className="grid grid-cols-2 gap-3 md:gap-4 max-w-5xl mx-auto">
+          {/* Left: Upcoming Events */}
+          <div className="relative overflow-hidden rounded-2xl bg-slate-900/60 backdrop-blur-sm border border-white/8 p-3 min-h-[200px] max-h-[240px] flex flex-col">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent pointer-events-none rounded-2xl" />
+            <div className="relative flex-1 flex flex-col min-h-0">
+              <UpcomingEventWidget userShift={preferences?.shift} />
+            </div>
+          </div>
+
+          {/* Right: ER Status Board */}
+          <div className="relative overflow-hidden rounded-2xl bg-slate-900/60 backdrop-blur-sm border border-white/8 p-3 min-h-[200px] max-h-[240px] flex flex-col">
+            <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 to-transparent pointer-events-none rounded-2xl" />
+            <div className="relative flex-1 flex flex-col min-h-0">
+              <ERStatusBoard isAdmin={isAdmin} currentUser={currentUser} />
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Main Content */}
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8">
