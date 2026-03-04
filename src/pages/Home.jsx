@@ -228,11 +228,20 @@ export default function Home() {
   });
 
   const handleAddWidget = (widget) => {
-    const currentWidgets = preferences?.dashboard_widgets || DEFAULT_WIDGETS;
+    const currentWidgets = layoutConfig?.widgets || DEFAULT_WIDGETS;
+    const widgetExists = currentWidgets.some(w => w.id === widget.id);
+    if (widgetExists) return;
+    
     const newOrder = Math.max(...currentWidgets.map(w => w.order), -1) + 1;
-    const newWidget = { id: widget.id, order: newOrder };
+    const newWidget = { ...widget, order: newOrder, enabled: true };
     const updatedWidgets = [...currentWidgets, newWidget];
-    saveWidgetsMutation.mutate(updatedWidgets);
+    
+    // Save to HomeLayoutConfig (admin setting)
+    base44.entities.HomeLayoutConfig.update(layoutConfig.id, { widgets: updatedWidgets })
+      .then(() => {
+        queryClient.invalidateQueries({ queryKey: ['home-layout-config'] });
+      });
+    
     setShowCatalog(false);
   };
 
