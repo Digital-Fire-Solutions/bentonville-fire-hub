@@ -42,9 +42,11 @@ export default function EditCertModal({ cert, onClose }) {
     const today = new Date();
     const newIssue = format(today, 'yyyy-MM-dd');
     const newExp = format(addYears(today, parseInt(recertifyYears)), 'yyyy-MM-dd');
-    setForm(f => ({ ...f, issue_date: newIssue, expiration_date: newExp }));
+    const updatedForm = { ...form, issue_date: newIssue, expiration_date: newExp };
+    setForm(updatedForm);
     setShowRecertify(false);
-    toast.success(`Dates updated — expires ${format(addYears(today, parseInt(recertifyYears)), 'MMM d, yyyy')}`);
+    updateMutation.mutate(updatedForm);
+    toast.success(`Certification renewed — expires ${format(addYears(today, parseInt(recertifyYears)), 'MMM d, yyyy')}`);
   };
 
   return (
@@ -94,7 +96,7 @@ export default function EditCertModal({ cert, onClose }) {
               <Input type="date" value={form.issue_date} onChange={e => setForm({ ...form, issue_date: e.target.value })} className="bg-slate-800 border-slate-700 text-white" />
             </div>
             <div>
-              <Label className="text-slate-400 text-xs mb-1 block">Expiration Date</Label>
+              <Label className="text-slate-400 text-xs mb-1 block">Expiration Date (optional)</Label>
               <Input type="date" value={form.expiration_date} onChange={e => setForm({ ...form, expiration_date: e.target.value })} className="bg-slate-800 border-slate-700 text-white" />
             </div>
           </div>
