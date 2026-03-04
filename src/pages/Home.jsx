@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings, Hospital, Trash2 } from 'lucide-react';
+import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings, Hospital, Trash2, Plus } from 'lucide-react';
 import { isPast } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSwipeable } from 'react-swipeable';
@@ -11,7 +11,8 @@ import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import QuickLinksMenu from '../components/home/QuickLinksMenu';
 import NewsTicker from '../components/home/NewsTicker';
-import WidgetRenderer from '../components/home/WidgetRenderer';
+import GridWidget from '../components/home/GridWidget';
+import AddWidgetModal from '../components/dashboard/AddWidgetModal';
 
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
