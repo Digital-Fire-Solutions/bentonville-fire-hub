@@ -62,8 +62,9 @@ export default function CertExpirationReport() {
 
       const u = userMap[c.user_email];
       const passesShift = shiftFilter === 'all' || u?.assigned_shift === shiftFilter;
+      const passesCategory = categoryFilter === 'all' || c.training_type === categoryFilter;
 
-      return passesWindow && passesCert && passesShift;
+      return passesWindow && passesCert && passesShift && passesCategory;
     });
   }, [allCerts, window, certFilter, shiftFilter, userMap, now]);
 
