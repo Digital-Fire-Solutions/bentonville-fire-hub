@@ -15,7 +15,7 @@ const DEFAULT_QUICK_LINKS = [
   { name: 'Munis', url: 'https://selfservice.bentonvillear.com/ess/login.aspx', color: 'from-rose-400 to-rose-600', iconBg: 'bg-rose-500/20', enabled: true }
 ];
 
-export default function QuickLinksMenu() {
+export default function QuickLinksMenu({ compact = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
