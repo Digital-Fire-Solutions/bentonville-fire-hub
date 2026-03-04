@@ -254,10 +254,16 @@ export default function NewsTicker({ isAdmin = false }) {
         }`}
         style={{ top: 'var(--header-height, 82px)', height: '40px' }}
       >
-        {/* Left colored label */}
-        <div className={`flex-shrink-0 flex items-center px-3 sm:px-4 ${cfg.left} text-white text-[11px] font-bold uppercase tracking-widest select-none`}>
-          <span>{leftLabel}</span>
-        </div>
+        {/* Left admin megaphone (admin only) or spacer */}
+        {userIsAdmin && (
+          <button
+            onClick={() => setShowAdmin(true)}
+            className="flex-shrink-0 flex items-center px-3 border-r border-white/10 hover:bg-white/5 transition-colors text-slate-500 hover:text-amber-400"
+            title="Manage Bulletins"
+          >
+            <Megaphone className="w-4 h-4" />
+          </button>
+        )}
 
         {/* Scrolling ticker content */}
         <div ref={tickerRef} className="flex-1 relative overflow-hidden flex items-center">
