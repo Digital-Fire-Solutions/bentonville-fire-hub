@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings } from 'lucide-react';
-import { format, isPast } from 'date-fns';
+import { isPast } from 'date-fns';
 import { motion } from 'framer-motion';
 import { useSwipeable } from 'react-swipeable';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
