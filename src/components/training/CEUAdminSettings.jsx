@@ -130,19 +130,43 @@ export default function CEUAdminSettings() {
 
   const handleAddSubTypeWithHours = (catName) => {
     const val = (newSubType[catName] || '').trim();
-    const hours = parseFloat(subTypeHours[catName] || 0);
+    const cat = currentCategories.find(c => c.name === catName);
     if (!val) {
       toast.error('Please enter subcategory name');
       return;
     }
-    const updated = currentCategories.map(c =>
-      c.name === catName
-        ? { ...c, sub_types: [...(c.sub_types || []), { name: val, required_hours: hours }] }
-        : c
-    );
-    saveMutation.mutate({ key: 'categories', value: { list: updated } });
-    setNewSubType(prev => ({ ...prev, [catName]: '' }));
-    setSubTypeHours(prev => ({ ...prev, [catName]: 0 }));
+    
+    if (cat?.uses_cert_levels) {
+      // For cert level categories, split EMT/Paramedic
+      const emtHours = parseFloat(subTypeHours[`${catName}-emt`] || 0);
+      const pmHours = parseFloat(subTypeHours[`${catName}-pm`] || 0);
+      if (emtHours <= 0 && pmHours <= 0) {
+        toast.error('Please enter at least one hour requirement');
+        return;
+      }
+      const updated = currentCategories.map(c =>
+        c.name === catName
+          ? { ...c, sub_types: [...(c.sub_types || []), { name: val, emt_hours: emtHours, paramedic_hours: pmHours }] }
+          : c
+      );
+      saveMutation.mutate({ key: 'categories', value: { list: updated } });
+      setNewSubType(prev => ({ ...prev, [catName]: '' }));
+      setSubTypeHours(prev => ({ ...prev, [`${catName}-emt`]: 0, [`${catName}-pm`]: 0 }));
+    } else {
+      const hours = parseFloat(subTypeHours[catName] || 0);
+      if (hours <= 0) {
+        toast.error('Please enter required hours');
+        return;
+      }
+      const updated = currentCategories.map(c =>
+        c.name === catName
+          ? { ...c, sub_types: [...(c.sub_types || []), { name: val, required_hours: hours }] }
+          : c
+      );
+      saveMutation.mutate({ key: 'categories', value: { list: updated } });
+      setNewSubType(prev => ({ ...prev, [catName]: '' }));
+      setSubTypeHours(prev => ({ ...prev, [catName]: 0 }));
+    }
   };
 
   const colorOptions = ['blue', 'red', 'yellow', 'purple', 'slate', 'green', 'orange', 'pink', 'teal', 'indigo'];
