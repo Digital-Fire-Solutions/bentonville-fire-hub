@@ -165,6 +165,21 @@ export default function AssignCEUModal({ isOpen, onClose, users, currentUser }) 
                 </div>
               </div>
 
+              {getSubTypes(form.training_type).length > 0 && (
+                <div>
+                  <Label className="text-slate-400 text-xs mb-1 block">Sub-category</Label>
+                  <Select value={form.training_sub_type} onValueChange={v => setForm({ ...form, training_sub_type: v })}>
+                    <SelectTrigger className="bg-slate-800 border-slate-700 text-white">
+                      <SelectValue placeholder="Select sub-category…" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value={null} className="text-white">None</SelectItem>
+                      {getSubTypes(form.training_type).map(s => <SelectItem key={s} value={s} className="text-white">{s}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-slate-400 text-xs mb-1 block">Accreditation Body</Label>
