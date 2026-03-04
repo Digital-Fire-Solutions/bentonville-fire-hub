@@ -173,6 +173,7 @@ export default function ERStatusInline() {
   const [currentUser, setCurrentUser] = useState(null);
   const [hospitals, setHospitals] = useState([]);
   const queryClient = useQueryClient();
+  const fetchTimeoutRef = useRef(null);
 
   React.useEffect(() => {
     base44.auth.me().then(setCurrentUser).catch(() => {});
@@ -187,11 +188,18 @@ export default function ERStatusInline() {
 
     const unsubscribe = base44.entities.Hospital.subscribe((event) => {
       if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
-        fetchHospitals();
+        // Debounce rapid successive updates to avoid rate limiting
+        clearTimeout(fetchTimeoutRef.current);
+        fetchTimeoutRef.current = setTimeout(() => {
+          fetchHospitals();
+        }, 500);
       }
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      clearTimeout(fetchTimeoutRef.current);
+    };
   }, []);
 
   const isAdmin = currentUser?.role === 'admin';
