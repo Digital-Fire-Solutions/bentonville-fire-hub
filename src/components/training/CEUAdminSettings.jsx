@@ -125,9 +125,9 @@ export default function CEUAdminSettings() {
     indigo: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
   };
 
-
-
-      {/* CEU Categories */}
+  return (
+    <div className="space-y-6">
+       {/* CEU Categories */}
       <GlassCard padding="p-5">
         <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
           <Settings className="w-4 h-4 text-amber-400" /> CEU Categories & Hour Requirements
