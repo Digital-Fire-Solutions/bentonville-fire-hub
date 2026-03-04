@@ -189,6 +189,53 @@ export default function CEUAdminSettings() {
 
   return (
     <div className="space-y-6">
+      {/* Subcategories for Hour Tracking */}
+      <GlassCard padding="p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-white font-semibold flex items-center gap-2">
+            <Settings className="w-4 h-4 text-cyan-400" /> CEU Subcategories
+          </h3>
+          <Button size="sm" onClick={handleAddSubcat} className="bg-cyan-600 hover:bg-cyan-700">
+            <Plus className="w-3.5 h-3.5 mr-1" /> Add
+          </Button>
+        </div>
+        <p className="text-slate-400 text-sm mb-4">Define subcategories for tracking hours (e.g., Cardiac, Trauma). Keywords auto-assign training to these categories.</p>
+        
+        {subcategories.length === 0 ? (
+          <p className="text-slate-500 italic text-sm">No subcategories yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {subcategories.map(sub => (
+              <div key={sub.id} className="bg-slate-800/50 rounded-lg p-3 border border-white/5 flex items-start justify-between">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <p className="font-semibold text-white text-sm">{sub.name}</p>
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">{sub.cert_level}</span>
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">{sub.required_hours}h</span>
+                  </div>
+                  {sub.description && <p className="text-xs text-slate-400 mb-1">{sub.description}</p>}
+                  {sub.keywords?.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {sub.keywords.map(kw => (
+                        <span key={kw} className="text-xs bg-slate-700/50 text-slate-400 px-1.5 py-0.5 rounded">{kw}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="flex gap-1 flex-shrink-0 ml-2">
+                  <button onClick={() => handleEditSubcat(sub)} className="text-slate-500 hover:text-cyan-400 p-1">
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => deleteSubcatMutation.mutate(sub.id)} className="text-slate-600 hover:text-red-400 p-1">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </GlassCard>
+
       {/* Hour Requirements */}
       <GlassCard padding="p-5">
         <div className="flex items-center justify-between mb-4">
