@@ -179,7 +179,7 @@ function EmployeeSchedulerContent() {
           const key = `${user.email}-${dateStr}`;
           // Only generate auto shift if there's no manual override
           if (!manualShiftMap.has(key)) {
-            const fullName = user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.full_name || '';
+            const fullName = getUserDisplayName(user);
             autoShifts.push({
               id: `auto-${user.email}-${dateStr}`,
               employee_email: user.email,
