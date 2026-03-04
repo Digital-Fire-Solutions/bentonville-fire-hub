@@ -507,14 +507,26 @@ export default function CEUTracker({ currentUser, isAdmin }) {
               <Label>Certification Name</Label>
               <Input value={certForm.certification_name} onChange={e => setCertForm({ ...certForm, certification_name: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" placeholder="e.g., NREMT Paramedic, Firefighter II" />
             </div>
-            <div>
-              <Label>Category</Label>
-              <Select value={certForm.training_type} onValueChange={v => setCertForm({ ...certForm, training_type: v })}>
-                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select a category…" /></SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    {categoryNames.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Category</Label>
+                <Select value={certForm.training_type} onValueChange={v => setCertForm({ ...certForm, training_type: v })}>
+                    <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select a category…" /></SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      {categoryNames.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+              </div>
+              <div>
+                <Label>Career Development Group (optional)</Label>
+                <Select value={certForm.career_group_id} onValueChange={v => setCertForm({ ...certForm, career_group_id: v })}>
+                    <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select group…" /></SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value={null} className="text-white">None</SelectItem>
+                      {careerGroups.map(g => <SelectItem key={g.id} value={g.id} className="text-white">{g.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
