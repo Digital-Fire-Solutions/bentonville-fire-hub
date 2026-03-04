@@ -816,7 +816,7 @@ function EmployeeSchedulerContent() {
                   value={shiftForm.employee_email}
                   onValueChange={(value) => {
                     const user = users.find((u) => u.email === value);
-                    const fullName = user?.first_name && user?.last_name ? `${user.first_name} ${user.last_name}` : user?.full_name || '';
+                    const fullName = getUserDisplayName(user);
                     setShiftForm({ ...shiftForm, employee_email: value, employee_name: fullName });
                   }}
                   placeholder="Select employee"
