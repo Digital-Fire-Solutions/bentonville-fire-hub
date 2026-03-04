@@ -218,8 +218,6 @@ export default function NewsTicker({ isAdmin = false }) {
   const highestPriority = sorted[0]?.priority || 'normal';
   const cfg = PRIORITY_CONFIG[highestPriority] || PRIORITY_CONFIG.normal;
 
-  const leftLabel = LEFT_LABELS[highestPriority] || 'BULLETIN';
-
   const tickerItems = sorted.map((b, i) => {
     const pcfg = PRIORITY_CONFIG[b.priority] || PRIORITY_CONFIG.normal;
     return (
