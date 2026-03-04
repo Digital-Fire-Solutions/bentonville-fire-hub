@@ -492,6 +492,26 @@ export default function Profile() {
             </motion.div>
           </TabsContent>
 
+          {/* Dashboard Tab */}
+          <TabsContent value="dashboard" className="space-y-6">
+            <GlassCard>
+              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <Sliders className="w-5 h-5 text-purple-400" />
+                Customize Dashboard Widgets
+              </h3>
+              <p className="text-slate-400 text-sm mb-6">Add or remove widgets from your home dashboard</p>
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setShowWidgetCatalog(true)}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 rounded-xl transition-all duration-200 border border-purple-500/30 hover:border-purple-400/50 shadow-lg text-purple-300 font-semibold"
+              >
+                <Sliders className="w-4 h-4" />
+                <span>Manage Widgets</span>
+              </motion.button>
+            </GlassCard>
+          </TabsContent>
+
           {/* Favorites Tab */}
           <TabsContent value="favorites" className="space-y-6">
             {/* Favorite Protocols */}
