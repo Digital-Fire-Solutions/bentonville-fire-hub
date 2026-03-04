@@ -38,24 +38,29 @@ export default function CEUCertifications({
   }
 
   return (
-    <div className="space-y-4">
-      {/* Controls */}
-      <div className="flex items-center justify-between">
-        <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="bg-slate-800 border-slate-700 text-white w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="bg-slate-800 border-slate-700 text-white">
-            <SelectItem value="all" className="text-white">All Categories</SelectItem>
-            {categoryNames.map(t => (
-              <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button onClick={onAdd} size="sm" className="bg-blue-600 hover:bg-blue-700">
-          <Plus className="w-4 h-4 mr-1" /> Add Cert
-        </Button>
-      </div>
+     <div className="space-y-4">
+       {/* Controls */}
+       <div className="flex flex-wrap items-center justify-between gap-3">
+         <div className="flex items-center gap-2 flex-wrap">
+           <span className="text-xs text-slate-400 font-semibold uppercase">Filter:</span>
+           {['all', ...categoryNames].map(cat => (
+             <button
+               key={cat}
+               onClick={() => setTypeFilter(cat)}
+               className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
+                 typeFilter === cat
+                   ? 'bg-blue-500/20 border-blue-500/40 text-blue-300'
+                   : 'bg-slate-700/50 border-slate-600 text-slate-400 hover:text-white'
+               }`}
+             >
+               {cat === 'all' ? 'All' : cat}
+             </button>
+           ))}
+         </div>
+         <Button onClick={onAdd} size="sm" className="bg-blue-600 hover:bg-blue-700">
+           <Plus className="w-4 h-4 mr-1" /> Add Cert
+         </Button>
+       </div>
 
       {/* Certifications Grid */}
       {filteredCerts.length === 0 ? (
