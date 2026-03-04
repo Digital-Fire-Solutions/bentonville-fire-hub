@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Calendar, Plus, Check, X, Trash2, ChevronLeft, ChevronRight, ArrowRightLeft, Users, TrendingUp, BarChart3, FileText } from 'lucide-react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isWithinInterval, parseISO } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
-import { useSwipeable } from 'react-swipeable';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,21 +44,6 @@ function EmployeeSchedulerContent() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [showCallbackList, setShowCallbackList] = useState(false);
   const navigate = useNavigate();
-
-  const swipeHandlers = useSwipeable({
-    onSwipedRight: () => {
-      if (activeSection === 'calendar' || activeSection === 'my-schedule') {
-        navigate(createPageUrl('Home'));
-      }
-    },
-    onSwipedLeft: () => {
-      if (activeSection === 'calendar' || activeSection === 'my-schedule') {
-        navigate(createPageUrl('DepartmentChecks'));
-      }
-    },
-    preventScrollOnSwipe: true,
-    trackMouse: false
-  });
 
   const [shiftForm, setShiftForm] = useState({
     employee_email: '',
@@ -436,7 +420,7 @@ function EmployeeSchedulerContent() {
 
   if (isLoading) {
     return (
-      <PageContainer {...swipeHandlers}>
+      <PageContainer>
         <PageHeader
           title="Staff Scheduler"
           subtitle="Shift management"
@@ -459,7 +443,7 @@ function EmployeeSchedulerContent() {
   }
 
   return (
-    <PageContainer {...swipeHandlers}>
+    <PageContainer>
       <PageHeader
         title="Staff Scheduler"
         subtitle="Shift management"
