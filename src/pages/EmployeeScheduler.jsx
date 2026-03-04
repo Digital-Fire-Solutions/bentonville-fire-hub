@@ -271,7 +271,7 @@ function EmployeeSchedulerContent() {
 
   const createTimeOffMutation = useMutation({
     mutationFn: (data) => {
-      const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+      const fullName = getUserDisplayName(currentUser);
       return base44.entities.TimeOffRequest.create({
         ...data,
         employee_email: currentUser.email,
