@@ -130,9 +130,9 @@ export default function CEUAdminSettings() {
       {/* CEU Categories */}
       <GlassCard padding="p-5">
         <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
-          <Settings className="w-4 h-4 text-amber-400" /> CEU Categories
+          <Settings className="w-4 h-4 text-amber-400" /> CEU Categories & Hour Requirements
         </h3>
-        <p className="text-slate-400 text-sm mb-4">Manage the training categories available when logging CEUs.</p>
+        <p className="text-slate-400 text-sm mb-4">Manage training categories, set required hours, and define subcategories with individual hour requirements.</p>
 
         <div className="space-y-2 mb-4">
           {currentCategories.map(cat => (
