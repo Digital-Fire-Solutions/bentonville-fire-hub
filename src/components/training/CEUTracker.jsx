@@ -410,10 +410,10 @@ export default function CEUTracker({ currentUser, isAdmin }) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Training Type</Label>
-                <Select value={form.training_type} onValueChange={v => setForm({ ...form, training_type: v })}>
+                <Select value={form.training_type} onValueChange={v => setForm({ ...form, training_type: v, training_sub_type: '' })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    {TRAINING_TYPES.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
+                    {categoryNames.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
@@ -422,6 +422,18 @@ export default function CEUTracker({ currentUser, isAdmin }) {
                 <Input type="date" value={form.completion_date} onChange={e => setForm({ ...form, completion_date: e.target.value })} className="bg-slate-800 border-slate-700 text-white mt-1" />
               </div>
             </div>
+            {getSubTypes(form.training_type).length > 0 && (
+              <div>
+                <Label>Sub-category</Label>
+                <Select value={form.training_sub_type} onValueChange={v => setForm({ ...form, training_sub_type: v })}>
+                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select sub-category…" /></SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value={null} className="text-white">None</SelectItem>
+                    {getSubTypes(form.training_type).map(s => <SelectItem key={s} value={s} className="text-white">{s}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div>
               <Label>Certificate Upload (optional)</Label>
               <label className="mt-1 flex items-center gap-3 cursor-pointer w-full rounded-md border border-slate-600 bg-slate-700 hover:bg-slate-600 transition-colors px-3 py-2">
