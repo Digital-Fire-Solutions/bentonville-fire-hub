@@ -11,6 +11,7 @@ import CEUAdminSettings from './CEUAdminSettings';
 import AssignCEUModal from './AssignCEUModal';
 import BulkCertUpload from './BulkCertUpload';
 import CertExpirationReport from './CertExpirationReport';
+import CEUAssignmentBubbles from './CEUAssignmentBubbles';
 import { Button } from '../ui/button';
 import { toast } from 'sonner';
 import { getUserDisplayName } from '../utils/userUtils';
