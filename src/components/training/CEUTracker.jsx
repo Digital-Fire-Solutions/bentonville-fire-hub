@@ -93,7 +93,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
     onSuccess: () => {
       queryClient.invalidateQueries(['ceu-records']);
       setShowAddModal(false);
-      setForm({ training_title: '', provider_name: '', ceu_hours: '', training_type: 'EMS', completion_date: '', expiration_date: '', notes: '' });
+      setForm({ training_title: '', provider_name: '', ceu_hours: '', training_type: 'EMS', training_sub_type: '', completion_date: '', expiration_date: '', notes: '' });
       setCertFile(null);
       toast.success('CEU record added');
     }
