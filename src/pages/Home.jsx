@@ -36,8 +36,6 @@ const DEFAULT_WIDGETS = [
 export default function Home() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [showCatalog, setShowCatalog] = useState(false);
   const { themeId, decorations, isHoliday } = useTheme();
   const navigate = useNavigate();
 
