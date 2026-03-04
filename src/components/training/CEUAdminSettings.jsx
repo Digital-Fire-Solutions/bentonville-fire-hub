@@ -9,23 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import GlassCard from '../ui/GlassCard';
 import { toast } from 'sonner';
 
-const DEFAULT_HOUR_REQUIREMENTS = {
-  EMS: 24,
-  Fire: 12,
-  HazMat: 8,
-  TRT: 8,
-  General: 4,
-  Leadership: 4,
-  total: 48,
-};
-
 const DEFAULT_CATEGORIES = [
-  { name: 'EMS', color: 'blue', description: 'Emergency Medical Services training', sub_types: [] },
-  { name: 'Fire', color: 'red', description: 'Firefighting and suppression', sub_types: [] },
-  { name: 'HazMat', color: 'yellow', description: 'Hazardous Materials operations', sub_types: [] },
-  { name: 'TRT', color: 'purple', description: 'Technical Rescue Team training', sub_types: [] },
-  { name: 'General', color: 'slate', description: 'General department training', sub_types: [] },
-  { name: 'Leadership', color: 'green', description: 'Leadership and command development', sub_types: [] },
+  { name: 'EMS', color: 'blue', description: 'Emergency Medical Services training', required_hours: 24, sub_types: [] },
+  { name: 'Fire', color: 'red', description: 'Firefighting and suppression', required_hours: 12, sub_types: [] },
+  { name: 'HazMat', color: 'yellow', description: 'Hazardous Materials operations', required_hours: 8, sub_types: [] },
+  { name: 'TRT', color: 'purple', description: 'Technical Rescue Team training', required_hours: 8, sub_types: [] },
+  { name: 'General', color: 'slate', description: 'General department training', required_hours: 4, sub_types: [] },
+  { name: 'Leadership', color: 'green', description: 'Leadership and command development', required_hours: 4, sub_types: [] },
 ];
 
 export default function CEUAdminSettings() {
