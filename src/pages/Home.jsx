@@ -155,7 +155,7 @@ export default function Home() {
     }).sort((a, b) => a.order - b.order);
   }, [layoutConfig, featureToggles]);
 
-  const getWidget = (id) => widgets.find(w => w.id === id) || DEFAULT_WIDGETS.find(w => w.id === id);
+
 
   // Query hourly weather data for burn status
   const { data: hourlyWeather } = useQuery({
