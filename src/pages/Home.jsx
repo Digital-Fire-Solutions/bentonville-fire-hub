@@ -442,7 +442,7 @@ export default function Home() {
                             <Trash2 className="w-4 h-4 text-white" />
                           </motion.button>
                         )}
-                        <Widget widget={widget} index={index} />
+                        <WidgetRenderer widget={widget} isHoliday={isHoliday} decorations={decorations} />
                       </div>
                     )}
                   </Draggable>
