@@ -95,21 +95,21 @@ export default function CEUCertifications({
                       )}
                     </div>
                     <div className="flex gap-1 flex-shrink-0">
-                      <button 
-                        onClick={() => onEdit(cert)} 
-                        className="text-slate-500 hover:text-blue-400 transition-colors p-1"
-                        title="Edit"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button 
-                        onClick={() => onDelete(cert.id)} 
-                        className="text-slate-600 hover:text-red-400 transition-colors p-1"
-                        title="Delete"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
+                         <button 
+                           onClick={() => onEdit(cert)} 
+                           className="text-slate-500 hover:text-blue-400 transition-colors p-1.5 hover:bg-blue-500/10 rounded"
+                           title="Edit"
+                         >
+                           <Pencil className="w-3.5 h-3.5" />
+                         </button>
+                         <button 
+                           onClick={() => onDelete(cert.id)} 
+                           className="text-slate-600 hover:text-red-400 transition-colors p-1.5 hover:bg-red-500/10 rounded"
+                           title="Delete"
+                         >
+                           <X className="w-4 h-4" />
+                         </button>
+                       </div>
                   </div>
 
                   {/* Cert Number */}
