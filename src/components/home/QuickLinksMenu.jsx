@@ -85,7 +85,10 @@ export default function QuickLinksMenu({ compact = false }) {
         onClick={() => {
           if (!isOpen && buttonRef.current) {
             const rect = buttonRef.current.getBoundingClientRect();
-            setDropdownPos({ top: rect.bottom + 6, right: window.innerWidth - rect.right - rect.width / 2, transformOrigin: 'top right' });
+            const dropdownWidth = 256;
+            let left = rect.left - (dropdownWidth - rect.width) / 2;
+            left = Math.max(12, Math.min(left, window.innerWidth - dropdownWidth - 12));
+            setDropdownPos({ top: rect.bottom + 6, left });
           }
           setIsOpen(!isOpen);
         }}
