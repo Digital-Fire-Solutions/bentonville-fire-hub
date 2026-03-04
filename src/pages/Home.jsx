@@ -170,17 +170,21 @@ export default function Home() {
     setSortedWidgets(widgets);
   }, [widgets]);
 
-  // Mutation to save widget order
-  const saveWidgetOrder = useMutation({
-    mutationFn: async (newOrder) => {
+  // Mutation to save widget layout
+  const saveWidgetLayout = useMutation({
+    mutationFn: async (widgets) => {
       if (preferences?.id) {
         return base44.entities.UserPreferences.update(preferences.id, { 
-          dashboard_widgets: newOrder 
+          dashboard_widgets: widgets 
+        });
+      } else if (currentUser?.email) {
+        return base44.entities.UserPreferences.create({ 
+          dashboard_widgets: widgets 
         });
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['user-preferences']);
+      queryClient.invalidateQueries(['user-preferences', currentUser?.email]);
     }
   });
 
