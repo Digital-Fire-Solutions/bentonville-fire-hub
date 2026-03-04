@@ -8,13 +8,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import GlassCard from '../ui/GlassCard';
 import { differenceInDays, format, isBefore } from 'date-fns';
 import CEUAdminSettings from './CEUAdminSettings';
-import AssignCEUModal from './AssignCEUModal';
-import BulkCertUpload from './BulkCertUpload';
 import CertExpirationReport from './CertExpirationReport';
 import CEUAssignmentBubbles from './CEUAssignmentBubbles';
+import CertificationManager from './CertificationManager';
 import { Button } from '../ui/button';
-import { toast } from 'sonner';
 import { getUserDisplayName } from '../utils/userUtils';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 
 const TRAINING_TYPES = ['EMS', 'Fire', 'HazMat', 'TRT', 'General', 'Leadership'];
 const TYPE_COLORS = {
@@ -169,17 +168,17 @@ function UserCEURow({ user, ceuRecords, certifications, categories }) {
 
 const ADMIN_TABS = [
   { id: 'overview', label: 'Overview', icon: Users },
-  { id: 'assignments', label: 'Upload', icon: ClipboardList },
+  { id: 'assign', label: 'Assign', icon: ClipboardList },
   { id: 'reports', label: 'Cert Report', icon: FileText },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 export default function AdminCEUOverview({ currentUser }) {
   const [adminTab, setAdminTab] = useState('overview');
+  const [assignTab, setAssignTab] = useState('ceu');
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [showBulkUpload, setShowBulkUpload] = useState(false);
   const queryClient = useQueryClient();
   const now = new Date();
 
@@ -341,14 +340,20 @@ export default function AdminCEUOverview({ currentUser }) {
         </div>
       )}
 
-      {/* Assignments Tab */}
-      {adminTab === 'assignments' && (
-        <div className="space-y-4">
-          <CEUAssignmentBubbles currentUser={currentUser} allUsers={allUsers} />
-          <Button onClick={() => setShowBulkUpload(true)} size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white">
-            <Upload className="w-4 h-4 mr-1" /> Bulk Certification Upload
-          </Button>
-        </div>
+      {/* Assign Tab */}
+      {adminTab === 'assign' && (
+        <Tabs value={assignTab} onValueChange={setAssignTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2 bg-slate-800/50 border border-white/10">
+            <TabsTrigger value="ceu">CEU Assignments</TabsTrigger>
+            <TabsTrigger value="certs">Certifications</TabsTrigger>
+          </TabsList>
+          <TabsContent value="ceu" className="space-y-4 mt-4">
+            <CEUAssignmentBubbles currentUser={currentUser} allUsers={allUsers} />
+          </TabsContent>
+          <TabsContent value="certs" className="mt-4">
+            <CertificationManager />
+          </TabsContent>
+        </Tabs>
       )}
 
       {/* Cert Report Tab */}
@@ -356,16 +361,6 @@ export default function AdminCEUOverview({ currentUser }) {
 
       {/* Settings Tab */}
       {adminTab === 'settings' && <CEUAdminSettings />}
-
-      {/* Bulk Cert Upload Dialog */}
-      <Dialog open={showBulkUpload} onOpenChange={setShowBulkUpload}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
-          <DialogHeader>
-            <DialogTitle className="text-white">Bulk Certification Upload</DialogTitle>
-          </DialogHeader>
-          <BulkCertUpload onClose={() => setShowBulkUpload(false)} />
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
