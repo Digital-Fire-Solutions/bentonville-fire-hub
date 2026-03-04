@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Settings, Plus, Trash2, Save, ChevronDown, ChevronRight } from 'lucide-react';
+import { Settings, Plus, Trash2, ChevronDown, ChevronRight, Award } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -10,21 +10,22 @@ import GlassCard from '../ui/GlassCard';
 import { toast } from 'sonner';
 
 const DEFAULT_CATEGORIES = [
-  { name: 'EMS', color: 'blue', description: 'Emergency Medical Services training', required_hours: 24, sub_types: [] },
-  { name: 'Fire', color: 'red', description: 'Firefighting and suppression', required_hours: 12, sub_types: [] },
-  { name: 'HazMat', color: 'yellow', description: 'Hazardous Materials operations', required_hours: 8, sub_types: [] },
-  { name: 'TRT', color: 'purple', description: 'Technical Rescue Team training', required_hours: 8, sub_types: [] },
-  { name: 'General', color: 'slate', description: 'General department training', required_hours: 4, sub_types: [] },
-  { name: 'Leadership', color: 'green', description: 'Leadership and command development', required_hours: 4, sub_types: [] },
+  { name: 'EMS', color: 'blue', description: 'Emergency Medical Services training', emt_hours: 12, paramedic_hours: 20, sub_types: [] },
+  { name: 'Fire', color: 'red', description: 'Firefighting and suppression', emt_hours: 8, paramedic_hours: 12, sub_types: [] },
+  { name: 'HazMat', color: 'yellow', description: 'Hazardous Materials operations', emt_hours: 4, paramedic_hours: 8, sub_types: [] },
+  { name: 'TRT', color: 'purple', description: 'Technical Rescue Team training', emt_hours: 4, paramedic_hours: 8, sub_types: [] },
+  { name: 'General', color: 'slate', description: 'General department training', emt_hours: 2, paramedic_hours: 4, sub_types: [] },
+  { name: 'Leadership', color: 'green', description: 'Leadership and command development', emt_hours: 0, paramedic_hours: 4, sub_types: [] },
 ];
 
 export default function CEUAdminSettings() {
   const queryClient = useQueryClient();
-  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: 'blue', required_hours: 0, sub_types: [] });
+  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: 'blue', emt_hours: 0, paramedic_hours: 0, sub_types: [] });
   const [newSubType, setNewSubType] = useState({});
   const [subTypeHours, setSubTypeHours] = useState({});
   const [expandedCat, setExpandedCat] = useState(null);
-  const [dirty, setDirty] = useState(false);
+  const [newGroup, setNewGroup] = useState({ name: '', description: '', required_certifications: [] });
+  const [newGroupCert, setNewGroupCert] = useState({});
 
   const { data: settingsList = [], isLoading } = useQuery({
     queryKey: ['ceu-settings'],
