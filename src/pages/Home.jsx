@@ -44,13 +44,6 @@ export default function Home() {
   const { themeId, decorations, isHoliday } = useTheme();
   const navigate = useNavigate();
 
-  const swipeHandlers = useSwipeable({
-    onSwipedRight: () => navigate(createPageUrl('DepartmentChecks')),
-    onSwipedLeft: () => navigate(createPageUrl('EmployeeScheduler')),
-    preventScrollOnSwipe: true,
-    trackMouse: false
-  });
-
 
   useEffect(() => {
     const checkAdmin = async () => {
