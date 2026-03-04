@@ -110,7 +110,7 @@ export default function WidgetCatalog({ isOpen, onClose, onAddWidget, addedWidge
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg">
+      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg w-[95vw] sm:max-w-md flex flex-col">
         <DialogHeader>
           <DialogTitle>Add Widgets to Dashboard</DialogTitle>
         </DialogHeader>
