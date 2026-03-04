@@ -124,7 +124,7 @@ export default function QuickLinksMenu({ compact = false }) {
               
               {/* Links or Settings */}
               {!showSettings ? (
-                <div className="p-2 max-h-96 overflow-y-auto">
+                <div className="p-2 sm:p-2 max-h-96 overflow-y-auto">
                   {visibleLinks.length > 0 ? (
                     visibleLinks.map((link, index) => (
                       <motion.a
@@ -136,27 +136,27 @@ export default function QuickLinksMenu({ compact = false }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setIsOpen(false)}
-                        className="flex items-center gap-3 px-3 py-3 hover:bg-white/5 rounded-xl transition-all duration-200 group"
+                        className="flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-2 sm:py-3 hover:bg-white/5 rounded-lg sm:rounded-xl transition-all duration-200 group"
                       >
-                        <div className={`w-8 h-8 rounded-lg ${link.iconBg} flex items-center justify-center flex-shrink-0`}>
-                          <div className={`w-2.5 h-2.5 rounded-full bg-gradient-to-br ${link.color}`} />
+                        <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg ${link.iconBg} flex items-center justify-center flex-shrink-0`}>
+                          <div className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-gradient-to-br ${link.color}`} />
                         </div>
-                        <span className="text-white text-sm font-medium flex-1 truncate">{link.name}</span>
-                        <ExternalLink className="w-4 h-4 text-slate-600 group-hover:text-slate-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 flex-shrink-0" />
+                        <span className="text-white text-xs sm:text-sm font-medium flex-1 truncate">{link.name}</span>
+                        <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 text-slate-600 group-hover:text-slate-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 flex-shrink-0" />
                       </motion.a>
                     ))
                   ) : (
-                    <div className="text-center py-6 text-slate-400 text-sm">
+                    <div className="text-center py-4 text-slate-400 text-xs sm:text-sm">
                       No links enabled. Configure in settings.
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="p-3 space-y-2 max-h-96 overflow-y-auto">
+                <div className="p-2 sm:p-3 space-y-1 sm:space-y-2 max-h-96 overflow-y-auto">
                   <p className="text-xs text-slate-400 mb-2 px-1">Show/Hide Links</p>
                   {quickLinks.map((link, index) => (
-                    <div key={link.name} className="flex items-center justify-between px-3 py-2 hover:bg-white/5 rounded-lg">
-                      <span className="text-sm text-white">{link.name}</span>
+                    <div key={link.name} className="flex items-center justify-between px-2 sm:px-3 py-2 hover:bg-white/5 rounded-lg">
+                      <span className="text-xs sm:text-sm text-white">{link.name}</span>
                       <Switch
                         checked={link.enabled}
                         onCheckedChange={() => toggleLink(index)}
