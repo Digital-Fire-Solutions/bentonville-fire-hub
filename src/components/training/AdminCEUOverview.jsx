@@ -95,10 +95,18 @@ function UserCEURow({ user, ceuRecords, certifications, categories }) {
           <div>
             <p className="text-xs text-slate-400 uppercase font-semibold mb-2">Hours by Category</p>
             <div className="grid grid-cols-2 gap-2">
-              {TRAINING_TYPES.map(t => (
-                <div key={t} className="flex items-center justify-between bg-slate-800/50 rounded-lg px-3 py-1.5">
-                  <span className={`text-xs px-1.5 py-0.5 rounded border ${TYPE_COLORS[t]}`}>{t}</span>
-                  <span className="text-white text-sm font-semibold">{byType[t] || 0}h</span>
+              {Object.entries(byCategory).map(([catName, { earned, required }]) => (
+                <div key={catName} className="flex flex-col bg-slate-800/50 rounded-lg px-3 py-2">
+                  <span className={`text-xs px-1.5 py-0.5 rounded border mb-1 w-fit ${TYPE_COLORS[catName] || TYPE_COLORS.General}`}>{catName}</span>
+                  <div className="flex items-baseline justify-between">
+                    <span className={`text-sm font-semibold ${earned >= required ? 'text-green-400' : 'text-yellow-400'}`}>{earned}h</span>
+                    <span className="text-xs text-slate-400">of {required}h</span>
+                  </div>
+                  {required > 0 && (
+                    <div className="w-full h-1 bg-slate-700 rounded-full mt-1 overflow-hidden">
+                      <div className={`h-full ${earned >= required ? 'bg-green-500' : 'bg-yellow-500'}`} style={{ width: `${Math.min((earned / required) * 100, 100)}%` }} />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
