@@ -239,11 +239,12 @@ export default function Profile() {
         </GlassCard>
 
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1">
-            <TabsTrigger value="profile" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Profile</TabsTrigger>
-            <TabsTrigger value="notifications" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Notifications</TabsTrigger>
-            <TabsTrigger value="favorites" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Favorites</TabsTrigger>
-          </TabsList>
+           <TabsList className="bg-slate-900/40 backdrop-blur-sm border border-white/10 p-1">
+             <TabsTrigger value="profile" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Profile</TabsTrigger>
+             <TabsTrigger value="notifications" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Notifications</TabsTrigger>
+             <TabsTrigger value="favorites" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Favorites</TabsTrigger>
+             <TabsTrigger value="dashboard" className="data-[state=active]:bg-white/10 data-[state=active]:text-white">Dashboard</TabsTrigger>
+           </TabsList>
 
           {/* Profile Tab */}
           <TabsContent value="profile" className="space-y-6">
