@@ -64,7 +64,7 @@ export default function CEUCertifications({
           <p className="text-slate-400">No certifications in this category</p>
         </GlassCard>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="space-y-3">
           {filteredCerts.map(cert => {
             const hasExpDate = !!cert.expiration_date;
             const daysLeft = hasExpDate ? differenceInDays(new Date(cert.expiration_date), now) : null;
