@@ -279,7 +279,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
 
         {/* Category filter */}
         <div className="flex gap-2 flex-wrap mb-3">
-          {['all', ...TRAINING_TYPES].map(t => (
+          {['all', ...categoryNames].map(t => (
             <button
               key={t}
               onClick={() => setCertTypeFilter(t)}
