@@ -51,10 +51,13 @@ export default function CEUAdminSettings() {
   });
 
   const handleAddCategory = () => {
-    if (!newCategory.name.trim()) return;
-    const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim(), sub_types: [] }];
+    if (!newCategory.name.trim() || newCategory.required_hours <= 0) {
+      toast.error('Please enter category name and required hours');
+      return;
+    }
+    const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim(), required_hours: parseFloat(newCategory.required_hours), sub_types: [] }];
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
-    setNewCategory({ name: '', description: '', color: 'blue', sub_types: [] });
+    setNewCategory({ name: '', description: '', color: 'blue', required_hours: 0, sub_types: [] });
   };
 
   const handleAddSubType = (catName) => {
