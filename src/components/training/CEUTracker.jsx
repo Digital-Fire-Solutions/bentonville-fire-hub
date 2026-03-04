@@ -124,7 +124,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
     onSuccess: () => {
       queryClient.invalidateQueries(['certifications']);
       setShowCertModal(false);
-      setCertForm({ certification_name: '', certifying_body: '', certification_number: '', training_type: '', issue_date: '', expiration_date: '', required_ceus: '' });
+      setCertForm({ certification_name: '', certifying_body: '', certification_number: '', training_type: '', issue_date: '', expiration_date: '', required_ceus: '', career_group_id: '' });
       setCertFile(null);
       toast.success('Certification added');
     }
