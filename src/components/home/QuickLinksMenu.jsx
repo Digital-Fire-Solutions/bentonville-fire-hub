@@ -107,14 +107,14 @@ export default function QuickLinksMenu({ compact = false }) {
               onClick={() => setIsOpen(false)}
             />
             
-            {/* Dropdown - attached to button, no top border */}
+            {/* Dropdown - popping out from button */}
             <motion.div
-              initial={{ opacity: 0, y: -6, scaleY: 0.94 }}
-              animate={{ opacity: 1, y: 0, scaleY: 1 }}
-              exit={{ opacity: 0, y: -6, scaleY: 0.94 }}
+              initial={{ opacity: 0, y: -8, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.92 }}
               transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              style={{ top: dropdownPos.top, right: dropdownPos.right, transformOrigin: 'top center' }}
-              className="fixed w-64 bg-slate-900 border border-white/12 border-t-0 rounded-b-2xl shadow-2xl shadow-black/70 overflow-hidden z-[99999]"
+              style={{ top: dropdownPos.top, right: dropdownPos.right }}
+              className="fixed w-64 bg-slate-900 border border-white/12 rounded-2xl shadow-2xl shadow-black/70 overflow-hidden z-[99999]"
             >
               {/* Header */}
               <div className="px-4 py-3 border-b border-white/5 bg-gradient-to-r from-cyan-500/10 to-transparent flex items-center justify-between">
