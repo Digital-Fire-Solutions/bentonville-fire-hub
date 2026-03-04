@@ -246,25 +246,16 @@ export default function ERStatusBadge({ isAdmin, currentUser }) {
   return (
     <>
       <motion.button
-        whileTap={{ scale: 0.88 }}
+        whileTap={{ scale: 0.9 }}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen(true); }}
-        className={`absolute top-2.5 right-2.5 z-20 flex items-center gap-1 backdrop-blur-sm border rounded-xl px-2 py-1.5 shadow-lg transition-colors ${badgeBg}`}
+        className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1.5 backdrop-blur-md bg-black/30 border border-white/10 rounded-lg px-2 py-1 shadow-lg transition-all hover:bg-black/40"
       >
-        <span
-          className="text-sm leading-none"
-          style={{
-            filter: hasDivert
-              ? 'sepia(1) saturate(5) hue-rotate(320deg)'
-              : hasDelay
-              ? 'sepia(1) saturate(5) hue-rotate(10deg)'
-              : 'none',
-          }}
-        >
-          🏥
-        </span>
+        {/* Status dot */}
+        <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${hasDivert ? 'bg-red-400' : hasDelay ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+        <span className="text-[11px] font-semibold text-white/70 leading-none">ER</span>
         {(hasDivert || hasDelay) && (
-          <span className={`text-[11px] font-bold leading-none ${hasDivert ? 'text-red-300' : 'text-amber-300'}`}>
-            {hasDivert ? 'DIVERT' : 'DELAY'}
+          <span className={`text-[10px] font-bold leading-none ${hasDivert ? 'text-red-300' : 'text-amber-300'}`}>
+            {hasDivert ? '!' : '~'}
           </span>
         )}
       </motion.button>
