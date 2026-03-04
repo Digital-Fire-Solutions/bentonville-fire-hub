@@ -20,27 +20,18 @@ const DEFAULT_CATEGORIES = [
 
 export default function CEUAdminSettings() {
   const queryClient = useQueryClient();
-  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: 'blue', sub_types: [] });
-  const [newSubType, setNewSubType] = useState({});  // { [catName]: string }
+  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: 'blue', required_hours: 0, sub_types: [] });
+  const [newSubType, setNewSubType] = useState({});
+  const [subTypeHours, setSubTypeHours] = useState({});
   const [expandedCat, setExpandedCat] = useState(null);
-  const [hourReqs, setHourReqs] = useState(null);
   const [dirty, setDirty] = useState(false);
 
   const { data: settingsList = [], isLoading } = useQuery({
     queryKey: ['ceu-settings'],
     queryFn: () => base44.entities.CEUSettings.list(),
-    onSuccess: (data) => {
-      const hourSetting = data.find(s => s.setting_key === 'hour_requirements');
-      if (hourSetting && !dirty) {
-        setHourReqs(hourSetting.setting_value);
-      }
-    }
   });
 
-  const hourSetting = settingsList.find(s => s.setting_key === 'hour_requirements');
   const categorySetting = settingsList.find(s => s.setting_key === 'categories');
-
-  const currentHours = hourReqs || hourSetting?.setting_value || DEFAULT_HOUR_REQUIREMENTS;
   const currentCategories = categorySetting?.setting_value?.list || DEFAULT_CATEGORIES;
 
   const saveMutation = useMutation({
