@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { X } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { getUserDisplayName } from '../utils/userUtils';
 import StationStaffingWidget from './widgets/StationStaffingWidget';
 import StandbyEventsWidget from './widgets/StandbyEventsWidget';
 import TimeOffWidget from './widgets/TimeOffWidget';

@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GripVertical, X, ChevronsDown } from 'lucide-react';
+import { getUserDisplayName } from '../utils/userUtils';
 
 export default function CallbackListModal({ isOpen, onClose, users }) {
   const [standbyRoleFilter, setStandbyRoleFilter] = useState('all');

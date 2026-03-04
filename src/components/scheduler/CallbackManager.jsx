@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { AlertCircle, Clock, CheckCircle, XCircle, Phone } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { getUserDisplayName } from '../utils/userUtils';
 import GlassCard from '../ui/GlassCard';
 
 export default function CallbackManager({ stations, currentUser }) {
