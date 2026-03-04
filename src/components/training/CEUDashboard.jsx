@@ -12,7 +12,8 @@ export default function CEUDashboard({
   certifications, 
   categories, 
   myAssignments,
-  onAddCEU 
+  onAddCEU,
+  onSelectCertification
 }) {
   const now = new Date();
   const totalHours = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
@@ -68,26 +69,38 @@ export default function CEUDashboard({
         </div>
       )}
 
-      {/* Summary Cards */}
+      {/* Summary Cards - Clickable */}
       <div className="grid grid-cols-2 gap-3">
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-yellow-400 flex-shrink-0" />
-            <div>
-              <p className="text-xl font-bold text-white">{expiringSoon.length}</p>
-              <p className="text-xs text-slate-400">Expiring Soon</p>
+        <button 
+          onClick={() => expiringSoon.length > 0 && onSelectCertification(expiringSoon[0])}
+          className={`${expiringSoon.length > 0 ? 'cursor-pointer hover:opacity-80 transition-opacity' : 'cursor-default'}`}
+          disabled={expiringSoon.length === 0}
+        >
+          <GlassCard padding="p-4">
+            <div className="flex items-center gap-2">
+              <Clock className="w-5 h-5 text-yellow-400 flex-shrink-0" />
+              <div>
+                <p className="text-xl font-bold text-white">{expiringSoon.length}</p>
+                <p className="text-xs text-slate-400">Expiring Soon</p>
+              </div>
             </div>
-          </div>
-        </GlassCard>
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0" />
-            <div>
-              <p className="text-xl font-bold text-white">{expiredCerts.length}</p>
-              <p className="text-xs text-slate-400">Expired</p>
+          </GlassCard>
+        </button>
+        <button 
+          onClick={() => expiredCerts.length > 0 && onSelectCertification(expiredCerts[0])}
+          className={`${expiredCerts.length > 0 ? 'cursor-pointer hover:opacity-80 transition-opacity' : 'cursor-default'}`}
+          disabled={expiredCerts.length === 0}
+        >
+          <GlassCard padding="p-4">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0" />
+              <div>
+                <p className="text-xl font-bold text-white">{expiredCerts.length}</p>
+                <p className="text-xs text-slate-400">Expired</p>
+              </div>
             </div>
-          </div>
-        </GlassCard>
+          </GlassCard>
+        </button>
       </div>
 
       {/* Career Paths */}
