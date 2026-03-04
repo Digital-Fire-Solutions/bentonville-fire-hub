@@ -37,7 +37,7 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <p className="text-white font-medium truncate">
-                {user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.full_name || 'No name'}
+                {getUserDisplayName(user) || 'No name'}
               </p>
               {isCurrentUser && (
                 <span className="text-xs bg-slate-600 text-slate-300 px-2 py-0.5 rounded">You</span>
@@ -351,9 +351,8 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
   };
 
   const filteredUsers = users.filter(user => {
-    const fullName = user.first_name && user.last_name ? `${user.first_name} ${user.last_name}` : user.full_name || '';
     const matchesSearch = 
-      fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      getUserDisplayName(user)?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesRole = roleFilter === 'all' || user.role === roleFilter;
     return matchesSearch && matchesRole;
@@ -441,18 +440,18 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
           <div className="py-4">
             {confirmDialog.action === 'role' ? (
               <p className="text-slate-300">
-                Are you sure you want to change <span className="text-white font-medium">{confirmDialog.user?.first_name && confirmDialog.user?.last_name ? `${confirmDialog.user.first_name} ${confirmDialog.user.last_name}` : confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s role to <span className="text-white font-medium">{confirmDialog.newValue}</span>?
+                Are you sure you want to change <span className="text-white font-medium">{getUserDisplayName(confirmDialog.user) || confirmDialog.user?.email}</span>'s role to <span className="text-white font-medium">{confirmDialog.newValue}</span>?
               </p>
             ) : confirmDialog.action === 'delete' ? (
               <div>
                 <p className="text-red-400 font-medium mb-2">⚠️ This action cannot be undone!</p>
                 <p className="text-slate-300">
-                  This will permanently delete <span className="text-white font-medium">{confirmDialog.user?.first_name && confirmDialog.user?.last_name ? `${confirmDialog.user.first_name} ${confirmDialog.user.last_name}` : confirmDialog.user?.full_name || confirmDialog.user?.email}</span> and all their data from the system.
+                  This will permanently delete <span className="text-white font-medium">{getUserDisplayName(confirmDialog.user) || confirmDialog.user?.email}</span> and all their data from the system.
                 </p>
               </div>
             ) : (
               <p className="text-slate-300">
-                Are you sure you want to {confirmDialog.newValue ? 'activate' : 'deactivate'} <span className="text-white font-medium">{confirmDialog.user?.first_name && confirmDialog.user?.last_name ? `${confirmDialog.user.first_name} ${confirmDialog.user.last_name}` : confirmDialog.user?.full_name || confirmDialog.user?.email}</span>'s account?
+                Are you sure you want to {confirmDialog.newValue ? 'activate' : 'deactivate'} <span className="text-white font-medium">{getUserDisplayName(confirmDialog.user) || confirmDialog.user?.email}</span>'s account?
               </p>
             )}
           </div>
