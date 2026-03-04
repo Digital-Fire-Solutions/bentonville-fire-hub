@@ -398,8 +398,6 @@ export default function CEUAdminSettings() {
            </Button>
            </div>
            </GlassCard>
-
-           {/* Career Development Groups */}
            <GlassCard padding="p-5">
            <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
            <Award className="w-4 h-4 text-emerald-400" /> Career Development Paths
