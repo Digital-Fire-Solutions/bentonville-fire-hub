@@ -435,58 +435,58 @@ export default function Home() {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-4 px-4 py-2 bg-emerald-500/20 border border-emerald-500/50 rounded-lg text-emerald-300 text-sm font-medium text-center"
+            className="mb-4 px-4 py-2 bg-emerald-500/20 border border-emerald-500/50 rounded-lg text-emerald-300 text-sm font-medium flex items-center justify-between"
           >
-            Long-press widgets to reorder. Tap buttons to delete.
+            <span>Edit mode: drag to reorder, + to add, trash to delete</span>
+            <button
+              onClick={() => setShowAddWidget(true)}
+              className="p-1 hover:bg-emerald-500/30 rounded-lg transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
           </motion.div>
         )}
 
         <DragDropContext onDragEnd={handleDragEnd}>
-          <Droppable droppableId="widgets">
+          <Droppable droppableId="widgets" type="WIDGET">
             {(provided, snapshot) => (
-              <motion.div 
+              <div 
                 ref={provided.innerRef}
                 {...provided.droppableProps}
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-                className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
+                className="grid gap-3 md:gap-4 w-full"
+                style={{ gridTemplateColumns: 'repeat(4, 1fr)', gridAutoRows: '80px' }}
               >
-                {sortedWidgets.filter(w => w.enabled).map((widget, index) => (
+                {sortedWidgets.map((widget, index) => (
                   <Draggable key={widget.id} draggableId={widget.id} index={index} isDragDisabled={!isEditMode}>
                     {(provided, snapshot) => (
-                      <div
+                      <GridWidget
                         ref={provided.innerRef}
-                        {...provided.draggableProps}
-                        {...(isEditMode ? provided.dragHandleProps : {})}
-                        className={`relative ${snapshot.isDragging ? 'opacity-50' : ''}`}
-                      >
-                        {isEditMode && (
-                          <motion.button
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              const updated = sortedWidgets.filter(w => w.id !== widget.id);
-                              setSortedWidgets(updated);
-                              saveWidgetOrder.mutate(updated);
-                            }}
-                            className="absolute -top-2 -right-2 z-20 p-1.5 bg-red-500/80 hover:bg-red-600 rounded-full shadow-lg"
-                          >
-                            <Trash2 className="w-4 h-4 text-white" />
-                          </motion.button>
-                        )}
-                        <WidgetRenderer widget={widget} isHoliday={isHoliday} decorations={decorations} />
-                      </div>
+                        widget={widget}
+                        index={index}
+                        isEditMode={isEditMode}
+                        onDelete={handleDeleteWidget}
+                        isDragEnabled={isEditMode}
+                        provided={provided}
+                        snapshot={snapshot}
+                        decorations={decorations}
+                        isHoliday={isHoliday}
+                      />
                     )}
                   </Draggable>
                 ))}
                 {provided.placeholder}
-              </motion.div>
+              </div>
             )}
           </Droppable>
         </DragDropContext>
       </div>
+
+      <AddWidgetModal 
+        isOpen={showAddWidget}
+        onClose={() => setShowAddWidget(false)}
+        onAdd={handleAddWidget}
+        existingWidgets={sortedWidgets}
+      />
 
 
       <ChatBubble />
