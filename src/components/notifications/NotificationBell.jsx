@@ -80,7 +80,7 @@ export default function NotificationBell({ userEmail }) {
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0 bg-slate-800 border-slate-700 z-[150]" align="end">
+      <PopoverContent className="w-80 p-0 bg-slate-800 border-slate-700 z-[10001]" align="end">
         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-700">
           <h3 className="text-white font-semibold">Notifications</h3>
           <div className="flex items-center gap-2">
