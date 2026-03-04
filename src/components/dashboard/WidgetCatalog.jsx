@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Plus, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const AVAILABLE_WIDGETS = [
@@ -132,6 +132,9 @@ export default function WidgetCatalog({ isOpen, onClose, onAddWidget, addedWidge
           ))}
         </div>
 
+        {/* Info */}
+        <p className="text-xs text-slate-400 mb-3">Click the button to add widgets or drag them directly to the home screen.</p>
+
         {/* Widgets grid */}
         <div className="grid gap-3 max-h-96 overflow-y-auto">
           {availableWidgets.length > 0 ? (
@@ -140,7 +143,12 @@ export default function WidgetCatalog({ isOpen, onClose, onAddWidget, addedWidge
                 key={widget.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 hover:border-emerald-500/30 transition-all"
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = 'copy';
+                  e.dataTransfer.setData('application/json', JSON.stringify(widget));
+                }}
+                className="bg-slate-800/50 border border-slate-700 rounded-lg p-4 hover:border-emerald-500/30 transition-all cursor-move hover:bg-slate-800/70"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
