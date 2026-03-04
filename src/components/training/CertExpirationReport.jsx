@@ -280,8 +280,8 @@ export default function CertExpirationReport() {
         </div>
       </GlassCard>
 
-      {/* Preview grouped by cert */}
-      <div className="space-y-3">
+      {/* Preview grouped by cert — collapsible */}
+      <div className="space-y-2">
         {sortedGroups.length === 0 ? (
           <GlassCard padding="p-8">
             <p className="text-center text-slate-400">No certifications match the current filters.</p>
@@ -292,11 +292,21 @@ export default function CertExpirationReport() {
             const expiredCount = members.filter(c => differenceInDays(new Date(c.expiration_date), now) < 0).length;
             const urgentCount = members.filter(c => { const d = differenceInDays(new Date(c.expiration_date), now); return d >= 0 && d <= 30; }).length;
             const warningCount = members.filter(c => { const d = differenceInDays(new Date(c.expiration_date), now); return d > 30 && d <= 60; }).length;
+            const isExpanded = expandedCerts.has(certName);
 
             return (
-              <GlassCard key={certName} padding="p-4">
-                <div className="flex items-center justify-between mb-3">
+              <GlassCard key={certName} padding="p-0" className="overflow-hidden">
+                {/* Clickable header */}
+                <button
+                  onClick={() => setExpandedCerts(prev => {
+                    const next = new Set(prev);
+                    next.has(certName) ? next.delete(certName) : next.add(certName);
+                    return next;
+                  })}
+                  className="w-full flex items-center justify-between px-4 py-3 hover:bg-white/3 transition-colors text-left"
+                >
                   <div className="flex items-center gap-2">
+                    {isExpanded ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}
                     <FileText className="w-4 h-4 text-slate-400" />
                     <h4 className="text-white font-semibold">{certName}</h4>
                     <span className="text-xs text-slate-400">({members.length})</span>
@@ -306,35 +316,39 @@ export default function CertExpirationReport() {
                     {urgentCount > 0 && <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/25">{urgentCount} &lt;30d</span>}
                     {warningCount > 0 && <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-400 border border-yellow-500/25">{warningCount} &lt;60d</span>}
                   </div>
-                </div>
-                <div className="space-y-1.5">
-                  {[...members]
-                    .sort((a, b) => new Date(a.expiration_date) - new Date(b.expiration_date))
-                    .map(c => {
-                      const { label, color } = getDaysLabel(c);
-                      const isExp = differenceInDays(new Date(c.expiration_date), now) < 0;
-                      const isWarn = !isExp && differenceInDays(new Date(c.expiration_date), now) <= 60;
-                      const rowBg = isExp ? 'bg-red-500/5 border-red-500/20' : isWarn ? 'bg-yellow-500/5 border-yellow-500/20' : 'bg-slate-800/40 border-white/5';
-                      const u = userMap[c.user_email];
-                      return (
-                        <div key={c.id} className={`flex items-center justify-between rounded-lg px-3 py-2 border ${rowBg}`}>
-                          <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center flex-shrink-0">
-                              <span className="text-white text-[10px] font-bold">{(userMap[c.user_email] ? getUserDisplayName(userMap[c.user_email]) : (c.user_name || c.user_email || '?')).charAt(0).toUpperCase()}</span>
+                </button>
+
+                {/* Collapsible personnel list */}
+                {isExpanded && (
+                  <div className="px-4 pb-3 space-y-1.5 border-t border-white/5 pt-3">
+                    {[...members]
+                      .sort((a, b) => new Date(a.expiration_date) - new Date(b.expiration_date))
+                      .map(c => {
+                        const { label, color } = getDaysLabel(c);
+                        const isExp = differenceInDays(new Date(c.expiration_date), now) < 0;
+                        const isWarn = !isExp && differenceInDays(new Date(c.expiration_date), now) <= 60;
+                        const rowBg = isExp ? 'bg-red-500/5 border-red-500/20' : isWarn ? 'bg-yellow-500/5 border-yellow-500/20' : 'bg-slate-800/40 border-white/5';
+                        const u = userMap[c.user_email];
+                        return (
+                          <div key={c.id} className={`flex items-center justify-between rounded-lg px-3 py-2 border ${rowBg}`}>
+                            <div className="flex items-center gap-2">
+                              <div className="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center flex-shrink-0">
+                                <span className="text-white text-[10px] font-bold">{(u ? getUserDisplayName(u) : (c.user_name || '?')).charAt(0).toUpperCase()}</span>
+                              </div>
+                              <div>
+                                <p className="text-white text-sm font-medium">{u ? getUserDisplayName(u) : (c.user_name || c.user_email)}</p>
+                                {u?.assigned_shift && <p className="text-[10px] text-slate-500">Shift {u.assigned_shift}</p>}
+                              </div>
                             </div>
-                            <div>
-                              <p className="text-white text-sm font-medium">{userMap[c.user_email] ? getUserDisplayName(userMap[c.user_email]) : (c.user_name || c.user_email)}</p>
-                              {u?.assigned_shift && <p className="text-[10px] text-slate-500">Shift {u.assigned_shift}</p>}
+                            <div className="text-right">
+                              <p className="text-xs text-slate-400">{format(new Date(c.expiration_date), 'MMM d, yyyy')}</p>
+                              <p className="text-xs font-bold" style={{ color }}>{label}</p>
                             </div>
                           </div>
-                          <div className="text-right">
-                            <p className="text-xs text-slate-400">{format(new Date(c.expiration_date), 'MMM d, yyyy')}</p>
-                            <p className="text-xs font-bold" style={{ color }}>{label}</p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
+                        );
+                      })}
+                  </div>
+                )}
               </GlassCard>
             );
           })
