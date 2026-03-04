@@ -407,7 +407,6 @@ export default function Home() {
                         whileTap={{ scale: 0.98 }}
                         className={`group relative overflow-hidden rounded-2xl h-full ${heightClasses[emsWidget.size]}`}
                       >
-                        <ERStatusBadge isAdmin={isAdmin} currentUser={currentUser} />
                         <div className={`absolute inset-0 bg-gradient-to-br ${isHoliday ? decorations.primaryColor : 'from-blue-400 via-blue-500 to-indigo-600'} opacity-80 group-hover:opacity-100 transition-opacity duration-500`} />
                         <div className={`absolute inset-[2px] backdrop-blur-xl rounded-2xl ${isHoliday ? `bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/95'}`} />
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
