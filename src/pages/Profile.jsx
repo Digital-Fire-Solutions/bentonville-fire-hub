@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 import NotificationVectorManager from '../components/notifications/NotificationVectorManager';
-import WidgetCatalog from '../components/dashboard/WidgetCatalog';
+
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
@@ -25,7 +25,7 @@ export default function Profile() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
-  const [showWidgetCatalog, setShowWidgetCatalog] = useState(false);
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -503,11 +503,11 @@ export default function Profile() {
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                onClick={() => setShowWidgetCatalog(true)}
+                onClick={() => navigate(createPageUrl('Home') + '?editDashboard=true')}
                 className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 rounded-xl transition-all duration-200 border border-purple-500/30 hover:border-purple-400/50 shadow-lg text-purple-300 font-semibold"
               >
                 <Sliders className="w-4 h-4" />
-                <span>Manage Widgets</span>
+                <span>Edit Dashboard</span>
               </motion.button>
             </GlassCard>
           </TabsContent>
@@ -606,16 +606,7 @@ export default function Profile() {
         </Tabs>
       </ContentContainer>
 
-      {/* Widget Catalog Modal */}
-       <WidgetCatalog
-         isOpen={showWidgetCatalog}
-         onClose={() => setShowWidgetCatalog(false)}
-         onAddWidget={() => {
-           setShowWidgetCatalog(false);
-           toast.success('Widget customization updated');
-         }}
-         addedWidgetIds={[]}
-       />
+
 
       {/* Delete Account Dialog */}
        <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
