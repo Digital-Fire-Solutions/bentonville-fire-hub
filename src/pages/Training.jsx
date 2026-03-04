@@ -162,115 +162,89 @@ export default function Training() {
           })}
         </div>
 
-        {/* Dashboard Tab */}
+        {/* Analytics Tab */}
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
-            {/* Stats */}
-            <div className="grid grid-cols-2 gap-3">
-              <StatCard label="Total CEU Hours" value={totalCEUs.toFixed(1)} icon={Award} color="bg-gradient-to-br from-emerald-500 to-teal-600" />
-              <StatCard label="Certifications" value={certifications.length} icon={BookOpen} color="bg-gradient-to-br from-blue-500 to-indigo-600" />
-              <StatCard label="Expiring Soon" value={expiringSoon.length} icon={Calendar} color={expiringSoon.length > 0 ? "bg-gradient-to-br from-yellow-500 to-orange-600" : "bg-gradient-to-br from-slate-600 to-slate-700"} />
-              <StatCard label="Resources" value={resources.length} icon={FolderOpen} color="bg-gradient-to-br from-purple-500 to-pink-600" />
+            {/* Recertification Status */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <Award className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-white font-semibold text-lg">{userLevel} Recertification Progress</h3>
+              </div>
+              
+              {emsCategory && emsCategory.sub_types ? (
+                <GlassCard padding="p-6">
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart 
+                      data={emsCategory.sub_types.map(st => {
+                        const subTypeName = typeof st === 'string' ? st : st.name;
+                        const requiredHours = userLevel === 'Paramedic' 
+                          ? (typeof st === 'object' ? st.paramedic_hours || 0 : 0)
+                          : (typeof st === 'object' ? st.emt_hours || 0 : 0);
+                        const earnedHours = ceuRecords
+                          .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
+                          .reduce((sum, r) => sum + r.ceu_hours, 0);
+                        return {
+                          name: subTypeName,
+                          required: requiredHours,
+                          earned: earnedHours
+                        };
+                      }).filter(d => d.required > 0)}
+                      margin={{ top: 20, right: 30, left: 0, bottom: 60 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                      <XAxis dataKey="name" stroke="rgba(148,163,184,0.7)" angle={-45} textAnchor="end" height={100} />
+                      <YAxis stroke="rgba(148,163,184,0.7)" />
+                      <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.95)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', color: '#fff' }} />
+                      <Legend wrapperStyle={{ color: 'rgba(148,163,184,0.9)' }} />
+                      <Bar dataKey="earned" fill="#10b981" name="Earned (hrs)" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="required" fill="rgba(59,130,246,0.5)" name="Required (hrs)" radius={[8, 8, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </GlassCard>
+              ) : (
+                <GlassCard padding="p-5">
+                  <p className="text-slate-400 text-sm">No recertification categories configured</p>
+                </GlassCard>
+              )}
             </div>
 
-            {/* Cert Alerts */}
+            {/* Alerts */}
             {(expired.length > 0 || expiringSoon.length > 0) && (
               <div className="space-y-2">
                 {expired.map(c => (
                   <div key={c.id} className="flex items-center gap-3 bg-red-500/10 border border-red-500/30 rounded-xl p-3">
-                    <span className="text-red-400 font-bold text-xs uppercase">Expired</span>
-                    <span className="text-white text-sm">{c.certification_name}</span>
-                    <span className="text-slate-400 text-xs ml-auto">{new Date(c.expiration_date).toLocaleDateString()}</span>
+                    <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                    <div className="flex-1">
+                      <span className="text-red-400 font-bold text-xs uppercase">Expired</span>
+                      <p className="text-white text-sm">{c.certification_name}</p>
+                    </div>
+                    <span className="text-slate-400 text-xs">{new Date(c.expiration_date).toLocaleDateString()}</span>
                   </div>
                 ))}
                 {expiringSoon.map(c => {
                   const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
                   return (
                     <div key={c.id} className="flex items-center gap-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-3">
-                      <span className="text-yellow-400 font-bold text-xs uppercase">Renew Soon</span>
-                      <span className="text-white text-sm">{c.certification_name}</span>
-                      <span className="text-yellow-400 text-xs ml-auto">{days}d left</span>
+                      <AlertTriangle className="w-4 h-4 text-yellow-400 flex-shrink-0" />
+                      <div className="flex-1">
+                        <span className="text-yellow-400 font-bold text-xs uppercase">Renew Soon</span>
+                        <p className="text-white text-sm">{c.certification_name}</p>
+                      </div>
+                      <span className="text-yellow-400 text-xs font-semibold">{days}d left</span>
                     </div>
                   );
                 })}
               </div>
             )}
 
-            <div className="grid md:grid-cols-2 gap-5">
-              {/* Next training event */}
-              <GlassCard padding="p-5">
-                <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-emerald-400" /> Next Training
-                </h3>
-                {nextEvent ? (
-                  <div>
-                    <p className="text-xl font-bold text-white">{nextEvent.title}</p>
-                    <p className="text-emerald-400 font-medium mt-1">
-                      {new Date(nextEvent.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-                    </p>
-                    {nextEvent.time && <p className="text-slate-400 text-sm mt-1">{nextEvent.time}{nextEvent.end_time && ` – ${nextEvent.end_time}`}</p>}
-                    {nextEvent.location && <p className="text-slate-400 text-sm">{nextEvent.location}</p>}
-                    <div className="flex gap-2 mt-3">
-                      {nextEvent.shift && <span className="text-xs px-2 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">Shift {nextEvent.shift}</span>}
-                      {nextEvent.ceu_hours > 0 && <span className="text-xs px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">{nextEvent.ceu_hours} CEU hrs</span>}
-                    </div>
-                    <button onClick={() => setActiveTab('calendar')} className="mt-4 text-xs text-emerald-400 hover:text-emerald-300 underline">View full calendar →</button>
-                  </div>
-                ) : (
-                  <div>
-                    <p className="text-slate-400">No upcoming training scheduled</p>
-                    {isAdmin && <button onClick={() => setActiveTab('calendar')} className="mt-2 text-xs text-emerald-400 underline">Add one →</button>}
-                  </div>
-                )}
-              </GlassCard>
-
-              {/* Recent CEU activity */}
-              <GlassCard padding="p-5">
-                <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-emerald-400" /> Recent Training
-                </h3>
-                {recentCEUs.length === 0 ? (
-                  <div>
-                    <p className="text-slate-400">No CEU history yet</p>
-                    <button onClick={() => setActiveTab('ceu')} className="mt-2 text-xs text-emerald-400 underline">Log your first CEU →</button>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {recentCEUs.map(r => (
-                      <div key={r.id} className="flex items-center justify-between">
-                        <div>
-                          <p className="text-white text-sm font-medium">{r.training_title}</p>
-                          <p className="text-xs text-slate-400">{new Date(r.completion_date).toLocaleDateString()} · {r.training_type}</p>
-                        </div>
-                        <span className="text-emerald-400 font-bold text-sm">{r.ceu_hours}h</span>
-                      </div>
-                    ))}
-                    <button onClick={() => setActiveTab('ceu')} className="text-xs text-emerald-400 underline">View all →</button>
-                  </div>
-                )}
-              </GlassCard>
+            {/* Summary Stats */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <StatCard label="Total CEU Hours" value={totalCEUs.toFixed(1)} icon={Award} color="bg-gradient-to-br from-emerald-500 to-teal-600" />
+              <StatCard label="Certifications" value={certifications.length} icon={BookOpen} color="bg-gradient-to-br from-blue-500 to-indigo-600" />
+              <StatCard label="Expiring Soon" value={expiringSoon.length} icon={Calendar} color={expiringSoon.length > 0 ? "bg-gradient-to-br from-yellow-500 to-orange-600" : "bg-gradient-to-br from-slate-600 to-slate-700"} />
+              <StatCard label="Next Event" value={nextEvent ? 'Scheduled' : 'None'} icon={Calendar} color="bg-gradient-to-br from-purple-500 to-pink-600" />
             </div>
-
-            {/* AI Scenario Launcher */}
-            {aiEnabled && (
-              <motion.button
-                onClick={() => setShowScenarioGen(true)}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full bg-gradient-to-r from-purple-600/20 to-blue-600/20 hover:from-purple-600/30 hover:to-blue-600/30 border border-purple-500/30 rounded-2xl p-5 text-left transition-all group"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/30 flex-shrink-0">
-                    <Sparkles className="w-7 h-7 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-white font-bold text-lg">AI Scenario Generator</p>
-                    <p className="text-slate-400 text-sm">Generate realistic EMS, Fire, or Rescue training scenarios instantly</p>
-                  </div>
-                  <div className="ml-auto text-purple-400 group-hover:translate-x-1 transition-transform text-lg">→</div>
-                </div>
-              </motion.button>
-            )}
           </div>
         )}
 
