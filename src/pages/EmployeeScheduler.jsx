@@ -288,7 +288,7 @@ function EmployeeSchedulerContent() {
 
   const approveTimeOffMutation = useMutation({
     mutationFn: (request) => {
-      const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+      const fullName = getUserDisplayName(currentUser);
       return base44.entities.TimeOffRequest.update(request.id, {
         status: 'approved',
         reviewed_by: fullName,
