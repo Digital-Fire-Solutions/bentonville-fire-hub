@@ -26,6 +26,64 @@ export default function AssignedPathProgress({ userEmail }) {
     enabled: !!userEmail,
   });
 
+  const { data: preferences } = useQuery({
+    queryKey: ['user-preferences', userEmail],
+    queryFn: async () => {
+      if (!userEmail) return null;
+      const prefs = await base44.entities.UserPreferences.filter({ created_by: userEmail });
+      return prefs[0] || null;
+    },
+    enabled: !!userEmail,
+  });
+
+  const updatePreferencesMutation = useMutation({
+    mutationFn: async (collapsedPaths) => {
+      if (!preferences) {
+        await base44.entities.UserPreferences.create({
+          collapsed_paths: collapsedPaths
+        });
+      } else {
+        await base44.entities.UserPreferences.update(preferences.id, {
+          collapsed_paths: collapsedPaths
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-preferences', userEmail] });
+    }
+  });
+
+  // Load collapsed paths from preferences on mount
+  useEffect(() => {
+    if (preferences?.collapsed_paths) {
+      setExpandedPaths(
+        assignedPaths.reduce((acc, path) => {
+          acc[path.id] = !preferences.collapsed_paths.includes(path.id);
+          return acc;
+        }, {})
+      );
+    } else {
+      // Default: all paths expanded
+      setExpandedPaths(
+        assignedPaths.reduce((acc, path) => {
+          acc[path.id] = true;
+          return acc;
+        }, {})
+      );
+    }
+  }, [preferences, assignedPaths]);
+
+  const togglePath = (pathId) => {
+    const newExpanded = { ...expandedPaths, [pathId]: !expandedPaths[pathId] };
+    setExpandedPaths(newExpanded);
+    
+    // Save collapsed state to preferences
+    const collapsedPaths = assignedPaths
+      .filter(p => !newExpanded[p.id])
+      .map(p => p.id);
+    updatePreferencesMutation.mutate(collapsedPaths);
+  };
+
   const pathProgress = assignedPaths.map(assignment => {
     const path = careerGroups.find(g => g.id === assignment.path_id);
     if (!path) return null;
