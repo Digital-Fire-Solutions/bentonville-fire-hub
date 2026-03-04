@@ -274,17 +274,31 @@ export default function CEUAdminSettings() {
                  placeholder="Short description"
                />
              </div>
-             <div>
-               <Label className="text-slate-300 text-xs">Required Hours per Year</Label>
-               <Input
-                 type="number"
-                 min="0"
-                 step="0.5"
-                 value={newCategory.required_hours}
-                 onChange={e => setNewCategory({ ...newCategory, required_hours: e.target.value })}
-                 className="bg-slate-800 border-slate-700 text-white mt-1"
-                 placeholder="e.g., 24"
-               />
+             <div className="grid grid-cols-2 gap-3">
+               <div>
+                 <Label className="text-slate-300 text-xs">EMT Hours</Label>
+                 <Input
+                   type="number"
+                   min="0"
+                   step="0.5"
+                   value={newCategory.emt_hours}
+                   onChange={e => setNewCategory({ ...newCategory, emt_hours: e.target.value })}
+                   className="bg-slate-800 border-slate-700 text-white mt-1"
+                   placeholder="e.g., 12"
+                 />
+               </div>
+               <div>
+                 <Label className="text-slate-300 text-xs">Paramedic Hours</Label>
+                 <Input
+                   type="number"
+                   min="0"
+                   step="0.5"
+                   value={newCategory.paramedic_hours}
+                   onChange={e => setNewCategory({ ...newCategory, paramedic_hours: e.target.value })}
+                   className="bg-slate-800 border-slate-700 text-white mt-1"
+                   placeholder="e.g., 24"
+                 />
+               </div>
              </div>
              <div>
                <Label className="text-slate-300 text-xs">Color</Label>
