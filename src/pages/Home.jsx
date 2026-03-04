@@ -162,6 +162,62 @@ export default function Home() {
     }).sort((a, b) => a.order - b.order);
   }, [layoutConfig, featureToggles]);
 
+  // Update sortedWidgets when widgets change
+  useEffect(() => {
+    setSortedWidgets(widgets);
+  }, [widgets]);
+
+  // Mutation to save widget order
+  const saveWidgetOrder = useMutation({
+    mutationFn: async (newOrder) => {
+      if (preferences?.id) {
+        return base44.entities.UserPreferences.update(preferences.id, { 
+          dashboard_widgets: newOrder 
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['user-preferences']);
+    }
+  });
+
+  const handleDragEnd = (result) => {
+    const { source, destination } = result;
+    if (!destination) return;
+
+    const newWidgets = Array.from(sortedWidgets);
+    const [movedWidget] = newWidgets.splice(source.index, 1);
+    newWidgets.splice(destination.index, 0, movedWidget);
+
+    const reorderedWidgets = newWidgets.map((w, idx) => ({ ...w, order: idx }));
+    setSortedWidgets(reorderedWidgets);
+    saveWidgetOrder.mutate(reorderedWidgets);
+  };
+
+  const handleLongPress = useCallback(() => {
+    setIsEditMode(true);
+  }, []);
+
+  const handleMouseDown = useCallback(() => {
+    longPressTimer.current = setTimeout(handleLongPress, 500);
+  }, [handleLongPress]);
+
+  const handleMouseUp = useCallback(() => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+    }
+  }, []);
+
+  const handleTouchStart = useCallback(() => {
+    longPressTimer.current = setTimeout(handleLongPress, 500);
+  }, [handleLongPress]);
+
+  const handleTouchEnd = useCallback(() => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+    }
+  }, []);
+
   const getWidget = (id) => widgets.find(w => w.id === id) || DEFAULT_WIDGETS.find(w => w.id === id);
 
   // Query hourly weather data for burn status
