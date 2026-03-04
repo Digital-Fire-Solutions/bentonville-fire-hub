@@ -194,16 +194,17 @@ export default function UpcomingBadge({ userShift }) {
         )}
       </motion.button>
 
-      <AnimatePresence>
-        {open && (
+      {open && createPortal(
+        <AnimatePresence>
           <EventsModal
             onClose={() => setOpen(false)}
             events={filtered}
             today={today}
             userShift={userShift}
           />
-        )}
-      </AnimatePresence>
+        </AnimatePresence>,
+        document.body
+      )}
     </>
   );
 }
