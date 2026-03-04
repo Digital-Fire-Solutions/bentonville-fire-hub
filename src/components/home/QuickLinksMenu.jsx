@@ -106,7 +106,7 @@ export default function QuickLinksMenu({ compact = false }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-32px)] sm:w-64 bg-slate-900 border border-white/12 rounded-2xl shadow-2xl shadow-black/70 overflow-hidden z-[99999]"
+              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-48px)] sm:w-64 max-h-[80vh] bg-slate-900 border border-white/12 rounded-2xl shadow-2xl shadow-black/70 overflow-hidden z-[99999]"
             >
               {/* Header */}
               <div className="px-4 py-3 border-b border-white/5 bg-gradient-to-r from-cyan-500/10 to-transparent flex items-center justify-between">
