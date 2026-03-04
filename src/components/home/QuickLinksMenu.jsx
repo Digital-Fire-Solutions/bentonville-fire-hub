@@ -111,8 +111,8 @@ export default function QuickLinksMenu({ compact = false }) {
               {/* Header */}
               <div className="px-3 py-2 sm:px-4 sm:py-3 border-b border-white/5 bg-gradient-to-r from-cyan-500/10 to-transparent flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-cyan-400" />
-                  <p className="text-sm font-semibold text-white">Quick Links</p>
+                  <Zap className="w-3 h-3 sm:w-4 sm:h-4 text-cyan-400" />
+                  <p className="text-xs sm:text-sm font-semibold text-white">Quick Links</p>
                 </div>
                 <button
                   onClick={() => setShowSettings(!showSettings)}
