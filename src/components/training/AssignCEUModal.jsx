@@ -11,8 +11,8 @@ import GlassCard from '../ui/GlassCard';
 import { Users, ClipboardList, CheckSquare, Square, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getUserDisplayName } from '../utils/userUtils';
+import { useCEUCategories } from './useCEUCategories';
 
-const TRAINING_TYPES = ['EMS', 'Fire', 'HazMat', 'TRT', 'General', 'Leadership'];
 const ASSIGNED_ROLES = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 const SHIFTS = ['A', 'B', 'C', 'Administration'];
 
