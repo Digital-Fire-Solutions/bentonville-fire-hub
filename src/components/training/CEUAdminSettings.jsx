@@ -142,8 +142,13 @@ export default function CEUAdminSettings() {
                   {expandedCat === cat.name ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                 </button>
                 <span className={`text-xs px-2 py-0.5 rounded border font-medium ${colorPreview[cat.color] || colorPreview.slate}`}>{cat.name}</span>
-                <span className="text-slate-300 text-sm flex-1">{cat.description || '—'}</span>
-                <span className="text-xs text-slate-500">{(cat.sub_types || []).length} sub</span>
+                <div className="flex-1 flex items-center justify-between">
+                  <div>
+                    <span className="text-slate-300 text-sm">{cat.description || '—'}</span>
+                    <span className="text-xs text-slate-500 ml-2">• {cat.required_hours || 0}h required</span>
+                  </div>
+                  <span className="text-xs text-slate-500">{(cat.sub_types || []).length} sub</span>
+                </div>
                 <button onClick={() => handleRemoveCategory(cat.name)} className="text-slate-600 hover:text-red-400 transition-colors">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
