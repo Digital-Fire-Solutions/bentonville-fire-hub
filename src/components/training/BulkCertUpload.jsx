@@ -8,6 +8,7 @@ import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import GlassCard from '../ui/GlassCard';
 import { toast } from 'sonner';
+import { getUserDisplayName } from '../utils/userUtils';
 
 const TRAINING_TYPES = ['EMS', 'Fire', 'HazMat', 'TRT', 'General', 'Leadership'];
 

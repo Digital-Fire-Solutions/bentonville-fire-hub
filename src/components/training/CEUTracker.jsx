@@ -12,6 +12,7 @@ import GlassCard from '../ui/GlassCard';
 import { format, differenceInDays, isAfter, isBefore, addDays } from 'date-fns';
 import { toast } from 'sonner';
 import EditCertModal from './EditCertModal';
+import { getUserDisplayName } from '../utils/userUtils';
 
 const TRAINING_TYPES = ['EMS', 'Fire', 'HazMat', 'TRT', 'General', 'Leadership'];
 const TYPE_COLORS = {

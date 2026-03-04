@@ -13,6 +13,7 @@ import BulkCertUpload from './BulkCertUpload';
 import CertExpirationReport from './CertExpirationReport';
 import { Button } from '../ui/button';
 import { toast } from 'sonner';
+import { getUserDisplayName } from '../utils/userUtils';
 
 const TRAINING_TYPES = ['EMS', 'Fire', 'HazMat', 'TRT', 'General', 'Leadership'];
 const TYPE_COLORS = {
