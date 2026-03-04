@@ -36,6 +36,9 @@ export default function CEUAdminSettings() {
   const [expandedCat, setExpandedCat] = useState(null);
   const [hourReqs, setHourReqs] = useState(null);
   const [dirty, setDirty] = useState(false);
+  const [showSubcatModal, setShowSubcatModal] = useState(false);
+  const [editingSubcat, setEditingSubcat] = useState(null);
+  const [subcatForm, setSubcatForm] = useState({ name: '', description: '', training_type: 'EMS', cert_level: 'Both', required_hours: '', keywords: '' });
 
   const { data: settingsList = [], isLoading } = useQuery({
     queryKey: ['ceu-settings'],
