@@ -40,8 +40,11 @@ export default function Home() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [sortedWidgets, setSortedWidgets] = useState([]);
+  const longPressTimer = useRef(null);
   const { themeId, decorations, isHoliday } = useTheme();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const swipeHandlers = useSwipeable({
     onSwipedRight: () => navigate(createPageUrl('DepartmentChecks')),
