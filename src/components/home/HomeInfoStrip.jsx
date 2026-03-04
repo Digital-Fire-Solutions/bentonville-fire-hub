@@ -45,7 +45,7 @@ function BottomSheet({ onClose, children }) {
 
 // ─── Shared: dropdown wrapper (for desktop/larger) ────────────────────────────
 
-function Dropdown({ anchorRef, onClose, children, width = 320 }) {
+function Dropdown({ anchorRef, onClose, children, width = 320, align = 'left' }) {
   const dropRef = useRef(null);
 
   useEffect(() => {
@@ -59,19 +59,26 @@ function Dropdown({ anchorRef, onClose, children, width = 320 }) {
   }, [onClose]);
 
   const rect = anchorRef.current?.getBoundingClientRect();
-  const top = rect ? rect.bottom + 4 : 100;
-  const left = rect ? Math.min(rect.left, window.innerWidth - width - 8) : 8;
+  const top = rect ? rect.bottom : 100;
+  let left;
+  if (align === 'right') {
+    left = rect ? Math.max(8, rect.right - width) : 8;
+  } else {
+    left = rect ? Math.min(rect.left, window.innerWidth - width - 8) : 8;
+  }
 
   return (
     <motion.div
       ref={dropRef}
-      initial={{ opacity: 0, y: -8, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -8, scale: 0.97 }}
-      transition={{ duration: 0.18 }}
-      style={{ position: 'fixed', top, left, width, zIndex: 99999 }}
-      className="bg-slate-900 border border-white/10 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden"
+      initial={{ opacity: 0, y: -6, scaleY: 0.94 }}
+      animate={{ opacity: 1, y: 0, scaleY: 1 }}
+      exit={{ opacity: 0, y: -6, scaleY: 0.94 }}
+      transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+      style={{ position: 'fixed', top, left, width, zIndex: 99999, transformOrigin: 'top center' }}
+      className="bg-slate-900 border border-white/12 border-t-0 rounded-b-2xl shadow-2xl shadow-black/70 overflow-hidden"
     >
+      {/* connector notch to make it look attached */}
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       {children}
     </motion.div>
   );
