@@ -142,12 +142,12 @@ export default function AssignCEUModal({ isOpen, onClose, users, currentUser }) 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="text-slate-400 text-xs mb-1 block">Training Type <span className="text-red-400">*</span></Label>
-                  <Select value={form.training_type} onValueChange={v => setForm({ ...form, training_type: v })}>
+                  <Select value={form.training_type} onValueChange={v => setForm({ ...form, training_type: v, training_sub_type: '' })}>
                     <SelectTrigger className="bg-slate-800 border-slate-700 text-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                      {TRAINING_TYPES.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
+                      {categoryNames.map(t => <SelectItem key={t} value={t} className="text-white">{t}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
