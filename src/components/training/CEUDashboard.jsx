@@ -69,25 +69,7 @@ export default function CEUDashboard({
       )}
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-            <div>
-              <p className="text-xl font-bold text-white">{totalHours.toFixed(1)}</p>
-              <p className="text-xs text-slate-400">CEU Hours</p>
-            </div>
-          </div>
-        </GlassCard>
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-blue-400 flex-shrink-0" />
-            <div>
-              <p className="text-xl font-bold text-white">{certifications.length}</p>
-              <p className="text-xs text-slate-400">Certifications</p>
-            </div>
-          </div>
-        </GlassCard>
+      <div className="grid grid-cols-2 gap-3">
         <GlassCard padding="p-4">
           <div className="flex items-center gap-2">
             <Clock className="w-5 h-5 text-yellow-400 flex-shrink-0" />
