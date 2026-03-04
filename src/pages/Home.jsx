@@ -448,7 +448,7 @@ export default function Home() {
                   </Draggable>
                 ))}
                 {provided.placeholder}
-              </motion.div>
+              </div>
             )}
           </Droppable>
         </DragDropContext>
