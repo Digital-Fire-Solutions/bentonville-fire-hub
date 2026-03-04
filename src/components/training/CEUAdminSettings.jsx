@@ -182,15 +182,47 @@ export default function CEUAdminSettings() {
 
         <div className="space-y-2 mb-4">
           {currentCategories.map(cat => (
-            <div key={cat.name} className="flex items-center gap-3 bg-slate-800/50 rounded-lg px-3 py-2.5">
-              <span className={`text-xs px-2 py-0.5 rounded border font-medium ${colorPreview[cat.color] || colorPreview.slate}`}>{cat.name}</span>
-              <span className="text-slate-300 text-sm flex-1">{cat.description || '—'}</span>
-              <button
-                onClick={() => handleRemoveCategory(cat.name)}
-                className="text-slate-600 hover:text-red-400 transition-colors"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+            <div key={cat.name} className="bg-slate-800/50 rounded-lg overflow-hidden border border-white/5">
+              <div className="flex items-center gap-3 px-3 py-2.5">
+                <button onClick={() => setExpandedCat(expandedCat === cat.name ? null : cat.name)} className="text-slate-400 hover:text-white">
+                  {expandedCat === cat.name ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                </button>
+                <span className={`text-xs px-2 py-0.5 rounded border font-medium ${colorPreview[cat.color] || colorPreview.slate}`}>{cat.name}</span>
+                <span className="text-slate-300 text-sm flex-1">{cat.description || '—'}</span>
+                <span className="text-xs text-slate-500">{(cat.sub_types || []).length} sub</span>
+                <button onClick={() => handleRemoveCategory(cat.name)} className="text-slate-600 hover:text-red-400 transition-colors">
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {expandedCat === cat.name && (
+                <div className="px-3 pb-3 border-t border-white/5 pt-2 space-y-2">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-widest">Sub-categories</p>
+                  {(cat.sub_types || []).length === 0 && <p className="text-xs text-slate-500 italic">No sub-categories yet.</p>}
+                  <div className="flex flex-wrap gap-1.5">
+                    {(cat.sub_types || []).map(st => (
+                      <span key={st} className="flex items-center gap-1 text-xs bg-slate-700 text-slate-300 px-2 py-1 rounded-full border border-white/10">
+                        {st}
+                        <button onClick={() => handleRemoveSubType(cat.name, st)} className="text-slate-500 hover:text-red-400 ml-0.5">
+                          <Trash2 className="w-2.5 h-2.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex gap-2 mt-2">
+                    <Input
+                      value={newSubType[cat.name] || ''}
+                      onChange={e => setNewSubType(prev => ({ ...prev, [cat.name]: e.target.value }))}
+                      onKeyDown={e => e.key === 'Enter' && handleAddSubType(cat.name)}
+                      className="bg-slate-700 border-slate-600 text-white text-xs h-8"
+                      placeholder="e.g., Cardiac, Trauma…"
+                    />
+                    <Button size="sm" onClick={() => handleAddSubType(cat.name)} disabled={!newSubType[cat.name]?.trim()} className="bg-slate-600 hover:bg-slate-500 h-8 px-3">
+                      <Plus className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
