@@ -380,6 +380,86 @@ export default function CEUAdminSettings() {
           </Button>
         </div>
       </GlassCard>
+
+      {/* Subcategory Modal */}
+      <Dialog open={showSubcatModal} onOpenChange={setShowSubcatModal}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md w-[95vw]">
+          <DialogHeader>
+            <DialogTitle>{editingSubcat ? 'Edit Subcategory' : 'Add Subcategory'}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className="text-slate-300">Name</Label>
+              <Input
+                value={subcatForm.name}
+                onChange={e => setSubcatForm({ ...subcatForm, name: e.target.value })}
+                className="bg-slate-800 border-slate-700 text-white mt-1"
+                placeholder="e.g., Cardiac Management"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300">Description</Label>
+              <Input
+                value={subcatForm.description}
+                onChange={e => setSubcatForm({ ...subcatForm, description: e.target.value })}
+                className="bg-slate-800 border-slate-700 text-white mt-1"
+                placeholder="Optional details"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-slate-300 text-xs">Training Type</Label>
+                <Select value={subcatForm.training_type} onValueChange={v => setSubcatForm({ ...subcatForm, training_type: v })}>
+                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    {['EMS', 'Fire', 'General'].map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-slate-300 text-xs">Cert Level</Label>
+                <Select value={subcatForm.cert_level} onValueChange={v => setSubcatForm({ ...subcatForm, cert_level: v })}>
+                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    {['EMT', 'Paramedic', 'Both'].map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label className="text-slate-300">Required Hours/Year</Label>
+              <Input
+                type="number"
+                step="0.5"
+                min="0"
+                value={subcatForm.required_hours}
+                onChange={e => setSubcatForm({ ...subcatForm, required_hours: e.target.value })}
+                className="bg-slate-800 border-slate-700 text-white mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-slate-300">Keywords (comma-separated)</Label>
+              <Input
+                value={subcatForm.keywords}
+                onChange={e => setSubcatForm({ ...subcatForm, keywords: e.target.value })}
+                className="bg-slate-800 border-slate-700 text-white mt-1"
+                placeholder="cardiac, heart, STEMI, ACS"
+              />
+            </div>
+            <Button
+              onClick={() => saveSubcatMutation.mutate(subcatForm)}
+              disabled={!subcatForm.name || !subcatForm.required_hours || saveSubcatMutation.isPending}
+              className="w-full bg-cyan-600 hover:bg-cyan-700"
+            >
+              {saveSubcatMutation.isPending ? 'Saving...' : 'Save'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
