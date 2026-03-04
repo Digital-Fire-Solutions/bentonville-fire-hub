@@ -204,7 +204,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
       </TabsContent>
     </Tabs>
 
-      {/* Add CEU Modal */}
+    {/* Add CEU Modal */}
       <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
           <DialogHeader><DialogTitle>Log CEU Training</DialogTitle></DialogHeader>
@@ -334,8 +334,8 @@ export default function CEUTracker({ currentUser, isAdmin }) {
         </DialogContent>
       </Dialog>
 
-      {/* Edit Cert Modal */}
-      {editingCert && <EditCertModal cert={editingCert} onClose={() => setEditingCert(null)} />}
+    {/* Edit Cert Modal */}
+    {editingCert && <EditCertModal cert={editingCert} onClose={() => setEditingCert(null)} />}
     </div>
   );
 }
