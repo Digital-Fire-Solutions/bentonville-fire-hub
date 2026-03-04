@@ -1,12 +1,13 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings, Hospital, Edit3, Check, Plus, X } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Activity, Flame, BookOpen, Cloud, Calendar, Loader2, Settings, Hospital, Trash2 } from 'lucide-react';
 import { isPast } from 'date-fns';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useSwipeable } from 'react-swipeable';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import QuickLinksMenu from '../components/home/QuickLinksMenu';
 import NewsTicker from '../components/home/NewsTicker';
