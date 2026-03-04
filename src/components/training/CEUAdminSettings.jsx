@@ -78,6 +78,58 @@ export default function CEUAdminSettings() {
     }
   });
 
+  const saveSubcatMutation = useMutation({
+    mutationFn: async (data) => {
+      const keywordsArray = data.keywords.split(',').map(k => k.trim()).filter(k => k);
+      if (editingSubcat) {
+        return base44.entities.CEUSubcategory.update(editingSubcat.id, {
+          ...data,
+          keywords: keywordsArray,
+          required_hours: parseFloat(data.required_hours)
+        });
+      }
+      return base44.entities.CEUSubcategory.create({
+        ...data,
+        keywords: keywordsArray,
+        required_hours: parseFloat(data.required_hours)
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ceu-subcategories'] });
+      setShowSubcatModal(false);
+      setEditingSubcat(null);
+      setSubcatForm({ name: '', description: '', training_type: 'EMS', cert_level: 'Both', required_hours: '', keywords: '' });
+      toast.success(editingSubcat ? 'Subcategory updated' : 'Subcategory created');
+    }
+  });
+
+  const deleteSubcatMutation = useMutation({
+    mutationFn: (id) => base44.entities.CEUSubcategory.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ceu-subcategories'] });
+      toast.success('Subcategory deleted');
+    }
+  });
+
+  const handleEditSubcat = (sub) => {
+    setEditingSubcat(sub);
+    setSubcatForm({
+      name: sub.name,
+      description: sub.description || '',
+      training_type: sub.training_type,
+      cert_level: sub.cert_level,
+      required_hours: String(sub.required_hours),
+      keywords: (sub.keywords || []).join(', ')
+    });
+    setShowSubcatModal(true);
+  };
+
+  const handleAddSubcat = () => {
+    setEditingSubcat(null);
+    setSubcatForm({ name: '', description: '', training_type: 'EMS', cert_level: 'Both', required_hours: '', keywords: '' });
+    setShowSubcatModal(true);
+  };
+
   const handleSaveHours = () => {
     saveMutation.mutate({ key: 'hour_requirements', value: currentHours });
   };
