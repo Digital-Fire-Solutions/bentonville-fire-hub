@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
-import { Award, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Award, CheckCircle2, AlertCircle, ChevronDown } from 'lucide-react';
 import GlassCard from '../ui/GlassCard';
 import { format } from 'date-fns';
 
 export default function AssignedPathProgress({ userEmail }) {
+  const [expandedPaths, setExpandedPaths] = useState({});
+  const queryClient = useQueryClient();
+
   const { data: assignedPaths = [] } = useQuery({
     queryKey: ['user-assigned-paths', userEmail],
     queryFn: () => base44.entities.PathAssignment.filter({ user_email: userEmail, is_active: true }),
