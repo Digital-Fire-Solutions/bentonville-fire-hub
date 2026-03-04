@@ -606,8 +606,19 @@ export default function Profile() {
         </Tabs>
       </ContentContainer>
 
+      {/* Widget Catalog Modal */}
+       <WidgetCatalog
+         isOpen={showWidgetCatalog}
+         onClose={() => setShowWidgetCatalog(false)}
+         onAddWidget={() => {
+           setShowWidgetCatalog(false);
+           toast.success('Widget customization updated');
+         }}
+         addedWidgetIds={[]}
+       />
+
       {/* Delete Account Dialog */}
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <DialogContent className="bg-slate-900 border-red-500/50 text-white w-[95vw] max-w-md shadow-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-red-400">
