@@ -284,17 +284,8 @@ export default function NewsTicker({ isAdmin = false }) {
           )}
         </div>
 
-        {/* Right side: admin button + quick links */}
-        <div className="flex-shrink-0 flex items-center gap-1 pr-2 pl-1 border-l border-white/10">
-          {userIsAdmin && (
-            <button
-              onClick={() => setShowAdmin(true)}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors text-slate-500 hover:text-amber-400"
-              title="Manage Bulletins"
-            >
-              <Megaphone className="w-4 h-4" />
-            </button>
-          )}
+        {/* Right side: quick links */}
+        <div className="flex-shrink-0 flex items-center pr-2 pl-1 border-l border-white/10">
           <QuickLinksMenu compact />
         </div>
 
