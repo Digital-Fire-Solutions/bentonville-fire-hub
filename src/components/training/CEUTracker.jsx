@@ -273,6 +273,46 @@ export default function CEUTracker({ currentUser, isAdmin }) {
         </div>
       </GlassCard>
 
+      {/* Career Development Groups */}
+      {careerGroups.length > 0 && (
+        <div>
+          <h3 className="text-white font-semibold text-lg mb-3 flex items-center gap-2">
+            <Award className="w-5 h-5 text-emerald-400" /> Career Development Progress
+          </h3>
+          <div className="grid grid-cols-1 gap-3">
+            {careerGroups.map(group => {
+              const groupCerts = certifications.filter(c => {
+                const groupCertNames = group.required_certifications?.map(rc => rc.certification_name) || [];
+                return groupCertNames.includes(c.certification_name);
+              });
+              const progress = groupCerts.length / (group.required_certifications?.length || 1);
+              return (
+                <GlassCard key={group.id} padding="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="font-semibold text-white">{group.name}</p>
+                    <span className="text-xs text-slate-400">{groupCerts.length}/{group.required_certifications?.length || 0}</span>
+                  </div>
+                  <p className="text-xs text-slate-400 mb-3">{group.description}</p>
+                  <div className="h-2 bg-slate-700 rounded-full overflow-hidden mb-2">
+                    <div className={`h-full ${progress === 1 ? 'bg-green-500' : progress >= 0.5 ? 'bg-yellow-500' : 'bg-red-500'}`} style={{ width: `${progress * 100}%` }} />
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {group.required_certifications?.map((reqCert, idx) => {
+                      const hasCert = groupCerts.some(c => c.certification_name === reqCert.certification_name);
+                      return (
+                        <span key={idx} className={`text-xs px-2 py-1 rounded border ${hasCert ? 'bg-green-500/10 border-green-500/30 text-green-400' : 'bg-slate-700/50 border-slate-600 text-slate-400'}`}>
+                          {reqCert.certification_name}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </GlassCard>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Certifications */}
       <div>
         <div className="flex items-center justify-between mb-3">
