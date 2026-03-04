@@ -305,24 +305,19 @@ export default function Home() {
       {/* News Ticker */}
       <NewsTicker />
 
-      {/* Split Widget: Upcoming Events + ER Status Board */}
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4">
-        <div className="grid grid-cols-2 gap-3 md:gap-4 max-w-5xl mx-auto">
-          {/* Left: Upcoming Events */}
-          <div className="relative overflow-hidden rounded-2xl bg-slate-900/60 backdrop-blur-sm border border-white/8 p-3 min-h-[200px] max-h-[240px] flex flex-col">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent pointer-events-none rounded-2xl" />
-            <div className="relative flex-1 flex flex-col min-h-0">
-              <UpcomingEventWidget userShift={preferences?.shift} />
-            </div>
-          </div>
+      {/* Info Strip: Upcoming Events + ER Status Board */}
+      <div
+        className="sticky z-[9998] flex items-stretch border-b shadow-sm backdrop-blur-xl overflow-visible border-white/8 bg-slate-950/90"
+        style={{ top: 'calc(var(--header-height, 82px) + 40px)', height: '36px' }}
+      >
+        {/* Upcoming events */}
+        <div className="flex items-center px-3 flex-1 min-w-0 border-r border-white/8 overflow-hidden">
+          <UpcomingEventWidget userShift={preferences?.shift} />
+        </div>
 
-          {/* Right: ER Status Board */}
-          <div className="relative overflow-hidden rounded-2xl bg-slate-900/60 backdrop-blur-sm border border-white/8 p-3 min-h-[200px] max-h-[240px] flex flex-col">
-            <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 to-transparent pointer-events-none rounded-2xl" />
-            <div className="relative flex-1 flex flex-col min-h-0">
-              <ERStatusBoard isAdmin={isAdmin} currentUser={currentUser} />
-            </div>
-          </div>
+        {/* ER Status Board */}
+        <div className="relative flex items-center px-3 flex-1 min-w-0 overflow-visible">
+          <ERStatusBoard isAdmin={isAdmin} currentUser={currentUser} />
         </div>
       </div>
 
