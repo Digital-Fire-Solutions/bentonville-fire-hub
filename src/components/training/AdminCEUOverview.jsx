@@ -214,15 +214,7 @@ export default function AdminCEUOverview({ currentUser }) {
   // Calculate total minimum hours from all categories
   const minHoursTotal = categories.reduce((sum, cat) => sum + (cat.required_hours || 0), 0);
 
-  const deleteAssignmentMutation = useMutation({
-    mutationFn: (id) => base44.entities.CEUAssignment.delete(id),
-    onSuccess: () => { queryClient.invalidateQueries(['ceu-assignments-admin']); toast.success('Assignment removed'); }
-  });
 
-  const markCompletedMutation = useMutation({
-    mutationFn: (id) => base44.entities.CEUAssignment.update(id, { status: 'completed' }),
-    onSuccess: () => queryClient.invalidateQueries(['ceu-assignments-admin'])
-  });
 
   const totalCEUHours = allCEURecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
   const totalExpiredCerts = allCertifications.filter(c => c.expiration_date && isBefore(new Date(c.expiration_date), now)).length;
