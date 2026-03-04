@@ -70,7 +70,7 @@ export default function Home() {
     checkAdmin();
   }, []);
 
-  const { data: preferences } = useQuery({
+  const { data: preferences, isLoading: prefsLoading } = useQuery({
     queryKey: ['user-preferences', currentUser?.email],
     queryFn: async () => {
       if (!currentUser?.email) return null;
