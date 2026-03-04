@@ -40,10 +40,10 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
     // Find new users that aren't in the list yet
     const newUsers = users
       .filter(u => !existingEmails.has(u.email))
-      .sort((a, b) => a.full_name.localeCompare(b.full_name))
+      .sort((a, b) => getUserDisplayName(a).localeCompare(getUserDisplayName(b)))
       .map(u => ({
         email: u.email,
-        name: u.full_name,
+        name: getUserDisplayName(u),
         role: u.role,
         position: 0,
         hidden: false
