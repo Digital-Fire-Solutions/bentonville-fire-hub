@@ -12,20 +12,7 @@ const AVAILABLE_WIDGETS = [
     category: 'Training',
     icon: '📅'
   },
-  {
-    id: 'certification-expiration',
-    name: 'Certification Status',
-    description: 'Expiring and expired certifications',
-    category: 'Training',
-    icon: '🎖️'
-  },
-  {
-    id: 'ceu-progress',
-    name: 'CEU Progress',
-    description: 'Track CEU hours earned vs required',
-    category: 'Training',
-    icon: '📈'
-  },
+
   {
     id: 'hospital-status',
     name: 'Hospital Status',
