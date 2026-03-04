@@ -317,30 +317,7 @@ export default function Home() {
       {/* News Ticker */}
       <NewsTicker />
 
-      {/* Quick Links & Edit Dashboard */}
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 flex flex-col gap-3 items-center">
-        <QuickLinksMenu />
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => setShowCatalog(!showCatalog)}
-          className="flex items-center gap-1.5 px-3 py-2 bg-purple-500/20 hover:bg-purple-500/30 rounded-xl transition-all duration-200 border border-purple-500/30 hover:border-purple-400/50 shadow-lg text-purple-300 text-xs font-semibold"
-        >
-          <Sliders className="w-4 h-4" />
-          <span>Customize Widgets</span>
-        </motion.button>
-      </div>
 
-      {/* Widget Catalog Modal */}
-      <WidgetCatalog
-        isOpen={showCatalog}
-        onClose={() => setShowCatalog(false)}
-        onAddWidget={(widget) => {
-          // Widget adding logic can be implemented here if needed
-          setShowCatalog(false);
-        }}
-        addedWidgetIds={[]}
-      />
 
       {/* Main Content */}
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8">
