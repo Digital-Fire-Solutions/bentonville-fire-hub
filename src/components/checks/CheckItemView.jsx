@@ -47,7 +47,7 @@ export default function CheckItemView({ item, station, lineItems, todayLogs, cur
         file_url,
         file_name: file.name,
         label: uploadLabel || file.name,
-        uploaded_by: currentUser.full_name,
+        uploaded_by: getUserDisplayName(currentUser),
         uploaded_by_email: currentUser.email
       });
     },
@@ -66,7 +66,7 @@ export default function CheckItemView({ item, station, lineItems, todayLogs, cur
       station_id: station.id,
       status,
       notes,
-      checked_by: currentUser.full_name,
+      checked_by: getUserDisplayName(currentUser),
       checked_by_email: currentUser.email,
       check_date: today
     });
