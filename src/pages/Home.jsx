@@ -388,15 +388,74 @@ export default function Home() {
       <NewsTicker />
 
       {/* Main Content */}
-      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8">
+      <div 
+        className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8"
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        {/* Edit Mode Indicator */}
+        {isEditMode && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-4 px-4 py-2 bg-emerald-500/20 border border-emerald-500/50 rounded-lg text-emerald-300 text-sm font-medium text-center"
+          >
+            Long-press widgets to reorder. Tap buttons to delete.
+          </motion.div>
+        )}
 
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
-        >
-          {widgets.filter(w => w.enabled).map((widget) => {
+        <DragDropContext onDragEnd={handleDragEnd}>
+          <Droppable droppableId="widgets">
+            {(provided, snapshot) => (
+              <motion.div 
+                ref={provided.innerRef}
+                {...provided.droppableProps}
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+                className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
+              >
+                {sortedWidgets.filter(w => w.enabled).map((widget, index) => (
+                  <Draggable key={widget.id} draggableId={widget.id} index={index} isDragDisabled={!isEditMode}>
+                    {(provided, snapshot) => (
+                      <div
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        {...(isEditMode ? provided.dragHandleProps : {})}
+                        className={`relative ${snapshot.isDragging ? 'opacity-50' : ''}`}
+                      >
+                        {isEditMode && (
+                          <motion.button
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const updated = sortedWidgets.filter(w => w.id !== widget.id);
+                              setSortedWidgets(updated);
+                              saveWidgetOrder.mutate(updated);
+                            }}
+                            className="absolute -top-2 -right-2 z-20 p-1.5 bg-red-500/80 hover:bg-red-600 rounded-full shadow-lg"
+                          >
+                            <Trash2 className="w-4 h-4 text-white" />
+                          </motion.button>
+                        )}
+                        <Widget widget={widget} index={index} />
+                      </div>
+                    )}
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </motion.div>
+            )}
+          </Droppable>
+        </DragDropContext>
+      </div>
+
+      {/* Old render fallback - keeping widget render logic separate */}
+      <div className="hidden">
+        {sortedWidgets.filter(w => w.enabled).map((widget) => {
             const sizeClasses = {
               small: 'col-span-1',
               medium: 'col-span-1',
