@@ -355,58 +355,7 @@ export default function AdminCEUOverview({ currentUser }) {
 
       {/* Assignments Tab */}
       {adminTab === 'assignments' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-white font-semibold">All CEU Assignments</h3>
-            <div className="flex gap-2">
-              <Button onClick={() => setShowBulkUpload(true)} size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                <Upload className="w-4 h-4 mr-1" /> Bulk Cert Upload
-              </Button>
-              <Button onClick={() => setShowAssignModal(true)} size="sm" className="bg-amber-600 hover:bg-amber-700 text-white">
-                <Plus className="w-4 h-4 mr-1" /> New Assignment
-              </Button>
-            </div>
-          </div>
-
-          {assignments.length === 0 ? (
-            <GlassCard padding="p-8"><p className="text-center text-slate-400">No assignments yet. Use "Assign CEU" to notify a member.</p></GlassCard>
-          ) : (
-            <div className="space-y-2">
-              {assignments.map(a => {
-                const isOverdue = a.due_date && isBefore(new Date(a.due_date + 'T12:00:00'), now) && a.status !== 'completed';
-                const displayStatus = isOverdue ? 'overdue' : a.status;
-                return (
-                  <GlassCard key={a.id} padding="p-4" className="cursor-pointer hover:bg-white/5 transition-colors" onClick={() => setSelectedAssignment({ ...a, displayStatus })}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <span className="text-white font-medium">{a.assigned_to_name}</span>
-                          <span className={`text-xs px-2 py-0.5 rounded-full border ${TYPE_COLORS[a.training_type] || TYPE_COLORS.General}`}>{a.training_type}</span>
-                          <span className={`text-xs px-2 py-0.5 rounded-full border capitalize ${STATUS_COLORS[displayStatus] || STATUS_COLORS.pending}`}>{displayStatus}</span>
-                        </div>
-                        <p className="text-slate-300 text-sm">{a.training_title}</p>
-                        <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
-                          <span>{a.required_hours}h required</span>
-                          {a.due_date && <span>Due: {format(new Date(a.due_date + 'T12:00:00'), 'MMM d, yyyy')}</span>}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 flex-shrink-0" onClick={e => e.stopPropagation()}>
-                        {a.status === 'pending' && (
-                          <button onClick={() => markCompletedMutation.mutate(a.id)} title="Mark completed" className="text-slate-500 hover:text-green-400 transition-colors">
-                            <CheckCircle className="w-4 h-4" />
-                          </button>
-                        )}
-                        <button onClick={() => deleteAssignmentMutation.mutate(a.id)} className="text-slate-500 hover:text-red-400 transition-colors">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </GlassCard>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <CEUAssignmentBubbles currentUser={currentUser} allUsers={allUsers} />
       )}
 
       {/* Cert Report Tab */}
