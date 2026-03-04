@@ -211,7 +211,10 @@ export default function ERStatusInline() {
         status_updated_at: new Date().toISOString(),
       });
     },
-    onSuccess: () => { queryClient.invalidateQueries(['hospitals']); queryClient.invalidateQueries(['hospital-log']); },
+    onSuccess: (updatedHospital) => {
+      const updated = hospitals.map(h => h.id === updatedHospital.id ? updatedHospital : h);
+      setHospitals(updated);
+    },
   });
 
   const addMutation = useMutation({
