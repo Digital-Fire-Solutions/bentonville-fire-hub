@@ -20,11 +20,81 @@ const AVAILABLE_WIDGETS = [
     icon: '🎖️'
   },
   {
+    id: 'ceu-progress',
+    name: 'CEU Progress',
+    description: 'Track CEU hours earned vs required',
+    category: 'Training',
+    icon: '📈'
+  },
+  {
     id: 'hospital-status',
     name: 'Hospital Status',
     description: 'Quick view of hospital ER status',
     category: 'Operations',
     icon: '🏥'
+  },
+  {
+    id: 'station-staffing',
+    name: 'Today\'s Staffing',
+    description: 'Personnel count by shift',
+    category: 'Management',
+    icon: '👥'
+  },
+  {
+    id: 'shift-schedule',
+    name: 'My Schedule',
+    description: 'Your upcoming shifts',
+    category: 'Schedule',
+    icon: '🕐'
+  },
+  {
+    id: 'equipment-status',
+    name: 'Equipment Status',
+    description: 'Operational vs maintenance needed',
+    category: 'Operations',
+    icon: '🔧'
+  },
+  {
+    id: 'apparatus-status',
+    name: 'Apparatus Status',
+    description: 'All apparatus readiness',
+    category: 'Operations',
+    icon: '🚒'
+  },
+  {
+    id: 'weather-alerts',
+    name: 'Weather Alerts',
+    description: 'Active weather warnings',
+    category: 'Alerts',
+    icon: '⛈️'
+  },
+  {
+    id: 'announcements',
+    name: 'Announcements',
+    description: 'Latest departmental announcements',
+    category: 'Communications',
+    icon: '📢'
+  },
+  {
+    id: 'daily-notes',
+    name: 'Daily Notes',
+    description: 'Today\'s shift notes and communications',
+    category: 'Communications',
+    icon: '📝'
+  },
+  {
+    id: 'maintenance-schedule',
+    name: 'Maintenance Due',
+    description: 'Upcoming equipment maintenance',
+    category: 'Maintenance',
+    icon: '📋'
+  },
+  {
+    id: 'quick-protocols',
+    name: 'Quick Access',
+    description: 'Fast links to protocols',
+    category: 'Learning',
+    icon: '📖'
   }
 ];
 
