@@ -344,10 +344,10 @@ export default function AdminCEUOverview({ currentUser }) {
             {filteredUsers.length === 0 ? (
               <GlassCard padding="p-8"><p className="text-center text-slate-400">No members match the current filters.</p></GlassCard>
             ) : (
-              filteredUsers.map(({ user, recs, certs }) => (
-                <UserCEURow key={user.id} user={user} ceuRecords={recs} certifications={certs} minHours={minHoursTotal} />
-              ))
-            )}
+               filteredUsers.map(({ user, recs, certs }) => (
+                 <UserCEURow key={user.id} user={user} ceuRecords={recs} certifications={certs} categories={categories} />
+               ))
+             )}
           </div>
         </div>
       )}
