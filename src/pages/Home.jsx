@@ -43,6 +43,7 @@ export default function Home() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [sortedWidgets, setSortedWidgets] = useState([]);
+  const [showAddWidget, setShowAddWidget] = useState(false);
   const longPressTimer = useRef(null);
   const { themeId, decorations, isHoliday } = useTheme();
   const navigate = useNavigate();
