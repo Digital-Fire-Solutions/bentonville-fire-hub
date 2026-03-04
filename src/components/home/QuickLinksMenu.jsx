@@ -79,9 +79,16 @@ export default function QuickLinksMenu({ compact = false }) {
   return (
     <>
       <motion.button
+        ref={buttonRef}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          if (!isOpen && buttonRef.current) {
+            const rect = buttonRef.current.getBoundingClientRect();
+            setDropdownPos({ top: rect.bottom + 6, right: window.innerWidth - rect.right });
+          }
+          setIsOpen(!isOpen);
+        }}
         className="relative bg-cyan-500/20 hover:bg-cyan-500/30 rounded-xl transition-all duration-200 border border-cyan-500/30 hover:border-cyan-400/50 shadow-lg group px-3 py-2 flex items-center gap-2"
       >
         <Zap className="w-4 h-4 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
