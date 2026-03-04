@@ -364,13 +364,6 @@ export default function AdminCEUOverview({ currentUser }) {
       {/* Settings Tab */}
       {adminTab === 'settings' && <CEUAdminSettings />}
 
-      <AssignCEUModal
-        isOpen={showAssignModal}
-        onClose={() => setShowAssignModal(false)}
-        users={allUsers}
-        currentUser={currentUser}
-      />
-
       {/* Bulk Cert Upload Dialog */}
       <Dialog open={showBulkUpload} onOpenChange={setShowBulkUpload}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-2xl w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
@@ -378,66 +371,6 @@ export default function AdminCEUOverview({ currentUser }) {
             <DialogTitle className="text-white">Bulk Certification Upload</DialogTitle>
           </DialogHeader>
           <BulkCertUpload onClose={() => setShowBulkUpload(false)} />
-        </DialogContent>
-      </Dialog>
-
-      {/* Assignment Detail Dialog */}
-      <Dialog open={!!selectedAssignment} onOpenChange={() => setSelectedAssignment(null)}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-md w-[95vw] !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
-          <DialogHeader>
-            <DialogTitle className="text-white">Assignment Details</DialogTitle>
-          </DialogHeader>
-          {selectedAssignment && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className={`text-xs px-2 py-0.5 rounded-full border ${TYPE_COLORS[selectedAssignment.training_type] || TYPE_COLORS.General}`}>{selectedAssignment.training_type}</span>
-                <span className={`text-xs px-2 py-0.5 rounded-full border capitalize ${STATUS_COLORS[selectedAssignment.displayStatus] || STATUS_COLORS.pending}`}>{selectedAssignment.displayStatus}</span>
-              </div>
-              <div>
-                <p className="text-xs text-slate-400 uppercase font-semibold mb-1">Training</p>
-                <p className="text-white font-semibold text-lg">{selectedAssignment.training_title}</p>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-800/60 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 mb-1">Assigned To</p>
-                  <p className="text-white text-sm font-medium">{selectedAssignment.assigned_to_name}</p>
-                  <p className="text-slate-500 text-xs">{selectedAssignment.assigned_to_email}</p>
-                </div>
-                <div className="bg-slate-800/60 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 mb-1">Assigned By</p>
-                  <p className="text-white text-sm font-medium">{selectedAssignment.assigned_by_name}</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-800/60 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 mb-1">Required Hours</p>
-                  <p className="text-white font-bold text-xl">{selectedAssignment.required_hours}h</p>
-                </div>
-                {selectedAssignment.due_date && (
-                  <div className="bg-slate-800/60 rounded-xl p-3">
-                    <p className="text-xs text-slate-400 mb-1">Due Date</p>
-                    <p className="text-white text-sm font-medium">{format(new Date(selectedAssignment.due_date + 'T12:00:00'), 'MMM d, yyyy')}</p>
-                  </div>
-                )}
-              </div>
-              {selectedAssignment.notes && (
-                <div className="bg-slate-800/60 rounded-xl p-3">
-                  <p className="text-xs text-slate-400 mb-1">Notes</p>
-                  <p className="text-white text-sm">{selectedAssignment.notes}</p>
-                </div>
-              )}
-              <div className="flex gap-3 pt-1">
-                {selectedAssignment.status === 'pending' && (
-                  <Button onClick={() => { markCompletedMutation.mutate(selectedAssignment.id); setSelectedAssignment(null); }} className="flex-1 bg-green-600 hover:bg-green-700">
-                    <CheckCircle className="w-4 h-4 mr-2" /> Mark Completed
-                  </Button>
-                )}
-                <Button variant="outline" onClick={() => { deleteAssignmentMutation.mutate(selectedAssignment.id); setSelectedAssignment(null); }} className="flex-1 border-red-500/40 text-red-400 hover:bg-red-500/10">
-                  <Trash2 className="w-4 h-4 mr-2" /> Delete
-                </Button>
-              </div>
-            </div>
-          )}
         </DialogContent>
       </Dialog>
     </div>
