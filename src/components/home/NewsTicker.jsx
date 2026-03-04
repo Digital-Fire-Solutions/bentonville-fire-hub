@@ -1,19 +1,205 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Radio } from 'lucide-react';
+import { Megaphone, Plus, Pencil, Trash2, X, Check } from 'lucide-react';
 import QuickLinksMenu from './QuickLinksMenu';
 
 const PRIORITY_CONFIG = {
-  urgent:    { label: 'URGENT',    bar: 'bg-red-600',    text: 'text-red-400',    dot: 'bg-red-500',    badge: 'bg-red-600 text-white' },
-  important: { label: 'ALERT',     bar: 'bg-amber-500',  text: 'text-amber-400',  dot: 'bg-amber-400',  badge: 'bg-amber-500 text-black' },
-  normal:    { label: 'BULLETIN',  bar: 'bg-blue-600',   text: 'text-blue-400',   dot: 'bg-blue-400',   badge: 'bg-blue-600 text-white' },
+  urgent:    { label: 'URGENT',    bar: 'bg-red-600',    text: 'text-red-400',    dot: 'bg-red-500',    badge: 'bg-red-600 text-white',      left: 'bg-red-700' },
+  important: { label: 'ALERT',     bar: 'bg-amber-500',  text: 'text-amber-400',  dot: 'bg-amber-400',  badge: 'bg-amber-500 text-black',     left: 'bg-amber-600' },
+  normal:    { label: 'BULLETIN',  bar: 'bg-blue-600',   text: 'text-blue-400',   dot: 'bg-blue-400',   badge: 'bg-blue-600 text-white',      left: 'bg-blue-700' },
 };
 
-export default function NewsTicker() {
+const LEFT_LABELS = {
+  urgent:    'ALERT',
+  important: 'NOTICE',
+  normal:    'BULLETIN',
+};
+
+function BulletinAdminModal({ isOpen, onClose }) {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState({ title: '', message: '', priority: 'normal', is_active: true });
+  const [editing, setEditing] = useState(null);
+
+  const { data: bulletins = [] } = useQuery({
+    queryKey: ['bulletins-admin'],
+    queryFn: () => base44.entities.Bulletin.list('-created_date', 50),
+    enabled: isOpen,
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data) => base44.entities.Bulletin.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['bulletins-admin']);
+      queryClient.invalidateQueries(['bulletins-ticker']);
+      setForm({ title: '', message: '', priority: 'normal', is_active: true });
+    }
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Bulletin.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['bulletins-admin']);
+      queryClient.invalidateQueries(['bulletins-ticker']);
+      setEditing(null);
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => base44.entities.Bulletin.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['bulletins-admin']);
+      queryClient.invalidateQueries(['bulletins-ticker']);
+    }
+  });
+
+  if (!isOpen) return null;
+
+  const startEdit = (b) => setEditing({ ...b });
+
+  return (
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative bg-slate-900 border border-white/10 rounded-2xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+          <div className="flex items-center gap-2">
+            <Megaphone className="w-5 h-5 text-amber-400" />
+            <h2 className="text-white font-bold text-base">Manage Bulletins</h2>
+          </div>
+          <button onClick={onClose} className="p-1.5 hover:bg-white/10 rounded-lg transition-colors">
+            <X className="w-5 h-5 text-slate-400" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* Add new */}
+          <div className="bg-slate-800/60 rounded-xl p-4 space-y-3">
+            <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">New Bulletin</p>
+            <input
+              value={form.title}
+              onChange={e => setForm({ ...form, title: e.target.value })}
+              placeholder="Title / headline..."
+              className="w-full bg-slate-700 border border-slate-600 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
+            />
+            <textarea
+              value={form.message}
+              onChange={e => setForm({ ...form, message: e.target.value })}
+              placeholder="Message body (optional)..."
+              rows={2}
+              className="w-full bg-slate-700 border border-slate-600 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500 resize-none"
+            />
+            <div className="flex gap-2">
+              {['normal', 'important', 'urgent'].map(p => (
+                <button
+                  key={p}
+                  onClick={() => setForm({ ...form, priority: p })}
+                  className={`flex-1 text-xs font-bold uppercase py-1.5 rounded-lg border transition-all capitalize ${form.priority === p
+                    ? p === 'urgent' ? 'bg-red-600 border-red-500 text-white'
+                      : p === 'important' ? 'bg-amber-500 border-amber-400 text-black'
+                      : 'bg-blue-600 border-blue-500 text-white'
+                    : 'bg-slate-700 border-slate-600 text-slate-400 hover:text-white'
+                  }`}
+                >{p}</button>
+              ))}
+            </div>
+            <button
+              onClick={() => createMutation.mutate(form)}
+              disabled={!form.title || createMutation.isPending}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-sm py-2 rounded-lg transition-colors flex items-center justify-center gap-2"
+            >
+              <Plus className="w-4 h-4" /> Post Bulletin
+            </button>
+          </div>
+
+          {/* Existing bulletins */}
+          <div className="space-y-2">
+            <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider px-1">Existing Bulletins</p>
+            {bulletins.length === 0 && <p className="text-slate-500 text-sm text-center py-4">No bulletins yet</p>}
+            {bulletins.map(b => {
+              const isEditing = editing?.id === b.id;
+              const cfg = PRIORITY_CONFIG[b.priority] || PRIORITY_CONFIG.normal;
+              return (
+                <div key={b.id} className={`rounded-xl border p-3 ${b.is_active ? 'border-white/10 bg-slate-800/40' : 'border-white/5 bg-slate-900/40 opacity-60'}`}>
+                  {isEditing ? (
+                    <div className="space-y-2">
+                      <input
+                        value={editing.title}
+                        onChange={e => setEditing({ ...editing, title: e.target.value })}
+                        className="w-full bg-slate-700 border border-slate-600 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-blue-500"
+                      />
+                      <textarea
+                        value={editing.message}
+                        onChange={e => setEditing({ ...editing, message: e.target.value })}
+                        rows={2}
+                        className="w-full bg-slate-700 border border-slate-600 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-blue-500 resize-none"
+                      />
+                      <div className="flex gap-2">
+                        {['normal', 'important', 'urgent'].map(p => (
+                          <button
+                            key={p}
+                            onClick={() => setEditing({ ...editing, priority: p })}
+                            className={`flex-1 text-xs font-bold uppercase py-1 rounded-lg border transition-all capitalize ${editing.priority === p
+                              ? p === 'urgent' ? 'bg-red-600 border-red-500 text-white'
+                                : p === 'important' ? 'bg-amber-500 border-amber-400 text-black'
+                                : 'bg-blue-600 border-blue-500 text-white'
+                              : 'bg-slate-700 border-slate-600 text-slate-400'
+                            }`}
+                          >{p}</button>
+                        ))}
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => updateMutation.mutate({ id: editing.id, data: { title: editing.title, message: editing.message, priority: editing.priority, is_active: editing.is_active } })}
+                          className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1"
+                        ><Check className="w-3 h-3" /> Save</button>
+                        <button onClick={() => setEditing(null)} className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs rounded-lg transition-colors">Cancel</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-start gap-3">
+                      <span className={`mt-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded flex-shrink-0 ${cfg.badge}`}>{cfg.label}</span>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-white text-sm font-semibold truncate">{b.title}</p>
+                        {b.message && <p className="text-slate-400 text-xs mt-0.5 line-clamp-1">{b.message}</p>}
+                      </div>
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        <button
+                          onClick={() => updateMutation.mutate({ id: b.id, data: { is_active: !b.is_active } })}
+                          className={`text-xs px-2 py-1 rounded-lg transition-colors ${b.is_active ? 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30' : 'bg-slate-700 text-slate-500 hover:text-white'}`}
+                        >{b.is_active ? 'Active' : 'Off'}</button>
+                        <button onClick={() => startEdit(b)} className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-slate-500 hover:text-blue-400">
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button onClick={() => deleteMutation.mutate(b.id)} className="p-1.5 hover:bg-white/10 rounded-lg transition-colors text-slate-500 hover:text-red-400">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function NewsTicker({ isAdmin = false }) {
   const tickerRef = useRef(null);
   const innerRef = useRef(null);
   const [duration, setDuration] = useState(30);
+  const [showAdmin, setShowAdmin] = useState(false);
+
+  const { data: currentUser } = useQuery({
+    queryKey: ['news-ticker-user'],
+    queryFn: () => base44.auth.me(),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const userIsAdmin = currentUser?.role === 'admin';
 
   const { data: bulletins = [] } = useQuery({
     queryKey: ['bulletins-ticker'],
@@ -22,17 +208,14 @@ export default function NewsTicker() {
     staleTime: 30 * 1000,
   });
 
-  // Sort: urgent first, then important, then normal
   const sorted = [...bulletins].sort((a, b) => {
     const order = { urgent: 0, important: 1, normal: 2 };
     return (order[a.priority] ?? 2) - (order[b.priority] ?? 2);
   });
 
-  // Calculate scroll duration based on content length
   useEffect(() => {
     if (innerRef.current) {
       const width = innerRef.current.scrollWidth;
-      // ~80px per second feels natural
       setDuration(Math.max(20, width / 80));
     }
   }, [sorted.length]);
@@ -40,25 +223,8 @@ export default function NewsTicker() {
   const highestPriority = sorted[0]?.priority || 'normal';
   const cfg = PRIORITY_CONFIG[highestPriority] || PRIORITY_CONFIG.normal;
 
-  if (sorted.length === 0) {
-    // Still render the ticker bar with Quick Links, just no scrolling text
-    return (
-      <div className={`sticky z-[9999] flex items-stretch border-b border-white/10 shadow-lg bg-slate-950/90 backdrop-blur-xl overflow-hidden`} style={{ top: 'var(--header-height, 82px)' }}>
-        <div className={`flex-shrink-0 flex items-center gap-2 px-3 sm:px-4 ${PRIORITY_CONFIG.normal.bar} text-white text-xs font-bold uppercase tracking-widest`}>
-          <Radio className="w-3.5 h-3.5 animate-pulse" />
-          <span className="hidden sm:inline">LIVE</span>
-        </div>
-        <div className="flex-1 flex items-center px-4 overflow-hidden">
-          <span className="text-slate-500 text-xs italic">No active bulletins</span>
-        </div>
-        <div className="flex-shrink-0 flex items-center pr-2 pl-1 border-l border-white/10">
-          <QuickLinksMenu />
-        </div>
-      </div>
-    );
-  }
+  const leftLabel = LEFT_LABELS[highestPriority] || 'BULLETIN';
 
-  // Build the ticker content: all bulletins concatenated with separators
   const tickerItems = sorted.map((b, i) => {
     const pcfg = PRIORITY_CONFIG[b.priority] || PRIORITY_CONFIG.normal;
     return (
@@ -79,51 +245,62 @@ export default function NewsTicker() {
   });
 
   return (
-    <div
-      className={`sticky z-[9999] flex items-stretch border-b shadow-lg backdrop-blur-xl overflow-hidden ${
-        highestPriority === 'urgent' ? 'border-red-700/40 bg-slate-950/95' :
-        highestPriority === 'important' ? 'border-amber-700/30 bg-slate-950/95' :
-        'border-white/10 bg-slate-950/90'
-      }`}
-      style={{ top: 'var(--header-height, 82px)', height: '36px' }}
-    >
-      {/* Left label badge */}
-      <div className={`flex-shrink-0 flex items-center gap-2 px-3 sm:px-4 ${cfg.bar} text-white text-[11px] font-bold uppercase tracking-widest`}>
-        <Radio className="w-3 h-3 animate-pulse" />
-        <span className="hidden sm:inline">LIVE</span>
-      </div>
-
-      {/* Scrolling ticker content */}
-      <div ref={tickerRef} className="flex-1 relative overflow-hidden flex items-center">
-        {/* Fade edges */}
-        <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-slate-950 to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-950 to-transparent z-10 pointer-events-none" />
-
-        <div
-          ref={innerRef}
-          className="flex items-center whitespace-nowrap"
-          style={{
-            animation: `ticker-scroll ${duration}s linear infinite`,
-            willChange: 'transform',
-          }}
-        >
-          {/* Duplicate for seamless loop */}
-          {tickerItems}
-          {tickerItems}
+    <>
+      <div
+        className={`sticky z-[9999] flex items-stretch border-b shadow-lg backdrop-blur-xl overflow-visible ${
+          highestPriority === 'urgent' ? 'border-red-700/40 bg-slate-950/95' :
+          highestPriority === 'important' ? 'border-amber-700/30 bg-slate-950/95' :
+          'border-white/10 bg-slate-950/90'
+        }`}
+        style={{ top: 'var(--header-height, 82px)', height: '40px' }}
+      >
+        {/* Left colored label */}
+        <div className={`flex-shrink-0 flex items-center px-3 sm:px-4 ${cfg.left} text-white text-[11px] font-bold uppercase tracking-widest select-none`}>
+          <span>{leftLabel}</span>
         </div>
+
+        {/* Scrolling ticker content */}
+        <div ref={tickerRef} className="flex-1 relative overflow-hidden flex items-center">
+          <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-slate-950 to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-950 to-transparent z-10 pointer-events-none" />
+
+          {sorted.length === 0 ? (
+            <span className="text-slate-500 text-xs italic px-4">No active bulletins</span>
+          ) : (
+            <div
+              ref={innerRef}
+              className="flex items-center whitespace-nowrap"
+              style={{ animation: `ticker-scroll ${duration}s linear infinite`, willChange: 'transform' }}
+            >
+              {tickerItems}
+              {tickerItems}
+            </div>
+          )}
+        </div>
+
+        {/* Right side: admin button + quick links */}
+        <div className="flex-shrink-0 flex items-center gap-1 pr-2 pl-1 border-l border-white/10">
+          {userIsAdmin && (
+            <button
+              onClick={() => setShowAdmin(true)}
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors text-slate-500 hover:text-amber-400"
+              title="Manage Bulletins"
+            >
+              <Megaphone className="w-4 h-4" />
+            </button>
+          )}
+          <QuickLinksMenu compact />
+        </div>
+
+        <style>{`
+          @keyframes ticker-scroll {
+            0%   { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+          }
+        `}</style>
       </div>
 
-      {/* Quick links on the right */}
-      <div className="flex-shrink-0 flex items-center pr-2 pl-1 border-l border-white/10">
-        <QuickLinksMenu compact />
-      </div>
-
-      <style>{`
-        @keyframes ticker-scroll {
-          0%   { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-      `}</style>
-    </div>
+      <BulletinAdminModal isOpen={showAdmin} onClose={() => setShowAdmin(false)} />
+    </>
   );
 }
