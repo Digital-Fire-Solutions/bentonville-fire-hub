@@ -11,6 +11,7 @@ import { Textarea } from '../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { toast } from 'sonner';
+import { getUserDisplayName } from '../utils/userUtils';
 import UserSearchSelect from '../ui/UserSearchSelect';
 
 function SignatureCanvas({ onSave, label }) {
