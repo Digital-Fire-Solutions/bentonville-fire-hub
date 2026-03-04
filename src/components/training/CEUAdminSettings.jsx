@@ -57,14 +57,31 @@ export default function CEUAdminSettings() {
   });
 
   const handleAddCategory = () => {
-    if (!newCategory.name.trim() || newCategory.required_hours <= 0) {
-      toast.error('Please enter category name and required hours');
+    if (!newCategory.name.trim() || (newCategory.emt_hours <= 0 && newCategory.paramedic_hours <= 0)) {
+      toast.error('Please enter category name and at least one hour requirement');
       return;
     }
-    const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim(), required_hours: parseFloat(newCategory.required_hours), sub_types: [] }];
+    const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim(), emt_hours: parseFloat(newCategory.emt_hours), paramedic_hours: parseFloat(newCategory.paramedic_hours), sub_types: [] }];
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
-    setNewCategory({ name: '', description: '', color: 'blue', required_hours: 0, sub_types: [] });
+    setNewCategory({ name: '', description: '', color: 'blue', emt_hours: 0, paramedic_hours: 0, sub_types: [] });
   };
+
+  const addGroupMutation = useMutation({
+    mutationFn: async (data) => {
+      return base44.entities.CareerDevelopmentGroup.create(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['career-development-groups'] });
+      setNewGroup({ name: '', description: '', required_certifications: [] });
+      setNewGroupCert({});
+      toast.success('Career development group created');
+    }
+  });
+
+  const deleteGroupMutation = useMutation({
+    mutationFn: (id) => base44.entities.CareerDevelopmentGroup.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['career-development-groups'] })
+  });
 
   const handleAddSubType = (catName) => {
     const val = (newSubType[catName] || '').trim();
