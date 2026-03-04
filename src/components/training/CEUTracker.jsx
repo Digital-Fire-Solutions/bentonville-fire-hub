@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Award, Plus, Upload, CheckCircle, Clock, AlertTriangle, TrendingUp, X, Pencil, ChevronDown } from 'lucide-react';
+import { Award, Plus, Upload, CheckCircle, Clock, AlertTriangle, TrendingUp, X, Pencil } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
-import { Badge } from '../ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import GlassCard from '../ui/GlassCard';
-import { format, differenceInDays, isAfter, isBefore, addDays } from 'date-fns';
+import { format, differenceInDays, isAfter, isBefore } from 'date-fns';
 import { toast } from 'sonner';
 import EditCertModal from './EditCertModal';
-import AssignedPathProgress from './AssignedPathProgress';
+import CEUDashboard from './CEUDashboard';
+import CEUCertifications from './CEUCertifications';
 import { getUserDisplayName } from '../utils/userUtils';
 import { useCEUCategories } from './useCEUCategories';
 
@@ -33,14 +34,14 @@ function CEUProgressBar({ earned, required, label }) {
 }
 
 export default function CEUTracker({ currentUser, isAdmin }) {
-  const { categoryNames, getSubTypes, getColor } = useCEUCategories();
+  const { categoryNames, getSubTypes } = useCEUCategories();
   const params = new URLSearchParams(window.location.search);
   const linkedType = params.get('type') || 'EMS';
 
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [showAddModal, setShowAddModal] = useState(() => !!params.get('assignment'));
   const [showCertModal, setShowCertModal] = useState(false);
   const [editingCert, setEditingCert] = useState(null);
-  const [certTypeFilter, setCertTypeFilter] = useState('all');
   const [viewUser, setViewUser] = useState(currentUser?.email);
   const [certFile, setCertFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -141,300 +142,67 @@ export default function CEUTracker({ currentUser, isAdmin }) {
     onSuccess: () => queryClient.invalidateQueries(['certifications'])
   });
 
-  const totalHours = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
-  const byType = (categoryNames.length ? categoryNames : ['EMS','Fire','HazMat','TRT','General','Leadership']).reduce((acc, t) => {
-    acc[t] = ceuRecords.filter(r => r.training_type === t).reduce((s, r) => s + r.ceu_hours, 0);
-    return acc;
-  }, {});
-
   const now = new Date();
   const pendingAssignments = myAssignments.filter(a => a.status === 'pending');
 
-  const expiringSoon = certifications.filter(c => {
-    if (!c.expiration_date) return false;
-    const exp = new Date(c.expiration_date);
-    return isAfter(exp, now) && differenceInDays(exp, now) <= 60;
-  });
-  const expired = certifications.filter(c => c.expiration_date && isBefore(new Date(c.expiration_date), now));
-  const needsCompletion = certifications.filter(c => c.needs_completion);
-
-  // Filter certifications by type
-  const filteredCertifications = certTypeFilter === 'all'
-    ? certifications
-    : certifications.filter(c => c.training_type === certTypeFilter);
-
   return (
-    <div className="space-y-6">
-      {/* Career Development Paths Section */}
-      <AssignedPathProgress userEmail={currentUser?.email} />
-      {/* Needs completion banner */}
-      {needsCompletion.length > 0 && (
-        <div className="space-y-2">
-          {needsCompletion.map(c => (
-            <div key={c.id} className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
-              <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <p className="text-amber-300 font-semibold text-sm">Action Required</p>
-                <p className="text-white text-sm">{c.certification_name} — assigned by admin. Please add your cert number, issue date, and expiration date.</p>
-              </div>
-              <button
-                onClick={() => setEditingCert(c)}
-                className="text-xs bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg flex-shrink-0"
-              >
-                Complete
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-4">
+      <TabsList className="grid w-full grid-cols-2 bg-slate-800/50 border border-white/10">
+        <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+        <TabsTrigger value="certifications">Certifications</TabsTrigger>
+      </TabsList>
 
-      {/* Pending assignments banner */}
-      {pendingAssignments.length > 0 && (
-        <div className="space-y-2">
-          {pendingAssignments.map(a => (
-            <div key={a.id} className="flex items-start gap-3 bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
-              <Award className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <p className="text-amber-300 font-semibold text-sm">Assigned Training</p>
-                <p className="text-white text-sm">{a.training_title} — <span className="text-amber-400">{a.required_hours}h {a.training_type}</span></p>
-                {a.due_date && <p className="text-slate-400 text-xs mt-0.5">Due: {new Date(a.due_date + 'T12:00:00').toLocaleDateString()}</p>}
-                {a.notes && <p className="text-slate-400 text-xs mt-0.5 italic">{a.notes}</p>}
-              </div>
-              <button
-                onClick={() => { setForm(f => ({ ...f, training_title: a.training_title, training_type: a.training_type, ceu_hours: String(a.required_hours) })); setShowAddModal(true); }}
-                className="text-xs bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg flex-shrink-0"
-              >
-                Log It
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+      <TabsContent value="dashboard" className="space-y-4">
+        <CEUDashboard
+          currentUser={currentUser}
+          ceuRecords={ceuRecords}
+          certifications={certifications}
+          categories={careerGroups}
+          myAssignments={myAssignments}
+          onAddCEU={() => setShowAddModal(true)}
+        />
 
-      {/* CEU Summary */}
-      <div className="grid grid-cols-2 gap-3">
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-emerald-500/20 rounded-xl flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-emerald-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{totalHours.toFixed(1)}</p>
-              <p className="text-xs text-slate-400">Total CEU Hours</p>
-            </div>
-          </div>
-        </GlassCard>
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center">
-              <Award className="w-5 h-5 text-blue-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{certifications.length}</p>
-              <p className="text-xs text-slate-400">Certifications</p>
-            </div>
-          </div>
-        </GlassCard>
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-yellow-500/20 rounded-xl flex items-center justify-center">
-              <Clock className="w-5 h-5 text-yellow-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{expiringSoon.length}</p>
-              <p className="text-xs text-slate-400">Expiring Soon</p>
-            </div>
-          </div>
-        </GlassCard>
-        <GlassCard padding="p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-red-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-white">{expired.length}</p>
-              <p className="text-xs text-slate-400">Expired</p>
-            </div>
-          </div>
-        </GlassCard>
-      </div>
-
-      {/* CEU by Type Breakdown */}
-      <GlassCard padding="p-5">
-        <h3 className="text-white font-semibold mb-4">CEU Hours by Category</h3>
-        <div className="grid sm:grid-cols-2 gap-4">
-          {categoryNames.map(t => byType[t] > 0 && (
-            <div key={t} className="flex items-center gap-3">
-              <span className={`text-xs px-2 py-1 rounded-full border ${getColor(t)} font-medium w-20 text-center`}>{t}</span>
-              <div className="flex-1 h-2 bg-slate-700 rounded-full">
-                <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full" style={{ width: `${Math.min((byType[t] / Math.max(totalHours, 1)) * 100, 100)}%` }} />
-              </div>
-              <span className="text-white font-semibold text-sm w-12 text-right">{byType[t]}h</span>
-            </div>
-          ))}
-          {totalHours === 0 && <p className="text-slate-400 text-sm col-span-2">No CEU records yet. Add your first training!</p>}
-        </div>
-      </GlassCard>
-
-      {/* Career Development Groups */}
-      {careerGroups.length > 0 && (
+        {/* CEU Training History */}
         <div>
-          <h3 className="text-white font-semibold text-lg mb-3 flex items-center gap-2">
-            <Award className="w-5 h-5 text-emerald-400" /> Career Development Progress
-          </h3>
-          <div className="grid grid-cols-1 gap-3">
-            {careerGroups.map(group => {
-              const groupCerts = certifications.filter(c => {
-                const groupCertNames = group.required_certifications?.map(rc => rc.certification_name) || [];
-                return groupCertNames.includes(c.certification_name);
-              });
-              const progress = groupCerts.length / (group.required_certifications?.length || 1);
-              return (
-                <GlassCard key={group.id} padding="p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="font-semibold text-white">{group.name}</p>
-                    <span className="text-xs text-slate-400">{groupCerts.length}/{group.required_certifications?.length || 0}</span>
-                  </div>
-                  <p className="text-xs text-slate-400 mb-3">{group.description}</p>
-                  <div className="h-2 bg-slate-700 rounded-full overflow-hidden mb-2">
-                    <div className={`h-full ${progress === 1 ? 'bg-green-500' : progress >= 0.5 ? 'bg-yellow-500' : 'bg-red-500'}`} style={{ width: `${progress * 100}%` }} />
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {group.required_certifications?.map((reqCert, idx) => {
-                      const hasCert = groupCerts.some(c => c.certification_name === reqCert.certification_name);
-                      return (
-                        <span key={idx} className={`text-xs px-2 py-1 rounded border ${hasCert ? 'bg-green-500/10 border-green-500/30 text-green-400' : 'bg-slate-700/50 border-slate-600 text-slate-400'}`}>
-                          {reqCert.certification_name}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </GlassCard>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Certifications */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-white font-semibold text-lg">My Certifications</h3>
-          <Button size="sm" onClick={() => setShowCertModal(true)} className="bg-blue-600 hover:bg-blue-700">
-            <Plus className="w-4 h-4 mr-1" /> Add Cert
-          </Button>
-        </div>
-
-        {/* Category filter */}
-        <div className="flex gap-2 flex-wrap mb-3">
-          {['all', ...categoryNames].map(t => (
-            <button
-              key={t}
-              onClick={() => setCertTypeFilter(t)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-all capitalize ${certTypeFilter === t ? 'bg-blue-500/20 border-blue-500/40 text-blue-300' : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:text-white'}`}
-            >
-              {t === 'all' ? 'All' : t}
-            </button>
-          ))}
-        </div>
-
-        {filteredCertifications.length === 0 ? (
-          <GlassCard padding="p-6" className="text-center">
-            <Award className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-            <p className="text-slate-400">{certifications.length === 0 ? 'No certifications added yet' : 'No certifications in this category'}</p>
-          </GlassCard>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {filteredCertifications.map(cert => {
-              const hasExpDate = !!cert.expiration_date;
-              const daysLeft = hasExpDate ? differenceInDays(new Date(cert.expiration_date), now) : null;
-              const isExpired = daysLeft !== null && daysLeft < 0;
-              const isWarning = !isExpired && daysLeft !== null && daysLeft <= 60;
-              return (
-                <GlassCard key={cert.id} padding="p-4" className={cert.needs_completion ? 'border border-amber-500/30' : ''}>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-white truncate">{cert.certification_name}</p>
-                      <p className="text-xs text-slate-400">{cert.certifying_body}</p>
-                      {cert.training_type && (
-                        <span className={`inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full border ${getColor(cert.training_type)}`}>{cert.training_type}</span>
-                      )}
-                      {cert.certification_number && <p className="text-xs text-slate-500 mt-1">#{cert.certification_number}</p>}
-                    </div>
-                    <div className="flex gap-1">
-                      <button onClick={() => setEditingCert(cert)} className="text-slate-500 hover:text-blue-400 transition-colors p-1">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button onClick={() => deleteCertMutation.mutate(cert.id)} className="text-slate-600 hover:text-red-400 transition-colors p-1">
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                  {hasExpDate ? (
-                    <div className="mt-3 pt-3 border-t border-white/5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-slate-400">Expires</span>
-                        <span className={`text-xs font-semibold ${isExpired ? 'text-red-400' : isWarning ? 'text-yellow-400' : 'text-green-400'}`}>
-                          {isExpired ? `Expired ${Math.abs(daysLeft)}d ago` : `${daysLeft}d remaining`}
-                        </span>
+          <h3 className="text-white font-semibold text-lg mb-3">Recent Training</h3>
+          {ceuRecords.length === 0 ? (
+            <GlassCard padding="p-6" className="text-center">
+              <p className="text-slate-400">No CEU records yet</p>
+            </GlassCard>
+          ) : (
+            <div className="space-y-2">
+              {[...ceuRecords].sort((a, b) => new Date(b.completion_date) - new Date(a.completion_date)).slice(0, 5).map(rec => (
+                <GlassCard key={rec.id} padding="p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <span className={`text-xs px-2 py-1 rounded-full border flex-shrink-0`}>{rec.training_type}</span>
+                      <div className="min-w-0">
+                        <p className="font-medium text-white truncate">{rec.training_title}</p>
+                        <p className="text-xs text-slate-400">{rec.provider_name} · {format(new Date(rec.completion_date), 'MMM d, yyyy')}</p>
                       </div>
-                      <p className="text-xs text-slate-300 mt-1">{format(new Date(cert.expiration_date), 'MMM d, yyyy')}</p>
                     </div>
-                  ) : (
-                    <div className="mt-3 pt-3 border-t border-white/5">
-                      <p className="text-xs text-amber-400">⚠ No expiration date set</p>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <span className="text-lg font-bold text-emerald-400">{rec.ceu_hours}h</span>
+                      {rec.is_verified && <CheckCircle className="w-4 h-4 text-green-400" title="Verified" />}
                     </div>
-                  )}
-                  {cert.needs_completion && <div className="mt-2 flex items-center gap-1.5 text-xs text-amber-400 bg-amber-500/10 rounded-lg px-2 py-1"><AlertTriangle className="w-3 h-3" /> Needs completion</div>}
-                  {isExpired && !cert.needs_completion && <div className="mt-2 flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 rounded-lg px-2 py-1"><AlertTriangle className="w-3 h-3" /> EXPIRED</div>}
-                  {isWarning && !cert.needs_completion && <div className="mt-2 flex items-center gap-1.5 text-xs text-yellow-400 bg-yellow-500/10 rounded-lg px-2 py-1"><Clock className="w-3 h-3" /> Renew Soon</div>}
+                  </div>
                 </GlassCard>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* CEU Records */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-white font-semibold text-lg">CEU Training History</h3>
-          <Button size="sm" onClick={() => setShowAddModal(true)} className="bg-emerald-600 hover:bg-emerald-700">
-            <Plus className="w-4 h-4 mr-1" /> Log Training
-          </Button>
+              ))}
+            </div>
+          )}
         </div>
-        {ceuRecords.length === 0 ? (
-          <GlassCard padding="p-6" className="text-center">
-            <p className="text-slate-400">No CEU records yet</p>
-          </GlassCard>
-        ) : (
-          <div className="space-y-2">
-            {[...ceuRecords].sort((a, b) => new Date(b.completion_date) - new Date(a.completion_date)).map(rec => (
-              <GlassCard key={rec.id} padding="p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <span className={`text-xs px-2 py-1 rounded-full border flex-shrink-0 ${getColor(rec.training_type)}`}>{rec.training_type}</span>
-                    <div className="min-w-0">
-                      <p className="font-medium text-white truncate">{rec.training_title}</p>
-                      <p className="text-xs text-slate-400">{rec.provider_name} · {format(new Date(rec.completion_date), 'MMM d, yyyy')}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <span className="text-lg font-bold text-emerald-400">{rec.ceu_hours}h</span>
-                    {rec.is_verified && <CheckCircle className="w-4 h-4 text-green-400" title="Verified" />}
-                    {rec.certificate_url && (
-                      <button onClick={() => window.open(rec.certificate_url, '_blank')} className="text-blue-400 hover:text-blue-300 text-xs underline">Cert</button>
-                    )}
-                    <button onClick={() => deleteCEUMutation.mutate(rec.id)} className="text-slate-600 hover:text-red-400 transition-colors">
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </GlassCard>
-            ))}
-          </div>
-        )}
-      </div>
+      </TabsContent>
+
+      <TabsContent value="certifications" className="space-y-4">
+        <CEUCertifications
+          certifications={certifications}
+          categories={careerGroups}
+          onAdd={() => setShowCertModal(true)}
+          onEdit={setEditingCert}
+          onDelete={(id) => deleteCertMutation.mutate(id)}
+        />
+      </TabsContent>
+    </Tabs>
 
       {/* Add CEU Modal */}
       <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
