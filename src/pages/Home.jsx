@@ -73,9 +73,9 @@ export default function Home() {
     },
     enabled: !!currentUser?.email,
     staleTime: 60 * 60 * 1000,
-    gcTime: 120 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 1
+    retry: 2
   });
 
   const bulletinNotificationsEnabled = preferences?.bulletin_notifications_enabled !== false;
@@ -105,17 +105,16 @@ export default function Home() {
       return configs[0] || null;
     },
     staleTime: 60 * 60 * 1000,
-    gcTime: 120 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 1
+    retry: 2
   });
 
   const { data: featureToggles = [] } = useQuery({
     queryKey: ['feature-toggles'],
     queryFn: () => base44.entities.FeatureToggle.list(),
-    staleTime: 30 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
-    refetchInterval: false,
     initialData: []
   });
 
@@ -126,9 +125,9 @@ export default function Home() {
       return configs[0] || null;
     },
     staleTime: 60 * 60 * 1000,
-    gcTime: 120 * 60 * 1000,
+    cacheTime: 120 * 60 * 1000,
     refetchOnWindowFocus: false,
-    retry: 1
+    retry: 2
   });
 
   const widgets = useMemo(() => {
@@ -168,9 +167,8 @@ export default function Home() {
       const response = await base44.functions.invoke('getHourlyWeather');
       return response.data;
     },
-    staleTime: 12 * 60 * 60 * 1000,
-    refetchInterval: 12 * 60 * 60 * 1000,
-    refetchOnWindowFocus: false
+    staleTime: 6 * 60 * 60 * 1000,
+    refetchInterval: 6 * 60 * 60 * 1000
   });
 
   const burnStatus = React.useMemo(() => {
@@ -186,13 +184,23 @@ export default function Home() {
   const hasActiveAlert = alerts.some(a => new Date(a.expires_at) > new Date());
 
   // Hospital data for logo color
-  const { data: hospitals = [] } = useQuery({
-    queryKey: ['hospitals-status'],
-    queryFn: () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50),
-    staleTime: 30 * 60 * 1000,
-    refetchInterval: 30 * 60 * 1000,
-    refetchOnWindowFocus: false
-  });
+  const [hospitals, setHospitals] = useState([]);
+  
+  useEffect(() => {
+    const fetchHospitals = async () => {
+      const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
+      setHospitals(data);
+    };
+    fetchHospitals();
+
+    const unsubscribe = base44.entities.Hospital.subscribe((event) => {
+      if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
+        fetchHospitals();
+      }
+    });
+
+    return unsubscribe;
+  }, []);
 
   const hasDivert = hospitals.some(h => h.status === 'divert');
   const hasDelay = hospitals.some(h => h.status === 'delay');
@@ -378,26 +386,13 @@ export default function Home() {
           className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full"
         >
           {widgets.filter(w => w.enabled).map((widget) => {
-            const sizeClasses = {
-              small: 'col-span-1',
-              medium: 'col-span-1',
-              large: 'col-span-2',
-              full: 'col-span-2'
-            };
-            
-            const designClasses = {
-              default: '',
-              minimal: 'opacity-90',
-              compact: 'scale-95',
-              expanded: ''
-            };
-
             const heightClasses = {
               small: 'min-h-[100px] md:min-h-[160px]',
               medium: 'min-h-[140px] md:min-h-[220px]',
               large: 'min-h-[160px] md:min-h-[260px]',
               full: ''
             };
+            const designClass = widget.design === 'minimal' ? 'opacity-90' : '';
 
             if (widget.id === 'bulletin') return null;
 
@@ -408,7 +403,7 @@ export default function Home() {
               
               if (!showInRow) {
                 return (
-                  <motion.div key={widget.id} variants={itemVariants} className={designClasses[widget.design]}>
+                  <motion.div key={widget.id} variants={itemVariants} className={designClass}>
                     <Link to={createPageUrl('EMSProtocols')} className="block h-full">
                       <motion.div 
                         whileHover={{ scale: 1.02, y: -4 }}
@@ -442,7 +437,7 @@ export default function Home() {
               // Render EMS and Fire together in a row
               return (
                 <div key="ems-fire-row" className="grid grid-cols-2 gap-4 md:gap-6">
-                  <motion.div variants={itemVariants} className={designClasses[emsWidget.design]}>
+                  <motion.div variants={itemVariants} className={emsWidget.design === 'minimal' ? 'opacity-90' : ''}>
                     <Link to={createPageUrl('EMSProtocols')} className="block h-full">
                       <motion.div 
                         whileHover={{ scale: 1.02, y: -4 }}
@@ -472,7 +467,7 @@ export default function Home() {
                     </Link>
                   </motion.div>
 
-                  <motion.div variants={itemVariants} className={designClasses[fireWidget.design]}>
+                  <motion.div variants={itemVariants} className={fireWidget.design === 'minimal' ? 'opacity-90' : ''}>
                     <Link to={createPageUrl('FireSOGs')} className="block h-full">
                       <motion.div 
                         whileHover={{ scale: 1.02, y: -4 }}
@@ -512,8 +507,8 @@ export default function Home() {
                 return null;
               }
               return (
-                <motion.div key={widget.id} variants={itemVariants} className={designClasses[widget.design]}>
-                  <Link to={createPageUrl('FireSOGs')} className="block h-full">
+               <motion.div key={widget.id} variants={itemVariants} className={designClass}>
+                 <Link to={createPageUrl('FireSOGs')} className="block h-full">
                     <motion.div 
                       whileHover={{ scale: 1.02, y: -4 }}
                       whileTap={{ scale: 0.98 }}
@@ -545,8 +540,8 @@ export default function Home() {
 
             if (widget.id === 'training') {
               return (
-                <motion.div key={widget.id} variants={itemVariants} className={designClasses[widget.design]}>
-                  <Link to={createPageUrl('Training')} className="block">
+               <motion.div key={widget.id} variants={itemVariants} className={designClass}>
+                 <Link to={createPageUrl('Training')} className="block">
                     <motion.div 
                       whileHover={{ scale: 1.01, y: -2 }}
                       whileTap={{ scale: 0.99 }}
