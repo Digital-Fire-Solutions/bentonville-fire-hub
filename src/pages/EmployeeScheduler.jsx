@@ -318,7 +318,7 @@ function EmployeeSchedulerContent() {
 
   const createSwapMutation = useMutation({
     mutationFn: (data) => {
-      const fullName = currentUser.first_name && currentUser.last_name ? `${currentUser.first_name} ${currentUser.last_name}` : currentUser.full_name || '';
+      const fullName = getUserDisplayName(currentUser);
       return base44.entities.ShiftSwap.create({
         ...data,
         requesting_employee_email: currentUser.email,
