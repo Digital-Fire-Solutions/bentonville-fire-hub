@@ -110,7 +110,7 @@ export default function WidgetCatalog({ isOpen, onClose, onAddWidget, addedWidge
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg">
+      <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg max-h-[90vh] flex flex-col fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
         <DialogHeader>
           <DialogTitle>Add Widgets to Dashboard</DialogTitle>
         </DialogHeader>
@@ -136,7 +136,7 @@ export default function WidgetCatalog({ isOpen, onClose, onAddWidget, addedWidge
         <p className="text-xs text-slate-400 mb-3">Click the button to add widgets or drag them directly to the home screen.</p>
 
         {/* Widgets grid */}
-        <div className="grid gap-3 max-h-96 overflow-y-auto">
+        <div className="grid gap-3 flex-1 overflow-y-auto">
           {availableWidgets.length > 0 ? (
             availableWidgets.map(widget => (
               <motion.div
