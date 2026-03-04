@@ -52,10 +52,10 @@ function UserCEURow({ user, ceuRecords, certifications, minHours }) {
       <button onClick={() => setExpanded(!expanded)} className="w-full flex items-center gap-3 p-4 hover:bg-white/3 transition-colors text-left">
         <div className="flex-1 min-w-0 flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center flex-shrink-0">
-            <span className="text-white font-bold text-sm">{(user.full_name || user.email).charAt(0).toUpperCase()}</span>
+            <span className="text-white font-bold text-sm">{getUserDisplayName(user).charAt(0).toUpperCase()}</span>
           </div>
           <div className="min-w-0">
-            <p className="text-white font-medium truncate">{user.full_name || user.email}</p>
+            <p className="text-white font-medium truncate">{getUserDisplayName(user)}</p>
             <p className="text-xs text-slate-400 truncate">{user.email}</p>
           </div>
         </div>
