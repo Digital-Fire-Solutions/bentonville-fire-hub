@@ -16,9 +16,9 @@ import AdminCEUOverview from '../components/training/AdminCEUOverview';
 import { ShieldCheck } from 'lucide-react';
 
 const TABS = [
-  { id: 'dashboard', label: 'Dashboard', icon: TrendingUp },
+  { id: 'dashboard', label: 'Analytics', icon: TrendingUp },
   { id: 'calendar', label: 'Calendar', icon: Calendar },
-  { id: 'ceu', label: 'My CEUs', icon: Award },
+  { id: 'ceu', label: 'My Training', icon: Award },
   { id: 'resources', label: 'Resources', icon: FolderOpen },
   { id: 'admin', label: 'CEU Admin', icon: ShieldCheck, adminOnly: true },
 ];
