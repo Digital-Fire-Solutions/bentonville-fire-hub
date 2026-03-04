@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Award, Plus, Upload, CheckCircle, Clock, AlertTriangle, TrendingUp, X, Pencil } from 'lucide-react';
+import { Award, Plus, Upload, CheckCircle, Clock, AlertTriangle, TrendingUp, X, Pencil, ChevronDown } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -12,6 +12,7 @@ import GlassCard from '../ui/GlassCard';
 import { format, differenceInDays, isAfter, isBefore, addDays } from 'date-fns';
 import { toast } from 'sonner';
 import EditCertModal from './EditCertModal';
+import AssignedPathProgress from './AssignedPathProgress';
 import { getUserDisplayName } from '../utils/userUtils';
 import { useCEUCategories } from './useCEUCategories';
 
