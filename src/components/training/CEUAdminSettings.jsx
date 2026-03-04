@@ -58,13 +58,17 @@ export default function CEUAdminSettings() {
   });
 
   const handleAddCategory = () => {
-    if (!newCategory.name.trim() || (newCategory.emt_hours <= 0 && newCategory.paramedic_hours <= 0)) {
-      toast.error('Please enter category name and at least one hour requirement');
+    if (!newCategory.name.trim()) {
+      toast.error('Please enter category name');
       return;
     }
-    const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim(), emt_hours: parseFloat(newCategory.emt_hours), paramedic_hours: parseFloat(newCategory.paramedic_hours), sub_types: [] }];
+    if (!newCategory.uses_cert_levels && newCategory.required_hours <= 0) {
+      toast.error('Please enter required hours (or enable cert levels)');
+      return;
+    }
+    const updated = [...currentCategories, { ...newCategory, name: newCategory.name.trim(), sub_types: [] }];
     saveMutation.mutate({ key: 'categories', value: { list: updated } });
-    setNewCategory({ name: '', description: '', color: 'blue', emt_hours: 0, paramedic_hours: 0, sub_types: [] });
+    setNewCategory({ name: '', description: '', color: 'blue', uses_cert_levels: false, required_hours: 0, sub_types: [] });
   };
 
   const addGroupMutation = useMutation({
