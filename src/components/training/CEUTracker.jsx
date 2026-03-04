@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import EditCertModal from './EditCertModal';
 import CEUDashboard from './CEUDashboard';
 import CEUCertifications from './CEUCertifications';
+import TrainingHistoryView from './TrainingHistoryView';
 import { getUserDisplayName } from '../utils/userUtils';
 import { useCEUCategories } from './useCEUCategories';
 
@@ -167,34 +168,14 @@ export default function CEUTracker({ currentUser, isAdmin }) {
         />
 
         {/* CEU Training History */}
-        <div>
-          <h3 className="text-white font-semibold text-lg mb-3">Recent Training</h3>
-          {ceuRecords.length === 0 ? (
-            <GlassCard padding="p-6" className="text-center">
-              <p className="text-slate-400">No CEU records yet</p>
-            </GlassCard>
-          ) : (
-            <div className="space-y-2">
-              {[...ceuRecords].sort((a, b) => new Date(b.completion_date) - new Date(a.completion_date)).slice(0, 5).map(rec => (
-                <GlassCard key={rec.id} padding="p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <span className={`text-xs px-2 py-1 rounded-full border flex-shrink-0`}>{rec.training_type}</span>
-                      <div className="min-w-0">
-                        <p className="font-medium text-white truncate">{rec.training_title}</p>
-                        <p className="text-xs text-slate-400">{rec.provider_name} · {format(new Date(rec.completion_date), 'MMM d, yyyy')}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <span className="text-lg font-bold text-emerald-400">{rec.ceu_hours}h</span>
-                      {rec.is_verified && <CheckCircle className="w-4 h-4 text-green-400" title="Verified" />}
-                    </div>
-                  </div>
-                </GlassCard>
-              ))}
-            </div>
-          )}
-        </div>
+         <div>
+           <h3 className="text-white font-semibold text-lg mb-3">Training History</h3>
+           <TrainingHistoryView
+             records={ceuRecords}
+             onEdit={() => {}}
+             onDelete={(id) => deleteCEUMutation.mutate(id)}
+           />
+         </div>
       </TabsContent>
 
       <TabsContent value="certifications" className="space-y-4">
