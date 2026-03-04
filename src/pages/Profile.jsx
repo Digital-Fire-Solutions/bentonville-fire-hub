@@ -25,6 +25,7 @@ export default function Profile() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
+  const [showWidgetCatalog, setShowWidgetCatalog] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
