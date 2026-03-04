@@ -86,8 +86,20 @@ export default function Training() {
     queryFn: () => base44.entities.TrainingResource.list()
   });
 
+  const { data: settingsList = [] } = useQuery({
+    queryKey: ['ceu-settings'],
+    queryFn: () => base44.entities.CEUSettings.list()
+  });
+
   const totalCEUs = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
   const now = new Date();
+  
+  // Determine user level and get EMS category settings
+  const hasParamedic = certifications.some(c => c.certification_name?.toLowerCase().includes('paramedic'));
+  const userLevel = hasParamedic ? 'Paramedic' : 'EMT';
+  const categorySetting = settingsList.find(s => s.setting_key === 'categories');
+  const categories = categorySetting?.setting_value?.list || [];
+  const emsCategory = categories.find(c => c.name === 'EMS');
 
   const expiringSoon = certifications.filter(c => {
     const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
