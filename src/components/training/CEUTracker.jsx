@@ -365,7 +365,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
               <GlassCard key={rec.id} padding="p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <span className={`text-xs px-2 py-1 rounded-full border flex-shrink-0 ${TYPE_COLORS[rec.training_type] || TYPE_COLORS.General}`}>{rec.training_type}</span>
+                    <span className={`text-xs px-2 py-1 rounded-full border flex-shrink-0 ${getColor(rec.training_type)}`}>{rec.training_type}</span>
                     <div className="min-w-0">
                       <p className="font-medium text-white truncate">{rec.training_title}</p>
                       <p className="text-xs text-slate-400">{rec.provider_name} · {format(new Date(rec.completion_date), 'MMM d, yyyy')}</p>
