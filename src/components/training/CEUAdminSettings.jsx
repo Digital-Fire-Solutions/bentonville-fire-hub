@@ -155,29 +155,59 @@ export default function CEUAdminSettings() {
               </div>
 
               {expandedCat === cat.name && (
-                <div className="px-3 pb-3 border-t border-white/5 pt-2 space-y-2">
-                  <p className="text-[10px] text-slate-500 uppercase tracking-widest">Sub-categories</p>
-                  {(cat.sub_types || []).length === 0 && <p className="text-xs text-slate-500 italic">No sub-categories yet.</p>}
-                  <div className="flex flex-wrap gap-1.5">
-                    {(cat.sub_types || []).map(st => (
-                      <span key={st} className="flex items-center gap-1 text-xs bg-slate-700 text-slate-300 px-2 py-1 rounded-full border border-white/10">
-                        {st}
-                        <button onClick={() => handleRemoveSubType(cat.name, st)} className="text-slate-500 hover:text-red-400 ml-0.5">
-                          <Trash2 className="w-2.5 h-2.5" />
-                        </button>
-                      </span>
-                    ))}
+                <div className="px-3 pb-3 border-t border-white/5 pt-3 space-y-4">
+                  <div>
+                    <Label className="text-slate-300 text-xs">Category Required Hours</Label>
+                    <Input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={cat.required_hours || 0}
+                      onChange={e => handleUpdateCategoryHours(cat.name, e.target.value)}
+                      className="bg-slate-700 border-slate-600 text-white mt-1 text-sm"
+                    />
                   </div>
-                  <div className="flex gap-2 mt-2">
+
+                  <div>
+                    <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-2">Sub-categories</p>
+                    {(cat.sub_types || []).length === 0 && <p className="text-xs text-slate-500 italic">No sub-categories yet.</p>}
+                    <div className="space-y-1.5">
+                      {(cat.sub_types || []).map((st, idx) => {
+                        const subName = typeof st === 'string' ? st : st.name;
+                        const subHours = typeof st === 'string' ? 0 : st.required_hours;
+                        return (
+                          <div key={idx} className="flex items-center gap-2 text-xs bg-slate-700 text-slate-300 px-2 py-1.5 rounded border border-white/10">
+                            <span className="flex-1">{subName}</span>
+                            <span className="text-slate-400">{subHours}h</span>
+                            <button onClick={() => handleRemoveSubType(cat.name, subName)} className="text-slate-500 hover:text-red-400">
+                              <Trash2 className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2 border-t border-white/5">
+                    <p className="text-xs text-slate-400 font-semibold">Add Sub-category</p>
                     <Input
                       value={newSubType[cat.name] || ''}
                       onChange={e => setNewSubType(prev => ({ ...prev, [cat.name]: e.target.value }))}
-                      onKeyDown={e => e.key === 'Enter' && handleAddSubType(cat.name)}
+                      onKeyDown={e => e.key === 'Enter' && handleAddSubTypeWithHours(cat.name)}
                       className="bg-slate-700 border-slate-600 text-white text-xs h-8"
                       placeholder="e.g., Cardiac, Trauma…"
                     />
-                    <Button size="sm" onClick={() => handleAddSubType(cat.name)} disabled={!newSubType[cat.name]?.trim()} className="bg-slate-600 hover:bg-slate-500 h-8 px-3">
-                      <Plus className="w-3 h-3" />
+                    <Input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={subTypeHours[cat.name] || 0}
+                      onChange={e => setSubTypeHours(prev => ({ ...prev, [cat.name]: e.target.value }))}
+                      className="bg-slate-700 border-slate-600 text-white text-xs h-8"
+                      placeholder="Required hours"
+                    />
+                    <Button size="sm" onClick={() => handleAddSubTypeWithHours(cat.name)} disabled={!newSubType[cat.name]?.trim()} className="w-full bg-slate-600 hover:bg-slate-500 h-8">
+                      <Plus className="w-3 h-3 mr-1" /> Add Sub-category
                     </Button>
                   </div>
                 </div>
