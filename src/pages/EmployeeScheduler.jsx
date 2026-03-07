@@ -115,13 +115,16 @@ function EmployeeSchedulerContent() {
   });
 
   // Generate automatic shifts based on 48/96 rotation
+  // ANCHOR: Dec 10, 2025 = C shift day 0 — Pattern repeats CCAABB (each pair = one 48h shift)
+  // To verify: count days from Dec 10 to any date. daysDiff % 6:
+  //   0,1 = C | 2,3 = A | 4,5 = B
+  // If the calendar shows a wrong shift on a known date, the BASE_DATE needs updating.
   const getShiftForDate = (date) => {
-    // Dec 10, 2025 is C shift (day 0) - Pattern: CCAABB
-    const baseDate = new Date('2025-12-10T00:00:00');
+    const baseDate = new Date(2025, 11, 10); // Dec 10, 2025 local midnight (month is 0-indexed)
     const checkDate = new Date(date);
     checkDate.setHours(0, 0, 0, 0);
-    const daysDiff = Math.floor((checkDate - baseDate) / (1000 * 60 * 60 * 24));
-    const cycleDay = (daysDiff % 6 + 6) % 6;
+    const daysDiff = Math.round((checkDate - baseDate) / (1000 * 60 * 60 * 24));
+    const cycleDay = ((daysDiff % 6) + 6) % 6;
 
     if (cycleDay === 0 || cycleDay === 1) return 'C';
     if (cycleDay === 2 || cycleDay === 3) return 'A';
