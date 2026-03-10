@@ -468,65 +468,73 @@ function EmployeeSchedulerContent() {
       <ContentContainer maxWidth="7xl">
         <div className="space-y-4">
 
-          {/* Slide-out Drawer */}
-          <div className={`fixed top-0 left-0 h-full w-60 z-50 bg-slate-900 border-r border-slate-700/50 shadow-2xl transition-transform duration-300 ease-in-out ${showNavDrawer ? 'translate-x-0' : '-translate-x-full'} flex flex-col`}>
-            <div className="p-5 border-b border-slate-700/50">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-white font-bold text-base">Staff Scheduler</h2>
-                  <p className="text-slate-400 text-xs mt-0.5">Select a section</p>
-                </div>
-                <button onClick={() => setShowNavDrawer(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-              {[
-                { id: 'calendar', label: 'Calendar', icon: Calendar, color: 'bg-indigo-500/15 text-indigo-400', activeColor: 'bg-indigo-500/25 text-indigo-300 border-l-2 border-indigo-500' },
-                { id: 'my-schedule', label: 'My Shifts', icon: Users, color: 'bg-blue-500/15 text-blue-400', activeColor: 'bg-blue-500/25 text-blue-300 border-l-2 border-blue-500' },
-                { id: 'time-off', label: 'Time Off', icon: FileText, color: 'bg-green-500/15 text-green-400', activeColor: 'bg-green-500/25 text-green-300 border-l-2 border-green-500' },
-                { id: 'swaps', label: 'Swaps', icon: ArrowRightLeft, color: 'bg-purple-500/15 text-purple-400', activeColor: 'bg-purple-500/25 text-purple-300 border-l-2 border-purple-500', badge: mySwaps.length > 0 ? mySwaps.length : null },
-                ...(isAdmin ? [
-                  { id: 'requests', label: 'Requests', icon: TrendingUp, color: 'bg-amber-500/15 text-amber-400', activeColor: 'bg-amber-500/25 text-amber-300 border-l-2 border-amber-500', badge: pendingRequests.length > 0 ? pendingRequests.length : null, divider: true },
-                  { id: 'staffing', label: 'Staffing Matrix', icon: BarChart3, color: 'bg-red-500/15 text-red-400', activeColor: 'bg-red-500/25 text-red-300 border-l-2 border-red-500' },
-                  { id: 'payroll', label: 'Payroll Export', icon: FileText, color: 'bg-emerald-500/15 text-emerald-400', activeColor: 'bg-emerald-500/25 text-emerald-300 border-l-2 border-emerald-500' },
-                ] : [])
-              ].map((tab, idx) => {
-                const Icon = tab.icon;
-                const isActive = activeSection === tab.id;
-                return (
-                  <React.Fragment key={tab.id}>
-                    {tab.divider && <div className="my-3 border-t border-slate-700/50" />}
-                    <button
-                      onClick={() => { setActiveSection(tab.id); setShowNavDrawer(false); }}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${isActive ? tab.activeColor : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
-                    >
-                      <span className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${isActive ? '' : tab.color}`}>
-                        <Icon className="w-4 h-4" />
-                      </span>
-                      <span className="flex-1 text-left">{tab.label}</span>
-                      {tab.badge && (
-                        <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] flex items-center justify-center font-bold bg-red-500 text-white">
-                          {tab.badge}
-                        </span>
-                      )}
+          {/* Slide-out Drawer — rendered via portal to escape overflow/stacking context */}
+          {createPortal(
+            <>
+              {/* Overlay */}
+              <div
+                className={`fixed inset-0 z-[9998] bg-black/60 transition-opacity duration-300 ${showNavDrawer ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+                onClick={() => setShowNavDrawer(false)}
+              />
+              {/* Drawer */}
+              <div className={`fixed top-0 left-0 h-full w-52 z-[9999] bg-slate-900 border-r border-slate-700/50 shadow-2xl transition-transform duration-300 ease-in-out ${showNavDrawer ? 'translate-x-0' : '-translate-x-full'} flex flex-col`}>
+                <div className="p-4 border-b border-slate-700/50">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-white font-bold text-sm">Staff Scheduler</h2>
+                    <button onClick={() => setShowNavDrawer(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+                      <X className="w-4 h-4" />
                     </button>
-                  </React.Fragment>
-                );
-              })}
-            </nav>
+                  </div>
+                </div>
 
-            {isAdmin && (
-              <div className="p-4 border-t border-slate-700/50 space-y-2">
-                <button onClick={() => { setShowCallbackList(true); setShowNavDrawer(false); }} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
-                  <Users className="w-4 h-4" />
-                  Call Back List
-                </button>
+                <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+                  {[
+                    { id: 'calendar', label: 'Calendar', icon: Calendar, color: 'bg-indigo-500/15 text-indigo-400', activeColor: 'bg-indigo-500/25 text-indigo-300 border-l-2 border-indigo-500' },
+                    { id: 'my-schedule', label: 'My Shifts', icon: Users, color: 'bg-blue-500/15 text-blue-400', activeColor: 'bg-blue-500/25 text-blue-300 border-l-2 border-blue-500' },
+                    { id: 'time-off', label: 'Time Off', icon: FileText, color: 'bg-green-500/15 text-green-400', activeColor: 'bg-green-500/25 text-green-300 border-l-2 border-green-500' },
+                    { id: 'swaps', label: 'Swaps', icon: ArrowRightLeft, color: 'bg-purple-500/15 text-purple-400', activeColor: 'bg-purple-500/25 text-purple-300 border-l-2 border-purple-500', badge: mySwaps.length > 0 ? mySwaps.length : null },
+                    ...(isAdmin ? [
+                      { id: 'requests', label: 'Requests', icon: TrendingUp, color: 'bg-amber-500/15 text-amber-400', activeColor: 'bg-amber-500/25 text-amber-300 border-l-2 border-amber-500', badge: pendingRequests.length > 0 ? pendingRequests.length : null, divider: true },
+                      { id: 'staffing', label: 'Staffing Matrix', icon: BarChart3, color: 'bg-red-500/15 text-red-400', activeColor: 'bg-red-500/25 text-red-300 border-l-2 border-red-500' },
+                      { id: 'payroll', label: 'Payroll Export', icon: FileText, color: 'bg-emerald-500/15 text-emerald-400', activeColor: 'bg-emerald-500/25 text-emerald-300 border-l-2 border-emerald-500' },
+                    ] : [])
+                  ].map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = activeSection === tab.id;
+                    return (
+                      <React.Fragment key={tab.id}>
+                        {tab.divider && <div className="my-2 border-t border-slate-700/50" />}
+                        <button
+                          onClick={() => { setActiveSection(tab.id); setShowNavDrawer(false); }}
+                          className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${isActive ? tab.activeColor : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
+                        >
+                          <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${isActive ? '' : tab.color}`}>
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                          <span className="flex-1 text-left text-xs">{tab.label}</span>
+                          {tab.badge && (
+                            <span className="min-w-[18px] h-4 px-1 rounded-full text-[10px] flex items-center justify-center font-bold bg-red-500 text-white">
+                              {tab.badge}
+                            </span>
+                          )}
+                        </button>
+                      </React.Fragment>
+                    );
+                  })}
+                </nav>
+
+                {isAdmin && (
+                  <div className="p-3 border-t border-slate-700/50">
+                    <button onClick={() => { setShowCallbackList(true); setShowNavDrawer(false); }} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                      <Users className="w-3.5 h-3.5" />
+                      Call Back List
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </>,
+            document.body
+          )}
 
           {/* Active Section Header Bar */}
           <div className="flex items-center gap-3">
