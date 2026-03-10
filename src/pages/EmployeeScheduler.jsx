@@ -44,6 +44,7 @@ function EmployeeSchedulerContent() {
   const [showStaffingModal, setShowStaffingModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
   const [showCallbackList, setShowCallbackList] = useState(false);
+  const [showNavDrawer, setShowNavDrawer] = useState(false);
   const navigate = useNavigate();
 
   const [shiftForm, setShiftForm] = useState({
