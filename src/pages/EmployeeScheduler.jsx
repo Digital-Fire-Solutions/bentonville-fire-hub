@@ -18,6 +18,7 @@ import { getUserDisplayName } from '../components/utils/userUtils';
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
+import SwipeableDrawer from '../components/layout/SwipeableDrawer';
 import GlassCard from '../components/ui/GlassCard';
 import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
 import CallbackListModal from '../components/scheduler/CallbackListModal';
@@ -480,6 +481,32 @@ function EmployeeSchedulerContent() {
 
       <ContentContainer maxWidth="7xl">
         <div className="space-y-4">
+
+          {/* Quick Stats Bar */}
+          {isAdmin && (() => {
+            const today = format(new Date(), 'yyyy-MM-dd');
+            const todayShift = getShiftForDate(new Date());
+            const todayShifts = shifts.filter(s => s.start_date <= today && s.end_date >= today && s.shift_type === todayShift);
+            const otShifts = manualShifts.filter(s => s.shift_type !== s.employee_shift_type && s.shift_type !== 'Kelly Day');
+            const totalMinStaffing = stations.reduce((sum, st) => sum + (st.min_staffing ? Object.values(st.min_staffing).reduce((s, v) => s + (v || 0), 0) : 0), 0);
+            const isUnderstaffed = todayShifts.length < totalMinStaffing && totalMinStaffing > 0;
+            const pendingCount = pendingRequests.length;
+            return (
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border ${isUnderstaffed ? 'bg-red-500/15 border-red-500/40 text-red-300' : 'bg-green-500/15 border-green-500/30 text-green-300'}`}>
+                  <Users className="w-3.5 h-3.5" />
+                  <span>{todayShifts.length} on shift today ({todayShift}){isUnderstaffed ? ' — understaffed' : ''}</span>
+                  {isUnderstaffed && <AlertTriangle className="w-3.5 h-3.5 text-red-400" />}
+                </div>
+                {pendingCount > 0 && (
+                  <button onClick={() => setActiveSection('requests')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-amber-500/15 border-amber-500/30 text-amber-300 hover:bg-amber-500/25 transition-colors">
+                    <Clock className="w-3.5 h-3.5" />
+                    {pendingCount} pending request{pendingCount > 1 ? 's' : ''}
+                  </button>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Slide-out Drawer — rendered via portal to escape overflow/stacking context */}
           {showNavDrawer && createPortal(
