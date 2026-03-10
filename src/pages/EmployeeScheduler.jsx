@@ -32,7 +32,6 @@ import ShiftBiddingSystem from '../components/scheduler/ShiftBiddingSystem';
 import DailyStaffingModal from '../components/scheduler/DailyStaffingModal';
 import UserSearchSelect from '../components/ui/UserSearchSelect';
 import PayrollExport from '../components/scheduler/PayrollExport';
-import FindOTButton from '../components/scheduler/FindOTButton';
 
 function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -576,8 +575,8 @@ function EmployeeSchedulerContent() {
 
           {activeSection === 'calendar' && (
             <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
-                <div className="flex justify-center gap-2">
+              <div className="flex justify-center">
+                <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
@@ -588,26 +587,6 @@ function EmployeeSchedulerContent() {
                     <ChevronRight className="w-4 h-4" />
                   </Button>
                 </div>
-                <FindOTButton 
-                  shifts={shifts} 
-                  stations={stations} 
-                  currentUser={currentUser}
-                  onOTSelected={(ot) => {
-                    setShiftForm({
-                      employee_email: currentUser.email,
-                      employee_name: getUserDisplayName(currentUser),
-                      shift_type: ot.shifts[0].shift_type,
-                      station: ot.shifts[0].station || '',
-                      role: 'firefighter',
-                      start_date: ot.date,
-                      end_date: ot.date,
-                      start_time: '07:00',
-                      end_time: '07:00',
-                      notes: 'OT Request'
-                    });
-                    setShowShiftModal(true);
-                  }}
-                />
               </div>
 
               <GlassCard className="p-2 sm:p-4">
