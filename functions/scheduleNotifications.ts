@@ -29,22 +29,13 @@ Deno.serve(async (req) => {
     const phone = prefs?.[0]?.phone_number;
 
     if (phone) {
-      // Send SMS via Twilio
-      const twilioResponse = await fetch('https://api.twilio.com/2010-04-01/Accounts/' + Deno.env.get('TWILIO_ACCOUNT_SID') + '/Messages.json', {
-        method: 'POST',
-        headers: {
-          'Authorization': 'Basic ' + btoa(Deno.env.get('TWILIO_ACCOUNT_SID') + ':' + Deno.env.get('TWILIO_AUTH_TOKEN')),
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: new URLSearchParams({
-          From: Deno.env.get('TWILIO_PHONE_NUMBER'),
-          To: phone,
-          Body: message
-        }).toString()
-      });
-
-      if (!twilioResponse.ok) {
-        console.warn('Failed to send SMS:', await twilioResponse.text());
+      try {
+        await base44.functions.invoke('sendSMS', {
+          to: phone,
+          message: message
+        });
+      } catch (error) {
+        console.warn('Failed to send SMS:', error.message);
       }
     }
 

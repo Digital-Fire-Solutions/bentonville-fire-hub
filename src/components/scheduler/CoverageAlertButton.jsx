@@ -66,7 +66,7 @@ export default function CoverageAlertButton() {
             message: `🚨 COVERAGE NEEDED: ${message}`
           });
         } catch (error) {
-          console.error(`Failed to send SMS to ${pref.phone_number}:`, error);
+          console.warn(`Failed to send SMS to ${pref.phone_number}:`, error.message);
         }
       }
       
