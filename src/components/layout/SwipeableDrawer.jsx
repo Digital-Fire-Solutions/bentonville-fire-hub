@@ -3,6 +3,7 @@ import React, { useRef, useEffect } from 'react';
 /**
  * SwipeableDrawer - wraps a drawer with swipe-to-close gesture support.
  * Renders an overlay + swipe tracking. Children should be the drawer panel itself.
+ * Swipe left 60px or press Escape to close.
  */
 export default function SwipeableDrawer({ onClose, children }) {
   const touchStartX = useRef(null);
