@@ -42,8 +42,11 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     end_time: '19:00',
     description: '',
     personnel_needed: 1,
-    roles_needed: []
+    roles_needed: [],
+    send_coverage_alert: false
   });
+  const [coverageAlertShifts, setCoverageAlertShifts] = useState([]);
+  const [coverageAlertRoles, setCoverageAlertRoles] = useState([]);
 
 
   const queryClient = useQueryClient();
@@ -128,16 +131,61 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       const event = await base44.entities.Event.create(eventData);
       
       // Then create the standby event with reference to the calendar event
-      return base44.entities.StandbyEvent.create({
+      const createdEvent = await base44.entities.StandbyEvent.create({
         ...standbyData,
         event_id: event.id
       });
+
+      // Send coverage alert if enabled
+      if (standbyData.send_coverage_alert && users) {
+        try {
+          // Filter users based on selected shifts/roles
+          let targetUsers = users;
+          
+          if (coverageAlertShifts.length > 0) {
+            targetUsers = targetUsers.filter(u => coverageAlertShifts.includes(u.assigned_shift));
+          }
+          
+          if (coverageAlertRoles.length > 0) {
+            targetUsers = targetUsers.filter(u => 
+              coverageAlertRoles.includes(u.role) || 
+              coverageAlertRoles.includes(u.assigned_role) || 
+              coverageAlertRoles.includes(u.secondary_role)
+            );
+          }
+
+          // Get user preferences for SMS
+          const allPrefs = await base44.entities.UserPreferences.list();
+          const targetEmails = targetUsers.map(u => u.email);
+          const usersWithSMS = allPrefs.filter(p => 
+            p.sms_notifications_enabled && p.phone_number && targetEmails.includes(p.created_by)
+          );
+
+          // Send SMS to each user with SMS enabled
+          for (const pref of usersWithSMS) {
+            try {
+              await base44.functions.invoke('sendSMS', {
+                to: pref.phone_number,
+                message: `🚨 COVERAGE NEEDED: ${standbyData.event_name} on ${standbyData.date} ${standbyData.start_time}-${standbyData.end_time}. ${standbyData.description || ''}`
+              });
+            } catch (error) {
+              console.warn(`Failed to send SMS to ${pref.phone_number}:`, error.message);
+            }
+          }
+        } catch (error) {
+          console.warn('Failed to send coverage alerts:', error.message);
+        }
+      }
+
+      return createdEvent;
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['standby-events']);
       queryClient.invalidateQueries(['events']);
       toast.success('Standby event created');
       setShowStandbyDialog(false);
+      setCoverageAlertShifts([]);
+      setCoverageAlertRoles([]);
       setStandbyForm({
         event_name: 'Standby Event',
         location: '',
@@ -145,7 +193,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         end_time: '19:00',
         description: '',
         personnel_needed: 1,
-        roles_needed: []
+        roles_needed: [],
+        send_coverage_alert: false
       });
     }
   });
@@ -442,7 +491,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     createStandbyMutation.mutate({
       ...standbyForm,
       date: dateStr,
-      signups: []
+      signups: [],
+      coverageAlertShifts,
+      coverageAlertRoles
     });
   };
 
@@ -836,6 +887,61 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   className="bg-slate-700 border-slate-600 text-white"
                   placeholder="Event details"
                 />
+              </div>
+              <div className="border-t border-slate-700 pt-3">
+                <label className="flex items-center gap-2 text-xs text-white cursor-pointer mb-3">
+                  <input 
+                    type="checkbox"
+                    checked={standbyForm.send_coverage_alert}
+                    onChange={(e) => setStandbyForm({...standbyForm, send_coverage_alert: e.target.checked})}
+                    className="rounded"
+                  />
+                  Send Coverage Alert via SMS
+                </label>
+                {standbyForm.send_coverage_alert && (
+                  <div className="space-y-2">
+                    <div className="space-y-1">
+                      <Label className="text-xs text-slate-400">Send To (Shifts)</Label>
+                      <div className="flex gap-2">
+                        {['A', 'B', 'C'].map(shift => (
+                          <button
+                            key={shift}
+                            onClick={() => setCoverageAlertShifts(prev => 
+                              prev.includes(shift) ? prev.filter(s => s !== shift) : [...prev, shift]
+                            )}
+                            className={`text-[10px] px-2 py-1 rounded ${
+                              coverageAlertShifts.includes(shift) 
+                                ? 'bg-blue-600 text-white' 
+                                : 'bg-slate-600 text-slate-300'
+                            }`}
+                          >
+                            {shift}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-slate-400">Send To (Roles)</Label>
+                      <div className="grid grid-cols-2 gap-1">
+                        {['captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
+                          <button
+                            key={role}
+                            onClick={() => setCoverageAlertRoles(prev => 
+                              prev.includes(role) ? prev.filter(r => r !== role) : [...prev, role]
+                            )}
+                            className={`text-[9px] px-1.5 py-0.5 rounded capitalize ${
+                              coverageAlertRoles.includes(role) 
+                                ? 'bg-indigo-600 text-white' 
+                                : 'bg-slate-600 text-slate-300'
+                            }`}
+                          >
+                            {role}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
             <Button onClick={handleCreateStandby} className="w-full bg-amber-600 hover:bg-amber-700 font-semibold">
