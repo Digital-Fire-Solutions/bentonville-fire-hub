@@ -57,6 +57,7 @@ const PageHeader = React.memo(function PageHeader({
   showBack = false,
   backUrl,
   onBackClick,
+  leftContent,
   rightContent,
   children 
 }) {
@@ -87,6 +88,7 @@ const PageHeader = React.memo(function PageHeader({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 sm:gap-4">
+            {leftContent}
             {showBack && (
               <button 
                 onClick={handleBackClick}
