@@ -77,19 +77,18 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
     };
   }, [protocol.id, protocol.file_url]);
 
-  // Auto-retry if loading takes too long
+  // Auto-hide loader after reasonable time
   useEffect(() => {
-    if (isLoading && retryCount < 3) {
+    if (isLoading) {
       timeoutRef.current = setTimeout(() => {
-        setRetryCount(prev => prev + 1);
-        setIframeKey(Date.now());
-      }, 3000); // Retry after 3 seconds
+        setIsLoading(false);
+      }, 2000); // Hide loader after 2 seconds max
     }
     
     return () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-  }, [isLoading, retryCount, iframeKey]);
+  }, [isLoading]);
 
   const handleDownload = () => {
     window.open(protocol.file_url, '_blank');
@@ -204,19 +203,40 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
               <div className="absolute inset-0 flex items-center justify-center bg-slate-800/80 z-10">
                 <div className="text-center">
                   <RefreshCw className="w-8 h-8 text-slate-400 animate-spin mx-auto mb-2" />
-                  {retryCount > 0 && (
-                    <p className="text-slate-400 text-sm">Retrying... ({retryCount}/3)</p>
-                  )}
+                  <p className="text-slate-400 text-sm">Loading protocol...</p>
                 </div>
               </div>
             )}
-            <iframe
+            {loadError && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-800/80 z-10 p-6">
+                <div className="text-center max-w-md">
+                  <FileText className="w-12 h-12 text-red-400 mx-auto mb-3" />
+                  <p className="text-white font-medium mb-2">Failed to load PDF</p>
+                  <p className="text-slate-400 text-sm mb-4">The protocol couldn't be displayed in the viewer.</p>
+                  <div className="flex gap-2 justify-center">
+                    <Button onClick={handleRefresh} variant="outline" size="sm">
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Retry
+                    </Button>
+                    <Button onClick={handleDownload} size="sm" className="bg-blue-600 hover:bg-blue-700">
+                      <Download className="w-4 h-4 mr-2" />
+                      Download PDF
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+            <embed
               key={iframeKey}
-              src={`https://docs.google.com/gview?url=${encodeURIComponent(protocol.file_url)}${initialPage ? `%23page=${initialPage}` : ''}&embedded=true`}
+              src={`${protocol.file_url}#page=${initialPage || 1}&toolbar=1&navpanes=1&scrollbar=1&view=FitH`}
+              type="application/pdf"
               className="w-full h-full"
               title={protocol.title}
-              style={{ border: 'none' }}
               onLoad={handleIframeLoad}
+              onError={() => {
+                setIsLoading(false);
+                setLoadError(true);
+              }}
             />
           </>
         )}
