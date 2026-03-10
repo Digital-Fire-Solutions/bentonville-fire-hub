@@ -189,7 +189,6 @@ export default function ProtocolSection() {
       case 'name-desc': return b.title.localeCompare(a.title);
       case 'date-desc': return new Date(b.updated_date) - new Date(a.updated_date);
       case 'date-asc': return new Date(a.updated_date) - new Date(b.updated_date);
-      case 'popular': return (b.view_count || 0) - (a.view_count || 0);
       default: return 0;
     }
   });

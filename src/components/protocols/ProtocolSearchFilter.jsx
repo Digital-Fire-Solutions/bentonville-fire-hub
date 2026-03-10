@@ -89,7 +89,6 @@ export default function ProtocolSearchFilter({
                     <SelectItem value="name-desc">Name (Z-A)</SelectItem>
                     <SelectItem value="date-desc">Date Modified (Newest)</SelectItem>
                     <SelectItem value="date-asc">Date Modified (Oldest)</SelectItem>
-                    <SelectItem value="popular">Most Popular</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
