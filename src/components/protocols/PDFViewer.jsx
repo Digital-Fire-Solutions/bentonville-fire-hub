@@ -226,12 +226,12 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
                 </div>
               </div>
             )}
-            <embed
+            <iframe
               key={iframeKey}
-              src={`${protocol.file_url}#page=${initialPage || 1}&toolbar=1&navpanes=1&scrollbar=1&view=FitH`}
-              type="application/pdf"
+              src={protocol.file_url}
               className="w-full h-full"
               title={protocol.title}
+              style={{ border: 'none' }}
               onLoad={handleIframeLoad}
               onError={() => {
                 setIsLoading(false);
