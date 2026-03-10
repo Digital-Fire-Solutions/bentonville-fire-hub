@@ -458,6 +458,19 @@ function EmployeeSchedulerContent() {
         iconGlow="bg-indigo-500/40"
         headerBg="linear-gradient(135deg, rgba(10,5,55,0.97) 0%, rgba(20,10,70,0.93) 40%, rgba(15,23,42,0.95) 100%)"
         accentColor="#6366f1"
+        leftContent={
+          <button
+            onClick={() => setShowNavDrawer(true)}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all backdrop-blur-sm"
+          >
+            <Menu className="w-4 h-4" />
+            <span className="text-sm font-medium hidden sm:inline">
+              {['calendar','my-schedule','time-off','swaps','requests','staffing','payroll'].includes(activeSection)
+                ? { calendar: 'Calendar', 'my-schedule': 'My Shifts', 'time-off': 'Time Off', swaps: 'Swaps', requests: 'Requests', staffing: 'Staffing Matrix', payroll: 'Payroll Export' }[activeSection]
+                : 'Menu'}
+            </span>
+          </button>
+        }
         rightContent={isAdmin &&
           <div className="flex items-center gap-1 sm:gap-2">
             <CoverageAlertButton />
