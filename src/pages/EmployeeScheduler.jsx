@@ -472,10 +472,13 @@ function EmployeeSchedulerContent() {
           {createPortal(
             <>
               {/* Overlay */}
-              <div
-                className={`fixed inset-0 z-[9998] bg-black/60 transition-opacity duration-300 ${showNavDrawer ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-                onClick={() => setShowNavDrawer(false)}
-              />
+                      {showNavDrawer && (
+                        <div
+                          className="fixed inset-0 z-[9998] bg-black/60"
+                          onClick={() => setShowNavDrawer(false)}
+                          onTouchEnd={() => setShowNavDrawer(false)}
+                        />
+                      )}
               {/* Drawer */}
               <div className={`fixed top-0 left-0 h-full w-52 z-[9999] bg-slate-900 border-r border-slate-700/50 shadow-2xl transition-transform duration-300 ease-in-out ${showNavDrawer ? 'translate-x-0' : '-translate-x-full'} flex flex-col`}>
                 <div className="p-4 border-b border-slate-700/50">
