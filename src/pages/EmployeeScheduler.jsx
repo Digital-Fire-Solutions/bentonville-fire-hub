@@ -588,7 +588,26 @@ function EmployeeSchedulerContent() {
                     <ChevronRight className="w-4 h-4" />
                   </Button>
                 </div>
-                <FindOTButton shifts={shifts} stations={stations} currentUser={currentUser} />
+                <FindOTButton 
+                  shifts={shifts} 
+                  stations={stations} 
+                  currentUser={currentUser}
+                  onOTSelected={(ot) => {
+                    setShiftForm({
+                      employee_email: currentUser.email,
+                      employee_name: getUserDisplayName(currentUser),
+                      shift_type: ot.shifts[0].shift_type,
+                      station: ot.shifts[0].station || '',
+                      role: 'firefighter',
+                      start_date: ot.date,
+                      end_date: ot.date,
+                      start_time: '07:00',
+                      end_time: '07:00',
+                      notes: 'OT Request'
+                    });
+                    setShowShiftModal(true);
+                  }}
+                />
               </div>
 
               <GlassCard className="p-2 sm:p-4">
