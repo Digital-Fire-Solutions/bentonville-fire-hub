@@ -792,6 +792,14 @@ function EmployeeSchedulerContent() {
               />
             </div>
           )}
+
+          {isAdmin && activeSection === 'payroll' && (
+            <PayrollExport
+              users={users}
+              stations={stations}
+              manualShifts={manualShifts}
+            />
+          )}
         </div>
       </ContentContainer>
 
