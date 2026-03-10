@@ -70,6 +70,16 @@ export default function DepartmentChecks() {
 
       <ContentContainer maxWidth="7xl">
         <div className="space-y-6">
+          {/* Skeleton loader while data loads */}
+          {!currentUser && (
+            <div className="space-y-4 animate-pulse">
+              <div className="h-12 bg-slate-800/60 rounded-xl" />
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[...Array(3)].map((_, i) => <div key={i} className="h-28 bg-slate-800/60 rounded-xl" />)}
+              </div>
+            </div>
+          )}
+
           {/* Slide-out Drawer */}
           {showNavDrawer && createPortal(
             <SwipeableDrawer onClose={() => setShowNavDrawer(false)}>
