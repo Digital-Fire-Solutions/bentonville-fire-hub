@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill, ArrowLeft } from 'lucide-react';
+import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill, ArrowLeft, Menu, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -19,6 +20,7 @@ export default function DepartmentChecks() {
   const [currentUser, setCurrentUser] = useState(null);
   const [activeSection, setActiveSection] = useState('checks');
   const [navigationState, setNavigationState] = useState(null);
+  const [showNavDrawer, setShowNavDrawer] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -52,96 +54,148 @@ export default function DepartmentChecks() {
         accentColor="#0ea5e9"
         showBack={navigationState?.onBack || activeSection !== 'checks'}
         onBackClick={navigationState?.onBack || (() => navigate(createPageUrl('Home')))}
+        leftContent={
+          <button
+            onClick={() => setShowNavDrawer(true)}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all backdrop-blur-sm relative z-50"
+          >
+            <Menu className="w-4 h-4" />
+            <span className="text-sm font-medium hidden sm:inline">
+              {activeSection === 'checks' ? 'Station Checks' : activeSection === 'narcotic-checks' ? 'Narcotics' : activeSection === 'receipts' ? 'Receipts' : activeSection === 'apparatus' ? 'Apparatus' : activeSection === 'maintenance' ? 'Maintenance' : 'Admin'}
+            </span>
+          </button>
+        }
       />
 
       <ContentContainer maxWidth="7xl">
         <div className="space-y-6">
-          {/* Section Selector Card */}
-          <div className="bg-gradient-to-br from-slate-900/90 to-slate-800/80 backdrop-blur-xl border border-white/10 rounded-xl p-4 shadow-2xl">
-            <div className="mb-3">
-              <h2 className="text-base font-semibold text-white mb-0.5">Select Section</h2>
-              <p className="text-xs text-slate-400">Choose which checks or reports to view</p>
-            </div>
-            <Select value={activeSection} onValueChange={setActiveSection}>
-              <SelectTrigger className="w-full bg-slate-800/60 backdrop-blur-xl border-white/20 text-white h-12 text-sm font-medium shadow-lg hover:bg-slate-800/80 hover:border-white/30 transition-all rounded-lg">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-900/95 border-slate-700/50 text-white shadow-2xl backdrop-blur-2xl rounded-xl">
-              <SelectItem value="checks" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-0.5 rounded-lg focus:bg-slate-800/70">
-                <div className="flex items-center gap-2.5 py-1.5">
-                  <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-lg">
-                    <ClipboardCheck className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <span className="font-semibold text-white text-sm">Station Checks</span>
-                    <p className="text-xs text-slate-400">Daily equipment inspections</p>
+          {/* Slide-out Drawer */}
+          {showNavDrawer && createPortal(
+            <>
+              <div
+                className="fixed inset-0 z-[9998] bg-black/60"
+                onClick={() => setShowNavDrawer(false)}
+                onTouchEnd={() => setShowNavDrawer(false)}
+              />
+              <div className={`fixed top-0 left-0 h-full w-52 z-[9999] bg-slate-900 border-r border-slate-700/50 shadow-2xl flex flex-col transition-transform duration-300 ease-out ${showNavDrawer ? 'translate-x-0' : '-translate-x-full'}`}>
+                <div className="p-4 border-b border-slate-700/50">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-white font-bold text-sm">Department Checks</h2>
+                    <button onClick={() => setShowNavDrawer(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
-              </SelectItem>
-              {isParamedic && (
-                <SelectItem value="narcotic-checks" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-0.5 rounded-lg focus:bg-slate-800/70">
-                  <div className="flex items-center gap-2.5 py-1.5">
-                    <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg flex items-center justify-center shadow-lg">
-                      <Shield className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
-                      <span className="font-semibold text-white text-sm">Narcotics Checks</span>
-                      <p className="text-xs text-slate-400">Controlled substance tracking</p>
-                    </div>
-                  </div>
-                </SelectItem>
-              )}
-              <SelectItem value="receipts" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-0.5 rounded-lg focus:bg-slate-800/70">
-                <div className="flex items-center gap-2.5 py-1.5">
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center shadow-lg">
-                    <FileText className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <span className="font-semibold text-white text-sm">Receipts & Invoices</span>
-                    <p className="text-xs text-slate-400">Document management</p>
-                  </div>
-                </div>
-              </SelectItem>
-              {isAdmin && (
-                <>
-                  <SelectItem value="apparatus" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-0.5 rounded-lg focus:bg-slate-800/70">
-                    <div className="flex items-center gap-2.5 py-1.5">
-                      <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center shadow-lg">
-                        <Package className="w-4 h-4 text-white" />
-                      </div>
-                      <div>
-                        <span className="font-semibold text-white text-sm">Apparatus Status</span>
-                        <p className="text-xs text-slate-400">Fleet overview & metrics</p>
-                      </div>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="maintenance" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-0.5 rounded-lg focus:bg-slate-800/70">
-                    <div className="flex items-center gap-2.5 py-1.5">
-                      <div className="w-8 h-8 bg-gradient-to-br from-pink-500 to-pink-700 rounded-lg flex items-center justify-center shadow-lg">
-                        <FileBarChart className="w-4 h-4 text-white" />
-                      </div>
-                      <div>
-                        <span className="font-semibold text-white text-sm">Maintenance Calendar</span>
-                        <p className="text-xs text-slate-400">Service schedules & tasks</p>
-                      </div>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="admin" className="text-white hover:bg-slate-800/70 cursor-pointer transition-all my-0.5 rounded-lg focus:bg-slate-800/70">
-                    <div className="flex items-center gap-2.5 py-1.5">
-                      <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-lg flex items-center justify-center shadow-lg">
-                        <Settings className="w-4 h-4 text-white" />
-                      </div>
-                      <div>
-                        <span className="font-semibold text-white text-sm">Admin Setup</span>
-                        <p className="text-xs text-slate-400">Configure checklists & alerts</p>
-                      </div>
-                    </div>
-                  </SelectItem>
-                </>
-              )}
-            </SelectContent>
-          </Select>
-          </div>
+
+                <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+                  <button
+                    onClick={() => { setActiveSection('checks'); setShowNavDrawer(false); }}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                      activeSection === 'checks' 
+                        ? 'bg-green-500/25 text-green-300 border-l-2 border-green-500'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
+                      activeSection === 'checks' ? '' : 'bg-green-500/15 text-green-400'
+                    }`}>
+                      <ClipboardCheck className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="flex-1 text-left text-xs">Station Checks</span>
+                  </button>
+
+                  {isParamedic && (
+                    <button
+                      onClick={() => { setActiveSection('narcotic-checks'); setShowNavDrawer(false); }}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                        activeSection === 'narcotic-checks' 
+                          ? 'bg-purple-500/25 text-purple-300 border-l-2 border-purple-500'
+                          : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                      }`}
+                    >
+                      <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
+                        activeSection === 'narcotic-checks' ? '' : 'bg-purple-500/15 text-purple-400'
+                      }`}>
+                        <Shield className="w-3.5 h-3.5" />
+                      </span>
+                      <span className="flex-1 text-left text-xs">Narcotics Checks</span>
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => { setActiveSection('receipts'); setShowNavDrawer(false); }}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                      activeSection === 'receipts' 
+                        ? 'bg-blue-500/25 text-blue-300 border-l-2 border-blue-500'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
+                      activeSection === 'receipts' ? '' : 'bg-blue-500/15 text-blue-400'
+                    }`}>
+                      <FileText className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="flex-1 text-left text-xs">Receipts & Invoices</span>
+                  </button>
+
+                  {isAdmin && (
+                    <>
+                      <div className="my-2 border-t border-slate-700/50" />
+                      
+                      <button
+                        onClick={() => { setActiveSection('apparatus'); setShowNavDrawer(false); }}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                          activeSection === 'apparatus' 
+                            ? 'bg-amber-500/25 text-amber-300 border-l-2 border-amber-500'
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                        }`}
+                      >
+                        <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
+                          activeSection === 'apparatus' ? '' : 'bg-amber-500/15 text-amber-400'
+                        }`}>
+                          <Package className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="flex-1 text-left text-xs">Apparatus Status</span>
+                      </button>
+
+                      <button
+                        onClick={() => { setActiveSection('maintenance'); setShowNavDrawer(false); }}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                          activeSection === 'maintenance' 
+                            ? 'bg-pink-500/25 text-pink-300 border-l-2 border-pink-500'
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                        }`}
+                      >
+                        <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
+                          activeSection === 'maintenance' ? '' : 'bg-pink-500/15 text-pink-400'
+                        }`}>
+                          <FileBarChart className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="flex-1 text-left text-xs">Maintenance Calendar</span>
+                      </button>
+
+                      <button
+                        onClick={() => { setActiveSection('admin'); setShowNavDrawer(false); }}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                          activeSection === 'admin' 
+                            ? 'bg-indigo-500/25 text-indigo-300 border-l-2 border-indigo-500'
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                        }`}
+                      >
+                        <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
+                          activeSection === 'admin' ? '' : 'bg-indigo-500/15 text-indigo-400'
+                        }`}>
+                          <Settings className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="flex-1 text-left text-xs">Admin Setup</span>
+                      </button>
+                    </>
+                  )}
+                </nav>
+              </div>
+            </>,
+            document.body
+          )}
 
           {/* Content Area */}
           <div className="min-h-[50vh]">
