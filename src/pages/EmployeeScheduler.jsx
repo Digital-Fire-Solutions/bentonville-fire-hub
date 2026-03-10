@@ -470,7 +470,7 @@ function EmployeeSchedulerContent() {
 
           {/* Slide-out Drawer — rendered via portal to escape overflow/stacking context */}
           {createPortal(
-            <>
+            showNavDrawer ? <>
               {/* Overlay */}
                       {showNavDrawer && (
                         <div
