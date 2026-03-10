@@ -472,59 +472,42 @@ function EmployeeSchedulerContent() {
 
       <ContentContainer maxWidth="7xl">
         <div className="space-y-4">
-          <Select value={activeSection} onValueChange={setActiveSection}>
-            <SelectTrigger className="w-full bg-slate-900/40 backdrop-blur-sm border-white/10 text-white h-12">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700 text-white">
-              <SelectItem value="calendar" className="text-white">
-                <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-indigo-400" />
-                  <span>Calendar</span>
-                </div>
-              </SelectItem>
-              <SelectItem value="my-schedule" className="text-white">
-                <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-400" />
-                  <span>My Shifts</span>
-                </div>
-              </SelectItem>
-              <SelectItem value="time-off" className="text-white">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-green-400" />
-                  <span>Time Off</span>
-                </div>
-              </SelectItem>
-              <SelectItem value="swaps" className="text-white">
-                <div className="flex items-center gap-2">
-                  <ArrowRightLeft className="w-4 h-4 text-purple-400" />
-                  <span>Swaps {mySwaps.length > 0 && `(${mySwaps.length})`}</span>
-                </div>
-              </SelectItem>
-              {isAdmin && (
-                <>
-                  <SelectItem value="requests" className="text-white">
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-amber-400" />
-                      <span>Requests {pendingRequests.length > 0 && `(${pendingRequests.length})`}</span>
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="staffing" className="text-white">
-                   <div className="flex items-center gap-2">
-                     <BarChart3 className="w-4 h-4 text-red-400" />
-                     <span>Staffing Matrix</span>
-                   </div>
-                  </SelectItem>
-                  <SelectItem value="payroll" className="text-white">
-                   <div className="flex items-center gap-2">
-                     <FileText className="w-4 h-4 text-emerald-400" />
-                     <span>Payroll Export</span>
-                   </div>
-                  </SelectItem>
-                  </>
+          {/* Section Tab Bar */}
+          <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
+            {[
+              { id: 'calendar', label: 'Calendar', icon: Calendar, color: 'text-indigo-400', active: 'from-indigo-500 to-indigo-600 shadow-indigo-500/30' },
+              { id: 'my-schedule', label: 'My Shifts', icon: Users, color: 'text-blue-400', active: 'from-blue-500 to-blue-600 shadow-blue-500/30' },
+              { id: 'time-off', label: 'Time Off', icon: FileText, color: 'text-green-400', active: 'from-green-500 to-green-600 shadow-green-500/30' },
+              { id: 'swaps', label: 'Swaps', icon: ArrowRightLeft, color: 'text-purple-400', active: 'from-purple-500 to-purple-600 shadow-purple-500/30', badge: mySwaps.length > 0 ? mySwaps.length : null },
+              ...(isAdmin ? [
+                { id: 'requests', label: 'Requests', icon: TrendingUp, color: 'text-amber-400', active: 'from-amber-500 to-amber-600 shadow-amber-500/30', badge: pendingRequests.length > 0 ? pendingRequests.length : null },
+                { id: 'staffing', label: 'Staffing', icon: BarChart3, color: 'text-red-400', active: 'from-red-500 to-red-600 shadow-red-500/30' },
+                { id: 'payroll', label: 'Payroll', icon: FileText, color: 'text-emerald-400', active: 'from-emerald-500 to-teal-600 shadow-emerald-500/30' },
+              ] : [])
+            ].map(tab => {
+              const Icon = tab.icon;
+              const isActive = activeSection === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveSection(tab.id)}
+                  className={`relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0 ${
+                    isActive
+                      ? `bg-gradient-to-r ${tab.active} text-white shadow-lg`
+                      : 'bg-slate-800/60 text-slate-400 hover:text-slate-200 hover:bg-slate-700/60'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {tab.label}
+                  {tab.badge && (
+                    <span className={`ml-0.5 min-w-[16px] h-4 px-1 rounded-full text-[10px] flex items-center justify-center font-bold ${isActive ? 'bg-white/25' : 'bg-red-500 text-white'}`}>
+                      {tab.badge}
+                    </span>
                   )}
-            </SelectContent>
-          </Select>
+                </button>
+              );
+            })}
+          </div>
 
           {activeSection === 'calendar' && (
             <div className="space-y-4">
