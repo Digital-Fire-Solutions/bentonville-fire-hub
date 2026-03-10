@@ -9,6 +9,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
+import SwipeableDrawer from '../components/layout/SwipeableDrawer';
 import GlassCard from '../components/ui/GlassCard';
 import TrainingCalendar from '../components/training/TrainingCalendar';
 import CEUTracker from '../components/training/CEUTracker';

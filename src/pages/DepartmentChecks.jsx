@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
+import SwipeableDrawer from '../components/layout/SwipeableDrawer';
 import ApparatusCheckSelector from '../components/checks/ApparatusCheckSelector';
 import ApparatusStatus from '../components/checks/ApparatusStatus';
 import NarcoticsChecks from '../components/checks/NarcoticsChecks';

@@ -567,7 +567,7 @@ function EmployeeSchedulerContent() {
                   </div>
                 )}
               </div>
-            </>,
+            </SwipeableDrawer>,
             document.body
           )}
 
