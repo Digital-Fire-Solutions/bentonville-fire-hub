@@ -535,7 +535,7 @@ function EmployeeSchedulerContent() {
                   </div>
                 )}
               </div>
-            </> : null,
+            </>,
             document.body
           )}
 
