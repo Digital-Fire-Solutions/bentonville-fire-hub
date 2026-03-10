@@ -192,7 +192,7 @@ export default function ERStatusInline() {
         clearTimeout(fetchTimeoutRef.current);
         fetchTimeoutRef.current = setTimeout(() => {
           fetchHospitals();
-        }, 500);
+        }, 3000);
       }
     });
 
