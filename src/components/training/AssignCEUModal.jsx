@@ -71,19 +71,20 @@ export default function AssignCEUModal({ isOpen, onClose, users, currentUser }) 
       const selectedUsers = users.filter(u => selectedEmails.has(u.email));
       const promises = selectedUsers.map(async (targetUser) => {
         const assignment = await base44.entities.CEUAssignment.create({
-          assigned_to_email: targetUser.email,
-          assigned_to_name: getUserDisplayName(targetUser),
-          assigned_by_email: currentUser.email,
-          assigned_by_name: getUserDisplayName(currentUser),
-          training_title: form.training_title,
-          training_type: form.training_type,
-          required_hours: parseFloat(form.required_hours) || 0,
-          due_date: form.due_date || undefined,
-          notes: form.notes
-            ? `${form.accreditation_body ? `Accreditation Body: ${form.accreditation_body}\n` : ''}${form.notes}`
-            : form.accreditation_body ? `Accreditation Body: ${form.accreditation_body}` : '',
-          status: 'pending',
-        });
+           assigned_to_email: targetUser.email,
+           assigned_to_name: getUserDisplayName(targetUser),
+           assigned_by_email: currentUser.email,
+           assigned_by_name: getUserDisplayName(currentUser),
+           training_title: form.training_title,
+           training_type: form.training_type,
+           training_sub_type: form.training_sub_type || undefined,
+           required_hours: parseFloat(form.required_hours) || 0,
+           due_date: form.due_date || undefined,
+           notes: form.notes
+             ? `${form.accreditation_body ? `Accreditation Body: ${form.accreditation_body}\n` : ''}${form.notes}`
+             : form.accreditation_body ? `Accreditation Body: ${form.accreditation_body}` : '',
+           status: 'pending',
+         });
 
         await base44.entities.Notification.create({
           user_email: targetUser.email,
