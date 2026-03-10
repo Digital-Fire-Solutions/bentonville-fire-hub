@@ -162,10 +162,10 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
           <OfflinePDFViewer protocolId={protocol.id} />
         ) : (
           <iframe
-            src={`https://docs.google.com/gview?url=${encodeURIComponent(protocol.file_url)}&embedded=true`}
+            src={`https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true`}
             className="w-full h-full rounded-b-xl border-0"
             title={protocol.title}
-            loading="lazy"
+            allow="fullscreen"
           />
         )}
       </div>
