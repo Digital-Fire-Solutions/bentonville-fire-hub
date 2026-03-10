@@ -85,7 +85,7 @@ const PageHeader = React.memo(function PageHeader({
       className={`backdrop-blur-xl border-b shadow-2xl shadow-black/30 sticky top-0 z-50 ${isHoliday ? decorations.headerOverlay : ''} ${bgClass}`}
       style={{ paddingTop: 'env(safe-area-inset-top)', ...(headerBg && !isHoliday ? { background: headerBg } : {}), borderBottomColor: accentColor ? `${accentColor}40` : 'rgba(255,255,255,0.08)' }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3 sm:gap-4">
             {leftContent}
@@ -100,17 +100,17 @@ const PageHeader = React.memo(function PageHeader({
             <div className="flex items-center gap-3 sm:gap-4">
               <div className="relative">
               <div className={`absolute inset-0 ${isHoliday ? `bg-${decorations.glowColor}/30` : iconGlow} rounded-xl blur-xl opacity-70`} />
-              <div className={`relative w-9 h-9 sm:w-12 sm:h-12 ${isHoliday ? `bg-gradient-to-br ${decorations.primaryColor}` : iconColor} rounded-xl flex items-center justify-center shadow-lg border border-white/20 ${decorations.buttonGlow || ''}`}>
-                  {Icon && <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />}
+              <div className={`relative w-11 h-11 sm:w-14 sm:h-14 ${isHoliday ? `bg-gradient-to-br ${decorations.primaryColor}` : iconColor} rounded-xl flex items-center justify-center shadow-lg border border-white/20 ${decorations.buttonGlow || ''}`}>
+                  {Icon && <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />}
                   {isHoliday && <span className="absolute -top-1 -right-1 text-sm">{decorations.particles?.[0]}</span>}
                 </div>
               </div>
               <div>
-                <h1 className="text-sm sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white to-slate-200 bg-clip-text text-transparent">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-white to-slate-200 bg-clip-text text-transparent">
                   {title}
                 </h1>
                 {subtitle && (
-                  <p className="text-slate-400 text-[9px] sm:text-[11px] font-medium">{subtitle}</p>
+                  <p className="text-slate-400 text-xs sm:text-sm font-medium">{subtitle}</p>
                 )}
               </div>
             </div>

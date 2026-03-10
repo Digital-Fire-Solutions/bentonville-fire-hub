@@ -185,15 +185,31 @@ export default function Home() {
   const hasActiveAlert = alerts.some(a => new Date(a.expires_at) > new Date());
 
   // Hospital data for logo color
-  const { data: hospitals = [] } = useQuery({
-    queryKey: ['hospitals-status'],
-    queryFn: () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50),
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    refetchInterval: 2 * 60 * 1000, // Poll every 2 minutes instead of real-time
-    retry: 1
-  });
+  const [hospitals, setHospitals] = useState([]);
+  const fetchTimeoutRef = React.useRef(null);
+  
+  useEffect(() => {
+    const fetchHospitals = async () => {
+      const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
+      setHospitals(data);
+    };
+    fetchHospitals();
+
+    const unsubscribe = base44.entities.Hospital.subscribe((event) => {
+      if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
+        // Debounce rapid successive updates to avoid rate limiting
+        clearTimeout(fetchTimeoutRef.current);
+        fetchTimeoutRef.current = setTimeout(() => {
+          fetchHospitals();
+        }, 500);
+      }
+    });
+
+    return () => {
+      unsubscribe();
+      clearTimeout(fetchTimeoutRef.current);
+    };
+  }, []);
 
   const hasDivert = hospitals.some(h => h.status === 'divert');
   const hasDelay = hospitals.some(h => h.status === 'delay');
