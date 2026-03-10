@@ -998,6 +998,14 @@ function EmployeeSchedulerContent() {
         onClose={() => setShowCallbackList(false)}
         users={users} />
 
+      {/* Nav Drawer Overlay */}
+      {showNavDrawer && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60"
+          onClick={() => setShowNavDrawer(false)}
+        />
+      )}
+
 
 
 
