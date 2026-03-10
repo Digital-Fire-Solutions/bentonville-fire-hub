@@ -67,7 +67,8 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
   const [totalPages, setTotalPages] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [scale, setScale] = useState(1.2);
+  const isMobile = window.innerWidth < 768;
+  const [scale, setScale] = useState(isMobile ? 1.8 : 1.5);
 
   useEffect(() => {
     setCurrentPage(initialPage || 1);
@@ -103,8 +104,8 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
     if (currentPage > 1) setCurrentPage(currentPage - 1);
   };
 
-  const handleZoomIn = () => setScale(s => Math.min(s + 0.2, 2));
-  const handleZoomOut = () => setScale(s => Math.max(s - 0.2, 0.8));
+  const handleZoomIn = () => setScale(s => Math.min(s + 0.3, 3));
+  const handleZoomOut = () => setScale(s => Math.max(s - 0.3, 1));
 
   return (
     <motion.div
@@ -239,7 +240,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
       </div>
 
       {/* PDF Viewer */}
-      <div className="w-full bg-slate-800/50 rounded-b-xl border border-t-0 border-slate-700/50 overflow-auto relative flex items-center justify-center" style={{ height: 'calc(100vh - 320px)' }}>
+      <div className="w-full bg-slate-900/80 rounded-b-xl border border-t-0 border-slate-700/50 overflow-auto relative flex items-center justify-center" style={{ height: 'calc(100vh - 320px)' }}>
         {!isOnline && isOffline ? (
           <OfflinePDFViewer protocolId={protocol.id} />
         ) : (
@@ -268,7 +269,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
               </div>
             )}
             {!loadError && (
-              <div className="flex items-center justify-center p-2 md:p-0">
+              <div className="w-full flex items-start justify-center overflow-y-auto">
                 <Document
                   file={protocol.file_url}
                   onLoadSuccess={handleDocumentLoadSuccess}
@@ -280,6 +281,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
                     scale={scale}
                     renderTextLayer={true}
                     renderAnnotationLayer={true}
+                    className="shadow-lg"
                   />
                 </Document>
               </div>
