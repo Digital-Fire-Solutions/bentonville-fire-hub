@@ -106,11 +106,11 @@ const PageHeader = React.memo(function PageHeader({
                 </div>
               </div>
               <div>
-                <h1 className="text-base sm:text-xl font-bold tracking-tight bg-gradient-to-r from-white to-slate-200 bg-clip-text text-transparent">
+                <h1 className="text-sm sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white to-slate-200 bg-clip-text text-transparent">
                   {title}
                 </h1>
                 {subtitle && (
-                  <p className="text-slate-400 text-[10px] sm:text-xs font-medium">{subtitle}</p>
+                  <p className="text-slate-400 text-[9px] sm:text-[11px] font-medium">{subtitle}</p>
                 )}
               </div>
             </div>
