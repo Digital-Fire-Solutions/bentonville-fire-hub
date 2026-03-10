@@ -29,6 +29,7 @@ import CallbackManager from '../components/scheduler/CallbackManager';
 import ShiftBiddingSystem from '../components/scheduler/ShiftBiddingSystem';
 import DailyStaffingModal from '../components/scheduler/DailyStaffingModal';
 import UserSearchSelect from '../components/ui/UserSearchSelect';
+import PayrollExport from '../components/scheduler/PayrollExport';
 
 function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
