@@ -92,13 +92,9 @@ export default function ProtocolSection() {
   const { data: protocols = [], isLoading } = useQuery({
     queryKey: ['protocols', type, section, subcategory],
     queryFn: async () => {
-      const allProtocols = await base44.entities.Protocol.list();
-      return allProtocols.filter(p => {
-        const matchesType = p.type === type;
-        const matchesSection = p.section === section;
-        const matchesSubcategory = subcategory ? p.subcategory === subcategory : true;
-        return matchesType && matchesSection && matchesSubcategory;
-      });
+      const query = { type, section };
+      if (subcategory) query.subcategory = subcategory;
+      return base44.entities.Protocol.filter(query);
     }
   });
 
