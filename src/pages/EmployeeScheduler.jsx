@@ -458,14 +458,7 @@ function EmployeeSchedulerContent() {
         headerBg="linear-gradient(135deg, rgba(10,5,55,0.97) 0%, rgba(20,10,70,0.93) 40%, rgba(15,23,42,0.95) 100%)"
         accentColor="#6366f1"
         rightContent={isAdmin &&
-        <div className="flex items-center gap-1 sm:gap-2">
-            <Button
-            size="sm"
-            onClick={() => setShowCallbackList(true)}
-            className="bg-indigo-600 hover:bg-indigo-700 h-8 px-2 text-[10px] sm:text-xs">
-              <span className="hidden sm:inline">Call Back List</span>
-              <span className="sm:hidden">Callback</span>
-            </Button>
+          <div className="flex items-center gap-1 sm:gap-2">
             <CoverageAlertButton />
           </div>
         } />
