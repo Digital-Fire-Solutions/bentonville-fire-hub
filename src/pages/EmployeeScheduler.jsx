@@ -233,7 +233,16 @@ function EmployeeSchedulerContent() {
   });
 
   const createShiftMutation = useMutation({
-    mutationFn: (shiftData) => base44.entities.EmployeeShift.create(shiftData),
+    mutationFn: async ({ affectedUser, ...shiftData }) => {
+      const shift = await base44.entities.EmployeeShift.create(shiftData);
+      // Send notifications
+      await base44.functions.invoke('scheduleNotifications', {
+        action: 'create',
+        shift,
+        affectedEmployee: affectedUser
+      });
+      return shift;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
       toast.success('Shift created');
@@ -243,7 +252,20 @@ function EmployeeSchedulerContent() {
   });
 
   const updateShiftMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.EmployeeShift.update(id, data),
+    mutationFn: async ({ id, data, affectedUser }) => {
+      const oldShift = shifts.find(s => s.id === id);
+      const updatedShift = await base44.entities.EmployeeShift.update(id, data);
+      // Send notifications
+      if (affectedUser) {
+        await base44.functions.invoke('scheduleNotifications', {
+          action: 'update',
+          shift: updatedShift,
+          oldShift,
+          affectedEmployee: affectedUser
+        });
+      }
+      return updatedShift;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
       toast.success('Shift updated');
@@ -253,7 +275,20 @@ function EmployeeSchedulerContent() {
   });
 
   const deleteShiftMutation = useMutation({
-    mutationFn: (id) => base44.entities.EmployeeShift.delete(id),
+    mutationFn: async (id) => {
+      const shift = shifts.find(s => s.id === id);
+      await base44.entities.EmployeeShift.delete(id);
+      // Send notifications
+      if (shift) {
+        const affectedUser = users.find(u => u.email === shift.employee_email);
+        await base44.functions.invoke('scheduleNotifications', {
+          action: 'delete',
+          oldShift: shift,
+          affectedEmployee: affectedUser || { email: shift.employee_email, full_name: shift.employee_name }
+        });
+      }
+      return id;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries(['employee-shifts']);
       toast.success('Shift deleted');
@@ -388,11 +423,30 @@ function EmployeeSchedulerContent() {
     setShowShiftModal(true);
   };
 
-  const handleSubmitShift = () => {
+  const handleSubmitShift = async () => {
+    // Check fatigue limits
+    const fatigueCheck = await base44.functions.invoke('checkFatigueLimits', {
+      employeeEmail: shiftForm.employee_email,
+      proposedStartDate: shiftForm.start_date,
+      proposedEndDate: shiftForm.end_date,
+      proposedStartTime: shiftForm.start_time,
+      proposedEndTime: shiftForm.end_time
+    });
+
+    if (fatigueCheck.data.hasFatigueViolations) {
+      const violations = fatigueCheck.data.violations
+        .map(v => v.message)
+        .join(', ');
+      toast.error(`Fatigue violation: ${violations}`);
+      return;
+    }
+
+    const affectedUser = users.find(u => u.email === shiftForm.employee_email);
+    
     if (editingShift) {
-      updateShiftMutation.mutate({ id: editingShift.id, data: shiftForm });
+      updateShiftMutation.mutate({ id: editingShift.id, data: shiftForm, affectedUser });
     } else {
-      createShiftMutation.mutate(shiftForm);
+      createShiftMutation.mutate({ ...shiftForm, affectedUser });
     }
   };
 
