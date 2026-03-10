@@ -196,9 +196,67 @@ export default function Training() {
           document.body
         )}
 
+        {/* Loading skeleton */}
+        {!currentUser && (
+          <div className="space-y-4 animate-pulse">
+            <div className="h-32 bg-slate-800/60 rounded-2xl" />
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[...Array(4)].map((_, i) => <div key={i} className="h-20 bg-slate-800/60 rounded-xl" />)}
+            </div>
+            <div className="h-64 bg-slate-800/60 rounded-2xl" />
+          </div>
+        )}
+
         {/* Analytics Tab */}
-        {activeTab === 'dashboard' && (
+        {activeTab === 'dashboard' && currentUser && (
           <div className="space-y-6">
+
+            {/* CEU Progress Overview */}
+            {(() => {
+              const settingsCat = settingsList.find(s => s.setting_key === 'categories');
+              const cats = settingsCat?.setting_value?.list || [];
+              const emsData = cats.find(c => c.name === 'EMS');
+              if (!emsData?.sub_types?.length) return null;
+              const progItems = emsData.sub_types
+                .map(st => {
+                  const subTypeName = typeof st === 'string' ? st : st.name;
+                  const required = userLevel === 'Paramedic' ? (typeof st === 'object' ? st.paramedic_hours || 0 : 0) : (typeof st === 'object' ? st.emt_hours || 0 : 0);
+                  if (!required) return null;
+                  const earned = ceuRecords.filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS').reduce((s, r) => s + r.ceu_hours, 0);
+                  const pct = Math.min((earned / required) * 100, 100);
+                  return { name: subTypeName, earned, required, pct };
+                })
+                .filter(Boolean);
+              if (!progItems.length) return null;
+              return (
+                <GlassCard padding="p-5">
+                  <div className="flex items-center gap-2 mb-4">
+                    <TrendingUp className="w-4 h-4 text-emerald-400" />
+                    <h3 className="text-white font-semibold text-sm">EMS CEU Progress — {userLevel}</h3>
+                    <span className="ml-auto text-xs text-slate-400">{totalCEUs.toFixed(1)} total hrs</span>
+                  </div>
+                  <div className="space-y-3">
+                    {progItems.map(item => (
+                      <div key={item.name} className="space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="text-slate-300">{item.name}</span>
+                          <span className={item.pct >= 100 ? 'text-emerald-400 font-semibold' : item.pct >= 60 ? 'text-yellow-400' : 'text-red-400'}>
+                            {item.earned}/{item.required} hrs {item.pct >= 100 ? '✓' : `${Math.round(item.pct)}%`}
+                          </span>
+                        </div>
+                        <div className="h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-700 ${item.pct >= 100 ? 'bg-emerald-500' : item.pct >= 60 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                            style={{ width: `${item.pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </GlassCard>
+              );
+            })()}
+
             {/* Recertification Status */}
             <div>
               <div className="flex items-center gap-2 mb-4">
@@ -290,6 +348,12 @@ export default function Training() {
           </div>
         )}
 
+        {activeTab === 'calendar' && !currentUser && (
+          <div className="space-y-3 animate-pulse">
+            <div className="h-10 bg-slate-800/60 rounded-xl" />
+            <div className="h-64 bg-slate-800/60 rounded-2xl" />
+          </div>
+        )}
         {activeTab === 'calendar' && <TrainingCalendar isAdmin={isAdmin} currentUser={currentUser} />}
         {activeTab === 'ceu' && currentUser && <CEUTracker currentUser={currentUser} isAdmin={isAdmin} />}
         {activeTab === 'resources' && <TrainingResources isAdmin={isAdmin} />}
