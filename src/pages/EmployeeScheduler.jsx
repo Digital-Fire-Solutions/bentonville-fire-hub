@@ -510,13 +510,19 @@ function EmployeeSchedulerContent() {
                     </div>
                   </SelectItem>
                   <SelectItem value="staffing" className="text-white">
-                    <div className="flex items-center gap-2">
-                      <BarChart3 className="w-4 h-4 text-red-400" />
-                      <span>Staffing Matrix</span>
-                    </div>
+                   <div className="flex items-center gap-2">
+                     <BarChart3 className="w-4 h-4 text-red-400" />
+                     <span>Staffing Matrix</span>
+                   </div>
                   </SelectItem>
-                </>
-              )}
+                  <SelectItem value="payroll" className="text-white">
+                   <div className="flex items-center gap-2">
+                     <FileText className="w-4 h-4 text-emerald-400" />
+                     <span>Payroll Export</span>
+                   </div>
+                  </SelectItem>
+                  </>
+                  )}
             </SelectContent>
           </Select>
 
