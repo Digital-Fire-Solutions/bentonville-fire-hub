@@ -466,16 +466,9 @@ function EmployeeSchedulerContent() {
 
       <ContentContainer maxWidth="7xl">
         <div className="space-y-4">
-          {/* Nav Drawer Overlay */}
-          {showNavDrawer && (
-            <div
-              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
-              onClick={() => setShowNavDrawer(false)}
-            />
-          )}
 
           {/* Slide-out Drawer */}
-          <div className={`fixed top-0 left-0 h-full w-72 z-50 bg-slate-900 border-r border-slate-700/50 shadow-2xl transition-transform duration-300 ease-in-out ${showNavDrawer ? 'translate-x-0' : '-translate-x-full'} flex flex-col`}>
+          <div className={`fixed top-0 left-0 h-full w-60 z-50 bg-slate-900 border-r border-slate-700/50 shadow-2xl transition-transform duration-300 ease-in-out ${showNavDrawer ? 'translate-x-0' : '-translate-x-full'} flex flex-col`}>
             <div className="p-5 border-b border-slate-700/50">
               <div className="flex items-center justify-between">
                 <div>
