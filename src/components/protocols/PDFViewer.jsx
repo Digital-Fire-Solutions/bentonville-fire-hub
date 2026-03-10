@@ -161,7 +161,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
         className="w-full bg-slate-900/80 rounded-b-xl border border-t-0 border-slate-700/50 overflow-hidden"
         style={{ 
           height: 'calc(100vh - 260px)',
-          touchAction: 'manipulation'
+          touchAction: 'none'
         }}
       >
         {!isOnline && isOffline ? (
@@ -173,7 +173,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
             title={protocol.title}
             allow="fullscreen"
             sandbox="allow-same-origin allow-scripts allow-popups allow-presentation"
-            style={{ touchAction: 'pinch-zoom' }}
+            style={{ touchAction: 'auto' }}
           />
         )}
       </div>
