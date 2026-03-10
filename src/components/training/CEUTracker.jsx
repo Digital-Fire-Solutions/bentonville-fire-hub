@@ -69,16 +69,14 @@ export default function CEUTracker({ currentUser, isAdmin }) {
 
   const { data: ceuRecords = [] } = useQuery({
     queryKey: ['ceu-records', viewUser],
-    queryFn: () => isAdmin && viewUser !== currentUser?.email
-      ? base44.entities.CEURecord.filter({ user_email: viewUser })
-      : base44.entities.CEURecord.filter({ user_email: currentUser?.email })
+    queryFn: () => base44.entities.CEURecord.filter({ user_email: viewUser }),
+    enabled: !!viewUser
   });
 
   const { data: certifications = [] } = useQuery({
     queryKey: ['certifications', viewUser],
-    queryFn: () => isAdmin && viewUser !== currentUser?.email
-      ? base44.entities.TrainingCertification.filter({ user_email: viewUser })
-      : base44.entities.TrainingCertification.filter({ user_email: currentUser?.email })
+    queryFn: () => base44.entities.TrainingCertification.filter({ user_email: viewUser }),
+    enabled: !!viewUser
   });
 
   const addCEUMutation = useMutation({
