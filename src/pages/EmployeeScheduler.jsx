@@ -552,26 +552,7 @@ function EmployeeSchedulerContent() {
             document.body
           )}
 
-          {/* Active Section Header Bar */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowNavDrawer(true)}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/50 text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all"
-            >
-              <Menu className="w-4 h-4" />
-              <span className="text-sm font-medium">
-                {['calendar','my-schedule','time-off','swaps','requests','staffing','payroll'].includes(activeSection)
-                  ? { calendar: 'Calendar', 'my-schedule': 'My Shifts', 'time-off': 'Time Off', swaps: 'Swaps', requests: 'Requests', staffing: 'Staffing Matrix', payroll: 'Payroll Export' }[activeSection]
-                  : 'Menu'}
-              </span>
-            </button>
-            {mySwaps.length > 0 && activeSection !== 'swaps' && (
-              <span className="text-xs text-slate-400">{mySwaps.length} pending swap{mySwaps.length > 1 ? 's' : ''}</span>
-            )}
-            {pendingRequests.length > 0 && isAdmin && activeSection !== 'requests' && (
-              <span className="text-xs text-amber-400">{pendingRequests.length} pending request{pendingRequests.length > 1 ? 's' : ''}</span>
-            )}
-          </div>
+
 
           {activeSection === 'calendar' && (
             <div className="space-y-4">
