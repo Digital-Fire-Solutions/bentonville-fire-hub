@@ -193,31 +193,31 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
       </div>
 
       {/* PDF Controls */}
-      <div className="flex items-center justify-between bg-slate-800/50 rounded-t-xl border-b border-slate-700/50 p-3 gap-3">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between bg-slate-800/50 rounded-t-xl border-b border-slate-700/50 p-2 md:p-3 gap-2 md:gap-3">
+        <div className="flex items-center gap-1 md:gap-2">
           <Button 
             onClick={goToPrevPage} 
             disabled={currentPage <= 1}
             size="sm" 
             variant="ghost"
-            className="h-8 w-8 p-0 hover:bg-slate-700"
+            className="h-9 w-9 md:h-8 md:w-8 p-0 hover:bg-slate-700 touch-manipulation"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-5 h-5 md:w-4 md:h-4" />
           </Button>
-          <span className="text-sm text-slate-400 min-w-[100px] text-center">
-            {totalPages > 0 ? `${currentPage} / ${totalPages}` : 'Loading...'}
+          <span className="text-xs md:text-sm text-slate-400 min-w-[80px] md:min-w-[100px] text-center">
+            {totalPages > 0 ? `${currentPage}/${totalPages}` : 'Loading...'}
           </span>
           <Button 
             onClick={goToNextPage} 
             disabled={currentPage >= totalPages}
             size="sm" 
             variant="ghost"
-            className="h-8 w-8 p-0 hover:bg-slate-700"
+            className="h-9 w-9 md:h-8 md:w-8 p-0 hover:bg-slate-700 touch-manipulation"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-5 h-5 md:w-4 md:h-4" />
           </Button>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-2">
           <Button 
             onClick={handleZoomOut} 
             size="sm" 
@@ -239,7 +239,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
       </div>
 
       {/* PDF Viewer */}
-      <div className="w-full bg-slate-800/50 rounded-b-xl border border-t-0 border-slate-700/50 overflow-auto relative flex items-center justify-center" style={{ height: 'calc(100vh - 340px)' }}>
+      <div className="w-full bg-slate-800/50 rounded-b-xl border border-t-0 border-slate-700/50 overflow-auto relative flex items-center justify-center" style={{ height: 'calc(100vh - 320px)' }}>
         {!isOnline && isOffline ? (
           <OfflinePDFViewer protocolId={protocol.id} />
         ) : (
@@ -251,7 +251,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
               </div>
             )}
             {loadError && (
-              <div className="flex flex-col items-center justify-center p-6 text-center max-w-md">
+              <div className="flex flex-col items-center justify-center p-4 md:p-6 text-center max-w-md">
                 <FileText className="w-12 h-12 text-red-400 mb-3" />
                 <p className="text-white font-medium mb-2">Failed to load PDF</p>
                 <p className="text-slate-400 text-sm mb-4">The protocol couldn't be displayed.</p>
@@ -268,19 +268,21 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
               </div>
             )}
             {!loadError && (
-              <Document
-                file={protocol.file_url}
-                onLoadSuccess={handleDocumentLoadSuccess}
-                onLoadError={handleDocumentLoadError}
-                loading={<div />}
-              >
-                <Page 
-                  pageNumber={currentPage} 
-                  scale={scale}
-                  renderTextLayer={true}
-                  renderAnnotationLayer={true}
-                />
-              </Document>
+              <div className="flex items-center justify-center p-2 md:p-0">
+                <Document
+                  file={protocol.file_url}
+                  onLoadSuccess={handleDocumentLoadSuccess}
+                  onLoadError={handleDocumentLoadError}
+                  loading={<div />}
+                >
+                  <Page 
+                    pageNumber={currentPage} 
+                    scale={scale}
+                    renderTextLayer={true}
+                    renderAnnotationLayer={true}
+                  />
+                </Document>
+              </div>
             )}
           </>
         )}
