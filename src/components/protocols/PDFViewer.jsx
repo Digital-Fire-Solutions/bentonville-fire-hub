@@ -157,7 +157,13 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
       </div>
 
       {/* PDF Viewer - Google Docs Embed */}
-      <div className="w-full bg-slate-900/80 rounded-b-xl border border-t-0 border-slate-700/50" style={{ height: 'calc(100vh - 260px)' }}>
+      <div 
+        className="w-full bg-slate-900/80 rounded-b-xl border border-t-0 border-slate-700/50 overflow-hidden"
+        style={{ 
+          height: 'calc(100vh - 260px)',
+          touchAction: 'manipulation'
+        }}
+      >
         {!isOnline && isOffline ? (
           <OfflinePDFViewer protocolId={protocol.id} />
         ) : (
@@ -166,6 +172,8 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
             className="w-full h-full rounded-b-xl border-0"
             title={protocol.title}
             allow="fullscreen"
+            sandbox="allow-same-origin allow-scripts allow-popups allow-presentation"
+            style={{ touchAction: 'pinch-zoom' }}
           />
         )}
       </div>
