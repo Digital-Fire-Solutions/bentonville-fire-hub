@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Calendar, Plus, Check, X, Trash2, ChevronLeft, ChevronRight, ArrowRightLeft, Users, TrendingUp, BarChart3, FileText, Menu } from 'lucide-react';
+import { Calendar, Plus, Check, X, Trash2, ChevronLeft, ChevronRight, ArrowRightLeft, Users, TrendingUp, BarChart3, FileText, Menu, AlertTriangle, Clock } from 'lucide-react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isWithinInterval, parseISO } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -483,15 +483,9 @@ function EmployeeSchedulerContent() {
 
           {/* Slide-out Drawer — rendered via portal to escape overflow/stacking context */}
           {showNavDrawer && createPortal(
-            <>
-              {/* Overlay */}
-              <div
-                className="fixed inset-0 z-[9998] bg-black/60"
-                onClick={() => setShowNavDrawer(false)}
-                onTouchEnd={() => setShowNavDrawer(false)}
-              />
+            <SwipeableDrawer onClose={() => setShowNavDrawer(false)}>
               {/* Drawer */}
-              <div className={`fixed top-0 left-0 h-full w-52 z-[9999] bg-slate-900 border-r border-slate-700/50 shadow-2xl flex flex-col transition-transform duration-300 ease-out ${showNavDrawer ? 'translate-x-0' : '-translate-x-full'}`}>
+              <div className="fixed top-0 left-0 h-full w-52 z-[9999] bg-slate-900 border-r border-slate-700/50 shadow-2xl flex flex-col translate-x-0">
                 <div className="p-4 border-b border-slate-700/50">
                   <div className="flex items-center justify-between">
                     <h2 className="text-white font-bold text-sm">Staff Scheduler</h2>
