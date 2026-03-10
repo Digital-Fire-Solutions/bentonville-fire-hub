@@ -469,8 +469,8 @@ function EmployeeSchedulerContent() {
         <div className="space-y-4">
 
           {/* Slide-out Drawer — rendered via portal to escape overflow/stacking context */}
-          {createPortal(
-            showNavDrawer ? <>
+          {showNavDrawer && createPortal(
+            <>
               {/* Overlay */}
                       {showNavDrawer && (
                         <div
