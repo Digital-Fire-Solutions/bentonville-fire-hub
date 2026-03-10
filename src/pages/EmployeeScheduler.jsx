@@ -473,41 +473,93 @@ function EmployeeSchedulerContent() {
 
       <ContentContainer maxWidth="7xl">
         <div className="space-y-4">
-          {/* Section Tab Bar */}
-          <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
-            {[
-              { id: 'calendar', label: 'Calendar', icon: Calendar, color: 'text-indigo-400', active: 'from-indigo-500 to-indigo-600 shadow-indigo-500/30' },
-              { id: 'my-schedule', label: 'My Shifts', icon: Users, color: 'text-blue-400', active: 'from-blue-500 to-blue-600 shadow-blue-500/30' },
-              { id: 'time-off', label: 'Time Off', icon: FileText, color: 'text-green-400', active: 'from-green-500 to-green-600 shadow-green-500/30' },
-              { id: 'swaps', label: 'Swaps', icon: ArrowRightLeft, color: 'text-purple-400', active: 'from-purple-500 to-purple-600 shadow-purple-500/30', badge: mySwaps.length > 0 ? mySwaps.length : null },
-              ...(isAdmin ? [
-                { id: 'requests', label: 'Requests', icon: TrendingUp, color: 'text-amber-400', active: 'from-amber-500 to-amber-600 shadow-amber-500/30', badge: pendingRequests.length > 0 ? pendingRequests.length : null },
-                { id: 'staffing', label: 'Staffing', icon: BarChart3, color: 'text-red-400', active: 'from-red-500 to-red-600 shadow-red-500/30' },
-                { id: 'payroll', label: 'Payroll', icon: FileText, color: 'text-emerald-400', active: 'from-emerald-500 to-teal-600 shadow-emerald-500/30' },
-              ] : [])
-            ].map(tab => {
-              const Icon = tab.icon;
-              const isActive = activeSection === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveSection(tab.id)}
-                  className={`relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0 ${
-                    isActive
-                      ? `bg-gradient-to-r ${tab.active} text-white shadow-lg`
-                      : 'bg-slate-800/60 text-slate-400 hover:text-slate-200 hover:bg-slate-700/60'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {tab.label}
-                  {tab.badge && (
-                    <span className={`ml-0.5 min-w-[16px] h-4 px-1 rounded-full text-[10px] flex items-center justify-center font-bold ${isActive ? 'bg-white/25' : 'bg-red-500 text-white'}`}>
-                      {tab.badge}
-                    </span>
-                  )}
+          {/* Nav Drawer Overlay */}
+          {showNavDrawer && (
+            <div
+              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+              onClick={() => setShowNavDrawer(false)}
+            />
+          )}
+
+          {/* Slide-out Drawer */}
+          <div className={`fixed top-0 left-0 h-full w-72 z-50 bg-slate-900 border-r border-slate-700/50 shadow-2xl transition-transform duration-300 ease-in-out ${showNavDrawer ? 'translate-x-0' : '-translate-x-full'} flex flex-col`}>
+            <div className="p-5 border-b border-slate-700/50">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-white font-bold text-base">Staff Scheduler</h2>
+                  <p className="text-slate-400 text-xs mt-0.5">Select a section</p>
+                </div>
+                <button onClick={() => setShowNavDrawer(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+                  <X className="w-5 h-5" />
                 </button>
-              );
-            })}
+              </div>
+            </div>
+
+            <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+              {[
+                { id: 'calendar', label: 'Calendar', icon: Calendar, color: 'bg-indigo-500/15 text-indigo-400', activeColor: 'bg-indigo-500/25 text-indigo-300 border-l-2 border-indigo-500' },
+                { id: 'my-schedule', label: 'My Shifts', icon: Users, color: 'bg-blue-500/15 text-blue-400', activeColor: 'bg-blue-500/25 text-blue-300 border-l-2 border-blue-500' },
+                { id: 'time-off', label: 'Time Off', icon: FileText, color: 'bg-green-500/15 text-green-400', activeColor: 'bg-green-500/25 text-green-300 border-l-2 border-green-500' },
+                { id: 'swaps', label: 'Swaps', icon: ArrowRightLeft, color: 'bg-purple-500/15 text-purple-400', activeColor: 'bg-purple-500/25 text-purple-300 border-l-2 border-purple-500', badge: mySwaps.length > 0 ? mySwaps.length : null },
+                ...(isAdmin ? [
+                  { id: 'requests', label: 'Requests', icon: TrendingUp, color: 'bg-amber-500/15 text-amber-400', activeColor: 'bg-amber-500/25 text-amber-300 border-l-2 border-amber-500', badge: pendingRequests.length > 0 ? pendingRequests.length : null, divider: true },
+                  { id: 'staffing', label: 'Staffing Matrix', icon: BarChart3, color: 'bg-red-500/15 text-red-400', activeColor: 'bg-red-500/25 text-red-300 border-l-2 border-red-500' },
+                  { id: 'payroll', label: 'Payroll Export', icon: FileText, color: 'bg-emerald-500/15 text-emerald-400', activeColor: 'bg-emerald-500/25 text-emerald-300 border-l-2 border-emerald-500' },
+                ] : [])
+              ].map((tab, idx) => {
+                const Icon = tab.icon;
+                const isActive = activeSection === tab.id;
+                return (
+                  <React.Fragment key={tab.id}>
+                    {tab.divider && <div className="my-3 border-t border-slate-700/50" />}
+                    <button
+                      onClick={() => { setActiveSection(tab.id); setShowNavDrawer(false); }}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${isActive ? tab.activeColor : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'}`}
+                    >
+                      <span className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${isActive ? '' : tab.color}`}>
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="flex-1 text-left">{tab.label}</span>
+                      {tab.badge && (
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] flex items-center justify-center font-bold bg-red-500 text-white">
+                          {tab.badge}
+                        </span>
+                      )}
+                    </button>
+                  </React.Fragment>
+                );
+              })}
+            </nav>
+
+            {isAdmin && (
+              <div className="p-4 border-t border-slate-700/50 space-y-2">
+                <button onClick={() => { setShowCallbackList(true); setShowNavDrawer(false); }} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition-all">
+                  <Users className="w-4 h-4" />
+                  Call Back List
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Active Section Header Bar */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowNavDrawer(true)}
+              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/60 border border-slate-700/50 text-slate-300 hover:text-white hover:bg-slate-700/60 transition-all"
+            >
+              <Menu className="w-4 h-4" />
+              <span className="text-sm font-medium">
+                {['calendar','my-schedule','time-off','swaps','requests','staffing','payroll'].includes(activeSection)
+                  ? { calendar: 'Calendar', 'my-schedule': 'My Shifts', 'time-off': 'Time Off', swaps: 'Swaps', requests: 'Requests', staffing: 'Staffing Matrix', payroll: 'Payroll Export' }[activeSection]
+                  : 'Menu'}
+              </span>
+            </button>
+            {mySwaps.length > 0 && activeSection !== 'swaps' && (
+              <span className="text-xs text-slate-400">{mySwaps.length} pending swap{mySwaps.length > 1 ? 's' : ''}</span>
+            )}
+            {pendingRequests.length > 0 && isAdmin && activeSection !== 'requests' && (
+              <span className="text-xs text-amber-400">{pendingRequests.length} pending request{pendingRequests.length > 1 ? 's' : ''}</span>
+            )}
           </div>
 
           {activeSection === 'calendar' && (
