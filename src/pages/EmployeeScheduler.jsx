@@ -491,7 +491,7 @@ function EmployeeSchedulerContent() {
                 onTouchEnd={() => setShowNavDrawer(false)}
               />
               {/* Drawer */}
-              <div className={`fixed top-0 left-0 h-full w-52 z-[9999] bg-slate-900 border-r border-slate-700/50 shadow-2xl flex flex-col`}>
+              <div className={`fixed top-0 left-0 h-full w-52 z-[9999] bg-slate-900 border-r border-slate-700/50 shadow-2xl flex flex-col transition-transform duration-300 ease-out ${showNavDrawer ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="p-4 border-b border-slate-700/50">
                   <div className="flex items-center justify-between">
                     <h2 className="text-white font-bold text-sm">Staff Scheduler</h2>
