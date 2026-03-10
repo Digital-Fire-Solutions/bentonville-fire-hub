@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, Download, Trash2, ExternalLink, RefreshCw, MoreVertical, MessageSquare, Bell, Flag } from 'lucide-react';
+import { FileText, Download, Trash2, ExternalLink, RefreshCw, MoreVertical, MessageSquare, Bell, Flag, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react';
+import { Document, Page, pdfjs } from 'react-pdf';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { format } from 'date-fns';
@@ -13,6 +14,8 @@ import JarvisInsights from './JarvisInsights';
 import { OfflineDownloadButton, useOfflineProtocols } from './OfflineManager';
 import OfflinePDFViewer from './OfflinePDFViewer';
 import FeedbackModal from './FeedbackModal';
+
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
 
 export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) {
   const [showCollaboration, setShowCollaboration] = useState(false);
@@ -60,35 +63,27 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
       : [...favoriteProtocols, protocol.id];
     updateFavoritesMutation.mutate(newFavorites);
   };
-  const [iframeKey, setIframeKey] = useState(Date.now());
+  const [currentPage, setCurrentPage] = useState(initialPage || 1);
+  const [totalPages, setTotalPages] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);
-  const timeoutRef = useRef(null);
+  const [scale, setScale] = useState(1.2);
 
   useEffect(() => {
-    setIframeKey(Date.now());
+    setCurrentPage(initialPage || 1);
     setIsLoading(true);
     setLoadError(false);
-    setRetryCount(0);
-    
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, [protocol.id, protocol.file_url]);
+  }, [protocol.id, protocol.file_url, initialPage]);
 
-  // Auto-hide loader after reasonable time
-  useEffect(() => {
-    if (isLoading) {
-      timeoutRef.current = setTimeout(() => {
-        setIsLoading(false);
-      }, 2000); // Hide loader after 2 seconds max
-    }
-    
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, [isLoading]);
+  const handleDocumentLoadSuccess = ({ numPages }) => {
+    setTotalPages(numPages);
+    setIsLoading(false);
+  };
+
+  const handleDocumentLoadError = () => {
+    setIsLoading(false);
+    setLoadError(true);
+  };
 
   const handleDownload = () => {
     window.open(protocol.file_url, '_blank');
@@ -97,15 +92,19 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
   const handleRefresh = () => {
     setIsLoading(true);
     setLoadError(false);
-    setRetryCount(0);
-    setIframeKey(Date.now());
+    setCurrentPage(1);
   };
 
-  const handleIframeLoad = () => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setIsLoading(false);
-    setLoadError(false);
+  const goToNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
+
+  const goToPrevPage = () => {
+    if (currentPage > 1) setCurrentPage(currentPage - 1);
+  };
+
+  const handleZoomIn = () => setScale(s => Math.min(s + 0.2, 2));
+  const handleZoomOut = () => setScale(s => Math.max(s - 0.2, 0.8));
 
   return (
     <motion.div
@@ -193,51 +192,96 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
         </div>
       </div>
 
-      {/* PDF Embed */}
-      <div className="w-full bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden relative" style={{ height: 'calc(100vh - 280px)' }}>
+      {/* PDF Controls */}
+      <div className="flex items-center justify-between bg-slate-800/50 rounded-t-xl border-b border-slate-700/50 p-3 gap-3">
+        <div className="flex items-center gap-2">
+          <Button 
+            onClick={goToPrevPage} 
+            disabled={currentPage <= 1}
+            size="sm" 
+            variant="ghost"
+            className="h-8 w-8 p-0 hover:bg-slate-700"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+          <span className="text-sm text-slate-400 min-w-[100px] text-center">
+            {totalPages > 0 ? `${currentPage} / ${totalPages}` : 'Loading...'}
+          </span>
+          <Button 
+            onClick={goToNextPage} 
+            disabled={currentPage >= totalPages}
+            size="sm" 
+            variant="ghost"
+            className="h-8 w-8 p-0 hover:bg-slate-700"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button 
+            onClick={handleZoomOut} 
+            size="sm" 
+            variant="ghost"
+            className="h-8 w-8 p-0 hover:bg-slate-700"
+          >
+            <ZoomOut className="w-4 h-4" />
+          </Button>
+          <span className="text-xs text-slate-400 min-w-[40px] text-center">{Math.round(scale * 100)}%</span>
+          <Button 
+            onClick={handleZoomIn} 
+            size="sm" 
+            variant="ghost"
+            className="h-8 w-8 p-0 hover:bg-slate-700"
+          >
+            <ZoomIn className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+
+      {/* PDF Viewer */}
+      <div className="w-full bg-slate-800/50 rounded-b-xl border border-t-0 border-slate-700/50 overflow-auto relative flex items-center justify-center" style={{ height: 'calc(100vh - 340px)' }}>
         {!isOnline && isOffline ? (
           <OfflinePDFViewer protocolId={protocol.id} />
         ) : (
           <>
             {isLoading && (
-              <div className="absolute inset-0 flex items-center justify-center bg-slate-800/80 z-10">
-                <div className="text-center">
-                  <RefreshCw className="w-8 h-8 text-slate-400 animate-spin mx-auto mb-2" />
-                  <p className="text-slate-400 text-sm">Loading protocol...</p>
-                </div>
+              <div className="flex flex-col items-center justify-center py-12">
+                <RefreshCw className="w-8 h-8 text-slate-400 animate-spin mb-2" />
+                <p className="text-slate-400 text-sm">Loading protocol...</p>
               </div>
             )}
             {loadError && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-800/80 z-10 p-6">
-                <div className="text-center max-w-md">
-                  <FileText className="w-12 h-12 text-red-400 mx-auto mb-3" />
-                  <p className="text-white font-medium mb-2">Failed to load PDF</p>
-                  <p className="text-slate-400 text-sm mb-4">The protocol couldn't be displayed in the viewer.</p>
-                  <div className="flex gap-2 justify-center">
-                    <Button onClick={handleRefresh} variant="outline" size="sm">
-                      <RefreshCw className="w-4 h-4 mr-2" />
-                      Retry
-                    </Button>
-                    <Button onClick={handleDownload} size="sm" className="bg-blue-600 hover:bg-blue-700">
-                      <Download className="w-4 h-4 mr-2" />
-                      Download PDF
-                    </Button>
-                  </div>
+              <div className="flex flex-col items-center justify-center p-6 text-center max-w-md">
+                <FileText className="w-12 h-12 text-red-400 mb-3" />
+                <p className="text-white font-medium mb-2">Failed to load PDF</p>
+                <p className="text-slate-400 text-sm mb-4">The protocol couldn't be displayed.</p>
+                <div className="flex gap-2 justify-center">
+                  <Button onClick={handleRefresh} variant="outline" size="sm">
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                    Retry
+                  </Button>
+                  <Button onClick={handleDownload} size="sm" className="bg-blue-600 hover:bg-blue-700">
+                    <Download className="w-4 h-4 mr-2" />
+                    Download
+                  </Button>
                 </div>
               </div>
             )}
-            <iframe
-              key={iframeKey}
-              src={protocol.file_url}
-              className="w-full h-full"
-              title={protocol.title}
-              style={{ border: 'none' }}
-              onLoad={handleIframeLoad}
-              onError={() => {
-                setIsLoading(false);
-                setLoadError(true);
-              }}
-            />
+            {!loadError && (
+              <Document
+                file={protocol.file_url}
+                onLoadSuccess={handleDocumentLoadSuccess}
+                onLoadError={handleDocumentLoadError}
+                loading={<div />}
+              >
+                <Page 
+                  pageNumber={currentPage} 
+                  scale={scale}
+                  renderTextLayer={true}
+                  renderAnnotationLayer={true}
+                />
+              </Document>
+            )}
           </>
         )}
       </div>
