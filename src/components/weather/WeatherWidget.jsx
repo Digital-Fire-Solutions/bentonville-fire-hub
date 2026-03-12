@@ -15,6 +15,7 @@ export default function WeatherWidget({ isAdmin = false }) {
   const [showAlertForm, setShowAlertForm] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
+  const [burnOverride, setBurnOverride] = useState(null);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -157,6 +158,9 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
 
   // Calculate burn status based on hourly forecast
   const burnStatus = React.useMemo(() => {
+    // If admin has set an override, use that
+    if (burnOverride !== null) return burnOverride;
+    
     if (!hourlyWeather?.forecast) return null;
     
     const threshold = preferences?.burn_threshold || 10;
@@ -177,7 +181,7 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
     console.log('Has High Winds:', hasHighWinds, 'Burn Status:', !hasHighWinds);
     
     return !hasHighWinds;
-  }, [hourlyWeather, preferences?.burn_threshold]);
+  }, [hourlyWeather, preferences?.burn_threshold, burnOverride]);
 
   if (loading && !weather) {
     return (
@@ -385,12 +389,38 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
                 Hourly Forecast
               </h3>
               {burnStatus !== null && (
-                <div className={`px-3 py-1 rounded-lg font-semibold text-sm ${
-                  burnStatus 
-                    ? 'bg-green-600/20 text-green-400 border border-green-500/30' 
-                    : 'bg-red-600/20 text-red-400 border border-red-500/30'
-                }`}>
-                  Burn: {burnStatus ? 'YES' : 'NO'}
+                <div className="flex items-center gap-2">
+                  <div className={`px-3 py-1 rounded-lg font-semibold text-sm ${
+                    burnStatus 
+                      ? 'bg-green-600/20 text-green-400 border border-green-500/30' 
+                      : 'bg-red-600/20 text-red-400 border border-red-500/30'
+                  }`}>
+                    Burn: {burnStatus ? 'YES' : 'NO'}
+                  </div>
+                  {isAdmin && (
+                    <div className="flex items-center gap-1.5 bg-slate-700/50 px-2 py-1 rounded-lg border border-slate-600/50">
+                      <button
+                        onClick={() => setBurnOverride(burnOverride === true ? null : true)}
+                        className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${
+                          burnOverride === true 
+                            ? 'bg-green-600 text-white' 
+                            : 'bg-slate-600/50 text-slate-400 hover:bg-slate-600'
+                        }`}
+                      >
+                        YES
+                      </button>
+                      <button
+                        onClick={() => setBurnOverride(burnOverride === false ? null : false)}
+                        className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${
+                          burnOverride === false 
+                            ? 'bg-red-600 text-white' 
+                            : 'bg-slate-600/50 text-slate-400 hover:bg-slate-600'
+                        }`}
+                      >
+                        NO
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
