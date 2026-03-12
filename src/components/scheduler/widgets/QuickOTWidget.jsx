@@ -1,0 +1,276 @@
+import React, { useState, useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { format, parseISO, isBefore, startOfDay } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Calendar, DollarSign, Clock, MapPin, Zap, Users } from 'lucide-react';
+import { toast } from 'sonner';
+
+export default function QuickOTWidget({ isAdmin, currentUser }) {
+  const [filter, setFilter] = useState('all'); // 'all', 'shift', 'standby'
+  const queryClient = useQueryClient();
+
+  const { data: openShifts = [] } = useQuery({
+    queryKey: ['open-shifts-ot'],
+    queryFn: async () => {
+      const shifts = await base44.entities.EmployeeShift.filter({
+        status: 'open'
+      });
+      return shifts.filter(s => !isBefore(parseISO(s.start_date), startOfDay(new Date())));
+    },
+    refetchInterval: 30000
+  });
+
+  const { data: standbyEvents = [] } = useQuery({
+    queryKey: ['standby-events-ot'],
+    queryFn: async () => {
+      const events = await base44.entities.StandbyEvent.filter({});
+      return events.filter(e => 
+        !e.employee_email && 
+        !isBefore(parseISO(e.date), startOfDay(new Date()))
+      );
+    },
+    refetchInterval: 30000
+  });
+
+  const { data: stations = [] } = useQuery({
+    queryKey: ['stations'],
+    queryFn: () => base44.entities.Station.list(),
+    staleTime: 5 * 60 * 1000
+  });
+
+  const claimShiftMutation = useMutation({
+    mutationFn: async (shift) => {
+      await base44.entities.EmployeeShift.update(shift.id, {
+        employee_email: currentUser.email,
+        employee_name: currentUser.full_name,
+        status: 'scheduled'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['open-shifts-ot'] });
+      queryClient.invalidateQueries({ queryKey: ['staffing'] });
+      toast.success('💰 Shift claimed! Get that OT!');
+    }
+  });
+
+  const claimStandbyMutation = useMutation({
+    mutationFn: async (event) => {
+      await base44.entities.StandbyEvent.update(event.id, {
+        employee_email: currentUser.email,
+        employee_name: currentUser.full_name
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['standby-events-ot'] });
+      queryClient.invalidateQueries({ queryKey: ['standby-events'] });
+      toast.success('🔥 Standby claimed! Easy money!');
+    }
+  });
+
+  const getStationName = (stationId) => {
+    const station = stations.find(s => s.id === stationId);
+    return station ? `Station ${station.number}` : stationId;
+  };
+
+  const calculateHours = (shift) => {
+    if (!shift.start_time || !shift.end_time) return 12;
+    const [startH, startM] = shift.start_time.split(':').map(Number);
+    const [endH, endM] = shift.end_time.split(':').map(Number);
+    const start = startH + startM / 60;
+    const end = endH + endM / 60;
+    return end > start ? end - start : (24 - start) + end;
+  };
+
+  const filteredItems = useMemo(() => {
+    const shifts = filter === 'standby' ? [] : openShifts.map(s => ({
+      type: 'shift',
+      data: s,
+      date: parseISO(s.start_date),
+      hours: calculateHours(s),
+      sortKey: s.start_date
+    }));
+
+    const standby = filter === 'shift' ? [] : standbyEvents.map(e => ({
+      type: 'standby',
+      data: e,
+      date: parseISO(e.date),
+      hours: e.hours || 12,
+      sortKey: e.date
+    }));
+
+    return [...shifts, ...standby].sort((a, b) => 
+      a.date.getTime() - b.date.getTime()
+    );
+  }, [openShifts, standbyEvents, filter]);
+
+  const totalOTHours = filteredItems.reduce((sum, item) => sum + item.hours, 0);
+
+  return (
+    <div className="bg-gradient-to-br from-green-900/20 to-emerald-900/20 backdrop-blur-sm rounded-lg border border-green-500/30 p-4">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
+            <DollarSign className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h3 className="font-bold text-white text-sm">Quick OT Board</h3>
+            <p className="text-[10px] text-green-400">
+              {filteredItems.length} opportunities • {totalOTHours}hrs available
+            </p>
+          </div>
+        </div>
+        <Zap className="w-5 h-5 text-yellow-400 animate-pulse" />
+      </div>
+
+      {/* Filter Tabs */}
+      <div className="flex gap-2 mb-3">
+        <button
+          onClick={() => setFilter('all')}
+          className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            filter === 'all'
+              ? 'bg-green-500 text-white shadow-lg'
+              : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'
+          }`}
+        >
+          All ({openShifts.length + standbyEvents.length})
+        </button>
+        <button
+          onClick={() => setFilter('shift')}
+          className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            filter === 'shift'
+              ? 'bg-blue-500 text-white shadow-lg'
+              : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'
+          }`}
+        >
+          <Users className="w-3 h-3 inline mr-1" />
+          Shifts ({openShifts.length})
+        </button>
+        <button
+          onClick={() => setFilter('standby')}
+          className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            filter === 'standby'
+              ? 'bg-orange-500 text-white shadow-lg'
+              : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'
+          }`}
+        >
+          <Clock className="w-3 h-3 inline mr-1" />
+          Standby ({standbyEvents.length})
+        </button>
+      </div>
+
+      {/* OT List */}
+      <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+        {filteredItems.length === 0 ? (
+          <div className="text-center py-6 text-slate-400">
+            <DollarSign className="w-12 h-12 mx-auto mb-2 opacity-30" />
+            <p className="text-sm">No OT available right now</p>
+            <p className="text-xs mt-1">Check back later!</p>
+          </div>
+        ) : (
+          filteredItems.map((item, idx) => (
+            <div
+              key={`${item.type}-${item.data.id}`}
+              className={`relative overflow-hidden rounded-lg border p-3 transition-all hover:scale-[1.02] ${
+                item.type === 'shift'
+                  ? 'bg-blue-500/10 border-blue-500/30 hover:border-blue-500/50'
+                  : 'bg-orange-500/10 border-orange-500/30 hover:border-orange-500/50'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Badge className={`text-[10px] ${
+                      item.type === 'shift' 
+                        ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                        : 'bg-orange-500/20 text-orange-300 border-orange-500/30'
+                    }`}>
+                      {item.type === 'shift' ? '👔 SHIFT' : '⏰ STANDBY'}
+                    </Badge>
+                    <div className="flex items-center gap-1 text-[10px] text-green-400 font-bold">
+                      <Clock className="w-3 h-3" />
+                      {item.hours}hrs
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-1.5 text-xs text-white mb-1">
+                    <Calendar className="w-3 h-3 text-slate-400" />
+                    <span className="font-medium">
+                      {format(item.date, 'EEE, MMM d')}
+                    </span>
+                  </div>
+
+                  {item.type === 'shift' ? (
+                    <>
+                      <div className="flex items-center gap-1.5 text-xs text-slate-300">
+                        <MapPin className="w-3 h-3 text-slate-400" />
+                        {getStationName(item.data.station)}
+                      </div>
+                      {item.data.role && (
+                        <div className="text-[10px] text-slate-400 mt-1 capitalize">
+                          Role: {item.data.role}
+                        </div>
+                      )}
+                      {item.data.start_time && (
+                        <div className="text-[10px] text-slate-400">
+                          {item.data.start_time} - {item.data.end_time}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-xs text-slate-300 capitalize">
+                        {item.data.type || 'Standby'}
+                      </div>
+                      {item.data.location && (
+                        <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-1">
+                          <MapPin className="w-3 h-3" />
+                          {item.data.location}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    if (item.type === 'shift') {
+                      claimShiftMutation.mutate(item.data);
+                    } else {
+                      claimStandbyMutation.mutate(item.data);
+                    }
+                  }}
+                  disabled={claimShiftMutation.isPending || claimStandbyMutation.isPending}
+                  className={`${
+                    item.type === 'shift'
+                      ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700'
+                      : 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700'
+                  } text-white border-0 shadow-lg text-xs h-8 px-3 font-bold`}
+                >
+                  💰 Claim
+                </Button>
+              </div>
+
+              {/* Shimmer effect on hover */}
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 pointer-events-none" />
+            </div>
+          ))
+        )}
+      </div>
+
+      {filteredItems.length > 0 && (
+        <div className="mt-3 pt-3 border-t border-slate-700/50">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-slate-400">Potential Earnings</span>
+            <span className="text-green-400 font-bold flex items-center gap-1">
+              <DollarSign className="w-3 h-3" />
+              {(totalOTHours * 1.5).toFixed(1)} OT hours
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
