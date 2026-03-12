@@ -37,7 +37,7 @@ import PayrollExport from '../components/scheduler/PayrollExport';
 function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [activeSection, setActiveSection] = useState('calendar');
+  const [activeSection, setActiveSection] = useState('dashboard');
 
   const [showShiftModal, setShowShiftModal] = useState(false);
   const [showTimeOffModal, setShowTimeOffModal] = useState(false);
@@ -526,8 +526,8 @@ function EmployeeSchedulerContent() {
           >
             <Menu className="w-4 h-4" />
             <span className="text-sm font-medium hidden sm:inline">
-              {['calendar','my-schedule','time-off','swaps','requests','staffing','payroll'].includes(activeSection)
-                ? { calendar: 'Calendar', 'my-schedule': 'My Shifts', 'time-off': 'Time Off', swaps: 'Swaps', requests: 'Requests', staffing: 'Staffing Matrix', payroll: 'Payroll Export' }[activeSection]
+              {['dashboard','calendar','requests','staffing','payroll'].includes(activeSection)
+                ? { dashboard: 'My Dashboard', calendar: 'Calendar', requests: 'Requests', staffing: 'Staffing Matrix', payroll: 'Payroll Export' }[activeSection]
                 : 'Menu'}
             </span>
           </button>
@@ -584,10 +584,8 @@ function EmployeeSchedulerContent() {
 
                 <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
                   {[
+                    { id: 'dashboard', label: 'My Dashboard', icon: Users, color: 'bg-blue-500/15 text-blue-400', activeColor: 'bg-blue-500/25 text-blue-300 border-l-2 border-blue-500' },
                     { id: 'calendar', label: 'Calendar', icon: Calendar, color: 'bg-indigo-500/15 text-indigo-400', activeColor: 'bg-indigo-500/25 text-indigo-300 border-l-2 border-indigo-500' },
-                    { id: 'my-schedule', label: 'My Shifts', icon: Users, color: 'bg-blue-500/15 text-blue-400', activeColor: 'bg-blue-500/25 text-blue-300 border-l-2 border-blue-500' },
-                    { id: 'time-off', label: 'Time Off', icon: FileText, color: 'bg-green-500/15 text-green-400', activeColor: 'bg-green-500/25 text-green-300 border-l-2 border-green-500' },
-                    { id: 'swaps', label: 'Swaps', icon: ArrowRightLeft, color: 'bg-purple-500/15 text-purple-400', activeColor: 'bg-purple-500/25 text-purple-300 border-l-2 border-purple-500', badge: mySwaps.length > 0 ? mySwaps.length : null },
                     ...(isAdmin ? [
                       { id: 'requests', label: 'Requests', icon: TrendingUp, color: 'bg-amber-500/15 text-amber-400', activeColor: 'bg-amber-500/25 text-amber-300 border-l-2 border-amber-500', badge: pendingRequests.length > 0 ? pendingRequests.length : null, divider: true },
                       { id: 'staffing', label: 'Staffing Matrix', icon: BarChart3, color: 'bg-red-500/15 text-red-400', activeColor: 'bg-red-500/25 text-red-300 border-l-2 border-red-500' },
@@ -632,6 +630,152 @@ function EmployeeSchedulerContent() {
           )}
 
 
+
+          {activeSection === 'dashboard' && (
+            <div className="space-y-4">
+              {/* Next Shift Card */}
+              <GlassCard className="p-4">
+                <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-blue-400" />
+                  Next Shift
+                </h3>
+                {myShifts.length === 0 ? (
+                  <p className="text-slate-400 text-center py-8 text-sm">No upcoming shifts scheduled</p>
+                ) : (
+                  <div className={`p-4 border rounded-lg ${shiftColors[myShifts[0].shift_type]}`}>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-3 flex-wrap">
+                        <span className="text-xl font-bold">{myShifts[0].shift_type}</span>
+                        {myShifts[0].station && (
+                          <span className="text-sm opacity-90">
+                            {stations.find(s => s.id === myShifts[0].station)?.name || myShifts[0].station}
+                          </span>
+                        )}
+                        {myShifts[0].role && (
+                          <span className="text-xs px-2 py-1 bg-white/10 rounded capitalize">
+                            {myShifts[0].role}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-sm">
+                        📅 {format(new Date(myShifts[0].start_date), 'EEEE, MMM d, yyyy')}
+                        {myShifts[0].start_time && myShifts[0].end_time && (
+                          <span className="ml-2">🕐 {myShifts[0].start_time} - {myShifts[0].end_time}</span>
+                        )}
+                      </div>
+                      {myShifts[0].notes && (
+                        <p className="text-xs mt-1 opacity-80 italic">{myShifts[0].notes}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </GlassCard>
+
+              {/* Next Approved Time Off */}
+              <GlassCard className="p-4">
+                <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-green-400" />
+                  Next Time Off
+                </h3>
+                {(() => {
+                  const approvedTimeOff = myTimeOffRequests.filter(r => 
+                    r.status === 'approved' && new Date(r.end_date) >= new Date()
+                  ).sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
+                  
+                  return approvedTimeOff.length === 0 ? (
+                    <p className="text-slate-400 text-center py-8 text-sm">No approved time off scheduled</p>
+                  ) : (
+                    <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-semibold capitalize text-sm">{approvedTimeOff[0].leave_type}</span>
+                        <span className="text-xs px-2 py-1 bg-green-500/20 rounded">Approved</span>
+                      </div>
+                      <p className="text-sm mb-1">
+                        {format(new Date(approvedTimeOff[0].start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(approvedTimeOff[0].end_date + 'T12:00:00'), 'MMM d, yyyy')}
+                        {approvedTimeOff[0].hours_requested && <span className="ml-2">({approvedTimeOff[0].hours_requested}h)</span>}
+                      </p>
+                      <p className="text-xs mt-2 opacity-90">{approvedTimeOff[0].reason}</p>
+                    </div>
+                  );
+                })()}
+              </GlassCard>
+
+              {/* Quick Actions */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <GlassCard className="p-4">
+                  <h3 className="text-base font-semibold text-white mb-3">Request Time Off</h3>
+                  <p className="text-xs text-slate-400 mb-3">Submit a new time off request</p>
+                  <Button 
+                    onClick={() => setShowTimeOffModal(true)} 
+                    className="w-full bg-gradient-to-r from-green-500 to-emerald-600 h-9 text-sm"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Request
+                  </Button>
+                </GlassCard>
+
+                <GlassCard className="p-4">
+                  <h3 className="text-base font-semibold text-white mb-3">Request Shift Swap</h3>
+                  <p className="text-xs text-slate-400 mb-3">Trade shifts with a colleague</p>
+                  <Button 
+                    onClick={() => setShowSwapModal(true)} 
+                    className="w-full bg-gradient-to-r from-purple-500 to-pink-600 h-9 text-sm"
+                  >
+                    <ArrowRightLeft className="w-4 h-4 mr-2" />
+                    New Swap
+                  </Button>
+                </GlassCard>
+              </div>
+
+              {/* My Pending Requests */}
+              {myTimeOffRequests.filter(r => r.status === 'pending').length > 0 && (
+                <GlassCard className="p-4">
+                  <h3 className="text-base font-semibold text-white mb-3 flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-amber-400" />
+                    Pending Requests
+                  </h3>
+                  <div className="space-y-2">
+                    {myTimeOffRequests.filter(r => r.status === 'pending').map(request => (
+                      <div key={request.id} className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs text-slate-400 capitalize">{request.leave_type}</span>
+                          <span className="text-xs px-2 py-1 bg-amber-500/20 rounded">Pending</span>
+                        </div>
+                        <p className="text-sm">
+                          {format(new Date(request.start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(request.end_date + 'T12:00:00'), 'MMM d')}
+                          {request.hours_requested && <span className="ml-2">({request.hours_requested}h)</span>}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </GlassCard>
+              )}
+
+              {/* Active Swaps */}
+              {mySwaps.filter(s => s.status === 'pending' || s.status === 'accepted').length > 0 && (
+                <GlassCard className="p-4">
+                  <h3 className="text-base font-semibold text-white mb-3 flex items-center gap-2">
+                    <ArrowRightLeft className="w-4 h-4 text-purple-400" />
+                    Active Swaps
+                  </h3>
+                  <div className="space-y-3">
+                    {mySwaps.filter(s => s.status === 'pending' || s.status === 'accepted').map(swap => (
+                      <ShiftSwapCard
+                        key={swap.id}
+                        swap={swap}
+                        shifts={shifts}
+                        isAdmin={isAdmin}
+                        currentUser={currentUser}
+                      />
+                    ))}
+                  </div>
+                </GlassCard>
+              )}
+
+              {/* Leave Balance */}
+              <LeaveBalanceCard balance={leaveBalance} />
+            </div>
+          )}
 
           {activeSection === 'calendar' && (
             <div className="space-y-4">
@@ -701,134 +845,6 @@ function EmployeeSchedulerContent() {
                 })}
                   </div>
                 </GlassCard>
-            </div>
-          )}
-
-          {activeSection === 'my-schedule' && (
-            <div className="space-y-4">
-            <div className="grid lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2">
-                <GlassCard className="p-4">
-                  <h3 className="text-base sm:text-lg font-semibold text-white mb-3">My Upcoming Shifts</h3>
-                  {myShifts.length === 0 ?
-                  <p className="text-slate-400 text-center py-8 text-sm">No shifts scheduled</p> :
-
-                  <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-                      {myShifts.map((shift) =>
-                    <div key={shift.id} className={`p-3 border rounded-lg ${shiftColors[shift.shift_type]}`}>
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-2 flex-wrap text-sm sm:text-base">
-                              <span className="font-semibold">{shift.shift_type}</span>
-                              {shift.station && <span className="text-xs">• {stations.find((s) => s.id === shift.station)?.name || shift.station}</span>}
-                              {shift.role && <span className="text-xs capitalize">• {shift.role}</span>}
-                            </div>
-                            <div className="text-xs sm:text-sm">
-                              📅 {format(new Date(shift.start_date), 'MMM d')} - {format(new Date(shift.end_date), 'MMM d')}
-                              {shift.start_time && shift.end_time &&
-                          <span className="ml-2">🕐 {shift.start_time}-{shift.end_time}</span>
-                          }
-                            </div>
-                            {shift.notes && <p className="text-xs mt-1 opacity-80">{shift.notes}</p>}
-                          </div>
-                        </div>
-                    )}
-                    </div>
-                  }
-                </GlassCard>
-              </div>
-              <div>
-                <LeaveBalanceCard balance={leaveBalance} />
-              </div>
-            </div>
-            </div>
-          )}
-
-          {activeSection === 'time-off' && (
-            <div className="space-y-4">
-            <GlassCard className="p-4">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-base sm:text-lg font-semibold text-white">My Time Off Requests</h3>
-                <Button size="sm" onClick={() => setShowTimeOffModal(true)} className="bg-gradient-to-r from-indigo-500 to-purple-600">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Request
-                </Button>
-              </div>
-              {myTimeOffRequests.length === 0 ?
-              <p className="text-slate-400 text-center py-8 text-sm">No time off requests</p> :
-
-              <div className="space-y-2">
-                  {myTimeOffRequests.map((request) =>
-                <div key={request.id} className="bg-green-500/10 text-slate-300 p-3 rounded-lg border border-green-500/30">
-
-
-
-
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="font-semibold capitalize text-sm">{request.status}</span>
-                        <span className="text-xs text-slate-400">{request.leave_type}</span>
-                      </div>
-                      <p className="text-xs sm:text-sm">
-                        {format(new Date(request.start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(request.end_date + 'T12:00:00'), 'MMM d')}
-                        {request.hours_requested && <span className="ml-2">({request.hours_requested}h)</span>}
-                      </p>
-                      <p className="text-xs mt-1 opacity-90">{request.reason}</p>
-                      {request.admin_notes && <p className="text-xs mt-1 opacity-70">Admin: {request.admin_notes}</p>}
-                    </div>
-                )}
-                </div>
-              }
-            </GlassCard>
-            </div>
-          )}
-
-          {activeSection === 'swaps' && (
-            <div className="space-y-4">
-            <div className="text-slate-300 mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <Select value={swapView} onValueChange={setSwapView}>
-                <SelectTrigger className="w-full sm:w-48 bg-slate-900/40 border-white/10 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-700">
-                  <SelectItem value="mine">My Swaps</SelectItem>
-                  <SelectItem value="callback">Callbacks</SelectItem>
-                  <SelectItem value="bidding">Shift Bidding</SelectItem>
-                </SelectContent>
-              </Select>
-              {swapView === 'mine' &&
-              <Button size="sm" onClick={() => setShowSwapModal(true)} className="bg-gradient-to-r from-purple-500 to-pink-600">
-                  <ArrowRightLeft className="w-4 h-4 mr-2" />
-                  Request Swap
-                </Button>
-              }
-            </div>
-
-            {swapView === 'mine' &&
-            <GlassCard className="p-4">
-                {mySwaps.length === 0 ?
-              <p className="text-slate-400 text-center py-8 text-sm">No swap requests</p> :
-
-              <div className="space-y-3">
-                    {mySwaps.map((swap) =>
-                <ShiftSwapCard
-                  key={swap.id}
-                  swap={swap}
-                  shifts={shifts}
-                  isAdmin={isAdmin}
-                  currentUser={currentUser} />
-
-                )}
-                  </div>
-              }
-              </GlassCard>
-            }
-
-            {swapView === 'callback' &&
-            <CallbackManager stations={stations} currentUser={currentUser} />
-            }
-
-            {swapView === 'bidding' &&
-            <ShiftBiddingSystem openShifts={[]} stations={stations} currentUser={currentUser} />
-            }
             </div>
           )}
 
