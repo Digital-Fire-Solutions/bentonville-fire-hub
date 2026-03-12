@@ -1349,6 +1349,28 @@ function EmployeeSchedulerContent() {
                 onChange={(date) => setSwapForm({ ...swapForm, their_shift_date: date })}
                 userShift={currentUser?.assigned_shift}
               />
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <div>
+                  <Label className="text-[10px] text-slate-400">Start</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={swapForm.their_start_time || swapForm.start_time}
+                    onChange={(e) => setSwapForm({ ...swapForm, their_start_time: e.target.value })}
+                    className="bg-slate-700 border-slate-600 text-white text-xs h-8"
+                  />
+                </div>
+                <div>
+                  <Label className="text-[10px] text-slate-400">End</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={swapForm.their_end_time || swapForm.end_time}
+                    onChange={(e) => setSwapForm({ ...swapForm, their_end_time: e.target.value })}
+                    className="bg-slate-700 border-slate-600 text-white text-xs h-8"
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="space-y-1">
