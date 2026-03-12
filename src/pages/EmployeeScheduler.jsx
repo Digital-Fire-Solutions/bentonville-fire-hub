@@ -1033,14 +1033,14 @@ function EmployeeSchedulerContent() {
                 <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs sm:text-sm h-9">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-700 border-slate-600">
-                  <SelectItem value="vacation" className="text-xs sm:text-sm">Vacation</SelectItem>
-                  <SelectItem value="sick" className="text-xs sm:text-sm">Sick</SelectItem>
-                  <SelectItem value="personal" className="text-xs sm:text-sm">Personal</SelectItem>
-                  <SelectItem value="fmla" className="text-xs sm:text-sm">FMLA</SelectItem>
-                  <SelectItem value="training" className="text-xs sm:text-sm">Training</SelectItem>
-                  <SelectItem value="military" className="text-xs sm:text-sm">Military</SelectItem>
-                  <SelectItem value="other" className="text-xs sm:text-sm">Other</SelectItem>
+                <SelectContent className="bg-slate-800 border-slate-600">
+                  <SelectItem value="vacation" className="text-xs sm:text-sm text-white">Vacation</SelectItem>
+                  <SelectItem value="sick" className="text-xs sm:text-sm text-white">Sick</SelectItem>
+                  <SelectItem value="personal" className="text-xs sm:text-sm text-white">Personal</SelectItem>
+                  <SelectItem value="fmla" className="text-xs sm:text-sm text-white">FMLA</SelectItem>
+                  <SelectItem value="training" className="text-xs sm:text-sm text-white">Training</SelectItem>
+                  <SelectItem value="military" className="text-xs sm:text-sm text-white">Military</SelectItem>
+                  <SelectItem value="other" className="text-xs sm:text-sm text-white">Other</SelectItem>
                 </SelectContent>
               </Select>
             </div>
