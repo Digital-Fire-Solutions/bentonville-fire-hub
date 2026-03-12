@@ -83,7 +83,8 @@ export default function ShiftSwapCard({ swap, shifts, isAdmin, currentUser }) {
         <div className="bg-slate-800/50 p-2 rounded">
           <p className="text-slate-400 text-xs mb-1">{swap.requesting_employee_name}'s Shift (giving away)</p>
           <p className="text-white font-medium">
-            {swap.my_shift_start_date && format(new Date(swap.my_shift_start_date), 'EEEE, MMM d, yyyy')}
+            {(swap.my_shift_start_date || swap.my_shift_date) && 
+              format(new Date(swap.my_shift_start_date || swap.my_shift_date), 'EEEE, MMM d, yyyy')}
             {swap.my_shift_start_time && swap.my_shift_end_time && (
               <span className="text-slate-400 text-xs ml-2">
                 {swap.my_shift_start_time} - {swap.my_shift_end_time}
@@ -94,7 +95,8 @@ export default function ShiftSwapCard({ swap, shifts, isAdmin, currentUser }) {
         <div className="bg-slate-800/50 p-2 rounded">
           <p className="text-slate-400 text-xs mb-1">{swap.target_employee_name}'s Shift (working for them)</p>
           <p className="text-white font-medium">
-            {swap.their_shift_start_date && format(new Date(swap.their_shift_start_date), 'EEEE, MMM d, yyyy')}
+            {(swap.their_shift_start_date || swap.their_shift_date) && 
+              format(new Date(swap.their_shift_start_date || swap.their_shift_date), 'EEEE, MMM d, yyyy')}
             {swap.their_shift_start_time && swap.their_shift_end_time && (
               <span className="text-slate-400 text-xs ml-2">
                 {swap.their_shift_start_time} - {swap.their_shift_end_time}
