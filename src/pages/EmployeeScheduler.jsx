@@ -22,6 +22,7 @@ import SwipeableDrawer from '../components/layout/SwipeableDrawer';
 import GlassCard from '../components/ui/GlassCard';
 import CoverageAlertButton from '../components/scheduler/CoverageAlertButton';
 import CallbackListModal from '../components/scheduler/CallbackListModal';
+import ShiftCalendarPicker from '../components/scheduler/ShiftCalendarPicker';
 
 
 import ShiftSwapCard from '../components/scheduler/ShiftSwapCard';
@@ -65,8 +66,10 @@ function EmployeeSchedulerContent() {
   const [timeOffForm, setTimeOffForm] = useState({
     leave_type: 'vacation',
     start_date: '',
+    start_time: '07:00',
     end_date: '',
-    hours_requested: 24,
+    end_time: '07:00',
+    hours_requested: 0,
     reason: ''
   });
 
@@ -308,7 +311,7 @@ function EmployeeSchedulerContent() {
       queryClient.invalidateQueries(['time-off-requests']);
       toast.success('Time off request submitted');
       setShowTimeOffModal(false);
-      setTimeOffForm({ leave_type: 'vacation', start_date: '', end_date: '', hours_requested: 24, reason: '' });
+      setTimeOffForm({ leave_type: 'vacation', start_date: '', start_time: '07:00', end_date: '', end_time: '07:00', hours_requested: 0, reason: '' });
     }
   });
 
@@ -1019,11 +1022,11 @@ function EmployeeSchedulerContent() {
 
       {/* Time Off Request Modal */}
       <Dialog open={showTimeOffModal} onOpenChange={setShowTimeOffModal}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
           <DialogHeader>
             <DialogTitle className="text-sm sm:text-base">Request Time Off</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="space-y-1">
               <Label className="text-xs">Leave Type</Label>
               <Select value={timeOffForm.leave_type} onValueChange={(value) => setTimeOffForm({ ...timeOffForm, leave_type: value })}>
@@ -1039,34 +1042,100 @@ function EmployeeSchedulerContent() {
                   <SelectItem value="military" className="text-xs sm:text-sm">Military</SelectItem>
                   <SelectItem value="other" className="text-xs sm:text-sm">Other</SelectItem>
                 </SelectContent>
-                </Select>
-                </div>
-                <div className="space-y-1">
-                <Label className="text-xs">Shift Start Date</Label>
-                <Input 
-                  type="date" 
-                  value={timeOffForm.start_date} 
-                  onChange={(e) => {
-                    const selectedDate = e.target.value;
-                    setTimeOffForm({ 
-                      ...timeOffForm, 
-                      start_date: selectedDate, 
-                      end_date: selectedDate 
-                    });
-                  }} 
-                  className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" 
-                />
-                <p className="text-[10px] text-slate-500">24-hour shift starting on this date at 07:00</p>
-                </div>
-                <div className="space-y-1">
-                <Label className="text-xs">Hours Requested (default: 24)</Label>
-                <Input type="number" value={timeOffForm.hours_requested} onChange={(e) => setTimeOffForm({ ...timeOffForm, hours_requested: parseFloat(e.target.value) })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
-                </div>
+              </Select>
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs">From (Start Date & Time)</Label>
+              <ShiftCalendarPicker 
+                value={timeOffForm.start_date}
+                onChange={(date) => {
+                  setTimeOffForm({ ...timeOffForm, start_date: date });
+                  // Auto-calculate hours when both dates are set
+                  if (timeOffForm.end_date) {
+                    const start = new Date(`${date}T${timeOffForm.start_time}`);
+                    const end = new Date(`${timeOffForm.end_date}T${timeOffForm.end_time}`);
+                    const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
+                    setTimeOffForm(prev => ({ ...prev, hours_requested: hours }));
+                  }
+                }}
+                userShift={currentUser?.assigned_shift}
+              />
+              <Input 
+                type="time" 
+                step="3600"
+                value={timeOffForm.start_time}
+                onChange={(e) => {
+                  setTimeOffForm({ ...timeOffForm, start_time: e.target.value });
+                  // Auto-calculate hours
+                  if (timeOffForm.start_date && timeOffForm.end_date) {
+                    const start = new Date(`${timeOffForm.start_date}T${e.target.value}`);
+                    const end = new Date(`${timeOffForm.end_date}T${timeOffForm.end_time}`);
+                    const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
+                    setTimeOffForm(prev => ({ ...prev, hours_requested: hours }));
+                  }
+                }}
+                className="bg-slate-700 border-slate-600 text-white text-xs h-8 mt-2"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs">To (End Date & Time)</Label>
+              <ShiftCalendarPicker 
+                value={timeOffForm.end_date}
+                onChange={(date) => {
+                  setTimeOffForm({ ...timeOffForm, end_date: date });
+                  // Auto-calculate hours when both dates are set
+                  if (timeOffForm.start_date) {
+                    const start = new Date(`${timeOffForm.start_date}T${timeOffForm.start_time}`);
+                    const end = new Date(`${date}T${timeOffForm.end_time}`);
+                    const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
+                    setTimeOffForm(prev => ({ ...prev, hours_requested: hours }));
+                  }
+                }}
+                userShift={currentUser?.assigned_shift}
+              />
+              <Input 
+                type="time" 
+                step="3600"
+                value={timeOffForm.end_time}
+                onChange={(e) => {
+                  setTimeOffForm({ ...timeOffForm, end_time: e.target.value });
+                  // Auto-calculate hours
+                  if (timeOffForm.start_date && timeOffForm.end_date) {
+                    const start = new Date(`${timeOffForm.start_date}T${timeOffForm.start_time}`);
+                    const end = new Date(`${timeOffForm.end_date}T${e.target.value}`);
+                    const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
+                    setTimeOffForm(prev => ({ ...prev, hours_requested: hours }));
+                  }
+                }}
+                className="bg-slate-700 border-slate-600 text-white text-xs h-8 mt-2"
+              />
+            </div>
+
+            {timeOffForm.hours_requested > 0 && (
+              <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+                <p className="text-xs text-blue-300 font-semibold">
+                  Total Hours: {timeOffForm.hours_requested.toFixed(1)}h
+                </p>
+              </div>
+            )}
+
             <div className="space-y-1">
               <Label className="text-xs">Reason</Label>
-              <Textarea value={timeOffForm.reason} onChange={(e) => setTimeOffForm({ ...timeOffForm, reason: e.target.value })} placeholder="Provide reason for time off..." className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs sm:text-sm" />
+              <Textarea 
+                value={timeOffForm.reason} 
+                onChange={(e) => setTimeOffForm({ ...timeOffForm, reason: e.target.value })} 
+                placeholder="Provide reason for time off..." 
+                className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs sm:text-sm" 
+              />
             </div>
-            <Button onClick={() => createTimeOffMutation.mutate(timeOffForm)} disabled={!timeOffForm.start_date || !timeOffForm.reason} className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 h-9 text-xs sm:text-sm">
+
+            <Button 
+              onClick={() => createTimeOffMutation.mutate(timeOffForm)} 
+              disabled={!timeOffForm.start_date || !timeOffForm.end_date || !timeOffForm.reason || timeOffForm.hours_requested <= 0} 
+              className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 h-9 text-xs sm:text-sm"
+            >
               Submit Request
             </Button>
           </div>
