@@ -33,6 +33,7 @@ import ShiftBiddingSystem from '../components/scheduler/ShiftBiddingSystem';
 import DailyStaffingModal from '../components/scheduler/DailyStaffingModal';
 import UserSearchSelect from '../components/ui/UserSearchSelect';
 import PayrollExport from '../components/scheduler/PayrollExport';
+import QuickOTWidget from '../components/scheduler/widgets/QuickOTWidget';
 
 function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -872,6 +873,12 @@ function EmployeeSchedulerContent() {
 
               {/* Leave Balance */}
               <LeaveBalanceCard balance={leaveBalance} />
+
+              {/* Quick OT Board */}
+              <QuickOTWidget 
+                isAdmin={isAdmin}
+                currentUser={currentUser}
+              />
             </div>
           )}
 
