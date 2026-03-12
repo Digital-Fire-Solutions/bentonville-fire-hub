@@ -676,14 +676,14 @@ function EmployeeSchedulerContent() {
                   ) : (
                     <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-semibold capitalize text-sm">{approvedTimeOff[0].leave_type}</span>
-                        <span className="text-xs px-2 py-1 bg-green-500/20 rounded">Approved</span>
+                        <span className="font-semibold capitalize text-sm text-white">{approvedTimeOff[0].leave_type}</span>
+                        <span className="text-xs px-2 py-1 bg-green-500/20 rounded text-green-300">Approved</span>
                       </div>
-                      <p className="text-sm mb-1">
+                      <p className="text-sm mb-1 text-white">
                         {format(new Date(approvedTimeOff[0].start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(approvedTimeOff[0].end_date + 'T12:00:00'), 'MMM d, yyyy')}
                         {approvedTimeOff[0].hours_requested && <span className="ml-2">({approvedTimeOff[0].hours_requested}h)</span>}
                       </p>
-                      <p className="text-xs mt-2 opacity-90">{approvedTimeOff[0].reason}</p>
+                      <p className="text-xs mt-2 text-slate-200">{approvedTimeOff[0].reason}</p>
                     </div>
                   );
                 })()}
