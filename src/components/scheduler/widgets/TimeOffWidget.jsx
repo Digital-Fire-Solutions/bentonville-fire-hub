@@ -40,47 +40,34 @@ export default function TimeOffWidget({
                   const email = request.employee_email?.toLowerCase() || '';
                   return !name.includes('test') && !email.includes('test');
                 })
-                .map(request => {
-                  const startDate = new Date(request.start_date + 'T12:00:00');
-                  const endDate = new Date(request.end_date + 'T12:00:00');
-                  return (
-                    <div key={request.id} className={`p-2 rounded border ${getLeaveTypeColor(request.leave_type)}`}>
-                      <div className="text-white text-xs font-medium">{getDisplayName(request.employee_email, request.employee_name)}</div>
-                      <div className="text-[10px] capitalize font-semibold mt-0.5">{request.leave_type.replace('_', ' ')}</div>
-                      <div className="text-[10px] mt-0.5 text-white">
-                        {startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - {endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                      </div>
-                      {request.hours_requested && (
-                        <div className="text-[10px] mt-0.5 font-semibold text-white">{request.hours_requested} hrs</div>
-                      )}
-                    </div>
-                  );
-                })
-              }
-              {shiftSwaps.map(swap => {
-                const swapDate = new Date((swap.my_shift_date === dateStr ? swap.my_shift_date : swap.their_shift_date) + 'T12:00:00');
-                return (
-                  <div key={swap.id} className="bg-slate-700/50 p-2 rounded border border-slate-600">
-                    <div className="text-white text-xs font-medium">
-                      {getDisplayName(
-                        swap.my_shift_date === dateStr ? swap.requesting_employee_email : swap.target_employee_email,
-                        swap.my_shift_date === dateStr ? swap.requesting_employee_name : swap.target_employee_name
-                      )}
-                    </div>
-                    <div className="text-[10px] text-slate-400">Swap Request</div>
-                    <div className="text-[10px] mt-0.5 text-white">
-                      {swapDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                    </div>
-                    <div className={`text-[10px] mt-0.5 capitalize ${
-                      swap.status === 'approved' ? 'text-green-400' :
-                      swap.status === 'declined' || swap.status === 'denied' ? 'text-red-400' :
-                      'text-amber-400'
-                    }`}>
-                      {swap.status}
-                    </div>
+                .map(request => (
+                  <div key={request.id} className={`p-2 rounded border ${getLeaveTypeColor(request.leave_type)}`}>
+                    <div className="text-white text-xs font-medium">{getDisplayName(request.employee_email, request.employee_name)}</div>
+                    <div className="text-[10px] capitalize font-semibold mt-0.5">{request.leave_type.replace('_', ' ')}</div>
+                    {request.hours_requested && (
+                      <div className="text-[10px] mt-0.5 opacity-90">{request.hours_requested}h</div>
+                    )}
                   </div>
-                );
-              })}
+                ))
+              }
+              {shiftSwaps.map(swap => (
+                <div key={swap.id} className="bg-slate-700/50 p-2 rounded border border-slate-600">
+                  <div className="text-white text-xs font-medium">
+                    {getDisplayName(
+                      swap.my_shift_date === dateStr ? swap.requesting_employee_email : swap.target_employee_email,
+                      swap.my_shift_date === dateStr ? swap.requesting_employee_name : swap.target_employee_name
+                    )}
+                  </div>
+                  <div className="text-[10px] text-slate-400">Swap Request</div>
+                  <div className={`text-[10px] mt-0.5 capitalize ${
+                    swap.status === 'approved' ? 'text-green-400' :
+                    swap.status === 'declined' || swap.status === 'denied' ? 'text-red-400' :
+                    'text-amber-400'
+                  }`}>
+                    {swap.status}
+                  </div>
+                </div>
+              ))}
             </>
           )}
         </div>
