@@ -177,8 +177,8 @@ export default function StationStaffingWidget({
                 onDrop={(e) => handleDrop(e, station.id)}
               >
                 <>
-                  <div className={`absolute inset-0 ${stationColor} opacity-5`} />
-                  <div className={`absolute top-0 right-0 ${stationColor} w-12 h-12 rounded-full opacity-10 -mr-4 -mt-4`} />
+                  <div className={`absolute inset-0 ${stationColor} opacity-5 pointer-events-none`} />
+                  <div className={`absolute top-0 right-0 ${stationColor} w-12 h-12 rounded-full opacity-10 -mr-4 -mt-4 pointer-events-none`} />
                 </>
                 <div className="flex items-center justify-between mb-1 relative z-10">
                   <div className="flex items-center gap-2">
