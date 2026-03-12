@@ -295,6 +295,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   };
 
   const handleDragStart = (e, shift) => {
+    console.log('Drag start:', shift.employee_name, 'from', shift.station);
     setDraggedShift(shift);
     e.dataTransfer.effectAllowed = 'move';
   };
@@ -314,12 +315,16 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   const handleDrop = (e, targetStationId) => {
     e.preventDefault();
+    console.log('Drop on station:', targetStationId);
+    console.log('Dragged shift:', draggedShift);
     setDragOverStation(null);
     if (!draggedShift || draggedShift.station === targetStationId) {
+      console.log('Drop cancelled - same station or no shift');
       setDraggedShift(null);
       return;
     }
     
+    console.log('Opening move dialog');
     // Open dialog to select hours
     setMoveData({
       shift: draggedShift,
