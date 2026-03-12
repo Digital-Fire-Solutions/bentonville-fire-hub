@@ -294,7 +294,6 @@ export default function StationStaffingWidget({
             );
           })}
         </div>
-      )}
     </div>
   );
 }
