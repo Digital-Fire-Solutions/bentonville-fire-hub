@@ -254,6 +254,11 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   
   // Filter time-off and swaps for this date
   const dayTimeOff = timeOffRequests.filter(request => {
+    // Filter out test users
+    const name = request.employee_name?.toLowerCase() || '';
+    const email = request.employee_email?.toLowerCase() || '';
+    if (name.includes('test') || email.includes('test')) return false;
+    
     const startDate = new Date(request.start_date);
     const endDate = new Date(request.end_date);
     const checkDate = new Date(dateStr);

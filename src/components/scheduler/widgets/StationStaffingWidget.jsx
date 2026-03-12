@@ -202,7 +202,7 @@ export default function StationStaffingWidget({
                     stationShifts.map(shift => (
                       <div 
                         key={shift.id}
-                        draggable="true"
+                        draggable={true}
                         onDragStart={(e) => handleDragStart(e, shift)}
                         onDragEnd={() => setDraggedShift(null)}
                         className="flex items-center gap-1 p-1.5 rounded border cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50 bg-slate-700/50 border-slate-600/50"

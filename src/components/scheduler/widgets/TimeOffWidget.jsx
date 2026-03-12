@@ -34,15 +34,22 @@ export default function TimeOffWidget({
             <p className="text-slate-500 text-[10px]">No absences or swaps</p>
           ) : (
             <>
-              {timeOffRequests.map(request => (
-                <div key={request.id} className={`p-2 rounded border ${getLeaveTypeColor(request.leave_type)}`}>
-                  <div className="text-white text-xs font-medium">{getDisplayName(request.employee_email, request.employee_name)}</div>
-                  <div className="text-[10px] capitalize font-semibold mt-0.5">{request.leave_type.replace('_', ' ')}</div>
-                  {request.hours_requested && (
-                    <div className="text-[10px] mt-0.5 opacity-90">{request.hours_requested}h</div>
-                  )}
-                </div>
-              ))}
+              {timeOffRequests
+                .filter(request => {
+                  const name = request.employee_name?.toLowerCase() || '';
+                  const email = request.employee_email?.toLowerCase() || '';
+                  return !name.includes('test') && !email.includes('test');
+                })
+                .map(request => (
+                  <div key={request.id} className={`p-2 rounded border ${getLeaveTypeColor(request.leave_type)}`}>
+                    <div className="text-white text-xs font-medium">{getDisplayName(request.employee_email, request.employee_name)}</div>
+                    <div className="text-[10px] capitalize font-semibold mt-0.5">{request.leave_type.replace('_', ' ')}</div>
+                    {request.hours_requested && (
+                      <div className="text-[10px] mt-0.5 opacity-90">{request.hours_requested}h</div>
+                    )}
+                  </div>
+                ))
+              }
               {shiftSwaps.map(swap => (
                 <div key={swap.id} className="bg-slate-700/50 p-2 rounded border border-slate-600">
                   <div className="text-white text-xs font-medium">

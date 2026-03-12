@@ -1042,9 +1042,21 @@ function EmployeeSchedulerContent() {
                 </Select>
                 </div>
                 <div className="space-y-1">
-                <Label className="text-xs">Date (24-hour shift)</Label>
-                <Input type="date" value={timeOffForm.start_date} onChange={(e) => setTimeOffForm({ ...timeOffForm, start_date: e.target.value, end_date: e.target.value })} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
-                <p className="text-[10px] text-slate-500">Leave is for the 24-hour shift only</p>
+                <Label className="text-xs">Shift Start Date</Label>
+                <Input 
+                  type="date" 
+                  value={timeOffForm.start_date} 
+                  onChange={(e) => {
+                    const selectedDate = e.target.value;
+                    setTimeOffForm({ 
+                      ...timeOffForm, 
+                      start_date: selectedDate, 
+                      end_date: selectedDate 
+                    });
+                  }} 
+                  className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" 
+                />
+                <p className="text-[10px] text-slate-500">24-hour shift starting on this date at 07:00</p>
                 </div>
                 <div className="space-y-1">
                 <Label className="text-xs">Hours Requested (default: 24)</Label>
