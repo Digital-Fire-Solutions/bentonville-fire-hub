@@ -74,10 +74,14 @@ function EmployeeSchedulerContent() {
   });
 
   const [swapForm, setSwapForm] = useState({
-    my_shift_date: '',
-    their_shift_date: '',
-    start_time: '07:00',
-    end_time: '07:00',
+    my_shift_start_date: '',
+    my_shift_end_date: '',
+    my_shift_start_time: '07:00',
+    my_shift_end_time: '07:00',
+    their_shift_start_date: '',
+    their_shift_end_date: '',
+    their_shift_start_time: '07:00',
+    their_shift_end_time: '07:00',
     hours_requested: 0,
     reason: '',
     target_employee_emails: [],
@@ -362,10 +366,14 @@ function EmployeeSchedulerContent() {
           requesting_employee_name: fullName,
           target_employee_email: targetEmail,
           target_employee_name: getUserDisplayName(targetUser),
-          my_shift_date: data.my_shift_date,
-          their_shift_date: data.their_shift_date,
-          start_time: data.start_time,
-          end_time: data.end_time,
+          my_shift_start_date: data.my_shift_start_date,
+          my_shift_end_date: data.my_shift_end_date || data.my_shift_start_date,
+          my_shift_start_time: data.my_shift_start_time,
+          my_shift_end_time: data.my_shift_end_time,
+          their_shift_start_date: data.their_shift_start_date,
+          their_shift_end_date: data.their_shift_end_date || data.their_shift_start_date,
+          their_shift_start_time: data.their_shift_start_time,
+          their_shift_end_time: data.their_shift_end_time,
           hours_requested: data.hours_requested,
           reason: data.reason,
           status: 'pending_employee',
@@ -381,7 +389,20 @@ function EmployeeSchedulerContent() {
       queryClient.invalidateQueries(['shift-swaps']);
       toast.success(`Swap request sent to ${variables.target_employee_emails.length} employee(s)`);
       setShowSwapModal(false);
-      setSwapForm({ my_shift_date: '', their_shift_date: '', start_time: '07:00', end_time: '07:00', hours_requested: 0, reason: '', target_employee_emails: [], role_filters: [] });
+      setSwapForm({ 
+        my_shift_start_date: '', 
+        my_shift_end_date: '', 
+        my_shift_start_time: '07:00', 
+        my_shift_end_time: '07:00', 
+        their_shift_start_date: '', 
+        their_shift_end_date: '', 
+        their_shift_start_time: '07:00', 
+        their_shift_end_time: '07:00', 
+        hours_requested: 0, 
+        reason: '', 
+        target_employee_emails: [], 
+        role_filters: [] 
+      });
     }
   });
 
@@ -1281,96 +1302,67 @@ function EmployeeSchedulerContent() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1">
-              <Label className="text-xs">Your Shift (giving away)</Label>
+              <Label className="text-xs">Your Shift Start (giving away)</Label>
               <ShiftCalendarPicker 
-                value={swapForm.my_shift_date}
-                onChange={(date) => {
-                  setSwapForm({ ...swapForm, my_shift_date: date });
-                  if (swapForm.start_time && swapForm.end_time) {
-                    const start = new Date(`${date}T${swapForm.start_time}`);
-                    const end = new Date(`${date}T${swapForm.end_time}`);
-                    const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
-                    setSwapForm(prev => ({ ...prev, hours_requested: hours }));
-                  }
-                }}
+                value={swapForm.my_shift_start_date}
+                onChange={(date) => setSwapForm({ ...swapForm, my_shift_start_date: date })}
                 userShift={currentUser?.assigned_shift}
               />
-              <div className="grid grid-cols-2 gap-2 mt-2">
-                <div>
-                  <Label className="text-[10px] text-slate-400">Start</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={swapForm.start_time}
-                    onChange={(e) => {
-                      setSwapForm({ ...swapForm, start_time: e.target.value });
-                      if (swapForm.my_shift_date) {
-                        const start = new Date(`${swapForm.my_shift_date}T${e.target.value}`);
-                        const end = new Date(`${swapForm.my_shift_date}T${swapForm.end_time}`);
-                        const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
-                        setSwapForm(prev => ({ ...prev, hours_requested: hours }));
-                      }
-                    }}
-                    className="bg-slate-700 border-slate-600 text-white text-xs h-8"
-                  />
-                </div>
-                <div>
-                  <Label className="text-[10px] text-slate-400">End</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={swapForm.end_time}
-                    onChange={(e) => {
-                      setSwapForm({ ...swapForm, end_time: e.target.value });
-                      if (swapForm.my_shift_date) {
-                        const start = new Date(`${swapForm.my_shift_date}T${swapForm.start_time}`);
-                        const end = new Date(`${swapForm.my_shift_date}T${e.target.value}`);
-                        const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
-                        setSwapForm(prev => ({ ...prev, hours_requested: hours }));
-                      }
-                    }}
-                    className="bg-slate-700 border-slate-600 text-white text-xs h-8"
-                  />
-                </div>
-              </div>
-              {swapForm.hours_requested > 0 && (
-                <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-2 mt-2">
-                  <p className="text-xs text-purple-300 font-semibold">
-                    Shift Hours: {swapForm.hours_requested.toFixed(1)}h
-                  </p>
-                </div>
-              )}
+              <Input 
+                type="time" 
+                step="3600"
+                value={swapForm.my_shift_start_time}
+                onChange={(e) => setSwapForm({ ...swapForm, my_shift_start_time: e.target.value })}
+                className="bg-slate-700 border-slate-600 text-white text-xs h-8 mt-2"
+              />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs">Their Shift (working for them)</Label>
+              <Label className="text-xs">Your Shift End (giving away)</Label>
               <ShiftCalendarPicker 
-                value={swapForm.their_shift_date}
-                onChange={(date) => setSwapForm({ ...swapForm, their_shift_date: date })}
+                value={swapForm.my_shift_end_date}
+                onChange={(date) => setSwapForm({ ...swapForm, my_shift_end_date: date })}
                 userShift={currentUser?.assigned_shift}
               />
-              <div className="grid grid-cols-2 gap-2 mt-2">
-                <div>
-                  <Label className="text-[10px] text-slate-400">Start</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={swapForm.their_start_time || swapForm.start_time}
-                    onChange={(e) => setSwapForm({ ...swapForm, their_start_time: e.target.value })}
-                    className="bg-slate-700 border-slate-600 text-white text-xs h-8"
-                  />
-                </div>
-                <div>
-                  <Label className="text-[10px] text-slate-400">End</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={swapForm.their_end_time || swapForm.end_time}
-                    onChange={(e) => setSwapForm({ ...swapForm, their_end_time: e.target.value })}
-                    className="bg-slate-700 border-slate-600 text-white text-xs h-8"
-                  />
-                </div>
-              </div>
+              <Input 
+                type="time" 
+                step="3600"
+                value={swapForm.my_shift_end_time}
+                onChange={(e) => setSwapForm({ ...swapForm, my_shift_end_time: e.target.value })}
+                className="bg-slate-700 border-slate-600 text-white text-xs h-8 mt-2"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs">Their Shift Start (working for them)</Label>
+              <ShiftCalendarPicker 
+                value={swapForm.their_shift_start_date}
+                onChange={(date) => setSwapForm({ ...swapForm, their_shift_start_date: date })}
+                userShift={currentUser?.assigned_shift}
+              />
+              <Input 
+                type="time" 
+                step="3600"
+                value={swapForm.their_shift_start_time}
+                onChange={(e) => setSwapForm({ ...swapForm, their_shift_start_time: e.target.value })}
+                className="bg-slate-700 border-slate-600 text-white text-xs h-8 mt-2"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs">Their Shift End (working for them)</Label>
+              <ShiftCalendarPicker 
+                value={swapForm.their_shift_end_date}
+                onChange={(date) => setSwapForm({ ...swapForm, their_shift_end_date: date })}
+                userShift={currentUser?.assigned_shift}
+              />
+              <Input 
+                type="time" 
+                step="3600"
+                value={swapForm.their_shift_end_time}
+                onChange={(e) => setSwapForm({ ...swapForm, their_shift_end_time: e.target.value })}
+                className="bg-slate-700 border-slate-600 text-white text-xs h-8 mt-2"
+              />
             </div>
 
             <div className="space-y-1">
@@ -1473,7 +1465,7 @@ function EmployeeSchedulerContent() {
                 console.log('Swap form data:', swapForm);
                 createSwapMutation.mutate(swapForm);
               }} 
-              disabled={!swapForm.my_shift_date || !swapForm.their_shift_date || swapForm.target_employee_emails.length === 0 || !swapForm.reason} 
+              disabled={!swapForm.my_shift_start_date || !swapForm.my_shift_end_date || !swapForm.their_shift_start_date || !swapForm.their_shift_end_date || swapForm.target_employee_emails.length === 0 || !swapForm.reason} 
               className="w-full bg-gradient-to-r from-purple-500 to-pink-600 h-9 text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Send to {swapForm.target_employee_emails.length || 0} Employee{swapForm.target_employee_emails.length !== 1 ? 's' : ''}
