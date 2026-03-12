@@ -569,12 +569,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-hidden !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 [&>button]:pointer-events-auto">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-hidden !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 !pointer-events-auto [&>button]:pointer-events-auto">
           <DialogHeader>
             <DialogTitle className="text-sm">Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
-      <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)] pointer-events-auto">
+      <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)]">
       <div className="grid grid-cols-3 gap-3 h-full">
         <div className="col-span-2 space-y-3">
           <StationStaffingWidget
