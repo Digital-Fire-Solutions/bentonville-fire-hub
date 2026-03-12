@@ -172,7 +172,20 @@ export default function Home() {
     refetchInterval: 6 * 60 * 60 * 1000
   });
 
+  const { data: burnStatusData } = useQuery({
+    queryKey: ['burn-status'],
+    queryFn: async () => {
+      const statuses = await base44.entities.BurnStatus.list();
+      return statuses[0] || null;
+    }
+  });
+
   const burnStatus = React.useMemo(() => {
+    // If admin has set an override, use that
+    if (burnStatusData?.override_status !== undefined && burnStatusData?.override_status !== null) {
+      return { canBurn: burnStatusData.override_status, loading: false };
+    }
+    
     if (!hourlyWeather?.forecast) return { canBurn: null, loading: !hourlyWeather };
     
     const hasHighWinds = hourlyWeather.forecast.some(hour => 
@@ -180,7 +193,7 @@ export default function Home() {
     );
     
     return { canBurn: !hasHighWinds, loading: false };
-  }, [hourlyWeather, burnThreshold]);
+  }, [hourlyWeather, burnThreshold, burnStatusData]);
 
   const hasActiveAlert = alerts.some(a => new Date(a.expires_at) > new Date());
 
