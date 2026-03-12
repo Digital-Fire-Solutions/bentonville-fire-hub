@@ -14,6 +14,7 @@ import StationStaffingWidget from './widgets/StationStaffingWidget';
 import StandbyEventsWidget from './widgets/StandbyEventsWidget';
 import TimeOffWidget from './widgets/TimeOffWidget';
 import DailyNotesWidget from './widgets/DailyNotesWidget';
+import QuickOTWidget from './widgets/QuickOTWidget';
 
 const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
@@ -650,6 +651,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             onDeleteEvent={(event) => deleteStandbyMutation.mutate(event)}
             onSignup={handleStandbySignup}
             getDisplayName={getDisplayName}
+          />
+          <QuickOTWidget 
+            isAdmin={isAdmin}
+            currentUser={currentUser}
           />
         </div>
       </div>
