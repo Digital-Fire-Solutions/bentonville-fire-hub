@@ -1447,11 +1447,14 @@ function EmployeeSchedulerContent() {
             </div>
 
             <Button 
-              onClick={() => createSwapMutation.mutate(swapForm)} 
-              disabled={!swapForm.my_shift_date || !swapForm.their_shift_date || swapForm.target_employee_emails.length === 0 || !swapForm.reason || swapForm.hours_requested <= 0} 
-              className="w-full bg-gradient-to-r from-purple-500 to-pink-600 h-9 text-xs sm:text-sm"
+              onClick={() => {
+                console.log('Swap form data:', swapForm);
+                createSwapMutation.mutate(swapForm);
+              }} 
+              disabled={!swapForm.my_shift_date || !swapForm.their_shift_date || swapForm.target_employee_emails.length === 0 || !swapForm.reason} 
+              className="w-full bg-gradient-to-r from-purple-500 to-pink-600 h-9 text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Send to {swapForm.target_employee_emails.length} Employee{swapForm.target_employee_emails.length !== 1 ? 's' : ''}
+              Send to {swapForm.target_employee_emails.length || 0} Employee{swapForm.target_employee_emails.length !== 1 ? 's' : ''}
             </Button>
           </div>
         </DialogContent>
