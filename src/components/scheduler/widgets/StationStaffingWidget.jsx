@@ -202,12 +202,17 @@ export default function StationStaffingWidget({
                     stationShifts.map(shift => (
                       <div 
                         key={shift.id}
-                        draggable={true}
-                        onDragStart={(e) => handleDragStart(e, shift)}
+                        draggable={isAdmin}
+                        onDragStart={(e) => {
+                          e.stopPropagation();
+                          handleDragStart(e, shift);
+                        }}
                         onDragEnd={() => setDraggedShift(null)}
-                        className="flex items-center gap-1 p-1.5 rounded border cursor-move hover:bg-slate-700/70 transition-colors active:opacity-50 bg-slate-700/50 border-slate-600/50"
+                        className={`flex items-center gap-1 p-1.5 rounded border transition-colors bg-slate-700/50 border-slate-600/50 ${
+                          isAdmin ? 'cursor-move hover:bg-slate-700/70 active:opacity-50' : ''
+                        }`}
                       >
-                        <GripVertical className="w-3 h-3 text-slate-500 flex-shrink-0" />
+                        <GripVertical className="w-3 h-3 text-slate-500 flex-shrink-0 pointer-events-none" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1 flex-wrap">
                             <span className="text-xs font-medium truncate text-white">
@@ -255,8 +260,13 @@ export default function StationStaffingWidget({
                                 }
                               }}
                             >
-                              <SelectTrigger className="h-6 w-6 p-0 border-0 hover:bg-slate-600/50 flex-shrink-0">
-                                <GripHorizontal className="w-3 h-3 text-slate-400" />
+                              <SelectTrigger 
+                                className="h-6 w-6 p-0 border-0 hover:bg-slate-600/50 flex-shrink-0"
+                                draggable={false}
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onTouchStart={(e) => e.stopPropagation()}
+                              >
+                                <GripHorizontal className="w-3 h-3 text-slate-400 pointer-events-none" />
                               </SelectTrigger>
                               <SelectContent className="bg-slate-700 border-slate-600">
                                 <SelectItem value="move" disabled className="text-xs font-semibold">Change To:</SelectItem>
@@ -271,9 +281,15 @@ export default function StationStaffingWidget({
                               size="sm"
                               variant="ghost"
                               className="h-6 w-6 p-0 hover:bg-blue-500/20 flex-shrink-0"
-                              onClick={() => onManualMove(shift)}
+                              draggable={false}
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onTouchStart={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onManualMove(shift);
+                              }}
                             >
-                              <ArrowRight className="w-3 h-3 text-blue-400" />
+                              <ArrowRight className="w-3 h-3 text-blue-400 pointer-events-none" />
                             </Button>
                           </>
                         )}
