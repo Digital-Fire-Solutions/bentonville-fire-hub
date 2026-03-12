@@ -75,6 +75,7 @@ function EmployeeSchedulerContent() {
 
   const [swapForm, setSwapForm] = useState({
     my_shift_date: '',
+    their_shift_date: '',
     start_time: '07:00',
     end_time: '07:00',
     hours_requested: 0,
@@ -355,16 +356,21 @@ function EmployeeSchedulerContent() {
       const swapRequests = [];
       
       for (const targetEmail of data.target_employee_emails) {
+        const targetUser = users.find(u => u.email === targetEmail);
         const swapData = {
           requesting_employee_email: currentUser.email,
           requesting_employee_name: fullName,
           target_employee_email: targetEmail,
+          target_employee_name: getUserDisplayName(targetUser),
           my_shift_date: data.my_shift_date,
+          their_shift_date: data.their_shift_date,
           start_time: data.start_time,
           end_time: data.end_time,
           hours_requested: data.hours_requested,
           reason: data.reason,
-          status: 'pending'
+          status: 'pending_employee',
+          employee_approved: false,
+          admin_approved: false
         };
         swapRequests.push(base44.entities.ShiftSwap.create(swapData));
       }
@@ -375,7 +381,7 @@ function EmployeeSchedulerContent() {
       queryClient.invalidateQueries(['shift-swaps']);
       toast.success(`Swap request sent to ${variables.target_employee_emails.length} employee(s)`);
       setShowSwapModal(false);
-      setSwapForm({ my_shift_date: '', start_time: '07:00', end_time: '07:00', hours_requested: 0, reason: '', target_employee_emails: [], role_filters: [] });
+      setSwapForm({ my_shift_date: '', their_shift_date: '', start_time: '07:00', end_time: '07:00', hours_requested: 0, reason: '', target_employee_emails: [], role_filters: [] });
     }
   });
 
@@ -1290,36 +1296,42 @@ function EmployeeSchedulerContent() {
                 userShift={currentUser?.assigned_shift}
               />
               <div className="grid grid-cols-2 gap-2 mt-2">
-                <Input 
-                  type="time" 
-                  step="3600"
-                  value={swapForm.start_time}
-                  onChange={(e) => {
-                    setSwapForm({ ...swapForm, start_time: e.target.value });
-                    if (swapForm.my_shift_date) {
-                      const start = new Date(`${swapForm.my_shift_date}T${e.target.value}`);
-                      const end = new Date(`${swapForm.my_shift_date}T${swapForm.end_time}`);
-                      const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
-                      setSwapForm(prev => ({ ...prev, hours_requested: hours }));
-                    }
-                  }}
-                  className="bg-slate-700 border-slate-600 text-white text-xs h-8"
-                />
-                <Input 
-                  type="time" 
-                  step="3600"
-                  value={swapForm.end_time}
-                  onChange={(e) => {
-                    setSwapForm({ ...swapForm, end_time: e.target.value });
-                    if (swapForm.my_shift_date) {
-                      const start = new Date(`${swapForm.my_shift_date}T${swapForm.start_time}`);
-                      const end = new Date(`${swapForm.my_shift_date}T${e.target.value}`);
-                      const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
-                      setSwapForm(prev => ({ ...prev, hours_requested: hours }));
-                    }
-                  }}
-                  className="bg-slate-700 border-slate-600 text-white text-xs h-8"
-                />
+                <div>
+                  <Label className="text-[10px] text-slate-400">Start</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={swapForm.start_time}
+                    onChange={(e) => {
+                      setSwapForm({ ...swapForm, start_time: e.target.value });
+                      if (swapForm.my_shift_date) {
+                        const start = new Date(`${swapForm.my_shift_date}T${e.target.value}`);
+                        const end = new Date(`${swapForm.my_shift_date}T${swapForm.end_time}`);
+                        const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
+                        setSwapForm(prev => ({ ...prev, hours_requested: hours }));
+                      }
+                    }}
+                    className="bg-slate-700 border-slate-600 text-white text-xs h-8"
+                  />
+                </div>
+                <div>
+                  <Label className="text-[10px] text-slate-400">End</Label>
+                  <Input 
+                    type="time" 
+                    step="3600"
+                    value={swapForm.end_time}
+                    onChange={(e) => {
+                      setSwapForm({ ...swapForm, end_time: e.target.value });
+                      if (swapForm.my_shift_date) {
+                        const start = new Date(`${swapForm.my_shift_date}T${swapForm.start_time}`);
+                        const end = new Date(`${swapForm.my_shift_date}T${e.target.value}`);
+                        const hours = Math.max(0, (end - start) / (1000 * 60 * 60));
+                        setSwapForm(prev => ({ ...prev, hours_requested: hours }));
+                      }
+                    }}
+                    className="bg-slate-700 border-slate-600 text-white text-xs h-8"
+                  />
+                </div>
               </div>
               {swapForm.hours_requested > 0 && (
                 <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-2 mt-2">
@@ -1328,6 +1340,15 @@ function EmployeeSchedulerContent() {
                   </p>
                 </div>
               )}
+            </div>
+
+            <div className="space-y-1">
+              <Label className="text-xs">Their Shift (working for them)</Label>
+              <ShiftCalendarPicker 
+                value={swapForm.their_shift_date}
+                onChange={(date) => setSwapForm({ ...swapForm, their_shift_date: date })}
+                userShift={currentUser?.assigned_shift}
+              />
             </div>
 
             <div className="space-y-1">
@@ -1427,7 +1448,7 @@ function EmployeeSchedulerContent() {
 
             <Button 
               onClick={() => createSwapMutation.mutate(swapForm)} 
-              disabled={!swapForm.my_shift_date || swapForm.target_employee_emails.length === 0 || !swapForm.reason || swapForm.hours_requested <= 0} 
+              disabled={!swapForm.my_shift_date || !swapForm.their_shift_date || swapForm.target_employee_emails.length === 0 || !swapForm.reason || swapForm.hours_requested <= 0} 
               className="w-full bg-gradient-to-r from-purple-500 to-pink-600 h-9 text-xs sm:text-sm"
             >
               Send to {swapForm.target_employee_emails.length} Employee{swapForm.target_employee_emails.length !== 1 ? 's' : ''}
