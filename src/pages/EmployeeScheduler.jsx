@@ -449,7 +449,7 @@ function EmployeeSchedulerContent() {
   , [shiftSwaps, currentUser?.email]);
 
   const pendingSwaps = React.useMemo(() =>
-    shiftSwaps.filter((s) => s.status === 'pending' || s.status === 'accepted')
+    shiftSwaps.filter((s) => s.status === 'pending_employee' || s.status === 'pending_admin')
   , [shiftSwaps]);
 
   const handleEditShift = (shift) => {
@@ -797,27 +797,19 @@ function EmployeeSchedulerContent() {
                       new Date(s.created_date) >= twelveMonthsAgo
                     ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
                     
-                    const activeSwap = recentSwaps.find(s => s.status === 'pending' || s.status === 'accepted');
+                    const activeSwap = recentSwaps.find(s => s.status === 'pending_employee' || s.status === 'pending_admin');
                     
                     return (
                       <>
                         {activeSwap ? (
                           <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 mb-3">
                             <div className="flex items-center justify-between mb-2">
-                              <span className="text-xs px-2 py-1 bg-purple-500/20 rounded text-purple-300 capitalize">{activeSwap.status}</span>
+                              <span className="text-xs px-2 py-1 bg-purple-500/20 rounded text-purple-300 capitalize">{activeSwap.status.replace('_', ' ')}</span>
                             </div>
                             <p className="text-sm text-white">
-                              {(() => {
-                                const myShift = shifts.find(s => s.id === activeSwap.requesting_shift_id);
-                                const theirShift = shifts.find(s => s.id === activeSwap.offered_shift_id);
-                                return myShift && theirShift ? (
-                                  <>
-                                    My {myShift.shift_type}: {format(new Date(myShift.start_date + 'T12:00:00'), 'MMM d')}
-                                    <br />
-                                    For {theirShift.shift_type}: {format(new Date(theirShift.start_date + 'T12:00:00'), 'MMM d')}
-                                  </>
-                                ) : 'Shift details unavailable';
-                              })()}
+                              Giving: {format(new Date(activeSwap.my_shift_start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(activeSwap.my_shift_end_date + 'T12:00:00'), 'MMM d')}
+                              <br />
+                              Working: {format(new Date(activeSwap.their_shift_start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(activeSwap.their_shift_end_date + 'T12:00:00'), 'MMM d')}
                             </p>
                           </div>
                         ) : (
@@ -828,27 +820,21 @@ function EmployeeSchedulerContent() {
                           <Select onValueChange={(id) => {
                             const swap = recentSwaps.find(s => s.id === id);
                             if (swap) {
-                              const myShift = shifts.find(s => s.id === swap.requesting_shift_id);
-                              const theirShift = shifts.find(s => s.id === swap.offered_shift_id);
-                              alert(`Status: ${swap.status}\n\nMy shift: ${myShift ? `${myShift.shift_type} - ${format(new Date(myShift.start_date + 'T12:00:00'), 'MMM d, yyyy')}` : 'N/A'}\nFor shift: ${theirShift ? `${theirShift.shift_type} - ${format(new Date(theirShift.start_date + 'T12:00:00'), 'MMM d, yyyy')}` : 'N/A'}\n\nSubmitted: ${format(new Date(swap.created_date), 'MMM d, yyyy h:mm a')}\n\n${swap.reason || ''}\n${swap.admin_notes ? '\nAdmin: ' + swap.admin_notes : ''}`);
+                              alert(`Status: ${swap.status.replace('_', ' ')}\n\nGiving away: ${format(new Date(swap.my_shift_start_date + 'T12:00:00'), 'MMM d, yyyy')} - ${format(new Date(swap.my_shift_end_date + 'T12:00:00'), 'MMM d, yyyy')}\nWorking for them: ${format(new Date(swap.their_shift_start_date + 'T12:00:00'), 'MMM d, yyyy')} - ${format(new Date(swap.their_shift_end_date + 'T12:00:00'), 'MMM d, yyyy')}\n\nSubmitted: ${format(new Date(swap.created_date), 'MMM d, yyyy h:mm a')}\n\n${swap.reason || ''}\n${swap.admin_notes ? '\nAdmin: ' + swap.admin_notes : ''}`);
                             }
                           }}>
                             <SelectTrigger className="w-full bg-slate-800/50 border-slate-600/50 text-sm h-9">
                               <SelectValue placeholder="View all trades (12 months)" />
                             </SelectTrigger>
                             <SelectContent className="bg-slate-900 border-slate-700 max-h-64">
-                              {recentSwaps.map(swap => {
-                                const myShift = shifts.find(s => s.id === swap.requesting_shift_id);
-                                const theirShift = shifts.find(s => s.id === swap.offered_shift_id);
-                                return (
-                                  <SelectItem key={swap.id} value={swap.id} className="text-white">
-                                    <div className="flex items-center gap-2">
-                                      <span className={`w-2 h-2 rounded-full ${swap.status === 'approved' ? 'bg-green-400' : swap.status === 'denied' ? 'bg-red-400' : 'bg-purple-400'}`} />
-                                      <span className="text-xs text-white">{myShift ? format(new Date(myShift.start_date + 'T12:00:00'), 'MMM d') : '?'} ↔ {theirShift ? format(new Date(theirShift.start_date + 'T12:00:00'), 'MMM d') : '?'}</span>
-                                    </div>
-                                  </SelectItem>
-                                );
-                              })}
+                              {recentSwaps.map(swap => (
+                                <SelectItem key={swap.id} value={swap.id} className="text-white">
+                                  <div className="flex items-center gap-2">
+                                    <span className={`w-2 h-2 rounded-full ${swap.status === 'approved' ? 'bg-green-400' : swap.status.includes('denied') ? 'bg-red-400' : 'bg-purple-400'}`} />
+                                    <span className="text-xs text-white">{format(new Date(swap.my_shift_start_date + 'T12:00:00'), 'MMM d')} ↔ {format(new Date(swap.their_shift_start_date + 'T12:00:00'), 'MMM d')}</span>
+                                  </div>
+                                </SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                         )}
