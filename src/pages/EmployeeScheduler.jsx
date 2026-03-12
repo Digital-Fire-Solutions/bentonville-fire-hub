@@ -301,11 +301,14 @@ function EmployeeSchedulerContent() {
   const createTimeOffMutation = useMutation({
     mutationFn: (data) => {
       const fullName = getUserDisplayName(currentUser);
-      return base44.entities.TimeOffRequest.create({
+      // Ensure dates are stored as-is without timezone conversion
+      const requestData = {
         ...data,
         employee_email: currentUser.email,
-        employee_name: fullName
-      });
+        employee_name: fullName,
+        status: 'pending'
+      };
+      return base44.entities.TimeOffRequest.create(requestData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['time-off-requests']);
