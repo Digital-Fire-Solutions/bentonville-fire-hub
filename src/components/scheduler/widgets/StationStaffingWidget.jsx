@@ -204,7 +204,6 @@ export default function StationStaffingWidget({
                         key={shift.id}
                         draggable={isAdmin}
                         onDragStart={(e) => {
-                          e.stopPropagation();
                           handleDragStart(e, shift);
                         }}
                         onDragEnd={() => setDraggedShift(null)}
