@@ -57,6 +57,46 @@ export default function WeatherWidget({ isAdmin = false }) {
     refetchInterval: 6 * 60 * 60 * 1000
   });
 
+  const { data: burnStatusData } = useQuery({
+    queryKey: ['burn-status'],
+    queryFn: async () => {
+      const statuses = await base44.entities.BurnStatus.list();
+      return statuses[0] || null;
+    }
+  });
+
+  useEffect(() => {
+    if (burnStatusData?.override_status !== undefined) {
+      setBurnOverride(burnStatusData.override_status);
+    }
+  }, [burnStatusData]);
+
+  const updateBurnOverrideMutation = useMutation({
+    mutationFn: async (newStatus) => {
+      const user = await base44.auth.me();
+      if (burnStatusData?.id) {
+        if (newStatus === null) {
+          await base44.entities.BurnStatus.delete(burnStatusData.id);
+        } else {
+          await base44.entities.BurnStatus.update(burnStatusData.id, {
+            override_status: newStatus,
+            set_by: user.email,
+            set_by_name: user.full_name
+          });
+        }
+      } else {
+        await base44.entities.BurnStatus.create({
+          override_status: newStatus,
+          set_by: user.email,
+          set_by_name: user.full_name
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries(['burn-status']);
+    }
+  });
+
   // Filter out expired alerts
   const activeAlerts = alerts.filter(a => !isPast(new Date(a.expires_at)));
 
@@ -400,7 +440,11 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
                   {isAdmin && (
                     <div className="flex items-center gap-1.5 bg-slate-700/50 px-2 py-1 rounded-lg border border-slate-600/50">
                       <button
-                        onClick={() => setBurnOverride(burnOverride === true ? null : true)}
+                        onClick={() => {
+                          const newStatus = burnOverride === true ? null : true;
+                          setBurnOverride(newStatus);
+                          updateBurnOverrideMutation.mutate(newStatus);
+                        }}
                         className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${
                           burnOverride === true 
                             ? 'bg-green-600 text-white' 
@@ -410,7 +454,11 @@ Return the EXACT numbers from AccuWeather, do not estimate or average.`,
                         YES
                       </button>
                       <button
-                        onClick={() => setBurnOverride(burnOverride === false ? null : false)}
+                        onClick={() => {
+                          const newStatus = burnOverride === false ? null : false;
+                          setBurnOverride(newStatus);
+                          updateBurnOverrideMutation.mutate(newStatus);
+                        }}
                         className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${
                           burnOverride === false 
                             ? 'bg-red-600 text-white' 
