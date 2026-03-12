@@ -768,7 +768,7 @@ function EmployeeSchedulerContent() {
                         <span className="text-xs text-slate-400">{request.leave_type}</span>
                       </div>
                       <p className="text-xs sm:text-sm">
-                        {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}
+                        {format(new Date(request.start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(request.end_date + 'T12:00:00'), 'MMM d')}
                         {request.hours_requested && <span className="ml-2">({request.hours_requested}h)</span>}
                       </p>
                       <p className="text-xs mt-1 opacity-90">{request.reason}</p>
@@ -846,7 +846,7 @@ function EmployeeSchedulerContent() {
                           <div>
                             <span className="font-semibold text-white text-sm">{request.employee_name}</span>
                             <span className="text-xs text-slate-400 ml-2">
-                              {format(new Date(request.start_date), 'MMM d')} - {format(new Date(request.end_date), 'MMM d')}
+                              {format(new Date(request.start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(request.end_date + 'T12:00:00'), 'MMM d')}
                             </span>
                           </div>
                           <span className="text-xs text-slate-500 capitalize">{request.leave_type}</span>
