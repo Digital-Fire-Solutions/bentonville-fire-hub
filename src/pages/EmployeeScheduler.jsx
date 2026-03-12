@@ -660,160 +660,163 @@ function EmployeeSchedulerContent() {
                 )}
               </GlassCard>
 
-              {/* Time Off Widget */}
-              <GlassCard className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-green-400" />
-                    Time Off
-                  </h3>
-                  <Button 
-                    size="sm"
-                    onClick={() => setShowTimeOffModal(true)} 
-                    className="bg-gradient-to-r from-green-500 to-emerald-600 h-8"
-                  >
-                    <Plus className="w-4 h-4 mr-1" />
-                    Request
-                  </Button>
-                </div>
-                {(() => {
-                  const twelveMonthsAgo = new Date();
-                  twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
-                  const recentRequests = myTimeOffRequests.filter(r => 
-                    new Date(r.created_date) >= twelveMonthsAgo
-                  ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
-                  
-                  const nextApproved = recentRequests.find(r => 
-                    r.status === 'approved' && new Date(r.end_date) >= new Date()
-                  );
-                  
-                  return (
-                    <>
-                      {nextApproved ? (
-                        <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3 mb-3">
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="font-semibold capitalize text-sm text-white">{nextApproved.leave_type}</span>
-                            <span className="text-xs px-2 py-1 bg-green-500/20 rounded text-green-300">Approved</span>
+              {/* Time Off and Shift Trades - Side by Side */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Time Off Widget */}
+                <GlassCard className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                      <FileText className="w-5 h-5 text-green-400" />
+                      Time Off
+                    </h3>
+                    <Button 
+                      size="sm"
+                      onClick={() => setShowTimeOffModal(true)} 
+                      className="bg-gradient-to-r from-green-500 to-emerald-600 h-8"
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      Request
+                    </Button>
+                  </div>
+                  {(() => {
+                    const twelveMonthsAgo = new Date();
+                    twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
+                    const recentRequests = myTimeOffRequests.filter(r => 
+                      new Date(r.created_date) >= twelveMonthsAgo
+                    ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+                    
+                    const nextApproved = recentRequests.find(r => 
+                      r.status === 'approved' && new Date(r.end_date) >= new Date()
+                    );
+                    
+                    return (
+                      <>
+                        {nextApproved ? (
+                          <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3 mb-3">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="font-semibold capitalize text-sm text-white">{nextApproved.leave_type}</span>
+                              <span className="text-xs px-2 py-1 bg-green-500/20 rounded text-green-300">Approved</span>
+                            </div>
+                            <p className="text-sm text-white">
+                              {format(new Date(nextApproved.start_date + 'T12:00:00'), 'MMM d, yyyy')} - {format(new Date(nextApproved.end_date + 'T12:00:00'), 'MMM d, yyyy')}
+                              {nextApproved.hours_requested && <span className="ml-2 font-semibold">({nextApproved.hours_requested} hrs)</span>}
+                            </p>
+                            {nextApproved.reason && <p className="text-xs mt-1 text-slate-200">{nextApproved.reason}</p>}
                           </div>
-                          <p className="text-sm text-white">
-                            {format(new Date(nextApproved.start_date + 'T12:00:00'), 'MMM d, yyyy')} - {format(new Date(nextApproved.end_date + 'T12:00:00'), 'MMM d, yyyy')}
-                            {nextApproved.hours_requested && <span className="ml-2 font-semibold">({nextApproved.hours_requested} hrs)</span>}
-                          </p>
-                          {nextApproved.reason && <p className="text-xs mt-1 text-slate-200">{nextApproved.reason}</p>}
-                        </div>
-                      ) : (
-                        <p className="text-slate-400 text-center py-4 text-sm mb-3">No upcoming time off</p>
-                      )}
-                      
-                      {recentRequests.length > 0 && (
-                        <Select onValueChange={(id) => {
-                          const req = recentRequests.find(r => r.id === id);
-                          if (req) {
-                            alert(`${req.leave_type} - ${req.status}\n${format(new Date(req.start_date + 'T12:00:00'), 'MMM d, yyyy')} - ${format(new Date(req.end_date + 'T12:00:00'), 'MMM d, yyyy')} (${req.hours_requested || 0} hrs)\n\nSubmitted: ${format(new Date(req.created_date), 'MMM d, yyyy h:mm a')}\n\n${req.reason || ''}\n${req.admin_notes ? '\nAdmin: ' + req.admin_notes : ''}`);
-                          }
-                        }}>
-                          <SelectTrigger className="w-full bg-slate-800/50 border-slate-600/50 text-sm h-9">
-                            <SelectValue placeholder="View all requests (12 months)" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-slate-900 border-slate-700 max-h-64">
-                            {recentRequests.map(req => (
-                              <SelectItem key={req.id} value={req.id}>
-                                <div className="flex items-center gap-2">
-                                  <span className={`w-2 h-2 rounded-full ${req.status === 'approved' ? 'bg-green-400' : req.status === 'denied' ? 'bg-red-400' : 'bg-amber-400'}`} />
-                                  <span className="text-xs">{format(new Date(req.start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(req.end_date + 'T12:00:00'), 'MMM d')} ({req.hours_requested || 0}h)</span>
-                                </div>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    </>
-                  );
-                })()}
-              </GlassCard>
-
-              {/* Shift Trades Widget */}
-              <GlassCard className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                    <ArrowRightLeft className="w-5 h-5 text-purple-400" />
-                    Shift Trades
-                  </h3>
-                  <Button 
-                    size="sm"
-                    onClick={() => setShowSwapModal(true)} 
-                    className="bg-gradient-to-r from-purple-500 to-pink-600 h-8"
-                  >
-                    <Plus className="w-4 h-4 mr-1" />
-                    Request
-                  </Button>
-                </div>
-                {(() => {
-                  const twelveMonthsAgo = new Date();
-                  twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
-                  const recentSwaps = mySwaps.filter(s => 
-                    new Date(s.created_date) >= twelveMonthsAgo
-                  ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
-                  
-                  const activeSwap = recentSwaps.find(s => s.status === 'pending' || s.status === 'accepted');
-                  
-                  return (
-                    <>
-                      {activeSwap ? (
-                        <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 mb-3">
-                          <div className="flex items-center justify-between mb-2">
-                            <span className="text-xs px-2 py-1 bg-purple-500/20 rounded text-purple-300 capitalize">{activeSwap.status}</span>
-                          </div>
-                          <p className="text-sm text-white">
-                            {(() => {
-                              const myShift = shifts.find(s => s.id === activeSwap.requesting_shift_id);
-                              const theirShift = shifts.find(s => s.id === activeSwap.offered_shift_id);
-                              return myShift && theirShift ? (
-                                <>
-                                  My {myShift.shift_type}: {format(new Date(myShift.start_date + 'T12:00:00'), 'MMM d')}
-                                  <br />
-                                  For {theirShift.shift_type}: {format(new Date(theirShift.start_date + 'T12:00:00'), 'MMM d')}
-                                </>
-                              ) : 'Shift details unavailable';
-                            })()}
-                          </p>
-                        </div>
-                      ) : (
-                        <p className="text-slate-400 text-center py-4 text-sm mb-3">No active trades</p>
-                      )}
-                      
-                      {recentSwaps.length > 0 && (
-                        <Select onValueChange={(id) => {
-                          const swap = recentSwaps.find(s => s.id === id);
-                          if (swap) {
-                            const myShift = shifts.find(s => s.id === swap.requesting_shift_id);
-                            const theirShift = shifts.find(s => s.id === swap.offered_shift_id);
-                            alert(`Status: ${swap.status}\n\nMy shift: ${myShift ? `${myShift.shift_type} - ${format(new Date(myShift.start_date + 'T12:00:00'), 'MMM d, yyyy')}` : 'N/A'}\nFor shift: ${theirShift ? `${theirShift.shift_type} - ${format(new Date(theirShift.start_date + 'T12:00:00'), 'MMM d, yyyy')}` : 'N/A'}\n\nSubmitted: ${format(new Date(swap.created_date), 'MMM d, yyyy h:mm a')}\n\n${swap.reason || ''}\n${swap.admin_notes ? '\nAdmin: ' + swap.admin_notes : ''}`);
-                          }
-                        }}>
-                          <SelectTrigger className="w-full bg-slate-800/50 border-slate-600/50 text-sm h-9">
-                            <SelectValue placeholder="View all trades (12 months)" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-slate-900 border-slate-700 max-h-64">
-                            {recentSwaps.map(swap => {
-                              const myShift = shifts.find(s => s.id === swap.requesting_shift_id);
-                              const theirShift = shifts.find(s => s.id === swap.offered_shift_id);
-                              return (
-                                <SelectItem key={swap.id} value={swap.id}>
+                        ) : (
+                          <p className="text-slate-400 text-center py-4 text-sm mb-3">No upcoming time off</p>
+                        )}
+                        
+                        {recentRequests.length > 0 && (
+                          <Select onValueChange={(id) => {
+                            const req = recentRequests.find(r => r.id === id);
+                            if (req) {
+                              alert(`${req.leave_type} - ${req.status}\n${format(new Date(req.start_date + 'T12:00:00'), 'MMM d, yyyy')} - ${format(new Date(req.end_date + 'T12:00:00'), 'MMM d, yyyy')} (${req.hours_requested || 0} hrs)\n\nSubmitted: ${format(new Date(req.created_date), 'MMM d, yyyy h:mm a')}\n\n${req.reason || ''}\n${req.admin_notes ? '\nAdmin: ' + req.admin_notes : ''}`);
+                            }
+                          }}>
+                            <SelectTrigger className="w-full bg-slate-800/50 border-slate-600/50 text-sm h-9">
+                              <SelectValue placeholder="View all requests (12 months)" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-slate-900 border-slate-700 max-h-64">
+                              {recentRequests.map(req => (
+                                <SelectItem key={req.id} value={req.id}>
                                   <div className="flex items-center gap-2">
-                                    <span className={`w-2 h-2 rounded-full ${swap.status === 'approved' ? 'bg-green-400' : swap.status === 'denied' ? 'bg-red-400' : 'bg-purple-400'}`} />
-                                    <span className="text-xs">{myShift ? format(new Date(myShift.start_date + 'T12:00:00'), 'MMM d') : '?'} ↔ {theirShift ? format(new Date(theirShift.start_date + 'T12:00:00'), 'MMM d') : '?'}</span>
+                                    <span className={`w-2 h-2 rounded-full ${req.status === 'approved' ? 'bg-green-400' : req.status === 'denied' ? 'bg-red-400' : 'bg-amber-400'}`} />
+                                    <span className="text-xs">{format(new Date(req.start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(req.end_date + 'T12:00:00'), 'MMM d')} ({req.hours_requested || 0}h)</span>
                                   </div>
                                 </SelectItem>
-                              );
-                            })}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    </>
-                  );
-                })()}
-              </GlassCard>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </>
+                    );
+                  })()}
+                </GlassCard>
+
+                {/* Shift Trades Widget */}
+                <GlassCard className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+                      <ArrowRightLeft className="w-5 h-5 text-purple-400" />
+                      Shift Trades
+                    </h3>
+                    <Button 
+                      size="sm"
+                      onClick={() => setShowSwapModal(true)} 
+                      className="bg-gradient-to-r from-purple-500 to-pink-600 h-8"
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      Request
+                    </Button>
+                  </div>
+                  {(() => {
+                    const twelveMonthsAgo = new Date();
+                    twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
+                    const recentSwaps = mySwaps.filter(s => 
+                      new Date(s.created_date) >= twelveMonthsAgo
+                    ).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+                    
+                    const activeSwap = recentSwaps.find(s => s.status === 'pending' || s.status === 'accepted');
+                    
+                    return (
+                      <>
+                        {activeSwap ? (
+                          <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 mb-3">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-xs px-2 py-1 bg-purple-500/20 rounded text-purple-300 capitalize">{activeSwap.status}</span>
+                            </div>
+                            <p className="text-sm text-white">
+                              {(() => {
+                                const myShift = shifts.find(s => s.id === activeSwap.requesting_shift_id);
+                                const theirShift = shifts.find(s => s.id === activeSwap.offered_shift_id);
+                                return myShift && theirShift ? (
+                                  <>
+                                    My {myShift.shift_type}: {format(new Date(myShift.start_date + 'T12:00:00'), 'MMM d')}
+                                    <br />
+                                    For {theirShift.shift_type}: {format(new Date(theirShift.start_date + 'T12:00:00'), 'MMM d')}
+                                  </>
+                                ) : 'Shift details unavailable';
+                              })()}
+                            </p>
+                          </div>
+                        ) : (
+                          <p className="text-slate-400 text-center py-4 text-sm mb-3">No active trades</p>
+                        )}
+                        
+                        {recentSwaps.length > 0 && (
+                          <Select onValueChange={(id) => {
+                            const swap = recentSwaps.find(s => s.id === id);
+                            if (swap) {
+                              const myShift = shifts.find(s => s.id === swap.requesting_shift_id);
+                              const theirShift = shifts.find(s => s.id === swap.offered_shift_id);
+                              alert(`Status: ${swap.status}\n\nMy shift: ${myShift ? `${myShift.shift_type} - ${format(new Date(myShift.start_date + 'T12:00:00'), 'MMM d, yyyy')}` : 'N/A'}\nFor shift: ${theirShift ? `${theirShift.shift_type} - ${format(new Date(theirShift.start_date + 'T12:00:00'), 'MMM d, yyyy')}` : 'N/A'}\n\nSubmitted: ${format(new Date(swap.created_date), 'MMM d, yyyy h:mm a')}\n\n${swap.reason || ''}\n${swap.admin_notes ? '\nAdmin: ' + swap.admin_notes : ''}`);
+                            }
+                          }}>
+                            <SelectTrigger className="w-full bg-slate-800/50 border-slate-600/50 text-sm h-9">
+                              <SelectValue placeholder="View all trades (12 months)" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-slate-900 border-slate-700 max-h-64">
+                              {recentSwaps.map(swap => {
+                                const myShift = shifts.find(s => s.id === swap.requesting_shift_id);
+                                const theirShift = shifts.find(s => s.id === swap.offered_shift_id);
+                                return (
+                                  <SelectItem key={swap.id} value={swap.id}>
+                                    <div className="flex items-center gap-2">
+                                      <span className={`w-2 h-2 rounded-full ${swap.status === 'approved' ? 'bg-green-400' : swap.status === 'denied' ? 'bg-red-400' : 'bg-purple-400'}`} />
+                                      <span className="text-xs">{myShift ? format(new Date(myShift.start_date + 'T12:00:00'), 'MMM d') : '?'} ↔ {theirShift ? format(new Date(theirShift.start_date + 'T12:00:00'), 'MMM d') : '?'}</span>
+                                    </div>
+                                  </SelectItem>
+                                );
+                              })}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </>
+                    );
+                  })()}
+                </GlassCard>
+              </div>
 
               {/* My Pending Requests */}
               {myTimeOffRequests.filter(r => r.status === 'pending').length > 0 && (
