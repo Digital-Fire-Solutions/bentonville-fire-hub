@@ -547,23 +547,12 @@ function EmployeeSchedulerContent() {
             const today = format(new Date(), 'yyyy-MM-dd');
             const todayShift = getShiftForDate(new Date());
             const todayShifts = shifts.filter(s => s.start_date <= today && s.end_date >= today && s.shift_type === todayShift);
-            const otShifts = manualShifts.filter(s => s.shift_type !== s.employee_shift_type && s.shift_type !== 'Kelly Day');
-            const totalMinStaffing = stations.reduce((sum, st) => sum + (st.min_staffing ? Object.values(st.min_staffing).reduce((s, v) => s + (v || 0), 0) : 0), 0);
-            const isUnderstaffed = todayShifts.length < totalMinStaffing && totalMinStaffing > 0;
-            const pendingCount = pendingRequests.length;
             return (
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border ${isUnderstaffed ? 'bg-red-500/15 border-red-500/40 text-red-300' : 'bg-green-500/15 border-green-500/30 text-green-300'}`}>
+                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-blue-500/15 border-blue-500/30 text-blue-300">
                   <Users className="w-3.5 h-3.5" />
-                  <span>{todayShifts.length} on shift today ({todayShift}){isUnderstaffed ? ' — understaffed' : ''}</span>
-                  {isUnderstaffed && <AlertTriangle className="w-3.5 h-3.5 text-red-400" />}
+                  <span>{todayShifts.length} on shift today ({todayShift})</span>
                 </div>
-                {pendingCount > 0 && (
-                  <button onClick={() => setActiveSection('requests')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-amber-500/15 border-amber-500/30 text-amber-300 hover:bg-amber-500/25 transition-colors">
-                    <Clock className="w-3.5 h-3.5" />
-                    {pendingCount} pending request{pendingCount > 1 ? 's' : ''}
-                  </button>
-                )}
               </div>
             );
           })()}
@@ -587,8 +576,8 @@ function EmployeeSchedulerContent() {
                     { id: 'dashboard', label: 'My Dashboard', icon: Users, color: 'bg-blue-500/15 text-blue-400', activeColor: 'bg-blue-500/25 text-blue-300 border-l-2 border-blue-500' },
                     { id: 'calendar', label: 'Calendar', icon: Calendar, color: 'bg-indigo-500/15 text-indigo-400', activeColor: 'bg-indigo-500/25 text-indigo-300 border-l-2 border-indigo-500' },
                     ...(isAdmin ? [
-                      { id: 'requests', label: 'Requests', icon: TrendingUp, color: 'bg-amber-500/15 text-amber-400', activeColor: 'bg-amber-500/25 text-amber-300 border-l-2 border-amber-500', badge: pendingRequests.length > 0 ? pendingRequests.length : null, divider: true },
-                      { id: 'staffing', label: 'Staffing Matrix', icon: BarChart3, color: 'bg-red-500/15 text-red-400', activeColor: 'bg-red-500/25 text-red-300 border-l-2 border-red-500' },
+                      { id: 'requests', label: 'Requests', icon: TrendingUp, color: 'bg-amber-500/15 text-amber-400', activeColor: 'bg-amber-500/25 text-amber-300 border-l-2 border-amber-500', badge: pendingRequests.length > 0 ? pendingRequests.length : null },
+                      { id: 'staffing', label: 'Staffing Matrix', icon: BarChart3, color: 'bg-red-500/15 text-red-400', activeColor: 'bg-red-500/25 text-red-300 border-l-2 border-red-500', divider: true },
                       { id: 'payroll', label: 'Payroll Export', icon: FileText, color: 'bg-emerald-500/15 text-emerald-400', activeColor: 'bg-emerald-500/25 text-emerald-300 border-l-2 border-emerald-500' },
                     ] : [])
                   ].map((tab) => {
@@ -738,10 +727,10 @@ function EmployeeSchedulerContent() {
                     {myTimeOffRequests.filter(r => r.status === 'pending').map(request => (
                       <div key={request.id} className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs text-slate-400 capitalize">{request.leave_type}</span>
-                          <span className="text-xs px-2 py-1 bg-amber-500/20 rounded">Pending</span>
+                          <span className="text-xs text-white capitalize">{request.leave_type}</span>
+                          <span className="text-xs px-2 py-1 bg-amber-500/20 rounded text-amber-300">Pending</span>
                         </div>
-                        <p className="text-sm">
+                        <p className="text-sm text-white">
                           {format(new Date(request.start_date + 'T12:00:00'), 'MMM d')} - {format(new Date(request.end_date + 'T12:00:00'), 'MMM d')}
                           {request.hours_requested && <span className="ml-2">({request.hours_requested}h)</span>}
                         </p>
