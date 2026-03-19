@@ -204,6 +204,14 @@ export default function NewsTicker({ isAdmin = false }) {
     staleTime: 30 * 1000,
   });
 
+  const today = new Date().toISOString().slice(0, 10);
+  const { data: dailyNotes = [] } = useQuery({
+    queryKey: ['daily-notes-ticker', today],
+    queryFn: () => base44.entities.DailyNote.filter({ date: today }),
+    refetchInterval: 60 * 1000,
+    staleTime: 30 * 1000,
+  });
+
   const sorted = [...bulletins].sort((a, b) => {
     const order = { urgent: 0, important: 1, normal: 2 };
     return (order[a.priority] ?? 2) - (order[b.priority] ?? 2);
@@ -214,29 +222,25 @@ export default function NewsTicker({ isAdmin = false }) {
       const width = innerRef.current.scrollWidth;
       setDuration(Math.max(20, width / 80));
     }
-  }, [sorted.length]);
+  }, [sorted.length, dailyNotes.length]);
 
   const highestPriority = sorted[0]?.priority || 'normal';
   const cfg = PRIORITY_CONFIG[highestPriority] || PRIORITY_CONFIG.normal;
 
-  const tickerItems = sorted.map((b, i) => {
-    const pcfg = PRIORITY_CONFIG[b.priority] || PRIORITY_CONFIG.normal;
-    return (
-      <span key={b.id} className="inline-flex items-center gap-2 mx-6">
-        <span className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded ${pcfg.badge} flex-shrink-0`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${pcfg.dot} inline-block`} />
-          {pcfg.label}
-        </span>
-        <span className="text-white/90 text-sm font-medium whitespace-nowrap">{b.title}</span>
-        {b.message && b.message !== b.title && (
-          <span className="text-slate-400 text-sm whitespace-nowrap">— {b.message}</span>
-        )}
-        {i < sorted.length - 1 && (
-          <span className="text-slate-600 mx-4 text-lg select-none">◆</span>
-        )}
+  const noteItems = dailyNotes.map((note, i) => (
+    <span key={`note-${note.id}`} className="inline-flex items-center gap-2 mx-6">
+      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-600 text-white flex-shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-purple-300 inline-block" />
+        NOTE
       </span>
-    );
-  });
+      <span className="text-white/90 text-sm font-medium whitespace-nowrap">{note.content}</span>
+      {i < dailyNotes.length - 1 && (
+        <span className="text-slate-600 mx-4 text-lg select-none">◆</span>
+      )}
+    </span>
+  ));
+
+  const allTickerItems = [...tickerItems, ...(tickerItems.length > 0 && noteItems.length > 0 ? [<span key="divider" className="text-slate-600 mx-4 text-lg select-none">◆</span>] : []), ...noteItems];
 
   return (
     <>
@@ -264,7 +268,7 @@ export default function NewsTicker({ isAdmin = false }) {
           <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-slate-950 to-transparent z-10 pointer-events-none" />
           <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-950 to-transparent z-10 pointer-events-none" />
 
-          {sorted.length === 0 ? (
+          {allTickerItems.length === 0 ? (
             <span className="text-slate-500 text-xs italic px-4">No active bulletins</span>
           ) : (
             <div
@@ -272,8 +276,8 @@ export default function NewsTicker({ isAdmin = false }) {
               className="flex items-center whitespace-nowrap"
               style={{ animation: `ticker-scroll ${duration}s linear infinite`, willChange: 'transform' }}
             >
-              {tickerItems}
-              {tickerItems}
+              {allTickerItems}
+              {allTickerItems}
             </div>
           )}
         </div>
