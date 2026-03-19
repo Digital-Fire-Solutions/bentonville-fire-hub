@@ -14,10 +14,16 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
   const { data: openShifts = [] } = useQuery({
     queryKey: ['open-shifts-ot'],
     queryFn: async () => {
-      const shifts = await base44.entities.EmployeeShift.filter({
-        status: 'open'
+      // Get both 'open' status AND shifts with no employee assigned
+      const [openStatus, noEmployee] = await Promise.all([
+        base44.entities.EmployeeShift.filter({ status: 'open' }),
+        base44.entities.EmployeeShift.filter({ employee_email: null })
+      ]);
+      const combined = [...openStatus];
+      noEmployee.forEach(s => {
+        if (!combined.find(x => x.id === s.id)) combined.push(s);
       });
-      return shifts.filter(s => !isBefore(parseISO(s.start_date), startOfDay(new Date())));
+      return combined.filter(s => !isBefore(parseISO(s.start_date), startOfDay(new Date())));
     },
     refetchInterval: 30000
   });
@@ -25,11 +31,13 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
   const { data: standbyEvents = [] } = useQuery({
     queryKey: ['standby-events-ot'],
     queryFn: async () => {
-      const events = await base44.entities.StandbyEvent.filter({});
-      return events.filter(e => 
-        !e.employee_email && 
-        !isBefore(parseISO(e.date), startOfDay(new Date()))
-      );
+      const events = await base44.entities.StandbyEvent.list();
+      return events.filter(e => {
+        // Show standby events that still have open role slots
+        const filledCount = (e.signups || []).length;
+        const needed = e.personnel_needed || 1;
+        return filledCount < needed && !isBefore(parseISO(e.date), startOfDay(new Date()));
+      });
     },
     refetchInterval: 30000
   });
@@ -38,6 +46,34 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
     queryKey: ['stations'],
     queryFn: () => base44.entities.Station.list(),
     staleTime: 5 * 60 * 1000
+  });
+
+  // Admin: post an open shift
+  const [showPostShift, setShowPostShift] = useState(false);
+  const [postForm, setPostForm] = useState({ date: '', start_time: '07:00', end_time: '19:00', role: 'firefighter', station: '' });
+
+  const postShiftMutation = useMutation({
+    mutationFn: async (data) => {
+      await base44.entities.EmployeeShift.create({
+        start_date: data.date,
+        end_date: data.date,
+        start_time: data.start_time,
+        end_time: data.end_time,
+        role: data.role,
+        station: data.station,
+        status: 'open',
+        shift_type: 'OT',
+        employee_email: null,
+        employee_name: 'Open'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['open-shifts-ot'] });
+      queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
+      toast.success('Open shift posted!');
+      setShowPostShift(false);
+      setPostForm({ date: '', start_time: '07:00', end_time: '19:00', role: 'firefighter', station: '' });
+    }
   });
 
   const claimShiftMutation = useMutation({
