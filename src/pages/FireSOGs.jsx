@@ -13,6 +13,7 @@ import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 
 import FavoriteButton from '../components/protocols/FavoriteButton';
+import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
 import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
 
 const DEFAULT_FIRE_SECTIONS = [
@@ -249,6 +250,10 @@ export default function FireSOGs() {
         onClose={() => setShowSearchModal(false)}
         defaultType="Fire"
       />
+
+      {aiAssistantsEnabled && (
+        <ProtocolAssistant protocolType="Fire" isFire={true} />
+      )}
     </PageContainer>
   );
 }

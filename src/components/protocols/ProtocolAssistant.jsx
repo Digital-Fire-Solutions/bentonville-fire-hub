@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 
-export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = false }) {
+export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = false, isFire = false }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -15,13 +15,14 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
   const [conversationId, setConversationId] = useState(null);
   const messagesEndRef = useRef(null);
 
-  const agentName = isHazMat ? 'captain_cold' : 'protocol_assistant';
-  const assistantName = isHazMat ? 'Captain Cold' : 'Jarvis';
-  const assistantTitle = isHazMat ? 'HazMat Specialist' : 'Protocol Assistant';
+  const agentName = isHazMat ? 'captain_cold' : isFire ? 'fire_assistant' : 'protocol_assistant';
+  const assistantName = isHazMat ? 'Captain Cold' : isFire ? 'Captain Query' : 'Jarvis';
+  const assistantTitle = isHazMat ? 'HazMat Specialist' : isFire ? 'Fire SOG Assistant' : 'Protocol Assistant';
   const assistantImage = isHazMat ?
   'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/cb702d170_Gemini_Generated_Image_mmylv5mmylv5mmyl.png' :
+  isFire ? 'https://images.unsplash.com/photo-1614032686163-bdc24c13d0b6?w=150&h=150&fit=crop&crop=face' :
   'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/82dc2b4a1_8a4056df-f07f-4701-83d6-d1c0b47e2a8f.png';
-  const assistantColor = isHazMat ? 'from-yellow-600 to-yellow-700' : 'from-blue-600 to-indigo-700';
+  const assistantColor = isHazMat ? 'from-yellow-600 to-yellow-700' : isFire ? 'from-orange-600 to-red-700' : 'from-blue-600 to-indigo-700';
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -51,8 +52,10 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
       let greeting;
       if (isHazMat) {
         greeting = `Captain Cold here. Former Marine, 30 years in the fire service, specializing in HazMat operations.\n\nI can help you with:\n\n- **ERG lookups** - Guide numbers, isolation distances, protective actions\n- **Chemical identification** - Placard numbers, UN/NA codes, material properties\n- **Tactical operations** - Approach routes, decon procedures, PPE requirements\n- **Incident command** - Scene size-up, resource needs, safety zones\n\nI reference the 2024 ERG first, then our SOGs, then pull from my 30 years of experience. What's the situation, Marine?`;
+      } else if (isFire) {
+        greeting = `Hey there, buddy! Captain Query here, wicked glad you stopped by.\n\nI can help you with:\n\n- **Fire SOG lookups** - Find any standard operating guideline\n- **Procedures** - Step-by-step tactical guidance\n- **Policy questions** - Department rules and regs\n\nJust ask away, kid. I'll search the indexed SOGs and get you the right answer, wicked fast.`;
       } else {
-        greeting = `Good day! I'm Jarvis, your ${protocolType} protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nHow may I be of service?`;
+        greeting = `Good day! I'm Jarvis, your ${protocolType} protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nHow may I be of service?`;, your ${protocolType} protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nHow may I be of service?`;
       }
 
       setMessages([{
@@ -145,7 +148,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0, opacity: 0 }}
           onClick={() => setIsOpen(true)} 
-          className={`bg-gradient-to-br mx-1 my-1 rounded-full fixed bottom-20 md:bottom-6 right-6 z-[9999] w-16 h-16 ${assistantColor} shadow-2xl ${isHazMat ? 'shadow-yellow-500/50' : 'shadow-blue-500/50'} flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20`}>
+          className={`bg-gradient-to-br mx-1 my-1 rounded-full fixed bottom-20 md:bottom-6 right-6 z-[9999] w-16 h-16 ${assistantColor} shadow-2xl ${isHazMat ? 'shadow-yellow-500/50' : isFire ? 'shadow-orange-500/50' : 'shadow-blue-500/50'} flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20`}>
 
 
             <img
@@ -258,7 +261,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
                 <Button
                 onClick={handleSend}
                 disabled={!inputValue.trim() || isLoading}
-                className={`px-4 bg-gradient-to-r ${assistantColor} ${isHazMat ? 'hover:from-yellow-700 hover:to-yellow-800' : 'hover:from-blue-700 hover:to-indigo-800'}`}>
+                className={`px-4 bg-gradient-to-r ${assistantColor} ${isHazMat ? 'hover:from-yellow-700 hover:to-yellow-800' : isFire ? 'hover:from-orange-700 hover:to-red-800' : 'hover:from-blue-700 hover:to-indigo-800'}`}>
 
                   <Send className="w-4 h-4" />
                 </Button>
