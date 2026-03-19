@@ -56,6 +56,18 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
   const postShiftMutation = useMutation({
     mutationFn: async (data) => {
       await base44.entities.EmployeeShift.create({
+        start_date: data.date,
+        end_date: data.date,
+        start_time: data.start_time,
+        end_time: data.end_time,
+        role: data.role,
+        station: data.station,
+        status: 'open',
+        shift_type: 'OT',
+        employee_name: 'Open'
+      });
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['open-shifts-ot'] });
       queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
       toast.success('Open shift posted!');
