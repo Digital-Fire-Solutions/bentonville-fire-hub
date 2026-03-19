@@ -425,6 +425,6 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
         )}
       </DialogContent>
     </Dialog>
-  </div>
+    </div>
   );
 }
