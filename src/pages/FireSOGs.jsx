@@ -162,101 +162,97 @@ export default function FireSOGs() {
   });
 
   return (
-    <>  
-    <PageContainer>
-      <PageHeader
-        title="Fire SOGs"
-        subtitle="Standard Operating Guidelines"
-        icon={Flame}
-        iconColor="bg-gradient-to-br from-orange-500 to-red-600"
-        iconGlow="bg-orange-500/40"
-        headerBg="linear-gradient(135deg, rgba(60,5,2,0.97) 0%, rgba(80,20,5,0.93) 40%, rgba(15,23,42,0.95) 100%)"
-        accentColor="#f97316"
-        rightContent={
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleHazMatClick}
-            className="flex items-center gap-2 px-4 py-2 bg-yellow-600/20 hover:bg-yellow-600/30 border border-yellow-500/40 rounded-xl text-yellow-400 transition-all shadow-lg shadow-yellow-500/10"
-          >
-            <span className="text-xl">☢️</span>
-            <span className="hidden sm:inline font-semibold">HazMat</span>
-          </motion.button>
-        }
-      />
+    <>
+      <PageContainer>
+        <PageHeader
+          title="Fire SOGs"
+          subtitle="Standard Operating Guidelines"
+          icon={Flame}
+          iconColor="bg-gradient-to-br from-orange-500 to-red-600"
+          iconGlow="bg-orange-500/40"
+          headerBg="linear-gradient(135deg, rgba(60,5,2,0.97) 0%, rgba(80,20,5,0.93) 40%, rgba(15,23,42,0.95) 100%)"
+          accentColor="#f97316"
+          rightContent={
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleHazMatClick}
+              className="flex items-center gap-2 px-4 py-2 bg-yellow-600/20 hover:bg-yellow-600/30 border border-yellow-500/40 rounded-xl text-yellow-400 transition-all shadow-lg shadow-yellow-500/10"
+            >
+              <span className="text-xl">☢️</span>
+              <span className="hidden sm:inline font-semibold">HazMat</span>
+            </motion.button>
+          }
+        />
 
-      <ContentContainer>
-        {/* Search bar and favorites filter */}
-        <div className="mb-6 flex flex-wrap items-center gap-2 sm:gap-3">
-          <motion.button
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
-            onClick={() => setShowSearchModal(true)}
-            className="flex-1 min-w-[200px] flex items-center gap-3 px-4 py-3 bg-slate-900/40 backdrop-blur-sm border border-white/10 rounded-xl text-slate-400 hover:border-white/20 hover:bg-slate-800/50 transition-all cursor-pointer shadow-lg"
-          >
-            <Search className="w-5 h-5" />
-            <span className="hidden sm:inline">Search SOGs, keywords, content...</span>
-            <span className="sm:hidden">Search...</span>
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
-            className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all shadow-lg ${
-              showFavoritesOnly 
-                ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 shadow-amber-500/10' 
-                : 'bg-slate-900/40 backdrop-blur-sm border-white/10 text-slate-400 hover:border-white/20'
-            }`}
-          >
-            <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
-            <span className="hidden sm:inline">Favorites</span>
-            {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
-          </motion.button>
-        </div>
-
-
-
-        {filteredSections.length > 0 && (
-          <>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredSections.map((section, index) => (
-                <SectionCard 
-                  key={section.name} 
-                  section={section} 
-                  type="Fire" 
-                  index={index}
-                  isFavorite={favoriteSections.includes(`Fire-${section.name}`)}
-                  onToggleFavorite={() => toggleSectionFavorite(section.name)}
-                />
-              ))}
-            </div>
-          </>
-        )}
-
-        {filteredSections.length === 0 && sortedProtocols.length === 0 && (searchQuery || showFavoritesOnly) && (
-          <div className="text-center py-16 bg-slate-900/40 backdrop-blur-xl rounded-2xl border border-white/10">
-            <Star className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-white mb-2">
-              {showFavoritesOnly ? 'No favorites yet' : 'No results found'}
-            </h3>
-            <p className="text-slate-400">
-              {showFavoritesOnly ? 'Star protocols to add them to your favorites' : 'Try a different search term'}
-            </p>
+        <ContentContainer>
+          <div className="mb-6 flex flex-wrap items-center gap-2 sm:gap-3">
+            <motion.button
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.99 }}
+              onClick={() => setShowSearchModal(true)}
+              className="flex-1 min-w-[200px] flex items-center gap-3 px-4 py-3 bg-slate-900/40 backdrop-blur-sm border border-white/10 rounded-xl text-slate-400 hover:border-white/20 hover:bg-slate-800/50 transition-all cursor-pointer shadow-lg"
+            >
+              <Search className="w-5 h-5" />
+              <span className="hidden sm:inline">Search SOGs, keywords, content...</span>
+              <span className="sm:hidden">Search...</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}
+              className={`flex items-center gap-2 px-4 py-3 rounded-xl border transition-all shadow-lg ${
+                showFavoritesOnly 
+                  ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 shadow-amber-500/10' 
+                  : 'bg-slate-900/40 backdrop-blur-sm border-white/10 text-slate-400 hover:border-white/20'
+              }`}
+            >
+              <Star className={`w-4 h-4 ${showFavoritesOnly ? 'fill-amber-400' : ''}`} />
+              <span className="hidden sm:inline">Favorites</span>
+              {favoriteProtocols.length > 0 && <span>({favoriteProtocols.length})</span>}
+            </motion.button>
           </div>
-        )}
-      </ContentContainer>
 
-      <AdvancedSearchModal
-        isOpen={showSearchModal}
-        onClose={() => setShowSearchModal(false)}
-        defaultType="Fire"
-      />
+          {filteredSections.length > 0 && (
+            <>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredSections.map((section, index) => (
+                  <SectionCard 
+                    key={section.name} 
+                    section={section} 
+                    type="Fire" 
+                    index={index}
+                    isFavorite={favoriteSections.includes(`Fire-${section.name}`)}
+                    onToggleFavorite={() => toggleSectionFavorite(section.name)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
 
-    </PageContainer>
+          {filteredSections.length === 0 && sortedProtocols.length === 0 && (searchQuery || showFavoritesOnly) && (
+            <div className="text-center py-16 bg-slate-900/40 backdrop-blur-xl rounded-2xl border border-white/10">
+              <Star className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">
+                {showFavoritesOnly ? 'No favorites yet' : 'No results found'}
+              </h3>
+              <p className="text-slate-400">
+                {showFavoritesOnly ? 'Star protocols to add them to your favorites' : 'Try a different search term'}
+              </p>
+            </div>
+          )}
+        </ContentContainer>
+
+        <AdvancedSearchModal
+          isOpen={showSearchModal}
+          onClose={() => setShowSearchModal(false)}
+          defaultType="Fire"
+        />
+      </PageContainer>
 
       {aiAssistantsEnabled && (
         <ProtocolAssistant protocolType="Fire" isFire={true} />
       )}
-    </>  
+    </>
   );
 }
