@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { base44 } from '@/api/base44Client';
 import { format, parseISO, isBefore, startOfDay } from 'date-fns';
 import ShiftCalendarPicker from '../ShiftCalendarPicker';
@@ -95,17 +96,30 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
     }
   });
 
+  const [standbyRolePicker, setStandbyRolePicker] = useState(null); // { event }
+  const [chosenRole, setChosenRole] = useState('');
+
   const claimStandbyMutation = useMutation({
-    mutationFn: async (event) => {
-      await base44.entities.StandbyEvent.update(event.id, {
+    mutationFn: async ({ event, role }) => {
+      const existingSignup = event.signups?.find(s => s.employee_email === currentUser.email);
+      if (existingSignup) throw new Error('You are already signed up for this event');
+      const roleSignups = event.signups?.filter(s => s.role === role) || [];
+      if (roleSignups.length >= 1) throw new Error('That role is already filled');
+      const updatedSignups = [...(event.signups || []), {
         employee_email: currentUser.email,
-        employee_name: currentUser.full_name
-      });
+        employee_name: currentUser.full_name,
+        role
+      }];
+      await base44.entities.StandbyEvent.update(event.id, { signups: updatedSignups });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['standby-events-ot'] });
       queryClient.invalidateQueries({ queryKey: ['standby-events'] });
-      toast.success('🔥 Standby claimed! Easy money!');
+      toast.success('🔥 Standby claimed!');
+      setStandbyRolePicker(null);
+      setChosenRole('');
+    },
+    onError: (err) => {
+      toast.error(err.message || 'Failed to claim standby');
     }
   });
 
@@ -336,14 +350,17 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
                 </div>
 
                 <Button
-                  size="sm"
-                  onClick={() => {
-                    if (item.type === 'shift') {
-                      claimShiftMutation.mutate(item.data);
-                    } else {
-                      claimStandbyMutation.mutate(item.data);
-                    }
-                  }}
+                 size="sm"
+                 onClick={() => {
+                   if (item.type === 'shift') {
+                     // Conflict check: does user already have a shift on this date?
+                     // We check via openShifts query data or just proceed — real conflict check is in EmployeeScheduler
+                     claimShiftMutation.mutate(item.data);
+                   } else {
+                     setStandbyRolePicker(item.data);
+                     setChosenRole(item.data.roles_needed?.[0] || '');
+                   }
+                 }}
                   disabled={claimShiftMutation.isPending || claimStandbyMutation.isPending}
                   className={`${
                     item.type === 'shift'
@@ -362,6 +379,45 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
         )}
       </div>
 
-    </div>
+    {/* Standby Role Picker Dialog */}
+    <Dialog open={!!standbyRolePicker} onOpenChange={() => { setStandbyRolePicker(null); setChosenRole(''); }}>
+      <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-sm !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
+        <DialogHeader>
+          <DialogTitle className="text-sm">Select Your Role</DialogTitle>
+        </DialogHeader>
+        {standbyRolePicker && (
+          <div className="space-y-3 py-2">
+            <p className="text-xs text-slate-400">{standbyRolePicker.event_name}</p>
+            <div className="space-y-1">
+              {(standbyRolePicker.roles_needed?.length > 0 ? standbyRolePicker.roles_needed : ['firefighter','paramedic','emt','engineer','captain']).map(role => {
+                const filled = standbyRolePicker.signups?.find(s => s.role === role);
+                return (
+                  <button
+                    key={role}
+                    disabled={!!filled}
+                    onClick={() => setChosenRole(role)}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm capitalize transition-colors ${
+                      filled ? 'opacity-40 cursor-not-allowed bg-slate-800 text-slate-500' :
+                      chosenRole === role ? 'bg-orange-500/30 border border-orange-500/60 text-white' :
+                      'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                    }`}
+                  >
+                    {role} {filled ? `— ${filled.employee_name}` : ''}
+                  </button>
+                );
+              })}
+            </div>
+            <Button
+              onClick={() => claimStandbyMutation.mutate({ event: standbyRolePicker, role: chosenRole })}
+              disabled={!chosenRole || claimStandbyMutation.isPending}
+              className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+            >
+              Claim Standby
+            </Button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  </div>
   );
 }
