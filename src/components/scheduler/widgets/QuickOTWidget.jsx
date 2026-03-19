@@ -64,6 +64,7 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
         station: data.station,
         status: 'open',
         shift_type: 'OT',
+        employee_email: '',
         employee_name: 'Open'
       });
     },
