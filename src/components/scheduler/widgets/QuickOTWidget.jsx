@@ -30,7 +30,7 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
   });
 
   const { data: standbyEvents = [] } = useQuery({
-    queryKey: ['standby-events-ot'],
+    queryKey: ['standby-events'],
     queryFn: async () => {
       const events = await base44.entities.StandbyEvent.list();
       return events.filter(e => {
