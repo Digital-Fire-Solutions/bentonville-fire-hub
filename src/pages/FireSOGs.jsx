@@ -162,6 +162,7 @@ export default function FireSOGs() {
   });
 
   return (
+    <>  
     <PageContainer>
       <PageHeader
         title="Fire SOGs"
