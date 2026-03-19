@@ -55,7 +55,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
       } else if (isFire) {
         greeting = `Hey there, buddy! Captain Query here, wicked glad you stopped by.\n\nI can help you with:\n\n- **Fire SOG lookups** - Find any standard operating guideline\n- **Procedures** - Step-by-step tactical guidance\n- **Policy questions** - Department rules and regs\n\nJust ask away, kid. I'll search the indexed SOGs and get you the right answer, wicked fast.`;
       } else {
-        greeting = `Good day! I'm Jarvis, your ${protocolType} protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nHow may I be of service?`;, your ${protocolType} protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nHow may I be of service?`;
+        greeting = "Good day! I'm Jarvis, your " + protocolType + " protocol assistant. I can help you:\n\n- **Answer questions** about specific protocols\n- **Summarize** complex procedures\n- **Find related protocols** for your situation\n\nHow may I be of service?";
       }
 
       setMessages([{
