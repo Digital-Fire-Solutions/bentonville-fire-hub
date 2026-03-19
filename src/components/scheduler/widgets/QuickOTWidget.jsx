@@ -274,7 +274,7 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
           filteredItems.map((item, idx) => (
             <div
               key={`${item.type}-${item.data.id}`}
-              className={`relative overflow-hidden rounded-lg border p-3 transition-all hover:scale-[1.02] ${
+              className={`relative overflow-hidden rounded-lg border p-3 transition-all ${
                 item.type === 'shift'
                   ? 'bg-blue-500/10 border-blue-500/30 hover:border-blue-500/50'
                   : 'bg-orange-500/10 border-orange-500/30 hover:border-orange-500/50'
@@ -362,17 +362,6 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
         )}
       </div>
 
-      {filteredItems.length > 0 && (
-        <div className="mt-3 pt-3 border-t border-slate-700/50">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400">Potential Earnings</span>
-            <span className="text-green-400 font-bold flex items-center gap-1">
-              <DollarSign className="w-3 h-3" />
-              {(totalOTHours * 1.5).toFixed(1)} OT hours
-            </span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
