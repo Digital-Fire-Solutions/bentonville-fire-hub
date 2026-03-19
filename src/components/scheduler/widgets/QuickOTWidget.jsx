@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { format, parseISO, isBefore, startOfDay } from 'date-fns';
+import ShiftCalendarPicker from '../ShiftCalendarPicker';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, DollarSign, Clock, MapPin, Zap, Users } from 'lucide-react';
@@ -55,24 +56,14 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
   const postShiftMutation = useMutation({
     mutationFn: async (data) => {
       await base44.entities.EmployeeShift.create({
-        start_date: data.date,
-        end_date: data.date,
-        start_time: data.start_time,
-        end_time: data.end_time,
-        role: data.role,
-        station: data.station,
-        status: 'open',
-        shift_type: 'OT',
-        employee_email: null,
-        employee_name: 'Open'
-      });
-    },
-    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['open-shifts-ot'] });
       queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
       toast.success('Open shift posted!');
       setShowPostShift(false);
       setPostForm({ date: '', start_time: '07:00', end_time: '19:00', role: 'firefighter', station: '' });
+    },
+    onError: (err) => {
+      toast.error('Failed to post shift: ' + (err?.message || 'Unknown error'));
     }
   });
 
@@ -175,10 +166,12 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
         <div className="mb-3 p-3 bg-slate-800/60 rounded-lg border border-slate-700/50 space-y-2">
           <p className="text-xs font-semibold text-slate-300">Post Open Shift</p>
           <div className="grid grid-cols-2 gap-2">
-            <div>
+            <div className="col-span-2">
               <label className="text-[10px] text-slate-400">Date</label>
-              <input type="date" value={postForm.date} onChange={e => setPostForm({...postForm, date: e.target.value})}
-                className="w-full bg-slate-700 border border-slate-600 text-white text-xs rounded px-2 py-1.5" />
+              <ShiftCalendarPicker
+                value={postForm.date}
+                onChange={date => setPostForm({...postForm, date})}
+              />
             </div>
             <div>
               <label className="text-[10px] text-slate-400">Role</label>
