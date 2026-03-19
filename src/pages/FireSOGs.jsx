@@ -251,9 +251,11 @@ export default function FireSOGs() {
         defaultType="Fire"
       />
 
+    </PageContainer>
+
       {aiAssistantsEnabled && (
         <ProtocolAssistant protocolType="Fire" isFire={true} />
       )}
-    </PageContainer>
+    </>  
   );
 }
