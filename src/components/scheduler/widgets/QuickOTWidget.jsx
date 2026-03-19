@@ -157,8 +157,68 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
             </p>
           </div>
         </div>
-        <Zap className="w-5 h-5 text-yellow-400 animate-pulse" />
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <button
+              onClick={() => setShowPostShift(!showPostShift)}
+              className="text-xs px-2 py-1 rounded-lg bg-green-600/20 border border-green-500/30 text-green-400 hover:bg-green-600/30 transition-all"
+            >
+              + Post Shift
+            </button>
+          )}
+          <Zap className="w-5 h-5 text-yellow-400 animate-pulse" />
+        </div>
       </div>
+
+      {/* Admin Post Shift Form */}
+      {isAdmin && showPostShift && (
+        <div className="mb-3 p-3 bg-slate-800/60 rounded-lg border border-slate-700/50 space-y-2">
+          <p className="text-xs font-semibold text-slate-300">Post Open Shift</p>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-[10px] text-slate-400">Date</label>
+              <input type="date" value={postForm.date} onChange={e => setPostForm({...postForm, date: e.target.value})}
+                className="w-full bg-slate-700 border border-slate-600 text-white text-xs rounded px-2 py-1.5" />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-400">Role</label>
+              <select value={postForm.role} onChange={e => setPostForm({...postForm, role: e.target.value})}
+                className="w-full bg-slate-700 border border-slate-600 text-white text-xs rounded px-2 py-1.5">
+                <option value="firefighter">Firefighter</option>
+                <option value="captain">Captain</option>
+                <option value="engineer">Engineer</option>
+                <option value="paramedic">Paramedic</option>
+                <option value="emt">EMT</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-400">Start</label>
+              <input type="time" step="3600" value={postForm.start_time} onChange={e => setPostForm({...postForm, start_time: e.target.value})}
+                className="w-full bg-slate-700 border border-slate-600 text-white text-xs rounded px-2 py-1.5" />
+            </div>
+            <div>
+              <label className="text-[10px] text-slate-400">End</label>
+              <input type="time" step="3600" value={postForm.end_time} onChange={e => setPostForm({...postForm, end_time: e.target.value})}
+                className="w-full bg-slate-700 border border-slate-600 text-white text-xs rounded px-2 py-1.5" />
+            </div>
+          </div>
+          <div>
+            <label className="text-[10px] text-slate-400">Station</label>
+            <select value={postForm.station} onChange={e => setPostForm({...postForm, station: e.target.value})}
+              className="w-full bg-slate-700 border border-slate-600 text-white text-xs rounded px-2 py-1.5">
+              <option value="">Select station...</option>
+              {stations.map(s => <option key={s.id} value={s.id}>Station {s.number}</option>)}
+            </select>
+          </div>
+          <button
+            onClick={() => postShiftMutation.mutate(postForm)}
+            disabled={!postForm.date || !postForm.station || postShiftMutation.isPending}
+            className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-xs font-semibold py-1.5 rounded-lg transition-colors"
+          >
+            Post Open Shift
+          </button>
+        </div>
+      )}
 
       {/* Filter Tabs */}
       <div className="flex gap-2 mb-3">
