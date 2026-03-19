@@ -83,6 +83,10 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
 
   const claimShiftMutation = useMutation({
     mutationFn: async (shift) => {
+      // Conflict check: does user already have a shift on this date?
+      const existing = await base44.entities.EmployeeShift.filter({ employee_email: currentUser.email });
+      const conflict = existing.find(s => s.start_date === shift.start_date && s.id !== shift.id);
+      if (conflict) throw new Error(`You already have a shift on ${shift.start_date}`);
       await base44.entities.EmployeeShift.update(shift.id, {
         employee_email: currentUser.email,
         employee_name: currentUser.full_name,
@@ -91,8 +95,11 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['open-shifts-ot'] });
-      queryClient.invalidateQueries({ queryKey: ['staffing'] });
+      queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
       toast.success('💰 Shift claimed! Get that OT!');
+    },
+    onError: (err) => {
+      toast.error(err.message || 'Failed to claim shift');
     }
   });
 
