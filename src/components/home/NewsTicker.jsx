@@ -227,6 +227,25 @@ export default function NewsTicker({ isAdmin = false }) {
   const highestPriority = sorted[0]?.priority || 'normal';
   const cfg = PRIORITY_CONFIG[highestPriority] || PRIORITY_CONFIG.normal;
 
+  const tickerItems = sorted.map((b, i) => {
+    const pcfg = PRIORITY_CONFIG[b.priority] || PRIORITY_CONFIG.normal;
+    return (
+      <span key={b.id} className="inline-flex items-center gap-2 mx-6">
+        <span className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded ${pcfg.badge} flex-shrink-0`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${pcfg.dot} inline-block`} />
+          {pcfg.label}
+        </span>
+        <span className="text-white/90 text-sm font-medium whitespace-nowrap">{b.title}</span>
+        {b.message && b.message !== b.title && (
+          <span className="text-slate-400 text-sm whitespace-nowrap">— {b.message}</span>
+        )}
+        {i < sorted.length - 1 && (
+          <span className="text-slate-600 mx-4 text-lg select-none">◆</span>
+        )}
+      </span>
+    );
+  });
+
   const noteItems = dailyNotes.map((note, i) => (
     <span key={`note-${note.id}`} className="inline-flex items-center gap-2 mx-6">
       <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-600 text-white flex-shrink-0">
