@@ -357,12 +357,11 @@ export default function Layout({ children }) {
 
         <button 
           onClick={() => {
-            const tabKey = 'DepartmentChecks';
             if (!location.pathname.includes('/DepartmentChecks')) {
-              navigationHistory.current[tabKey] = [location.pathname];
+              navigationHistory.current['DepartmentChecks'] = [location.pathname];
               navigate(createPageUrl('DepartmentChecks'));
             }
-            setExpandedSection(expandedSection === 'DepartmentChecks' ? null : 'DepartmentChecks');
+            setExpandedSection('DepartmentChecks');
           }}
           className={`sidebar-nav-item ${location.pathname.includes('/DepartmentChecks') ? 'active' : ''}`}
         >
@@ -401,12 +400,11 @@ export default function Layout({ children }) {
         })()}
         <button 
           onClick={() => {
-            const tabKey = 'EmployeeScheduler';
             if (!location.pathname.includes('/EmployeeScheduler')) {
-              navigationHistory.current[tabKey] = [location.pathname];
+              navigationHistory.current['EmployeeScheduler'] = [location.pathname];
               navigate(createPageUrl('EmployeeScheduler'));
             }
-            setExpandedSection(expandedSection === 'EmployeeScheduler' ? null : 'EmployeeScheduler');
+            setExpandedSection('EmployeeScheduler');
           }}
           className={`sidebar-nav-item ${location.pathname.includes('/EmployeeScheduler') ? 'active' : ''}`}
         >
