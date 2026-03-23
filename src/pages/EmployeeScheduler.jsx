@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Calendar, Plus, Check, X, Trash2, ChevronLeft, ChevronRight, ArrowRightLeft, Users, TrendingUp, BarChart3, FileText, Menu, AlertTriangle, Clock, Plane } from 'lucide-react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isWithinInterval, parseISO } from 'date-fns';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,8 +38,8 @@ import QuickOTWidget from '../components/scheduler/widgets/QuickOTWidget';
 function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const urlParams = new URLSearchParams(window.location.search);
-  const activeSection = urlParams.get('tab') || 'dashboard';
+  const [searchParams] = useSearchParams();
+  const activeSection = searchParams.get('tab') || 'dashboard';
   const setActiveSection = (tab) => {
     navigate(`/EmployeeScheduler?tab=${tab}`);
   };
