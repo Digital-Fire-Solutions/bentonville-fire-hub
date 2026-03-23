@@ -38,12 +38,6 @@ import QuickOTWidget from '../components/scheduler/widgets/QuickOTWidget';
 function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [, forceUpdate] = useState(0);
-  useEffect(() => {
-    const onPop = () => forceUpdate(n => n + 1);
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
   const urlParams = new URLSearchParams(window.location.search);
   const activeSection = urlParams.get('tab') || 'dashboard';
   const setActiveSection = (tab) => {
