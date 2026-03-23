@@ -47,10 +47,7 @@ function EmployeeSchedulerContent() {
   const urlParams = new URLSearchParams(window.location.search);
   const activeSection = urlParams.get('tab') || 'dashboard';
   const setActiveSection = (tab) => {
-    const next = new URL(window.location.href);
-    next.searchParams.set('tab', tab);
-    window.history.pushState({}, '', next.toString());
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    navigate(`/EmployeeScheduler?tab=${tab}`);
   };
 
   const [showShiftModal, setShowShiftModal] = useState(false);
