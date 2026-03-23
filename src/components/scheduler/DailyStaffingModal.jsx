@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -49,7 +49,43 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   });
   const [coverageAlertShifts, setCoverageAlertShifts] = useState([]);
   const [coverageAlertRoles, setCoverageAlertRoles] = useState([]);
+  const scrollContainerRef = useRef(null);
+  const scrollAnimRef = useRef(null);
 
+  const handleDragOverScroll = useCallback((e) => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const y = e.clientY - rect.top;
+    const threshold = 80;
+    const speed = 10;
+
+    if (scrollAnimRef.current) {
+      cancelAnimationFrame(scrollAnimRef.current);
+      scrollAnimRef.current = null;
+    }
+
+    if (y < threshold) {
+      const scroll = () => {
+        container.scrollTop -= speed;
+        scrollAnimRef.current = requestAnimationFrame(scroll);
+      };
+      scrollAnimRef.current = requestAnimationFrame(scroll);
+    } else if (y > rect.height - threshold) {
+      const scroll = () => {
+        container.scrollTop += speed;
+        scrollAnimRef.current = requestAnimationFrame(scroll);
+      };
+      scrollAnimRef.current = requestAnimationFrame(scroll);
+    }
+  }, []);
+
+  const handleDragEndScroll = useCallback(() => {
+    if (scrollAnimRef.current) {
+      cancelAnimationFrame(scrollAnimRef.current);
+      scrollAnimRef.current = null;
+    }
+  }, []);
 
   const queryClient = useQueryClient();
 
@@ -576,7 +612,13 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             <DialogTitle className="text-sm">Daily Staffing — {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
-      <div className="py-1 sm:py-2 overflow-y-auto max-h-[calc(100dvh-60px)] sm:max-h-[calc(90vh-80px)] px-1 sm:px-0">
+      <div
+        ref={scrollContainerRef}
+        className="py-1 sm:py-2 overflow-y-auto max-h-[calc(100dvh-60px)] sm:max-h-[calc(90vh-80px)] px-1 sm:px-0"
+        onDragOver={handleDragOverScroll}
+        onDragEnd={handleDragEndScroll}
+        onDrop={handleDragEndScroll}
+      >
       <div className="flex flex-col gap-3">
         {/* Notes / Time Off / Standby tabs at top */}
         <div className="w-full">
