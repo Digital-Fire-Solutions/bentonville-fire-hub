@@ -9,7 +9,12 @@ export default function Layout({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const [expandedSection, setExpandedSection] = useState(null);
+  const getInitialSection = () => {
+    if (location.pathname.includes('/EmployeeScheduler')) return 'EmployeeScheduler';
+    if (location.pathname.includes('/DepartmentChecks')) return 'DepartmentChecks';
+    return null;
+  };
+  const [expandedSection, setExpandedSection] = useState(getInitialSection);
   const navigationHistory = useRef({
     DepartmentChecks: ['/DepartmentChecks'],
     Home: ['/Home', '/'],
@@ -318,27 +323,10 @@ export default function Layout({ children }) {
 
       {/* Sidebar Navigation for Desktop */}
       <nav className="sidebar-nav">
-        <div className="mb-3">
-          <h2 className="text-white font-bold text-base px-2 text-center">Fire Hub</h2>
-        </div>
+        <div className="mb-1" />
 
         {/* Home - visually distinct */}
-        <button 
-          onClick={() => {
-            const tabKey = 'Home';
-            const history = navigationHistory.current[tabKey];
-            if (location.pathname === '/Home' || location.pathname === '/') {
-              if (history.length > 1) {
-                history.pop();
-                navigate(history[history.length - 1]);
-              }
-            } else {
-              navigationHistory.current[tabKey] = [location.pathname];
-              navigate(createPageUrl('Home'));
-            }
-          }}
-          className={`sidebar-nav-item ${location.pathname === '/Home' || location.pathname === '/' ? 'active' : ''}`}
-          style={{ fontSize: '15px', padding: '12px 12px', background: location.pathname === '/Home' || location.pathname === '/' ? undefined : 'rgba(255,255,255,0.04)', borderRadius: '12px', marginBottom: '6px' }}
+        <button
         >
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: 22, height: 22 }}>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -355,15 +343,11 @@ export default function Layout({ children }) {
         <button 
           onClick={() => {
             const tabKey = 'DepartmentChecks';
-            if (expandedSection === 'DepartmentChecks' && location.pathname.includes('/DepartmentChecks')) {
-              setExpandedSection(null);
-            } else {
-              setExpandedSection('DepartmentChecks');
-              if (!location.pathname.includes('/DepartmentChecks')) {
-                navigationHistory.current[tabKey] = [location.pathname];
-                navigate(createPageUrl('DepartmentChecks'));
-              }
+            if (!location.pathname.includes('/DepartmentChecks')) {
+              navigationHistory.current[tabKey] = [location.pathname];
+              navigate(createPageUrl('DepartmentChecks'));
             }
+            setExpandedSection(expandedSection === 'DepartmentChecks' ? null : 'DepartmentChecks');
           }}
           className={`sidebar-nav-item ${location.pathname.includes('/DepartmentChecks') ? 'active' : ''}`}
         >
@@ -403,15 +387,11 @@ export default function Layout({ children }) {
         <button 
           onClick={() => {
             const tabKey = 'EmployeeScheduler';
-            if (expandedSection === 'EmployeeScheduler' && location.pathname.includes('/EmployeeScheduler')) {
-              setExpandedSection(null);
-            } else {
-              setExpandedSection('EmployeeScheduler');
-              if (!location.pathname.includes('/EmployeeScheduler')) {
-                navigationHistory.current[tabKey] = [location.pathname];
-                navigate(createPageUrl('EmployeeScheduler'));
-              }
+            if (!location.pathname.includes('/EmployeeScheduler')) {
+              navigationHistory.current[tabKey] = [location.pathname];
+              navigate(createPageUrl('EmployeeScheduler'));
             }
+            setExpandedSection(expandedSection === 'EmployeeScheduler' ? null : 'EmployeeScheduler');
           }}
           className={`sidebar-nav-item ${location.pathname.includes('/EmployeeScheduler') ? 'active' : ''}`}
         >
