@@ -1510,18 +1510,5 @@ function EmployeeSchedulerContent() {
       }
 
 export default function EmployeeScheduler() {
-  return (
-    <React.Suspense fallback={
-      <PageContainer>
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="text-center">
-            <div className="w-16 h-16 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-slate-400">Loading...</p>
-          </div>
-        </div>
-      </PageContainer>
-    }>
-      <EmployeeSchedulerContent />
-    </React.Suspense>
-  );
+  return <EmployeeSchedulerContent />;
 }
