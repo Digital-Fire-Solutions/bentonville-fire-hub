@@ -9,11 +9,21 @@ export default function Layout({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const [expandedSection, setExpandedSection] = useState(null);
   const navigationHistory = useRef({
     DepartmentChecks: ['/DepartmentChecks'],
     Home: ['/Home', '/'],
     EmployeeScheduler: ['/EmployeeScheduler']
   });
+
+  // Auto-expand sidebar section based on current path
+  React.useEffect(() => {
+    if (location.pathname.includes('/EmployeeScheduler')) {
+      setExpandedSection('EmployeeScheduler');
+    } else if (location.pathname.includes('/DepartmentChecks')) {
+      setExpandedSection('DepartmentChecks');
+    }
+  }, [location.pathname]);
 
   // Scroll to top on page navigation
   useEffect(() => {
@@ -366,17 +376,14 @@ export default function Layout({ children }) {
         <button 
           onClick={() => {
             const tabKey = 'EmployeeScheduler';
-            const history = navigationHistory.current[tabKey];
-            if (location.pathname.startsWith('/EmployeeScheduler')) {
-              if (history.length > 1) {
-                history.pop();
-                navigate(history[history.length - 1]);
-              } else {
+            if (expandedSection === 'EmployeeScheduler' && location.pathname.includes('/EmployeeScheduler')) {
+              setExpandedSection(null);
+            } else {
+              setExpandedSection('EmployeeScheduler');
+              if (!location.pathname.includes('/EmployeeScheduler')) {
+                navigationHistory.current[tabKey] = [location.pathname];
                 navigate(createPageUrl('EmployeeScheduler'));
               }
-            } else {
-              navigationHistory.current[tabKey] = [location.pathname];
-              navigate(createPageUrl('EmployeeScheduler'));
             }
           }}
           className={`sidebar-nav-item ${location.pathname.includes('/EmployeeScheduler') ? 'active' : ''}`}
@@ -385,25 +392,28 @@ export default function Layout({ children }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <span>Schedule</span>
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: 12, height: 12, marginLeft: 'auto', transition: 'transform 0.2s', transform: expandedSection === 'EmployeeScheduler' ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
         </button>
 
-        {/* Scheduler sub-nav — shown when on EmployeeScheduler page */}
-        {location.pathname.includes('/EmployeeScheduler') && (() => {
+        {/* Scheduler sub-nav */}
+        {expandedSection === 'EmployeeScheduler' && (() => {
           const urlParams = new URLSearchParams(location.search);
           const activeTab = urlParams.get('tab') || 'dashboard';
           const tabs = [
             { id: 'dashboard', label: 'My Dashboard' },
             { id: 'calendar', label: 'Calendar' },
-            { id: 'requests', label: 'Requests', adminOnly: true },
-            { id: 'staffing', label: 'Staffing Matrix', adminOnly: true },
-            { id: 'payroll', label: 'Payroll Export', adminOnly: true },
+            { id: 'requests', label: 'Requests' },
+            { id: 'staffing', label: 'Staffing Matrix' },
+            { id: 'payroll', label: 'Payroll Export' },
           ];
           return tabs.map(tab => (
             <button
               key={tab.id}
               onClick={() => navigate(`/EmployeeScheduler?tab=${tab.id}`)}
-              className={`sidebar-nav-item pl-8 text-[12px] ${
-                activeTab === tab.id
+              className={`sidebar-nav-item ${
+                activeTab === tab.id && location.pathname.includes('/EmployeeScheduler')
                   ? 'text-indigo-300 bg-indigo-500/10 border-l-2 border-indigo-400'
                   : 'text-slate-500 hover:text-slate-300'
               }`}
