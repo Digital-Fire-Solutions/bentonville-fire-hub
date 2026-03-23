@@ -353,17 +353,14 @@ export default function Layout({ children }) {
         <button 
           onClick={() => {
             const tabKey = 'DepartmentChecks';
-            const history = navigationHistory.current[tabKey];
-            if (location.pathname.startsWith('/DepartmentChecks')) {
-              if (history.length > 1) {
-                history.pop();
-                navigate(history[history.length - 1]);
-              } else {
+            if (expandedSection === 'DepartmentChecks' && location.pathname.includes('/DepartmentChecks')) {
+              setExpandedSection(null);
+            } else {
+              setExpandedSection('DepartmentChecks');
+              if (!location.pathname.includes('/DepartmentChecks')) {
+                navigationHistory.current[tabKey] = [location.pathname];
                 navigate(createPageUrl('DepartmentChecks'));
               }
-            } else {
-              navigationHistory.current[tabKey] = [location.pathname];
-              navigate(createPageUrl('DepartmentChecks'));
             }
           }}
           className={`sidebar-nav-item ${location.pathname.includes('/DepartmentChecks') ? 'active' : ''}`}
@@ -372,7 +369,38 @@ export default function Layout({ children }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7l-3 3-1.5-1.5" />
           </svg>
           <span>Department Checks</span>
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: 12, height: 12, marginLeft: 'auto', transition: 'transform 0.2s', transform: expandedSection === 'DepartmentChecks' ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
         </button>
+
+        {/* DepartmentChecks sub-nav */}
+        {expandedSection === 'DepartmentChecks' && (() => {
+          const urlParams = new URLSearchParams(location.search);
+          const activeTab = urlParams.get('tab') || 'checks';
+          const tabs = [
+            { id: 'checks', label: 'Station Checks' },
+            { id: 'narcotic-checks', label: 'Narcotics Checks' },
+            { id: 'receipts', label: 'Receipts & Invoices' },
+            { id: 'apparatus', label: 'Apparatus Status' },
+            { id: 'maintenance', label: 'Maintenance Calendar' },
+            { id: 'admin', label: 'Admin Setup' },
+          ];
+          return tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => navigate(`/DepartmentChecks?tab=${tab.id}`)}
+              className={`sidebar-nav-item ${
+                activeTab === tab.id && location.pathname.includes('/DepartmentChecks')
+                  ? 'text-sky-300 bg-sky-500/10 border-l-2 border-sky-400'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+              style={{ padding: '6px 8px 6px 28px', fontSize: '11px' }}
+            >
+              <span>{tab.label}</span>
+            </button>
+          ));
+        })()}
         <button 
           onClick={() => {
             const tabKey = 'EmployeeScheduler';
