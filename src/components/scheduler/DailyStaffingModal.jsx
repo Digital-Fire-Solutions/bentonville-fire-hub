@@ -577,60 +577,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
           </DialogHeader>
 
       <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)]">
-      <div className="flex flex-col lg:flex-row gap-3">
-        <div className="flex-1 min-w-0 space-y-3">
-          <StationStaffingWidget
-            stations={stations}
-            shifts={dayShifts}
-            users={users}
-            dateStr={dateStr}
-            isAdmin={isAdmin}
-            currentUser={currentUser}
-            onCreateShift={(data) => createShiftMutation.mutate(data)}
-            onUpdateShift={(id, data) => updateShiftMutation.mutate({ id, data })}
-            onDeleteShift={(id) => deleteShiftMutation.mutate(id)}
-            onManualMove={handleManualMove}
-            onOpenShift={handleOpenShiftSignup}
-            draggedShift={draggedShift}
-            setDraggedShift={setDraggedShift}
-            dragOverStation={dragOverStation}
-            setDragOverStation={setDragOverStation}
-            handleDragStart={handleDragStart}
-            handleDragOver={handleDragOver}
-            handleDragLeave={handleDragLeave}
-            handleDrop={handleDrop}
-            getDisplayName={getDisplayName}
-            currentShiftType={getShiftForDate(date)}
-          />
-          
-          {/* Administration Section - Monday to Friday only */}
-          {date.getDay() >= 1 && date.getDay() <= 5 && users && (
-            <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
-              <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
-                <span className="text-purple-400">📋</span> Administration
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {users
-                  .filter(u => u?.assigned_shift === 'Administration' && !timeOffEmails.includes(u?.email))
-                  .map(user => {
-                    const fullName = getUserDisplayName(user);
-                    return (
-                      <div 
-                        key={user?.id}
-                        className="bg-purple-900/30 border border-purple-600/50 rounded-lg px-3 py-2 text-sm text-white"
-                      >
-                        {getDisplayName(user?.email, fullName)}
-                      </div>
-                    );
-                  })}
-                {users.filter(u => u?.assigned_shift === 'Administration').length === 0 && (
-                  <p className="text-slate-500 text-sm">No administration staff assigned</p>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="w-full lg:w-72 flex-shrink-0">
+      <div className="flex flex-col gap-3">
+        {/* Notes / Time Off / Standby tabs at top */}
+        <div className="w-full">
           <Tabs defaultValue="notes" className="w-full">
             <TabsList className="grid w-full grid-cols-3 bg-slate-800 h-7 mb-2">
               <TabsTrigger value="notes" className="text-[10px] h-6">Notes</TabsTrigger>
@@ -667,6 +616,58 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             </TabsContent>
           </Tabs>
         </div>
+
+        {/* Station Staffing below */}
+        <StationStaffingWidget
+          stations={stations}
+          shifts={dayShifts}
+          users={users}
+          dateStr={dateStr}
+          isAdmin={isAdmin}
+          currentUser={currentUser}
+          onCreateShift={(data) => createShiftMutation.mutate(data)}
+          onUpdateShift={(id, data) => updateShiftMutation.mutate({ id, data })}
+          onDeleteShift={(id) => deleteShiftMutation.mutate(id)}
+          onManualMove={handleManualMove}
+          onOpenShift={handleOpenShiftSignup}
+          draggedShift={draggedShift}
+          setDraggedShift={setDraggedShift}
+          dragOverStation={dragOverStation}
+          setDragOverStation={setDragOverStation}
+          handleDragStart={handleDragStart}
+          handleDragOver={handleDragOver}
+          handleDragLeave={handleDragLeave}
+          handleDrop={handleDrop}
+          getDisplayName={getDisplayName}
+          currentShiftType={getShiftForDate(date)}
+        />
+
+        {/* Administration Section - Monday to Friday only */}
+        {date.getDay() >= 1 && date.getDay() <= 5 && users && (
+          <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
+            <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
+              <span className="text-purple-400">📋</span> Administration
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {users
+                .filter(u => u?.assigned_shift === 'Administration' && !timeOffEmails.includes(u?.email))
+                .map(user => {
+                  const fullName = getUserDisplayName(user);
+                  return (
+                    <div 
+                      key={user?.id}
+                      className="bg-purple-900/30 border border-purple-600/50 rounded-lg px-3 py-2 text-sm text-white"
+                    >
+                      {getDisplayName(user?.email, fullName)}
+                    </div>
+                  );
+                })}
+              {users.filter(u => u?.assigned_shift === 'Administration').length === 0 && (
+                <p className="text-slate-500 text-sm">No administration staff assigned</p>
+              )}
+            </div>
+          </div>
+        )}
       </div>
       </div>
 
