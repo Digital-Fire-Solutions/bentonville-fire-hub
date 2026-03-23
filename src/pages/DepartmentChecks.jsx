@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill, ArrowLeft, Menu, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PageHeader from '../components/layout/PageHeader';
@@ -19,10 +19,12 @@ import ChecksAdmin from '../components/checks/ChecksAdmin';
 
 export default function DepartmentChecks() {
   const [currentUser, setCurrentUser] = useState(null);
-  const [activeSection, setActiveSection] = useState('checks');
   const [navigationState, setNavigationState] = useState(null);
   const [showNavDrawer, setShowNavDrawer] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const activeSection = searchParams.get('tab') || 'checks';
+  const setActiveSection = (tab) => navigate(`/DepartmentChecks?tab=${tab}`);
 
   useEffect(() => {
     const fetchUser = async () => {
