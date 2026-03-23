@@ -9,28 +9,18 @@ export default function Layout({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const getInitialSection = () => {
-    if (location.pathname.includes('/EmployeeScheduler')) return 'EmployeeScheduler';
-    if (location.pathname.includes('/DepartmentChecks')) return 'DepartmentChecks';
-    return null;
-  };
-  const [expandedSection, setExpandedSection] = useState(getInitialSection);
   const navigationHistory = useRef({
     DepartmentChecks: ['/DepartmentChecks'],
     Home: ['/Home', '/'],
     EmployeeScheduler: ['/EmployeeScheduler']
   });
 
-  // Auto-expand/collapse sidebar section based on current path
-  React.useEffect(() => {
-    if (location.pathname.includes('/EmployeeScheduler')) {
-      setExpandedSection('EmployeeScheduler');
-    } else if (location.pathname.includes('/DepartmentChecks')) {
-      setExpandedSection('DepartmentChecks');
-    } else {
-      setExpandedSection(null);
-    }
-  }, [location.pathname]);
+  // Derive expanded section directly from URL — no state, always correct
+  const expandedSection = location.pathname.includes('/EmployeeScheduler')
+    ? 'EmployeeScheduler'
+    : location.pathname.includes('/DepartmentChecks')
+    ? 'DepartmentChecks'
+    : null;
 
   // Scroll to top on page navigation
   useEffect(() => {
