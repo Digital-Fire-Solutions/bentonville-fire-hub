@@ -387,6 +387,33 @@ export default function Layout({ children }) {
           <span>Schedule</span>
         </button>
 
+        {/* Scheduler sub-nav — shown when on EmployeeScheduler page */}
+        {location.pathname.includes('/EmployeeScheduler') && (() => {
+          const urlParams = new URLSearchParams(location.search);
+          const activeTab = urlParams.get('tab') || 'dashboard';
+          const tabs = [
+            { id: 'dashboard', label: 'My Dashboard' },
+            { id: 'calendar', label: 'Calendar' },
+            { id: 'requests', label: 'Requests', adminOnly: true },
+            { id: 'staffing', label: 'Staffing Matrix', adminOnly: true },
+            { id: 'payroll', label: 'Payroll Export', adminOnly: true },
+          ];
+          return tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => navigate(`/EmployeeScheduler?tab=${tab.id}`)}
+              className={`sidebar-nav-item pl-8 text-[12px] ${
+                activeTab === tab.id
+                  ? 'text-indigo-300 bg-indigo-500/10 border-l-2 border-indigo-400'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+              style={{ padding: '6px 8px 6px 28px', fontSize: '11px' }}
+            >
+              <span>{tab.label}</span>
+            </button>
+          ));
+        })()}
+
         <div className="mt-2 mb-1 px-2">
           <div className="h-px bg-white/10" />
           <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-2 mb-1 px-1">Learning</p>
