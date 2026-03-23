@@ -38,6 +38,7 @@ import QuickOTWidget from '../components/scheduler/widgets/QuickOTWidget';
 function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date());
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const activeSection = searchParams.get('tab') || 'dashboard';
   const setActiveSection = (tab) => {
@@ -53,7 +54,6 @@ function EmployeeSchedulerContent() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [showCallbackList, setShowCallbackList] = useState(false);
   const [showNavDrawer, setShowNavDrawer] = useState(false);
-  const navigate = useNavigate();
 
   const [shiftForm, setShiftForm] = useState({
     employee_email: '',
