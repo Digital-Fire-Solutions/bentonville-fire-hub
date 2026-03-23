@@ -471,6 +471,30 @@ function EmployeeSchedulerContent() {
   };
 
   const handleSubmitShift = async () => {
+    // Check for scheduling conflicts (double booking)
+    if (shiftForm.employee_email) {
+      const conflictingShifts = shifts.filter(s =>
+        s.employee_email === shiftForm.employee_email &&
+        s.id !== editingShift?.id &&
+        !s.id?.toString().startsWith('auto-') &&
+        s.start_date <= shiftForm.end_date &&
+        s.end_date >= shiftForm.start_date
+      );
+      if (conflictingShifts.length > 0) {
+        // Log to ScheduleConflict entity
+        base44.entities.ScheduleConflict.create({
+          employee_email: shiftForm.employee_email,
+          employee_name: shiftForm.employee_name,
+          conflict_type: 'double_booking',
+          shift_date: shiftForm.start_date,
+          description: `Double booking: already has ${conflictingShifts.length} shift(s) on ${shiftForm.start_date}`,
+          severity: 'warning',
+          status: 'active'
+        }).catch(() => {});
+        toast.warning(`⚠️ ${shiftForm.employee_name} already has a shift on this date. Proceeding anyway.`);
+      }
+    }
+
     // Check fatigue limits
     const fatigueCheck = await base44.functions.invoke('checkFatigueLimits', {
       employeeEmail: shiftForm.employee_email,
@@ -1005,6 +1029,17 @@ function EmployeeSchedulerContent() {
                   </div>
                 </GlassCard>
             }
+
+              {/* Shift Bidding System */}
+              <GlassCard className="p-4">
+                <ShiftBiddingSystem
+                  openShifts={manualShifts
+                    .filter(s => s.status === 'open' || !s.employee_email || s.employee_email === '')
+                    .map(s => ({ ...s, date: s.start_date, type: s.shift_type, hours: 12 }))}
+                  stations={stations}
+                  currentUser={currentUser}
+                />
+              </GlassCard>
             </div>
           )}
 

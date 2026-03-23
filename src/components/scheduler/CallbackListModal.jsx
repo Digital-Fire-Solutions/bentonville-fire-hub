@@ -1,16 +1,34 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { GripVertical, X, ChevronsDown } from 'lucide-react';
+import { GripVertical, X, ChevronsDown, TrendingUp } from 'lucide-react';
 import { getUserDisplayName } from '../utils/userUtils';
 
 export default function CallbackListModal({ isOpen, onClose, users }) {
   const [standbyRoleFilter, setStandbyRoleFilter] = useState('all');
   const [shiftRoleFilter, setShiftRoleFilter] = useState('all');
+  const [sortByOT, setSortByOT] = useState(false);
   const queryClient = useQueryClient();
+
+  const { data: otAssignments = [] } = useQuery({
+    queryKey: ['ot-assignments-callback'],
+    queryFn: () => base44.entities.OvertimeAssignment.list('-shift_date', 500),
+    enabled: isOpen,
+    staleTime: 5 * 60 * 1000
+  });
+
+  // Calculate OT hours per employee
+  const otHoursMap = useMemo(() => {
+    const map = {};
+    otAssignments.forEach(a => {
+      if (!map[a.employee_email]) map[a.employee_email] = 0;
+      map[a.employee_email] += (a.hours || 0);
+    });
+    return map;
+  }, [otAssignments]);
 
   const { data: callbackLists = [] } = useQuery({
     queryKey: ['callback-lists'],
@@ -141,7 +159,7 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
 
   const renderList = (list, listType) => {
     const roleFilter = listType === 'standby' ? standbyRoleFilter : shiftRoleFilter;
-    const visible = list.user_order.filter(u => {
+    let visible = list.user_order.filter(u => {
       if (u.hidden) return false;
       if (roleFilter === 'all') return true;
       const userRecord = users.find(usr => usr.email === u.email);
@@ -149,12 +167,29 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
              userRecord?.secondary_role === roleFilter || 
              u.role === roleFilter;
     });
+
+    if (sortByOT) {
+      visible = [...visible].sort((a, b) => (otHoursMap[a.email] || 0) - (otHoursMap[b.email] || 0));
+    }
     const hidden = list.user_order.filter(u => u.hidden);
 
     return (
       <div className="space-y-2">
         <div className="flex items-center justify-between mb-2">
-          <div className="text-xs text-slate-400">Active List</div>
+          <div className="flex items-center gap-2">
+            <div className="text-xs text-slate-400">Active List</div>
+            <button
+              onClick={() => setSortByOT(s => !s)}
+              className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border transition-colors ${
+                sortByOT
+                  ? 'bg-blue-500/20 border-blue-500/40 text-blue-300'
+                  : 'bg-slate-700 border-slate-600 text-slate-400 hover:text-white'
+              }`}
+            >
+              <TrendingUp className="w-3 h-3" />
+              Sort by OT hrs
+            </button>
+          </div>
           <select
             value={roleFilter}
             onChange={(e) => listType === 'standby' ? setStandbyRoleFilter(e.target.value) : setShiftRoleFilter(e.target.value)}
@@ -181,6 +216,11 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
                   <span className="text-xs px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 capitalize">{displayRole}</span>
                   {secondaryRole && (
                     <span className="text-xs px-1.5 py-0.5 rounded bg-slate-600 text-slate-400 capitalize">{secondaryRole}</span>
+                  )}
+                  {(otHoursMap[user.email] || 0) > 0 && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                      {otHoursMap[user.email]}h OT
+                    </span>
                   )}
                 </div>
               </div>
