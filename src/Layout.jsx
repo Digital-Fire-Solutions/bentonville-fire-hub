@@ -16,12 +16,14 @@ export default function Layout({ children }) {
     EmployeeScheduler: ['/EmployeeScheduler']
   });
 
-  // Auto-expand sidebar section based on current path
+  // Auto-expand/collapse sidebar section based on current path
   React.useEffect(() => {
     if (location.pathname.includes('/EmployeeScheduler')) {
       setExpandedSection('EmployeeScheduler');
     } else if (location.pathname.includes('/DepartmentChecks')) {
       setExpandedSection('DepartmentChecks');
+    } else {
+      setExpandedSection(null);
     }
   }, [location.pathname]);
 
@@ -369,9 +371,6 @@ export default function Layout({ children }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7l-3 3-1.5-1.5" />
           </svg>
           <span>Department Checks</span>
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: 12, height: 12, marginLeft: 'auto', transition: 'transform 0.2s', transform: expandedSection === 'DepartmentChecks' ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
         </button>
 
         {/* DepartmentChecks sub-nav */}
@@ -420,9 +419,6 @@ export default function Layout({ children }) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
           <span>Schedule</span>
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: 12, height: 12, marginLeft: 'auto', transition: 'transform 0.2s', transform: expandedSection === 'EmployeeScheduler' ? 'rotate(180deg)' : 'rotate(0deg)' }}>
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
         </button>
 
         {/* Scheduler sub-nav */}
