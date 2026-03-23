@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -572,12 +573,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-6xl max-h-[90vh] overflow-hidden !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 !pointer-events-auto [&>button]:pointer-events-auto">
           <DialogHeader>
-            <DialogTitle className="text-sm">Daily Staffing - {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
+            <DialogTitle className="text-sm">Daily Staffing — {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
 
       <div className="py-2 overflow-y-auto max-h-[calc(90vh-80px)]">
-      <div className="grid grid-cols-3 gap-3 h-full">
-        <div className="col-span-2 space-y-3">
+      <div className="flex flex-col lg:flex-row gap-3">
+        <div className="flex-1 min-w-0 space-y-3">
           <StationStaffingWidget
             stations={stations}
             shifts={dayShifts}
@@ -629,30 +630,42 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
             </div>
           )}
         </div>
-        <div className="space-y-3">
-          <DailyNotesWidget
-            notes={dayNotes}
-            isAdmin={isAdmin}
-            currentUser={currentUser}
-            onCreateNote={(content) => createNoteMutation.mutate(content)}
-            onDeleteNote={(id) => deleteNoteMutation.mutate(id)}
-          />
-          <TimeOffWidget
-            timeOffRequests={dayTimeOff}
-            shiftSwaps={daySwaps}
-            dateStr={dateStr}
-            getDisplayName={getDisplayName}
-          />
-          <StandbyEventsWidget
-            events={dayStandbyEvents}
-            isAdmin={isAdmin}
-            currentUser={currentUser}
-            onCreateEvent={() => setShowStandbyDialog(true)}
-            onDeleteEvent={(event) => deleteStandbyMutation.mutate(event)}
-            onSignup={handleStandbySignup}
-            getDisplayName={getDisplayName}
-          />
-
+        <div className="w-full lg:w-72 flex-shrink-0">
+          <Tabs defaultValue="notes" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 bg-slate-800 h-7 mb-2">
+              <TabsTrigger value="notes" className="text-[10px] h-6">Notes</TabsTrigger>
+              <TabsTrigger value="timeoff" className="text-[10px] h-6">Time Off</TabsTrigger>
+              <TabsTrigger value="standby" className="text-[10px] h-6">Standby</TabsTrigger>
+            </TabsList>
+            <TabsContent value="notes" className="mt-0">
+              <DailyNotesWidget
+                notes={dayNotes}
+                isAdmin={isAdmin}
+                currentUser={currentUser}
+                onCreateNote={(content) => createNoteMutation.mutate(content)}
+                onDeleteNote={(id) => deleteNoteMutation.mutate(id)}
+              />
+            </TabsContent>
+            <TabsContent value="timeoff" className="mt-0">
+              <TimeOffWidget
+                timeOffRequests={dayTimeOff}
+                shiftSwaps={daySwaps}
+                dateStr={dateStr}
+                getDisplayName={getDisplayName}
+              />
+            </TabsContent>
+            <TabsContent value="standby" className="mt-0">
+              <StandbyEventsWidget
+                events={dayStandbyEvents}
+                isAdmin={isAdmin}
+                currentUser={currentUser}
+                onCreateEvent={() => setShowStandbyDialog(true)}
+                onDeleteEvent={(event) => deleteStandbyMutation.mutate(event)}
+                onSignup={handleStandbySignup}
+                getDisplayName={getDisplayName}
+              />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
       </div>

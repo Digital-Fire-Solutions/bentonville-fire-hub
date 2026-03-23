@@ -151,6 +151,7 @@ export default function StationStaffingWidget({
             </div>
           )}
 
+          <div className="grid grid-cols-2 gap-2">
           {stations.map(station => {
             const stationShifts = shiftsByStation[station.id] || [];
             const stationData = stations.find(s => s.id === station.id);
@@ -308,6 +309,7 @@ export default function StationStaffingWidget({
               </div>
             );
           })}
+          </div>
         </div>
     </div>
   );
