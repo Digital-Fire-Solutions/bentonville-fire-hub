@@ -607,7 +607,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white w-full sm:max-w-6xl max-h-[100dvh] sm:max-h-[90vh] overflow-hidden !fixed !inset-0 !m-0 sm:!inset-auto sm:!m-auto !translate-x-0 !translate-y-0 rounded-none sm:rounded-lg !pointer-events-auto [&>button]:pointer-events-auto">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white w-full sm:max-w-6xl overflow-hidden !fixed !inset-0 !m-0 sm:!m-auto !translate-x-0 !translate-y-0 rounded-none sm:rounded-lg max-h-[100dvh] sm:max-h-[90vh] !pointer-events-auto [&>button]:pointer-events-auto">
           <DialogHeader>
             <DialogTitle className="text-sm">Daily Staffing — {format(date, 'EEEE, MMM d, yyyy')}</DialogTitle>
           </DialogHeader>
