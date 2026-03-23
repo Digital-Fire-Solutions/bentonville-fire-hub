@@ -351,7 +351,6 @@ export default function Layout({ children }) {
               navigationHistory.current['DepartmentChecks'] = [location.pathname];
               navigate(createPageUrl('DepartmentChecks'));
             }
-            setExpandedSection('DepartmentChecks');
           }}
           className={`sidebar-nav-item ${location.pathname.includes('/DepartmentChecks') ? 'active' : ''}`}
         >
@@ -394,7 +393,6 @@ export default function Layout({ children }) {
               navigationHistory.current['EmployeeScheduler'] = [location.pathname];
               navigate(createPageUrl('EmployeeScheduler'));
             }
-            setExpandedSection('EmployeeScheduler');
           }}
           className={`sidebar-nav-item ${location.pathname.includes('/EmployeeScheduler') ? 'active' : ''}`}
         >
