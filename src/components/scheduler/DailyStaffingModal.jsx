@@ -393,14 +393,15 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const handleConfirmMove = async () => {
     if (!moveData || isSaving) return;
 
-    // Snapshot everything before any state changes
     const shiftSnapshot = { ...moveData.shift };
     const targetStation = moveData.targetStation;
     const employeeName = shiftSnapshot.employee_name;
-    const startTime = moveStartTime;
-    const endTime = moveEndTime;
-    const duration = calculateShiftDuration(startTime, endTime);
-    // Capture IDs before closing dialog (prevents stale data from re-renders)
+    const moveStart = moveStartTime;
+    const moveEnd = moveEndTime;
+    const duration = calculateShiftDuration(moveStart, moveEnd);
+    const origStart = shiftSnapshot.start_time || '07:00';
+    const origEnd = shiftSnapshot.end_time || '07:00';
+
     const idsToDelete = shifts
       .filter(s =>
         s.employee_email === shiftSnapshot.employee_email &&
@@ -418,6 +419,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         await base44.entities.EmployeeShift.delete(id);
       }
 
+      // Segment at target station for the move window
       await base44.entities.EmployeeShift.create({
         employee_email: shiftSnapshot.employee_email,
         employee_name: shiftSnapshot.employee_name,
@@ -426,25 +428,44 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         role: shiftSnapshot.role,
         start_date: shiftSnapshot.start_date,
         end_date: shiftSnapshot.end_date,
-        start_time: startTime,
-        end_time: endTime,
+        start_time: moveStart,
+        end_time: moveEnd,
+        notes: `Temp from ${getStationName(shiftSnapshot.station)}`,
         status: 'scheduled'
       });
 
       if (duration < 24) {
-        await base44.entities.EmployeeShift.create({
-          employee_email: shiftSnapshot.employee_email,
-          employee_name: shiftSnapshot.employee_name,
-          shift_type: shiftSnapshot.shift_type,
-          station: shiftSnapshot.station,
-          role: shiftSnapshot.role,
-          start_date: shiftSnapshot.start_date,
-          end_date: shiftSnapshot.end_date,
-          start_time: endTime,
-          end_time: startTime,
-          status: 'scheduled'
-        });
-        toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
+        // First bookend: original station from shift-start → move-start
+        if (moveStart !== origStart) {
+          await base44.entities.EmployeeShift.create({
+            employee_email: shiftSnapshot.employee_email,
+            employee_name: shiftSnapshot.employee_name,
+            shift_type: shiftSnapshot.shift_type,
+            station: shiftSnapshot.station,
+            role: shiftSnapshot.role,
+            start_date: shiftSnapshot.start_date,
+            end_date: shiftSnapshot.end_date,
+            start_time: origStart,
+            end_time: moveStart,
+            status: 'scheduled'
+          });
+        }
+        // Last bookend: original station from move-end → shift-end
+        if (moveEnd !== origEnd) {
+          await base44.entities.EmployeeShift.create({
+            employee_email: shiftSnapshot.employee_email,
+            employee_name: shiftSnapshot.employee_name,
+            shift_type: shiftSnapshot.shift_type,
+            station: shiftSnapshot.station,
+            role: shiftSnapshot.role,
+            start_date: shiftSnapshot.start_date,
+            end_date: shiftSnapshot.end_date,
+            start_time: moveEnd,
+            end_time: origEnd,
+            status: 'scheduled'
+          });
+        }
+        toast.success(`${employeeName} → ${getStationName(targetStation)} for ${duration}h, returns after`);
       } else {
         toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
       }
@@ -463,14 +484,15 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       return;
     }
 
-    // Snapshot everything before any state changes
     const shiftSnapshot = { ...manualMoveShift };
     const targetStation = manualMoveStation;
     const employeeName = shiftSnapshot.employee_name;
-    const startTime = manualMoveStartTime;
-    const endTime = manualMoveEndTime;
-    const duration = calculateShiftDuration(startTime, endTime);
-    // Capture IDs before closing dialog
+    const moveStart = manualMoveStartTime;
+    const moveEnd = manualMoveEndTime;
+    const duration = calculateShiftDuration(moveStart, moveEnd);
+    const origStart = shiftSnapshot.start_time || '07:00';
+    const origEnd = shiftSnapshot.end_time || '07:00';
+
     const idsToDelete = shifts
       .filter(s =>
         s.employee_email === shiftSnapshot.employee_email &&
@@ -487,6 +509,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         await base44.entities.EmployeeShift.delete(id);
       }
 
+      // Segment at target station for the move window
       await base44.entities.EmployeeShift.create({
         employee_email: shiftSnapshot.employee_email,
         employee_name: shiftSnapshot.employee_name,
@@ -495,25 +518,44 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         role: shiftSnapshot.role,
         start_date: shiftSnapshot.start_date,
         end_date: shiftSnapshot.end_date,
-        start_time: startTime,
-        end_time: endTime,
+        start_time: moveStart,
+        end_time: moveEnd,
+        notes: `Temp from ${getStationName(shiftSnapshot.station)}`,
         status: 'scheduled'
       });
 
       if (duration < 24) {
-        await base44.entities.EmployeeShift.create({
-          employee_email: shiftSnapshot.employee_email,
-          employee_name: shiftSnapshot.employee_name,
-          shift_type: shiftSnapshot.shift_type,
-          station: shiftSnapshot.station,
-          role: shiftSnapshot.role,
-          start_date: shiftSnapshot.start_date,
-          end_date: shiftSnapshot.end_date,
-          start_time: endTime,
-          end_time: startTime,
-          status: 'scheduled'
-        });
-        toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
+        // First bookend: original station from shift-start → move-start
+        if (moveStart !== origStart) {
+          await base44.entities.EmployeeShift.create({
+            employee_email: shiftSnapshot.employee_email,
+            employee_name: shiftSnapshot.employee_name,
+            shift_type: shiftSnapshot.shift_type,
+            station: shiftSnapshot.station,
+            role: shiftSnapshot.role,
+            start_date: shiftSnapshot.start_date,
+            end_date: shiftSnapshot.end_date,
+            start_time: origStart,
+            end_time: moveStart,
+            status: 'scheduled'
+          });
+        }
+        // Last bookend: original station from move-end → shift-end
+        if (moveEnd !== origEnd) {
+          await base44.entities.EmployeeShift.create({
+            employee_email: shiftSnapshot.employee_email,
+            employee_name: shiftSnapshot.employee_name,
+            shift_type: shiftSnapshot.shift_type,
+            station: shiftSnapshot.station,
+            role: shiftSnapshot.role,
+            start_date: shiftSnapshot.start_date,
+            end_date: shiftSnapshot.end_date,
+            start_time: moveEnd,
+            end_time: origEnd,
+            status: 'scheduled'
+          });
+        }
+        toast.success(`${employeeName} → ${getStationName(targetStation)} for ${duration}h, returns after`);
       } else {
         toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
       }
