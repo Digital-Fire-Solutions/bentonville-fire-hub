@@ -393,16 +393,18 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     const { shift, targetStation } = moveData;
     const employeeName = shift.employee_name;
     const duration = calculateShiftDuration(moveStartTime, moveEndTime);
-    const isManualShift = shift.id && !shift.id.toString().startsWith('auto-');
 
     setShowMoveDialog(false);
     setMoveData(null);
 
     try {
-      // Delete original manual shift if exists
-      if (isManualShift) {
-        await deleteShiftMutation.mutateAsync(shift.id);
-      }
+      // Delete ALL existing manual shifts for this employee on this date
+      const existingManual = shifts.filter(s =>
+        s.employee_email === shift.employee_email &&
+        s.start_date === shift.start_date &&
+        !s.id?.toString().startsWith('auto-')
+      );
+      await Promise.all(existingManual.map(s => deleteShiftMutation.mutateAsync(s.id)));
 
       // Create new shift at target station
       await createShiftMutation.mutateAsync({
@@ -418,7 +420,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         status: 'scheduled'
       });
 
-      // Create remaining shift at original station if partial move
+      // If partial move, create remaining shift at original station
       if (duration < 24) {
         await createShiftMutation.mutateAsync({
           employee_email: shift.employee_email,
@@ -450,15 +452,17 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     const employeeName = manualMoveShift.employee_name;
     const targetStation = manualMoveStation;
     const duration = calculateShiftDuration(manualMoveStartTime, manualMoveEndTime);
-    const isManualShift = manualMoveShift.id && !manualMoveShift.id.toString().startsWith('auto-');
 
     setManualMoveShift(null);
 
     try {
-      // Delete original manual shift if exists
-      if (isManualShift) {
-        await deleteShiftMutation.mutateAsync(manualMoveShift.id);
-      }
+      // Delete ALL existing manual shifts for this employee on this date
+      const existingManual = shifts.filter(s =>
+        s.employee_email === manualMoveShift.employee_email &&
+        s.start_date === manualMoveShift.start_date &&
+        !s.id?.toString().startsWith('auto-')
+      );
+      await Promise.all(existingManual.map(s => deleteShiftMutation.mutateAsync(s.id)));
 
       // Create new shift at target station
       await createShiftMutation.mutateAsync({
@@ -474,7 +478,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
         status: 'scheduled'
       });
 
-      // Create remaining shift at original station if partial move
+      // If partial move, create remaining shift at original station
       if (duration < 24) {
         await createShiftMutation.mutateAsync({
           employee_email: manualMoveShift.employee_email,
