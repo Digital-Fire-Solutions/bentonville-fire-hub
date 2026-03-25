@@ -12,6 +12,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { getUserDisplayName } from '../utils/userUtils';
 import StationStaffingWidget from './widgets/StationStaffingWidget';
+import HourPicker from './HourPicker';
 import StandbyEventsWidget from './widgets/StandbyEventsWidget';
 import TimeOffWidget from './widgets/TimeOffWidget';
 import DailyNotesWidget from './widgets/DailyNotesWidget';
@@ -790,18 +791,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 </div>
               </div>
 
-              <div>
-                <p className="text-xs text-slate-400 uppercase tracking-wide mb-2">Custom Times</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1">
-                    <Label className="text-[10px] text-slate-500">Start</Label>
-                    <Input type="time" step="3600" value={moveStartTime} onChange={(e) => setMoveStartTime(e.target.value)} className="bg-slate-800 border-slate-700 text-white text-sm h-9" />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-[10px] text-slate-500">End</Label>
-                    <Input type="time" step="3600" value={moveEndTime} onChange={(e) => setMoveEndTime(e.target.value)} className="bg-slate-800 border-slate-700 text-white text-sm h-9" />
-                  </div>
-                </div>
+              <div className="space-y-3">
+                <HourPicker label="Start Time" value={moveStartTime} onChange={setMoveStartTime} />
+                <HourPicker label="End Time" value={moveEndTime} onChange={setMoveEndTime} />
               </div>
 
               <Button onClick={handleConfirmMove} disabled={isSaving} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold h-10 disabled:opacity-50">
@@ -874,18 +866,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 </div>
               </div>
 
-              <div>
-                <p className="text-xs text-slate-400 uppercase tracking-wide mb-2">Custom Times</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1">
-                    <Label className="text-[10px] text-slate-500">Start</Label>
-                    <Input type="time" step="3600" value={manualMoveStartTime} onChange={(e) => setManualMoveStartTime(e.target.value)} className="bg-slate-800 border-slate-700 text-white text-sm h-9" />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-[10px] text-slate-500">End</Label>
-                    <Input type="time" step="3600" value={manualMoveEndTime} onChange={(e) => setManualMoveEndTime(e.target.value)} className="bg-slate-800 border-slate-700 text-white text-sm h-9" />
-                  </div>
-                </div>
+              <div className="space-y-3">
+                <HourPicker label="Start Time" value={manualMoveStartTime} onChange={setManualMoveStartTime} />
+                <HourPicker label="End Time" value={manualMoveEndTime} onChange={setManualMoveEndTime} />
               </div>
 
               <Button onClick={handleConfirmManualMove} disabled={isSaving || !manualMoveStation} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold h-10 disabled:opacity-50">
