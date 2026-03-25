@@ -379,10 +379,15 @@ export default function Layout({ children }) {
               onClick={() => navigate(`/DepartmentChecks?tab=${tab.id}`)}
               className={`sidebar-nav-item ${
                 activeTab === tab.id && pathLower.includes('/departmentchecks')
-                  ? 'text-sky-300 bg-sky-500/10 border-l-2 border-sky-400'
+                  ? 'text-sky-200 font-semibold'
                   : 'text-slate-500 hover:text-slate-300'
               }`}
-              style={{ padding: '6px 8px 6px 28px', fontSize: '11px' }}
+              style={{
+                padding: '6px 8px 6px 28px',
+                fontSize: '11px',
+                background: activeTab === tab.id && pathLower.includes('/departmentchecks') ? 'rgba(14,165,233,0.18)' : '',
+                borderLeft: activeTab === tab.id && pathLower.includes('/departmentchecks') ? '2px solid #38bdf8' : '2px solid transparent',
+              }}
             >
               <span>{tab.label}</span>
             </button>
@@ -420,10 +425,15 @@ export default function Layout({ children }) {
               onClick={() => navigate(`/EmployeeScheduler?tab=${tab.id}`)}
               className={`sidebar-nav-item ${
                 activeTab === tab.id && pathLower.includes('/employeescheduler')
-                  ? 'text-indigo-300 bg-indigo-500/10 border-l-2 border-indigo-400'
+                  ? 'text-indigo-200 font-semibold'
                   : 'text-slate-500 hover:text-slate-300'
               }`}
-              style={{ padding: '6px 8px 6px 28px', fontSize: '11px' }}
+              style={{
+                padding: '6px 8px 6px 28px',
+                fontSize: '11px',
+                background: activeTab === tab.id && pathLower.includes('/employeescheduler') ? 'rgba(99,102,241,0.18)' : '',
+                borderLeft: activeTab === tab.id && pathLower.includes('/employeescheduler') ? '2px solid #818cf8' : '2px solid transparent',
+              }}
             >
               <span>{tab.label}</span>
             </button>
