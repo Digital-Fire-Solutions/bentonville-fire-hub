@@ -1,7 +1,10 @@
 import React from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00');
+const HOURS = [];
+for (let i = 0; i < 24; i++) {
+  HOURS.push(String(i).padStart(2, '0') + ':00');
+}
 
 export default function HourPicker({ label, value, onChange }) {
   return (
