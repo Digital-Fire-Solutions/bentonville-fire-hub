@@ -62,7 +62,7 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
     });
   };
 
-  const staffingByStation = stations.map(station => {
+  const staffingByStation = [...stations].sort((a, b) => parseInt(a.number) - parseInt(b.number)).map(station => {
     const stationShifts = dateShifts.filter(s => s.station === station.id);
     const roleCount = {
       captain: stationShifts.filter(s => s.role === 'captain').length,

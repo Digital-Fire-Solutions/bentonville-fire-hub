@@ -46,7 +46,7 @@ export default function MorningBriefing({ stations, shifts, users, timeOffReques
   const otShifts = todayShifts.filter(s => s.id && !s.id.toString().startsWith('auto-'));
 
   const stationData = useMemo(() => {
-    return stations.map(station => {
+    return [...stations].sort((a, b) => parseInt(a.number) - parseInt(b.number)).map(station => {
       const stationShifts = todayShifts.filter(s => s.station === station.id);
       const minStaffing = station.min_staffing || {};
       const openPositions = [];
