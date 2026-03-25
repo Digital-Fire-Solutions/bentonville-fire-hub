@@ -728,14 +728,19 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 Moving <span className="font-semibold text-white">{moveData.shift.employee_name}</span> to{' '}
                 <span className="font-semibold text-white">{getStationName(moveData.targetStation)}</span>
               </p>
+              <button
+                onClick={() => { setMoveStartTime('07:00'); setMoveEndTime('07:00'); }}
+                className="w-full text-xs py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/30 transition-colors font-semibold"
+              >
+                ⚡ Full Shift (07:00 → 07:00, 24h)
+              </button>
               <div className="space-y-3">
                 <div className="space-y-1">
                   <Label className="text-xs">Start Time (24h)</Label>
                   <Input 
                     type="time" 
                     step="3600"
-                    value={moveStartTime} 
-                    onChange={(e) => setMoveStartTime(e.target.value)} 
+                    value={moveStartTime} onChange={(e) => setMoveStartTime(e.target.value)} 
                     className="bg-slate-700 border-slate-600 text-white"
                   />
                 </div>
@@ -785,13 +790,18 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                     </SelectContent>
                   </Select>
                 </div>
+                <button
+                  onClick={() => { setManualMoveStartTime('07:00'); setManualMoveEndTime('07:00'); }}
+                  className="w-full text-xs py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/30 transition-colors font-semibold"
+                >
+                  ⚡ Full Shift (07:00 → 07:00, 24h)
+                </button>
                 <div className="space-y-1">
                   <Label className="text-xs">Start Time (24h)</Label>
                   <Input 
                     type="time" 
                     step="3600"
-                    value={manualMoveStartTime} 
-                    onChange={(e) => setManualMoveStartTime(e.target.value)} 
+                    value={manualMoveStartTime} onChange={(e) => setManualMoveStartTime(e.target.value)} 
                     className="bg-slate-700 border-slate-600 text-white"
                   />
                 </div>
