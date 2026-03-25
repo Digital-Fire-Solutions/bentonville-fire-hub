@@ -15,7 +15,7 @@ export default function Layout({ children }) {
     EmployeeScheduler: ['/EmployeeScheduler']
   });
 
-  // Derive expanded section directly from URL — no state, always correct
+  // Derive expanded section directly from URL — no state, always correct (v2)
   const expandedSection = location.pathname.includes('/EmployeeScheduler')
     ? 'EmployeeScheduler'
     : location.pathname.includes('/DepartmentChecks')
