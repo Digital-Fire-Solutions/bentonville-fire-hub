@@ -51,12 +51,31 @@ export default function MorningBriefing({ stations, shifts, users, timeOffReques
       const minStaffing = station.min_staffing || {};
       const openPositions = [];
 
-      ROLE_ORDER.forEach(role => {
+      // Count actual personnel by role
+      const counts = {};
+      stationShifts.forEach(s => {
+        counts[s.role] = (counts[s.role] || 0) + 1;
+      });
+
+      // Fill engineer slots first, then use surplus engineers for firefighter slots
+      const engineersRequired = minStaffing['engineer'] || 0;
+      const engineersPresent = counts['engineer'] || 0;
+      const engineerGap = Math.max(0, engineersRequired - engineersPresent);
+      const surplusEngineers = Math.max(0, engineersPresent - engineersRequired);
+
+      for (let i = 0; i < engineerGap; i++) openPositions.push('engineer');
+
+      const firefightersRequired = minStaffing['firefighter'] || 0;
+      const firefightersPresent = counts['firefighter'] || 0;
+      // Surplus engineers can fill firefighter slots
+      const firefighterGap = Math.max(0, firefightersRequired - firefightersPresent - surplusEngineers);
+      for (let i = 0; i < firefighterGap; i++) openPositions.push('firefighter');
+
+      // All other roles: exact match only
+      ROLE_ORDER.filter(r => r !== 'engineer' && r !== 'firefighter').forEach(role => {
         const required = minStaffing[role] || 0;
-        const filled = stationShifts.filter(s => s.role === role).length;
-        for (let i = filled; i < required; i++) {
-          openPositions.push(role);
-        }
+        const filled = counts[role] || 0;
+        for (let i = filled; i < required; i++) openPositions.push(role);
       });
 
       return { station, shifts: stationShifts, openPositions };
