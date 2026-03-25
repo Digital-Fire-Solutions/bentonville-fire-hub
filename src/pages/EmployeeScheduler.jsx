@@ -34,6 +34,7 @@ import DailyStaffingModal from '../components/scheduler/DailyStaffingModal';
 import UserSearchSelect from '../components/ui/UserSearchSelect';
 import PayrollExport from '../components/scheduler/PayrollExport';
 import QuickOTWidget from '../components/scheduler/widgets/QuickOTWidget';
+import MorningBriefing from '../components/scheduler/MorningBriefing';
 
 function EmployeeSchedulerContent() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -691,43 +692,52 @@ function EmployeeSchedulerContent() {
 
           {activeSection === 'dashboard' && (
             <div className="space-y-4">
-              {/* Next Shift Card */}
-              <GlassCard className="p-4">
-                <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-blue-400" />
-                  Next Shift
-                </h3>
-                {myShifts.length === 0 ? (
-                  <p className="text-slate-400 text-center py-8 text-sm">No upcoming shifts scheduled</p>
-                ) : (
-                  <div className={`p-4 border rounded-lg ${shiftColors[myShifts[0].shift_type]}`}>
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <span className="text-xl font-bold">{myShifts[0].shift_type}</span>
-                        {myShifts[0].station && (
-                          <span className="text-sm opacity-90">
-                            {stations.find(s => s.id === myShifts[0].station)?.name || myShifts[0].station}
-                          </span>
-                        )}
-                        {myShifts[0].role && (
-                          <span className="text-xs px-2 py-1 bg-white/10 rounded capitalize">
-                            {myShifts[0].role}
-                          </span>
+              {/* Morning Briefing / Today at a Glance */}
+              {isAdmin ? (
+                <MorningBriefing
+                  stations={stations}
+                  shifts={shifts}
+                  users={users}
+                  timeOffRequests={timeOffRequests}
+                />
+              ) : (
+                <GlassCard className="p-4">
+                  <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-blue-400" />
+                    Next Shift
+                  </h3>
+                  {myShifts.length === 0 ? (
+                    <p className="text-slate-400 text-center py-8 text-sm">No upcoming shifts scheduled</p>
+                  ) : (
+                    <div className={`p-4 border rounded-lg ${shiftColors[myShifts[0].shift_type]}`}>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <span className="text-xl font-bold">{myShifts[0].shift_type}</span>
+                          {myShifts[0].station && (
+                            <span className="text-sm opacity-90">
+                              {stations.find(s => s.id === myShifts[0].station)?.name || myShifts[0].station}
+                            </span>
+                          )}
+                          {myShifts[0].role && (
+                            <span className="text-xs px-2 py-1 bg-white/10 rounded capitalize">
+                              {myShifts[0].role}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-sm">
+                          📅 {format(new Date(myShifts[0].start_date), 'EEEE, MMM d, yyyy')}
+                          {myShifts[0].start_time && myShifts[0].end_time && (
+                            <span className="ml-2">🕐 {myShifts[0].start_time} - {myShifts[0].end_time}</span>
+                          )}
+                        </div>
+                        {myShifts[0].notes && (
+                          <p className="text-xs mt-1 opacity-80 italic">{myShifts[0].notes}</p>
                         )}
                       </div>
-                      <div className="text-sm">
-                        📅 {format(new Date(myShifts[0].start_date), 'EEEE, MMM d, yyyy')}
-                        {myShifts[0].start_time && myShifts[0].end_time && (
-                          <span className="ml-2">🕐 {myShifts[0].start_time} - {myShifts[0].end_time}</span>
-                        )}
-                      </div>
-                      {myShifts[0].notes && (
-                        <p className="text-xs mt-1 opacity-80 italic">{myShifts[0].notes}</p>
-                      )}
                     </div>
-                  </div>
-                )}
-              </GlassCard>
+                  )}
+                </GlassCard>
+              )}
 
               {/* Time Off and Shift Trades - Side by Side */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
