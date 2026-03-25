@@ -22,6 +22,7 @@ const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 export default function DailyStaffingModal({ isOpen, onClose, date, stations, shifts, users }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [draggedShift, setDraggedShift] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [showMoveDialog, setShowMoveDialog] = useState(false);
   const [moveData, setMoveData] = useState(null);
   const [dragOverStation, setDragOverStation] = useState(null);
@@ -389,120 +390,138 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   };
 
   const handleConfirmMove = async () => {
-    if (!moveData) return;
+    if (!moveData || isSaving) return;
 
-    const { shift, targetStation } = moveData;
-    const employeeName = shift.employee_name;
-    const duration = calculateShiftDuration(moveStartTime, moveEndTime);
+    // Snapshot everything before any state changes
+    const shiftSnapshot = { ...moveData.shift };
+    const targetStation = moveData.targetStation;
+    const employeeName = shiftSnapshot.employee_name;
+    const startTime = moveStartTime;
+    const endTime = moveEndTime;
+    const duration = calculateShiftDuration(startTime, endTime);
+    // Capture IDs before closing dialog (prevents stale data from re-renders)
+    const idsToDelete = shifts
+      .filter(s =>
+        s.employee_email === shiftSnapshot.employee_email &&
+        s.start_date === shiftSnapshot.start_date &&
+        !s.id?.toString().startsWith('auto-')
+      )
+      .map(s => s.id);
 
     setShowMoveDialog(false);
     setMoveData(null);
+    setIsSaving(true);
 
     try {
-      // Delete ALL existing manual shifts for this employee on this date (sequential to avoid rate limit)
-      const existingManual = shifts.filter(s =>
-        s.employee_email === shift.employee_email &&
-        s.start_date === shift.start_date &&
-        !s.id?.toString().startsWith('auto-')
-      );
-      for (const s of existingManual) {
-        await deleteShiftMutation.mutateAsync(s.id);
+      for (const id of idsToDelete) {
+        await base44.entities.EmployeeShift.delete(id);
       }
 
-      // Create new shift at target station
-      await createShiftMutation.mutateAsync({
-        employee_email: shift.employee_email,
-        employee_name: shift.employee_name,
-        shift_type: shift.shift_type,
+      await base44.entities.EmployeeShift.create({
+        employee_email: shiftSnapshot.employee_email,
+        employee_name: shiftSnapshot.employee_name,
+        shift_type: shiftSnapshot.shift_type,
         station: targetStation,
-        role: shift.role,
-        start_date: shift.start_date,
-        end_date: shift.end_date,
-        start_time: moveStartTime,
-        end_time: moveEndTime,
+        role: shiftSnapshot.role,
+        start_date: shiftSnapshot.start_date,
+        end_date: shiftSnapshot.end_date,
+        start_time: startTime,
+        end_time: endTime,
         status: 'scheduled'
       });
 
-      // Only create remaining shift at original station if it's a partial move
       if (duration < 24) {
-        await createShiftMutation.mutateAsync({
-          employee_email: shift.employee_email,
-          employee_name: shift.employee_name,
-          shift_type: shift.shift_type,
-          station: shift.station,
-          role: shift.role,
-          start_date: shift.start_date,
-          end_date: shift.end_date,
-          start_time: moveEndTime,
-          end_time: moveStartTime,
+        await base44.entities.EmployeeShift.create({
+          employee_email: shiftSnapshot.employee_email,
+          employee_name: shiftSnapshot.employee_name,
+          shift_type: shiftSnapshot.shift_type,
+          station: shiftSnapshot.station,
+          role: shiftSnapshot.role,
+          start_date: shiftSnapshot.start_date,
+          end_date: shiftSnapshot.end_date,
+          start_time: endTime,
+          end_time: startTime,
           status: 'scheduled'
         });
         toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
       } else {
         toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
       }
+
+      queryClient.invalidateQueries(['employee-shifts']);
     } catch (error) {
       toast.error('Failed to move staff');
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleConfirmManualMove = async () => {
-    if (!manualMoveShift || !manualMoveStation) {
-      toast.error('Please select a station');
+    if (!manualMoveShift || !manualMoveStation || isSaving) {
+      if (!manualMoveStation) toast.error('Please select a station');
       return;
     }
 
-    const employeeName = manualMoveShift.employee_name;
+    // Snapshot everything before any state changes
+    const shiftSnapshot = { ...manualMoveShift };
     const targetStation = manualMoveStation;
-    const duration = calculateShiftDuration(manualMoveStartTime, manualMoveEndTime);
+    const employeeName = shiftSnapshot.employee_name;
+    const startTime = manualMoveStartTime;
+    const endTime = manualMoveEndTime;
+    const duration = calculateShiftDuration(startTime, endTime);
+    // Capture IDs before closing dialog
+    const idsToDelete = shifts
+      .filter(s =>
+        s.employee_email === shiftSnapshot.employee_email &&
+        s.start_date === shiftSnapshot.start_date &&
+        !s.id?.toString().startsWith('auto-')
+      )
+      .map(s => s.id);
 
     setManualMoveShift(null);
+    setIsSaving(true);
 
     try {
-      // Delete ALL existing manual shifts for this employee on this date (sequential to avoid rate limit)
-      const existingManual = shifts.filter(s =>
-        s.employee_email === manualMoveShift.employee_email &&
-        s.start_date === manualMoveShift.start_date &&
-        !s.id?.toString().startsWith('auto-')
-      );
-      for (const s of existingManual) {
-        await deleteShiftMutation.mutateAsync(s.id);
+      for (const id of idsToDelete) {
+        await base44.entities.EmployeeShift.delete(id);
       }
 
-      // Create new shift at target station
-      await createShiftMutation.mutateAsync({
-        employee_email: manualMoveShift.employee_email,
-        employee_name: manualMoveShift.employee_name,
-        shift_type: manualMoveShift.shift_type,
+      await base44.entities.EmployeeShift.create({
+        employee_email: shiftSnapshot.employee_email,
+        employee_name: shiftSnapshot.employee_name,
+        shift_type: shiftSnapshot.shift_type,
         station: targetStation,
-        role: manualMoveShift.role,
-        start_date: manualMoveShift.start_date,
-        end_date: manualMoveShift.end_date,
-        start_time: manualMoveStartTime,
-        end_time: manualMoveEndTime,
+        role: shiftSnapshot.role,
+        start_date: shiftSnapshot.start_date,
+        end_date: shiftSnapshot.end_date,
+        start_time: startTime,
+        end_time: endTime,
         status: 'scheduled'
       });
 
-      // Only create remaining shift at original station if it's a partial move
       if (duration < 24) {
-        await createShiftMutation.mutateAsync({
-          employee_email: manualMoveShift.employee_email,
-          employee_name: manualMoveShift.employee_name,
-          shift_type: manualMoveShift.shift_type,
-          station: manualMoveShift.station,
-          role: manualMoveShift.role,
-          start_date: manualMoveShift.start_date,
-          end_date: manualMoveShift.end_date,
-          start_time: manualMoveEndTime,
-          end_time: manualMoveStartTime,
+        await base44.entities.EmployeeShift.create({
+          employee_email: shiftSnapshot.employee_email,
+          employee_name: shiftSnapshot.employee_name,
+          shift_type: shiftSnapshot.shift_type,
+          station: shiftSnapshot.station,
+          role: shiftSnapshot.role,
+          start_date: shiftSnapshot.start_date,
+          end_date: shiftSnapshot.end_date,
+          start_time: endTime,
+          end_time: startTime,
           status: 'scheduled'
         });
         toast.success(`${employeeName} moved to ${getStationName(targetStation)} for ${duration}h`);
       } else {
         toast.success(`${employeeName} moved to ${getStationName(targetStation)}`);
       }
+
+      queryClient.invalidateQueries(['employee-shifts']);
     } catch (error) {
       toast.error('Failed to move staff');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -764,8 +783,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   />
                 </div>
               </div>
-              <Button onClick={handleConfirmMove} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold">
-                Move
+              <Button onClick={handleConfirmMove} disabled={isSaving} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold disabled:opacity-50">
+                {isSaving ? 'Moving...' : 'Move'}
               </Button>
             </div>
           )}
@@ -825,8 +844,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                   />
                 </div>
               </div>
-              <Button onClick={handleConfirmManualMove} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold">
-                Move
+              <Button onClick={handleConfirmManualMove} disabled={isSaving} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold disabled:opacity-50">
+                {isSaving ? 'Moving...' : 'Move'}
               </Button>
             </div>
           )}
