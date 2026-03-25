@@ -612,21 +612,6 @@ function EmployeeSchedulerContent() {
       <ContentContainer maxWidth="7xl">
         <div className="space-y-4">
 
-          {/* Quick Stats Bar */}
-          {isAdmin && (() => {
-            const today = format(new Date(), 'yyyy-MM-dd');
-            const todayShift = getShiftForDate(new Date());
-            const todayShifts = shifts.filter(s => s.start_date <= today && s.end_date >= today && s.shift_type === todayShift);
-            return (
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-blue-500/15 border-blue-500/30 text-blue-300">
-                  <Users className="w-3.5 h-3.5" />
-                  <span>{todayShifts.length} on shift today ({todayShift})</span>
-                </div>
-              </div>
-            );
-          })()}
-
           {/* Slide-out Drawer — rendered via portal to escape overflow/stacking context */}
           {showNavDrawer && createPortal(
             <SwipeableDrawer onClose={() => setShowNavDrawer(false)}>
