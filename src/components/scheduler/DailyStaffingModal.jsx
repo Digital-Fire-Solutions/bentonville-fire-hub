@@ -746,45 +746,66 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
       {/* Drag & Drop Move Dialog */}
       <Dialog open={showMoveDialog} onOpenChange={setShowMoveDialog}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-sm">
           <DialogHeader>
-            <DialogTitle>Select Hours</DialogTitle>
+            <DialogTitle className="text-base">Move Personnel</DialogTitle>
           </DialogHeader>
           {moveData && (
-            <div className="space-y-4 py-4">
-              <p className="text-sm text-slate-300">
-                Moving <span className="font-semibold text-white">{moveData.shift.employee_name}</span> to{' '}
-                <span className="font-semibold text-white">{getStationName(moveData.targetStation)}</span>
-              </p>
-              <button
-                onClick={() => { setMoveStartTime('07:00'); setMoveEndTime('07:00'); }}
-                className="w-full text-xs py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/30 transition-colors font-semibold"
-              >
-                ⚡ Full Shift (07:00 → 07:00, 24h)
-              </button>
-              <div className="space-y-3">
-                <div className="space-y-1">
-                  <Label className="text-xs">Start Time (24h)</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={moveStartTime} onChange={(e) => setMoveStartTime(e.target.value)} 
-                    className="bg-slate-700 border-slate-600 text-white"
-                  />
+            <div className="space-y-4 py-2">
+              <div className="bg-slate-800/60 rounded-xl p-3 flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-300 font-bold text-sm flex-shrink-0">
+                  {moveData.shift.employee_name?.split(' ').pop()?.charAt(0)}
                 </div>
-                <div className="space-y-1">
-                  <Label className="text-xs">End Time (24h)</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={moveEndTime} 
-                    onChange={(e) => setMoveEndTime(e.target.value)} 
-                    className="bg-slate-700 border-slate-600 text-white"
-                  />
+                <div>
+                  <p className="text-white font-semibold text-sm">{moveData.shift.employee_name}</p>
+                  <p className="text-slate-400 text-xs">→ {getStationName(moveData.targetStation)}</p>
                 </div>
               </div>
-              <Button onClick={handleConfirmMove} disabled={isSaving} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold disabled:opacity-50">
-                {isSaving ? 'Moving...' : 'Move'}
+
+              <div>
+                <p className="text-xs text-slate-400 uppercase tracking-wide mb-2">Quick Select</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { label: 'Full Shift', sub: '24 hours', start: '07:00', end: '07:00' },
+                    { label: 'Day Half', sub: '07:00 – 19:00', start: '07:00', end: '19:00' },
+                    { label: 'Night Half', sub: '19:00 – 07:00', start: '19:00', end: '07:00' },
+                    { label: 'Morning', sub: '07:00 – 13:00', start: '07:00', end: '13:00' },
+                  ].map(preset => {
+                    const isActive = moveStartTime === preset.start && moveEndTime === preset.end;
+                    return (
+                      <button
+                        key={preset.label}
+                        onClick={() => { setMoveStartTime(preset.start); setMoveEndTime(preset.end); }}
+                        className={`rounded-xl p-3 text-left border transition-all ${
+                          isActive
+                            ? 'bg-indigo-500/25 border-indigo-500/60 text-white'
+                            : 'bg-slate-800/50 border-slate-700/50 text-slate-300 hover:bg-slate-700/50'
+                        }`}
+                      >
+                        <p className="text-xs font-semibold">{preset.label}</p>
+                        <p className="text-[10px] opacity-70 mt-0.5">{preset.sub}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs text-slate-400 uppercase tracking-wide mb-2">Custom Times</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">Start</Label>
+                    <Input type="time" step="3600" value={moveStartTime} onChange={(e) => setMoveStartTime(e.target.value)} className="bg-slate-800 border-slate-700 text-white text-sm h-9" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">End</Label>
+                    <Input type="time" step="3600" value={moveEndTime} onChange={(e) => setMoveEndTime(e.target.value)} className="bg-slate-800 border-slate-700 text-white text-sm h-9" />
+                  </div>
+                </div>
+              </div>
+
+              <Button onClick={handleConfirmMove} disabled={isSaving} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold h-10 disabled:opacity-50">
+                {isSaving ? 'Moving...' : `Move to ${getStationName(moveData.targetStation)}`}
               </Button>
             </div>
           )}
@@ -793,59 +814,82 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
       {/* Manual Move Dialog */}
       <Dialog open={!!manualMoveShift} onOpenChange={() => setManualMoveShift(null)}>
-        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-md">
+        <DialogContent className="bg-slate-900 border-slate-700 text-white !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0 max-w-sm">
           <DialogHeader>
-            <DialogTitle>Select Hours</DialogTitle>
+            <DialogTitle className="text-base">Move Personnel</DialogTitle>
           </DialogHeader>
           {manualMoveShift && (
-            <div className="space-y-4 py-4">
-              <p className="text-sm text-slate-300">
-                Moving <span className="font-semibold text-white">{manualMoveShift.employee_name}</span>
-              </p>
-              <div className="space-y-3">
-                <div className="space-y-1">
-                  <Label className="text-xs">Target Station</Label>
-                  <Select value={manualMoveStation} onValueChange={setManualMoveStation}>
-                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                      <SelectValue placeholder="Select station" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-700 border-slate-600">
-                      {stations.map(station => (
-                        <SelectItem key={station.id} value={station.id}>
-                          Station {station.number}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+            <div className="space-y-4 py-2">
+              <div className="bg-slate-800/60 rounded-xl p-3 flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-300 font-bold text-sm flex-shrink-0">
+                  {manualMoveShift.employee_name?.split(' ').pop()?.charAt(0)}
                 </div>
-                <button
-                  onClick={() => { setManualMoveStartTime('07:00'); setManualMoveEndTime('07:00'); }}
-                  className="w-full text-xs py-1.5 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/30 transition-colors font-semibold"
-                >
-                  ⚡ Full Shift (07:00 → 07:00, 24h)
-                </button>
-                <div className="space-y-1">
-                  <Label className="text-xs">Start Time (24h)</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={manualMoveStartTime} onChange={(e) => setManualMoveStartTime(e.target.value)} 
-                    className="bg-slate-700 border-slate-600 text-white"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs">End Time (24h)</Label>
-                  <Input 
-                    type="time" 
-                    step="3600"
-                    value={manualMoveEndTime} 
-                    onChange={(e) => setManualMoveEndTime(e.target.value)} 
-                    className="bg-slate-700 border-slate-600 text-white"
-                  />
+                <div>
+                  <p className="text-white font-semibold text-sm">{manualMoveShift.employee_name}</p>
+                  <p className="text-slate-400 text-xs capitalize">{manualMoveShift.role} · {getStationName(manualMoveShift.station)}</p>
                 </div>
               </div>
-              <Button onClick={handleConfirmManualMove} disabled={isSaving} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold disabled:opacity-50">
-                {isSaving ? 'Moving...' : 'Move'}
+
+              <div className="space-y-1">
+                <Label className="text-xs text-slate-400 uppercase tracking-wide">Move To</Label>
+                <Select value={manualMoveStation} onValueChange={setManualMoveStation}>
+                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white h-10">
+                    <SelectValue placeholder="Select station" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-800 border-slate-700">
+                    {stations.filter(s => s.id !== manualMoveShift.station).map(station => (
+                      <SelectItem key={station.id} value={station.id} className="text-white">
+                        Station {station.number}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <p className="text-xs text-slate-400 uppercase tracking-wide mb-2">Quick Select</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { label: 'Full Shift', sub: '24 hours', start: '07:00', end: '07:00' },
+                    { label: 'Day Half', sub: '07:00 – 19:00', start: '07:00', end: '19:00' },
+                    { label: 'Night Half', sub: '19:00 – 07:00', start: '19:00', end: '07:00' },
+                    { label: 'Morning', sub: '07:00 – 13:00', start: '07:00', end: '13:00' },
+                  ].map(preset => {
+                    const isActive = manualMoveStartTime === preset.start && manualMoveEndTime === preset.end;
+                    return (
+                      <button
+                        key={preset.label}
+                        onClick={() => { setManualMoveStartTime(preset.start); setManualMoveEndTime(preset.end); }}
+                        className={`rounded-xl p-3 text-left border transition-all ${
+                          isActive
+                            ? 'bg-indigo-500/25 border-indigo-500/60 text-white'
+                            : 'bg-slate-800/50 border-slate-700/50 text-slate-300 hover:bg-slate-700/50'
+                        }`}
+                      >
+                        <p className="text-xs font-semibold">{preset.label}</p>
+                        <p className="text-[10px] opacity-70 mt-0.5">{preset.sub}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs text-slate-400 uppercase tracking-wide mb-2">Custom Times</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">Start</Label>
+                    <Input type="time" step="3600" value={manualMoveStartTime} onChange={(e) => setManualMoveStartTime(e.target.value)} className="bg-slate-800 border-slate-700 text-white text-sm h-9" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[10px] text-slate-500">End</Label>
+                    <Input type="time" step="3600" value={manualMoveEndTime} onChange={(e) => setManualMoveEndTime(e.target.value)} className="bg-slate-800 border-slate-700 text-white text-sm h-9" />
+                  </div>
+                </div>
+              </div>
+
+              <Button onClick={handleConfirmManualMove} disabled={isSaving || !manualMoveStation} className="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold h-10 disabled:opacity-50">
+                {isSaving ? 'Moving...' : manualMoveStation ? `Move to ${getStationName(manualMoveStation)}` : 'Select a Station'}
               </Button>
             </div>
           )}
