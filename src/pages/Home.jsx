@@ -214,7 +214,7 @@ export default function Home() {
         clearTimeout(fetchTimeoutRef.current);
         fetchTimeoutRef.current = setTimeout(() => {
           fetchHospitals();
-        }, 500);
+        }, 5000);
       }
     });
 
