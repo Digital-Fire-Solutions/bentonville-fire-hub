@@ -679,12 +679,21 @@ function EmployeeSchedulerContent() {
             <div className="space-y-4">
               {/* Morning Briefing / Today at a Glance */}
               {isAdmin ? (
-                <MorningBriefing
-                  stations={stations}
-                  shifts={shifts}
-                  users={users}
-                  timeOffRequests={timeOffRequests}
-                />
+                <GlassCard className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-bold text-white">{format(new Date(), 'EEEE, MMMM d')}</h3>
+                      <p className="text-slate-400 text-xs mt-0.5">View full staffing, move personnel, add notes</p>
+                    </div>
+                    <Button
+                      onClick={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
+                      className="bg-gradient-to-r from-indigo-500 to-purple-600 font-semibold"
+                    >
+                      <Calendar className="w-4 h-4 mr-2" />
+                      Today's Staffing
+                    </Button>
+                  </div>
+                </GlassCard>
               ) : (
                 <GlassCard className="p-4">
                   <h3 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
