@@ -127,7 +127,9 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
       assigned_shift: editedUser.assigned_shift,
       assigned_station: editedUser.assigned_station,
       assigned_role: editedUser.assigned_role,
-      assigned_role_secondary: editedUser.assigned_role_secondary
+      assigned_role_secondary: editedUser.assigned_role_secondary,
+      state_license_number: editedUser.state_license_number,
+      national_registry_number: editedUser.national_registry_number
     };
     
     updateUserMutation.mutate({
@@ -316,10 +318,28 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-          </div>
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">State License Number</label>
+                <Input
+                  value={editedUser?.state_license_number || ''}
+                  onChange={(e) => setEditedUser({ ...editedUser, state_license_number: e.target.value })}
+                  placeholder="State license/cert #"
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">National Registry (NREMT) #</label>
+                <Input
+                  value={editedUser?.national_registry_number || ''}
+                  onChange={(e) => setEditedUser({ ...editedUser, national_registry_number: e.target.value })}
+                  placeholder="A-XXXXXXX"
+                  className="bg-slate-700 border-slate-600 text-white"
+                />
+              </div>
+              </div>
+              </div>
 
-          {/* Leave Balance */}
+              {/* Leave Balance */}
           {leaveBalance && (
             <div className="bg-slate-800/50 rounded-xl p-4 space-y-4">
               <h4 className="text-white font-semibold flex items-center gap-2">
