@@ -55,7 +55,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     onSuccess: () => { queryClient.invalidateQueries(['daily-notes']); toast.success('Note deleted'); },
   });
 
-  const { createStandbyMutation, deleteStandbyMutation, updateStandbyMutation } = useStandbyMutations({ users });
+  const { createStandbyMutation, deleteStandbyMutation, updateStandbyMutation } = useStandbyMutations({ users, preferences: userPreferences });
 
 
 

@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { sendSMSToUsers } from '../utils/notifications';
 
-export function useStandbyMutations({ users }) {
+export function useStandbyMutations({ users, preferences = [] }) {
   const queryClient = useQueryClient();
   const invalidate = () => {
     queryClient.invalidateQueries(['standby-events']);
@@ -25,7 +25,6 @@ export function useStandbyMutations({ users }) {
         let targets = users;
         if (data.coverageAlertShifts?.length) targets = targets.filter(u => data.coverageAlertShifts.includes(u.assigned_shift));
         if (data.coverageAlertRoles?.length) targets = targets.filter(u => data.coverageAlertRoles.includes(u.role) || data.coverageAlertRoles.includes(u.assigned_role));
-        const prefs = await base44.entities.UserPreferences.list();
         await sendSMSToUsers(
           targets,
           `🚨 COVERAGE NEEDED: ${data.event_name} on ${data.date} ${data.start_time}-${data.end_time}. ${data.description || ''}`,
