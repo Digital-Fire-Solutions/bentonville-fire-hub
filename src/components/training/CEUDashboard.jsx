@@ -3,7 +3,6 @@ import { Award, TrendingUp, AlertTriangle, Clock } from 'lucide-react';
 import { Button } from '../ui/button';
 import GlassCard from '../ui/GlassCard';
 import AssignedPathProgress from './AssignedPathProgress';
-import RecertProgressChart from './RecertProgressChart';
 import { format, differenceInDays, isBefore } from 'date-fns';
 
 export default function CEUDashboard({ 

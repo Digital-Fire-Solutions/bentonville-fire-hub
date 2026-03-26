@@ -81,11 +81,6 @@ export default function Training() {
     queryFn: () => base44.entities.Event.list('-date', 50)
   });
 
-  const { data: resources = [] } = useQuery({
-    queryKey: ['training-resources'],
-    queryFn: () => base44.entities.TrainingResource.list()
-  });
-
   const { data: settingsList = [] } = useQuery({
     queryKey: ['ceu-settings'],
     queryFn: () => base44.entities.CEUSettings.list()
@@ -110,10 +105,6 @@ export default function Training() {
   const nextEvent = upcomingEvents
     .filter(e => e.date && new Date(e.date + 'T12:00:00') >= now && (e.type === 'training' || e.type === 'afa'))
     .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
-
-  const recentCEUs = [...ceuRecords]
-    .sort((a, b) => new Date(b.completion_date) - new Date(a.completion_date))
-    .slice(0, 4);
 
   return (
     <PageContainer>
