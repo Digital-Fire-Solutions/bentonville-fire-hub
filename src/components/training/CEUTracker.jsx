@@ -12,6 +12,7 @@ import GlassCard from '../ui/GlassCard';
 import { format, differenceInDays, isAfter, isBefore } from 'date-fns';
 import { toast } from 'sonner';
 import EditCertModal from './EditCertModal';
+import EditCEUModal from './EditCEUModal';
 import CEUDashboard from './CEUDashboard';
 import CEUCertifications from './CEUCertifications';
 import TrainingHistoryView from './TrainingHistoryView';
@@ -45,6 +46,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
   const [showCertModal, setShowCertModal] = useState(false);
   const [showCAPCEImport, setShowCAPCEImport] = useState(false);
   const [editingCert, setEditingCert] = useState(null);
+  const [editingCEU, setEditingCEU] = useState(null);
   const [viewUser, setViewUser] = useState(currentUser?.email);
   const [certFile, setCertFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -188,7 +190,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
            <h3 className="text-white font-semibold text-lg mb-3">Training History</h3>
            <TrainingHistoryView
              records={ceuRecords}
-             onEdit={() => {}}
+             onEdit={(rec) => setEditingCEU(rec)}
              onDelete={(id) => { if (window.confirm('Delete this training record? This cannot be undone.')) deleteCEUMutation.mutate(id); }}
            />
          </div>
@@ -249,7 +251,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
                     {getSubTypes(form.training_type).map(s => {
                      const subName = typeof s === 'string' ? s : s.name;
                      return <SelectItem key={subName} value={subName} className="text-white">{subName}</SelectItem>;
-                   })}
+                    })}
                  </SelectContent>
                </Select>
              </div>
@@ -337,6 +339,9 @@ export default function CEUTracker({ currentUser, isAdmin }) {
           </div>
         </DialogContent>
       </Dialog>
+
+    {/* Edit CEU Modal */}
+    {editingCEU && <EditCEUModal record={editingCEU} onClose={() => setEditingCEU(null)} />}
 
     {/* Edit Cert Modal */}
     {editingCert && <EditCertModal cert={editingCert} onClose={() => setEditingCert(null)} />}
