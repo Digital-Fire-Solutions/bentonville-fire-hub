@@ -8,28 +8,19 @@ import { Button } from '../ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Loader2, AlertCircle, CheckCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { useCEUCategories } from './useCEUCategories';
 
 export default function CAPCEImportModal({ isOpen, onClose, currentUser, categories, existingRecords }) {
   const [nremtNumber, setNremtNumber] = useState('');
   const [capceCredits, setCapceCredits] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [mappings, setMappings] = useState({});
+  const [subTypeMappings, setSubTypeMappings] = useState({});
   const queryClient = useQueryClient();
+  const { getSubTypes } = useCEUCategories();
 
-  // Map CAPCE categories to app categories
-  const mapCAPCECategory = (capceCategory) => {
-    const normalized = capceCategory?.toLowerCase() || '';
-    const categoryMap = {
-      'ems': 'EMS',
-      'fire': 'Fire',
-      'hazmat': 'HazMat',
-      'trt': 'TRT',
-      'general': 'General',
-      'leadership': 'Leadership',
-    };
-    return Object.values(categoryMap).find(cat => normalized.includes(cat.toLowerCase())) || null;
-  };
+  // CAPCE imports are always EMS
+  const emsSubTypes = getSubTypes('EMS');
 
   const fetchCAPCEMutation = useMutation({
     mutationFn: async () => {
@@ -53,12 +44,12 @@ export default function CAPCEImportModal({ isOpen, onClose, currentUser, categor
 
         setCapceCredits(newCredits);
         
-        // Initialize mappings
+        // Initialize EMS subcategory mappings
         const initialMappings = {};
         newCredits.forEach(credit => {
-          initialMappings[credit.id] = mapCAPCECategory(credit.category) || 'General';
+          initialMappings[credit.id] = '';
         });
-        setMappings(initialMappings);
+        setSubTypeMappings(initialMappings);
       } catch (err) {
         setError(err.message || 'Failed to fetch CAPCE credits. Verify NREMT number.');
         setCapceCredits(null);
@@ -71,13 +62,14 @@ export default function CAPCEImportModal({ isOpen, onClose, currentUser, categor
   const importCREDITSmutation = useMutation({
     mutationFn: async (creditsToImport) => {
       const promises = creditsToImport.map(credit => {
-        const selectedCategory = mappings[credit.id];
+        const selectedSubType = subTypeMappings[credit.id];
         return base44.entities.CEURecord.create({
           user_email: currentUser.email,
           user_name: currentUser.full_name,
           training_title: credit.course_name,
           provider_name: credit.provider || 'CAPCE',
-          training_type: selectedCategory || 'General',
+          training_type: 'EMS',
+          training_sub_type: selectedSubType || '',
           ceu_hours: parseFloat(credit.hours),
           completion_date: credit.completion_date,
           is_capce_verified: true,
@@ -92,7 +84,7 @@ export default function CAPCEImportModal({ isOpen, onClose, currentUser, categor
       toast.success('CAPCE credits imported successfully');
       setNremtNumber('');
       setCapceCredits(null);
-      setMappings({});
+      setSubTypeMappings({});
       setError('');
       onClose();
     },
@@ -106,8 +98,8 @@ export default function CAPCEImportModal({ isOpen, onClose, currentUser, categor
     importCREDITSmutation.mutate(capceCredits);
   };
 
-  const handleCategoryChange = (creditId, newCategory) => {
-    setMappings({ ...mappings, [creditId]: newCategory });
+  const handleSubTypeChange = (creditId, newSubType) => {
+    setSubTypeMappings({ ...subTypeMappings, [creditId]: newSubType });
   };
 
   return (
@@ -158,7 +150,7 @@ export default function CAPCEImportModal({ isOpen, onClose, currentUser, categor
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-white">Found {capceCredits.length} new credit(s)</h3>
               <button
-                onClick={() => { setCapceCredits(null); setMappings({}); }}
+                onClick={() => { setCapceCredits(null); setSubTypeMappings({}); }}
                 className="text-slate-400 hover:text-white"
               >
                 <X className="w-4 h-4" />
@@ -178,33 +170,39 @@ export default function CAPCEImportModal({ isOpen, onClose, currentUser, categor
                       <span className="text-emerald-400 font-bold text-lg">{credit.hours}h</span>
                       <div className="flex items-center gap-1 mt-1 justify-end">
                         <CheckCircle className="w-3 h-3 text-emerald-400" />
-                        <span className="text-xs text-emerald-300 font-semibold">CAPCE</span>
+                        <span className="text-xs text-emerald-300 font-semibold">EMS</span>
                       </div>
                     </div>
                   </div>
 
-                  <div>
-                    <Label className="text-xs text-slate-400">Assign to Category</Label>
-                    <Select value={mappings[credit.id] || 'General'} onValueChange={(val) => handleCategoryChange(credit.id, val)}>
-                      <SelectTrigger className="bg-slate-700 border-slate-600 text-white mt-1 h-9">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                        {categories.map(cat => (
-                          <SelectItem key={cat.id} value={cat.name} className="text-white">
-                            {cat.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  {emsSubTypes.length > 0 && (
+                    <div>
+                      <Label className="text-xs text-slate-400">EMS Sub-category (optional)</Label>
+                      <Select value={subTypeMappings[credit.id] || ''} onValueChange={(val) => handleSubTypeChange(credit.id, val)}>
+                        <SelectTrigger className="bg-slate-700 border-slate-600 text-white mt-1 h-9">
+                          <SelectValue placeholder="Select sub-category…" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                          <SelectItem value={null} className="text-white">None</SelectItem>
+                          {emsSubTypes.map(subType => {
+                            const subName = typeof subType === 'string' ? subType : subType.name;
+                            return (
+                              <SelectItem key={subName} value={subName} className="text-white">
+                                {subName}
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
 
             <div className="flex gap-2 pt-4">
               <Button
-                onClick={() => { setCapceCredits(null); setMappings({}); }}
+                onClick={() => { setCapceCredits(null); setSubTypeMappings({}); }}
                 variant="outline"
                 className="flex-1"
               >
