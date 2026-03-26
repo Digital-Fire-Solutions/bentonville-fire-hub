@@ -22,6 +22,8 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
   const [isExpanded, setIsExpanded] = useState(false);
   const [localFirstName, setLocalFirstName] = useState(user.first_name || '');
   const [localLastName, setLocalLastName] = useState(user.last_name || '');
+  const [localStateLicense, setLocalStateLicense] = useState(user.state_license_number || '');
+  const [localNationalRegistry, setLocalNationalRegistry] = useState(user.national_registry_number || '');
   
   return (
     <motion.div
@@ -206,6 +208,36 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
+                <label className="text-xs text-slate-400 block mb-1">State License Number</label>
+                <Input
+                  value={localStateLicense}
+                  onChange={(e) => setLocalStateLicense(e.target.value)}
+                  onBlur={(e) => {
+                    if (e.target.value !== user.state_license_number) {
+                      onScheduleChange(user, { state_license_number: e.target.value });
+                    }
+                  }}
+                  placeholder="State license/cert #"
+                  className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8"
+                />
+              </div>
+              <div>
+                <label className="text-xs text-slate-400 block mb-1">National Registry (NREMT) #</label>
+                <Input
+                  value={localNationalRegistry}
+                  onChange={(e) => setLocalNationalRegistry(e.target.value)}
+                  onBlur={(e) => {
+                    if (e.target.value !== user.national_registry_number) {
+                      onScheduleChange(user, { national_registry_number: e.target.value });
+                    }
+                  }}
+                  placeholder="A-XXXXXXX"
+                  className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
                 <label className="text-xs text-slate-400 block mb-1">Primary Role</label>
                 <Select
                   value={user.assigned_role || 'none'}
@@ -244,12 +276,10 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
                 </Select>
               </div>
             </div>
-          </div>
-        </motion.div>
-      )}
-    </motion.div>
-  );
-}
+            </div>
+            </motion.div>
+            );
+            }
 
 export default function UserManagement({ currentUserEmail, defaultCollapsed = false }) {
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);

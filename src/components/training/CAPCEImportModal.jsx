@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { useCEUCategories } from './useCEUCategories';
 
 export default function CAPCEImportModal({ isOpen, onClose, currentUser, categories, existingRecords }) {
-  const [nremtNumber, setNremtNumber] = useState('');
+  const [nremtNumber, setNremtNumber] = useState(currentUser?.national_registry_number || '');
   const [capceCredits, setCapceCredits] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -111,7 +111,7 @@ export default function CAPCEImportModal({ isOpen, onClose, currentUser, categor
 
         {!capceCredits ? (
           <div className="space-y-4">
-            <p className="text-sm text-slate-300">Enter your NREMT number to fetch your CAPCE-accredited training credits.</p>
+            <p className="text-sm text-slate-300">Your NREMT number will be used to fetch your CAPCE-accredited training credits.</p>
             
             <div>
               <Label>NREMT Number</Label>
@@ -121,6 +121,9 @@ export default function CAPCEImportModal({ isOpen, onClose, currentUser, categor
                 placeholder="e.g., A-1234567"
                 className="bg-slate-800 border-slate-700 text-white mt-2"
               />
+              {currentUser?.national_registry_number && (
+                <p className="text-xs text-slate-500 mt-1">Using your documented National Registry number</p>
+              )}
             </div>
 
             {error && (

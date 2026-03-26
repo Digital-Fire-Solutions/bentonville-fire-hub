@@ -1,0 +1,80 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "first_name": {
+      "type": "string",
+      "description": "User's first name"
+    },
+    "last_name": {
+      "type": "string",
+      "description": "User's last name"
+    },
+    "phone_number": {
+      "type": "string",
+      "description": "User's phone number"
+    },
+    "assigned_shift": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "Administration"
+      ],
+      "description": "User's assigned shift"
+    },
+    "assigned_station": {
+      "type": "string",
+      "description": "User's home station ID"
+    },
+    "assigned_role": {
+      "type": "string",
+      "enum": [
+        "battalion_chief",
+        "captain",
+        "engineer",
+        "firefighter",
+        "paramedic",
+        "emt"
+      ],
+      "description": "User's primary role"
+    },
+    "assigned_role_secondary": {
+      "type": "string",
+      "enum": [
+        "battalion_chief",
+        "captain",
+        "engineer",
+        "firefighter",
+        "paramedic",
+        "emt"
+      ],
+      "description": "User's secondary role"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the user account is active"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "training_officer",
+        "user"
+      ],
+      "default": "user",
+      "description": "App-level role. training_officer has access to CEU/cert admin tools and receives monthly cert expiration reports."
+    },
+    "state_license_number": {
+      "type": "string",
+      "description": "User's state EMS license/certification number"
+    },
+    "national_registry_number": {
+      "type": "string",
+      "description": "User's NREMT (National Registry) certification number"
+    }
+  },
+  "required": []
+}
