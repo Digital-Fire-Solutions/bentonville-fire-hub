@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { GripVertical, Trash2, ChevronDown, ChevronUp, ArrowRight, GripHorizontal } from 'lucide-react';
+import { GripVertical, ChevronDown, ChevronUp, ArrowRight, GripHorizontal } from 'lucide-react';
 import UserSearchSelect from '../../ui/UserSearchSelect';
+import { ROLE_ORDER, getRoleLabel } from '../../../constants/scheduler';
 
-const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
+
 
 export default function StationStaffingWidget({
   stations,
@@ -77,16 +78,7 @@ export default function StationStaffingWidget({
     setSelectedRole('');
   };
 
-  const getRoleLabel = (role) => {
-    const labels = {
-      captain: 'Captain',
-      engineer: 'Engineer',
-      firefighter: 'Firefighter',
-      paramedic: 'Paramedic',
-      emt: 'EMT'
-    };
-    return labels[role] || role;
-  };
+
 
   const getStationName = (stationId) => {
     if (stationId === 'unassigned') return 'Unassigned';

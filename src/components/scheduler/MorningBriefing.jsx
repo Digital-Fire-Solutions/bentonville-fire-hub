@@ -6,27 +6,12 @@ import { base44 } from '@/api/base44Client';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import GlassCard from '../ui/GlassCard';
+import { getShiftForDate } from '../../utils/shiftUtils';
+import { ROLE_ORDER, ROLE_COLORS, ROLE_ABBR } from '../../constants/scheduler';
 
-const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
-const ROLE_COLORS = {
-  captain: 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30',
-  engineer: 'text-blue-300 bg-blue-500/10 border-blue-500/30',
-  firefighter: 'text-red-300 bg-red-500/10 border-red-500/30',
-  paramedic: 'text-green-300 bg-green-500/10 border-green-500/30',
-  emt: 'text-teal-300 bg-teal-500/10 border-teal-500/30',
-};
-const ROLE_ABBR = { captain: 'C', engineer: 'E', firefighter: 'FF', paramedic: 'PM', emt: 'EMT' };
 
-function getShiftForDate(date) {
-  const baseDate = new Date(2025, 11, 10);
-  const checkDate = new Date(date);
-  checkDate.setHours(0, 0, 0, 0);
-  const daysDiff = Math.round((checkDate - baseDate) / (1000 * 60 * 60 * 24));
-  const cycleDay = ((daysDiff % 6) + 6) % 6;
-  if (cycleDay === 0 || cycleDay === 1) return 'C';
-  if (cycleDay === 2 || cycleDay === 3) return 'A';
-  return 'B';
-}
+
+
 
 function calcOpenPositions(stationShifts, minStaffing = {}) {
   const counts = {};
