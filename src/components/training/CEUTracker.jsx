@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Award, Plus, Upload, CheckCircle, Clock, AlertTriangle, TrendingUp, X, Pencil } from 'lucide-react';
+import { Award, Plus, Upload, CheckCircle, Clock, AlertTriangle, TrendingUp, X, Pencil, Download } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -17,6 +17,7 @@ import CEUCertifications from './CEUCertifications';
 import TrainingHistoryView from './TrainingHistoryView';
 import { getUserDisplayName } from '../utils/userUtils';
 import { useCEUCategories } from './useCEUCategories';
+import CAPCEImportModal from './CAPCEImportModal';
 
 function CEUProgressBar({ earned, required, label }) {
   const pct = Math.min((earned / required) * 100, 100);
@@ -42,6 +43,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [showAddModal, setShowAddModal] = useState(() => !!params.get('assignment'));
   const [showCertModal, setShowCertModal] = useState(false);
+  const [showCAPCEImport, setShowCAPCEImport] = useState(false);
   const [editingCert, setEditingCert] = useState(null);
   const [viewUser, setViewUser] = useState(currentUser?.email);
   const [certFile, setCertFile] = useState(null);
@@ -153,6 +155,22 @@ export default function CEUTracker({ currentUser, isAdmin }) {
       </TabsList>
 
       <TabsContent value="dashboard" className="space-y-4">
+        <div className="flex gap-2 mb-4">
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Add Training
+          </button>
+          <button
+            onClick={() => setShowCAPCEImport(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            Import CAPCE
+          </button>
+        </div>
         <CEUDashboard
           currentUser={currentUser}
           ceuRecords={ceuRecords}
@@ -322,6 +340,15 @@ export default function CEUTracker({ currentUser, isAdmin }) {
 
     {/* Edit Cert Modal */}
     {editingCert && <EditCertModal cert={editingCert} onClose={() => setEditingCert(null)} />}
+
+    {/* CAPCE Import Modal */}
+    <CAPCEImportModal
+      isOpen={showCAPCEImport}
+      onClose={() => setShowCAPCEImport(false)}
+      currentUser={currentUser}
+      categories={careerGroups}
+      existingRecords={ceuRecords}
+    />
     </>
   );
 }

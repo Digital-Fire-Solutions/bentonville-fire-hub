@@ -1,0 +1,86 @@
+{
+  "name": "CEURecord",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the person who earned the CEUs"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Name of the person"
+    },
+    "training_title": {
+      "type": "string",
+      "description": "Title of the training/course"
+    },
+    "provider_name": {
+      "type": "string",
+      "description": "Training provider (e.g., AFA, IFSTA, CAPCE)"
+    },
+    "ceu_hours": {
+      "type": "number",
+      "description": "Number of CEU hours earned"
+    },
+    "training_type": {
+      "type": "string",
+      "enum": [
+        "EMS",
+        "Fire",
+        "HazMat",
+        "TRT",
+        "General",
+        "Leadership"
+      ],
+      "description": "Category of training"
+    },
+    "training_sub_type": {
+      "type": "string",
+      "description": "Sub-category of training (admin-defined)"
+    },
+    "completion_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date training was completed"
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date CEUs expire (if applicable)"
+    },
+    "certificate_url": {
+      "type": "string",
+      "description": "URL to uploaded certificate"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "is_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Admin-verified record"
+    },
+    "verified_by": {
+      "type": "string",
+      "description": "Admin who verified"
+    },
+    "is_capce_verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this credit was imported from CAPCE"
+    },
+    "capce_course_id": {
+      "type": "string",
+      "description": "Unique ID from CAPCE system for deduplication"
+    }
+  },
+  "required": [
+    "user_email",
+    "user_name",
+    "training_title",
+    "ceu_hours",
+    "completion_date",
+    "training_type"
+  ]
+}

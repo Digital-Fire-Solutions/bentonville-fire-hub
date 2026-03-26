@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { format } from 'date-fns';
-import { Trash2, Edit2 } from 'lucide-react';
+import { Trash2, Edit2, CheckCircle } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import GlassCard from '../ui/GlassCard';
@@ -93,7 +93,7 @@ export default function TrainingHistoryView({ records, onEdit, onDelete }) {
                   <span className="text-lg font-bold text-emerald-400 flex-shrink-0">{rec.ceu_hours}h</span>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 items-center">
                   <span className={`text-xs px-2 py-0.5 rounded border ${getColor(rec.training_type)}`}>
                     {rec.training_type}
                   </span>
@@ -101,6 +101,12 @@ export default function TrainingHistoryView({ records, onEdit, onDelete }) {
                     <span className="text-xs px-2 py-0.5 rounded border border-slate-600 text-slate-300 bg-slate-700/50">
                       {rec.training_sub_type}
                     </span>
+                  )}
+                  {rec.is_capce_verified && (
+                    <div className="flex items-center gap-1 ml-auto">
+                      <CheckCircle className="w-3 h-3 text-emerald-400" />
+                      <span className="text-xs text-emerald-300 font-semibold">CAPCE Verified</span>
+                    </div>
                   )}
                 </div>
 
