@@ -28,38 +28,22 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
     }
   });
 
+  const STAFFING_ROLES = ['captain', 'engineer', 'firefighter', 'paramedic'];
+
   const handleEditStation = (station) => {
     setEditingStation(station);
-    setStaffingForm({
-      min_captain: station.min_staffing?.captain || 0,
-      max_captain: station.max_staffing?.captain || 2,
-      min_engineer: station.min_staffing?.engineer || 0,
-      max_engineer: station.max_staffing?.engineer || 2,
-      min_firefighter: station.min_staffing?.firefighter || 0,
-      max_firefighter: station.max_staffing?.firefighter || 4,
-      min_paramedic: station.min_staffing?.paramedic || 0,
-      max_paramedic: station.max_staffing?.paramedic || 2
+    const form = {};
+    STAFFING_ROLES.forEach(r => {
+      form[`min_${r}`] = station.min_staffing?.[r] || 0;
+      form[`max_${r}`] = station.max_staffing?.[r] || (r === 'firefighter' ? 4 : 2);
     });
+    setStaffingForm(form);
   };
 
   const handleSaveStaffing = () => {
-    updateStationMutation.mutate({
-      stationId: editingStation.id,
-      data: {
-        min_staffing: {
-          captain: staffingForm.min_captain,
-          engineer: staffingForm.min_engineer,
-          firefighter: staffingForm.min_firefighter,
-          paramedic: staffingForm.min_paramedic
-        },
-        max_staffing: {
-          captain: staffingForm.max_captain,
-          engineer: staffingForm.max_engineer,
-          firefighter: staffingForm.max_firefighter,
-          paramedic: staffingForm.max_paramedic
-        }
-      }
-    });
+    const min_staffing = {}, max_staffing = {};
+    STAFFING_ROLES.forEach(r => { min_staffing[r] = staffingForm[`min_${r}`]; max_staffing[r] = staffingForm[`max_${r}`]; });
+    updateStationMutation.mutate({ stationId: editingStation.id, data: { min_staffing, max_staffing } });
   };
 
   const staffingByStation = [...stations].sort((a, b) => parseInt(a.number) - parseInt(b.number)).map(station => {
@@ -132,86 +116,22 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label className="text-xs text-slate-400">Captain Min</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={staffingForm.min_captain}
-                  onChange={(e) => setStaffingForm({ ...staffingForm, min_captain: parseInt(e.target.value) })}
-                  className="bg-slate-800 border-slate-700 text-white h-9"
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-slate-400">Captain Max</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={staffingForm.max_captain}
-                  onChange={(e) => setStaffingForm({ ...staffingForm, max_captain: parseInt(e.target.value) })}
-                  className="bg-slate-800 border-slate-700 text-white h-9"
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-slate-400">Engineer Min</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={staffingForm.min_engineer}
-                  onChange={(e) => setStaffingForm({ ...staffingForm, min_engineer: parseInt(e.target.value) })}
-                  className="bg-slate-800 border-slate-700 text-white h-9"
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-slate-400">Engineer Max</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={staffingForm.max_engineer}
-                  onChange={(e) => setStaffingForm({ ...staffingForm, max_engineer: parseInt(e.target.value) })}
-                  className="bg-slate-800 border-slate-700 text-white h-9"
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-slate-400">Firefighter Min</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={staffingForm.min_firefighter}
-                  onChange={(e) => setStaffingForm({ ...staffingForm, min_firefighter: parseInt(e.target.value) })}
-                  className="bg-slate-800 border-slate-700 text-white h-9"
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-slate-400">Firefighter Max</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={staffingForm.max_firefighter}
-                  onChange={(e) => setStaffingForm({ ...staffingForm, max_firefighter: parseInt(e.target.value) })}
-                  className="bg-slate-800 border-slate-700 text-white h-9"
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-slate-400">Paramedic Min</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={staffingForm.min_paramedic}
-                  onChange={(e) => setStaffingForm({ ...staffingForm, min_paramedic: parseInt(e.target.value) })}
-                  className="bg-slate-800 border-slate-700 text-white h-9"
-                />
-              </div>
-              <div>
-                <Label className="text-xs text-slate-400">Paramedic Max</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={staffingForm.max_paramedic}
-                  onChange={(e) => setStaffingForm({ ...staffingForm, max_paramedic: parseInt(e.target.value) })}
-                  className="bg-slate-800 border-slate-700 text-white h-9"
-                />
-              </div>
+              {['captain', 'engineer', 'firefighter', 'paramedic'].map(role => (
+                <React.Fragment key={role}>
+                  <div>
+                    <Label className="text-xs text-slate-400 capitalize">{role} Min</Label>
+                    <Input type="number" min="0" value={staffingForm[`min_${role}`] || 0}
+                      onChange={e => setStaffingForm({ ...staffingForm, [`min_${role}`]: parseInt(e.target.value) })}
+                      className="bg-slate-800 border-slate-700 text-white h-9" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-slate-400 capitalize">{role} Max</Label>
+                    <Input type="number" min="0" value={staffingForm[`max_${role}`] || 0}
+                      onChange={e => setStaffingForm({ ...staffingForm, [`max_${role}`]: parseInt(e.target.value) })}
+                      className="bg-slate-800 border-slate-700 text-white h-9" />
+                  </div>
+                </React.Fragment>
+              ))}
             </div>
             <Button onClick={handleSaveStaffing} className="w-full bg-indigo-600 hover:bg-indigo-700">
               Save Requirements

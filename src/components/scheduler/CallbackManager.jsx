@@ -12,6 +12,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { getUserDisplayName } from '../utils/userUtils';
 import GlassCard from '../ui/GlassCard';
+import { ROLE_ORDER } from '../../constants/scheduler';
 
 export default function CallbackManager({ stations, currentUser }) {
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -275,10 +276,7 @@ export default function CallbackManager({ stations, currentUser }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="captain">Captain</SelectItem>
-                    <SelectItem value="engineer">Engineer</SelectItem>
-                    <SelectItem value="firefighter">Firefighter</SelectItem>
-                    <SelectItem value="paramedic">Paramedic</SelectItem>
+                    {ROLE_ORDER.map(r => <SelectItem key={r} value={r} className="capitalize">{r.charAt(0).toUpperCase() + r.slice(1)}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { ROLE_ORDER } from '../../constants/scheduler';
 
 export default function CoverageAlertButton() {
   const [showDialog, setShowDialog] = useState(false);
@@ -155,13 +156,13 @@ export default function CoverageAlertButton() {
             <div className="space-y-2">
               <label className="text-slate-300 text-sm font-medium">Filter by Role (Optional)</label>
               <div className="grid grid-cols-2 gap-2">
-                {['captain', 'engineer', 'firefighter', 'paramedic', 'emt'].map(role => (
+                {ROLE_ORDER.map(role => (
                   <Button
                     key={role}
                     size="sm"
                     onClick={() => handleRoleToggle(role)}
-                    className={selectedRoles.includes(role) 
-                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600' 
+                    className={selectedRoles.includes(role)
+                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-600'
                       : 'bg-slate-700/50 hover:bg-slate-700 text-slate-300 border-slate-600/50'}
                   >
                     {role.charAt(0).toUpperCase() + role.slice(1)}

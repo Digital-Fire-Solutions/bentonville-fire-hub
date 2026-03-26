@@ -5,18 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import GlassCard from '@/components/ui/GlassCard';
+import { getShiftForDate } from '../../utils/shiftUtils';
 
-// Mirrors the same anchor used in EmployeeScheduler
-function getShiftForDate(date) {
-  const baseDate = new Date(2025, 11, 10);
-  const checkDate = new Date(date);
-  checkDate.setHours(0, 0, 0, 0);
-  const daysDiff = Math.round((checkDate - baseDate) / (1000 * 60 * 60 * 24));
-  const cycleDay = ((daysDiff % 6) + 6) % 6;
-  if (cycleDay === 0 || cycleDay === 1) return 'C';
-  if (cycleDay === 2 || cycleDay === 3) return 'A';
-  return 'B';
-}
+
 
 function calcHours(startTime, endTime) {
   if (!startTime || !endTime) return 24;
