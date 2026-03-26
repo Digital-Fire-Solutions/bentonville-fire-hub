@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { format } from 'date-fns';
 import { Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import ShiftBiddingSystem from '../ShiftBiddingSystem';
 
 export default function RequestsTab({ pendingRequests, pendingSwaps, manualShifts, stations, currentUser, isAdmin, shifts, onApprove, onDeny }) {
   const formatDate = d => format(new Date(d + 'T12:00:00'), 'MMM d');
+  const openShifts = useMemo(() => manualShifts.filter(s => s.status === 'open' || !s.employee_email || s.employee_email === '').map(s => ({ ...s, date: s.start_date, type: s.shift_type, hours: 12 })), [manualShifts]);
 
   return (
     <div className="space-y-4">
@@ -48,7 +49,7 @@ export default function RequestsTab({ pendingRequests, pendingSwaps, manualShift
 
       <GlassCard className="p-4">
         <ShiftBiddingSystem
-          openShifts={manualShifts.filter(s => s.status === 'open' || !s.employee_email || s.employee_email === '').map(s => ({ ...s, date: s.start_date, type: s.shift_type, hours: 12 }))}
+          openShifts={openShifts}
           stations={stations}
           currentUser={currentUser}
         />

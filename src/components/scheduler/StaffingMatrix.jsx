@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { AlertTriangle, CheckCircle, Users, Settings } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -14,10 +14,8 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
   const [editingStation, setEditingStation] = useState(null);
   const [staffingForm, setStaffingForm] = useState({});
   const queryClient = useQueryClient();
-  const dateShifts = shifts.filter(s => {
-    const shiftDate = new Date(s.start_date);
-    return format(shiftDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd');
-  });
+  const dateStr = format(date, 'yyyy-MM-dd');
+  const dateShifts = useMemo(() => shifts.filter(s => format(new Date(s.start_date), 'yyyy-MM-dd') === dateStr), [shifts, dateStr]);
 
   const updateStationMutation = useMutation({
     mutationFn: ({ stationId, data }) => base44.entities.Station.update(stationId, data),
@@ -46,7 +44,7 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
     updateStationMutation.mutate({ stationId: editingStation.id, data: { min_staffing, max_staffing } });
   };
 
-  const staffingByStation = [...stations].sort((a, b) => parseInt(a.number) - parseInt(b.number)).map(station => {
+  const staffingByStation = useMemo(() => [...stations].sort((a, b) => parseInt(a.number) - parseInt(b.number)).map(station => {
     const stationShifts = dateShifts.filter(s => s.station === station.id);
     const roleCount = {
       captain: stationShifts.filter(s => s.role === 'captain').length,
@@ -54,15 +52,13 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
       firefighter: stationShifts.filter(s => s.role === 'firefighter').length,
       paramedic: stationShifts.filter(s => s.role === 'paramedic').length
     };
-
-    const isFullyStaffed = 
+    const isFullyStaffed =
       roleCount.captain >= (station.min_staffing?.captain || 0) &&
       roleCount.engineer >= (station.min_staffing?.engineer || 0) &&
       roleCount.firefighter >= (station.min_staffing?.firefighter || 0) &&
       roleCount.paramedic >= (station.min_staffing?.paramedic || 0);
-
     return { station, roleCount, isFullyStaffed };
-  });
+  }), [dateShifts, stations]);
 
   return (
     <GlassCard className="p-4">

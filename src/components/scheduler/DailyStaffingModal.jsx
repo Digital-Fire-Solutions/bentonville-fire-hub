@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { useAllPreferences } from '../../hooks/useUserPreferences';
@@ -35,8 +35,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const isAdmin = currentUser?.role === 'admin';
   const dateStr = date ? format(date, 'yyyy-MM-dd') : null;
 
-  const { data: timeOffRequests = [] } = useQuery({ queryKey: ['time-off-requests-date', date], queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200), enabled: !!date });
-  const { data: shiftSwaps = [] } = useQuery({ queryKey: ['shift-swaps-date', date], queryFn: () => base44.entities.ShiftSwap.list('-created_date', 100), enabled: !!date });
+  const { data: timeOffRequests = [] } = useQuery({ queryKey: ['time-off-requests'], queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200), staleTime: 10 * 60 * 1000, enabled: !!date });
+  const { data: shiftSwaps = [] } = useQuery({ queryKey: ['shift-swaps'], queryFn: () => base44.entities.ShiftSwap.list('-created_date', 100), staleTime: 10 * 60 * 1000, enabled: !!date });
   const { data: userPreferences = [] } = useAllPreferences();
   const { data: standbyEvents = [] } = useQuery({ queryKey: ['standby-events', date], queryFn: () => base44.entities.StandbyEvent.list(), enabled: !!date });
   const { data: dailyNotes = [] } = useQuery({ queryKey: ['daily-notes', date], queryFn: () => base44.entities.DailyNote.list('-created_date', 50), enabled: !!date });
@@ -75,12 +75,12 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   if (!date) return null;
 
-  const dayTimeOff = timeOffRequests.filter(r => { const name = r.employee_name?.toLowerCase() || '', email = r.employee_email?.toLowerCase() || ''; if (name.includes('test') || email.includes('test')) return false; const check = new Date(dateStr); return check >= new Date(r.start_date) && check <= new Date(r.end_date) && r.status === 'approved'; });
-  const timeOffEmails = dayTimeOff.map(r => r.employee_email);
-  const dayShifts = shifts.filter(s => s.start_date === dateStr && !timeOffEmails.includes(s.employee_email));
-  const daySwaps = shiftSwaps.filter(s => s.my_shift_date === dateStr || s.their_shift_date === dateStr);
-  const dayStandbyEvents = standbyEvents.filter(e => e.date === dateStr);
-  const dayNotes = dailyNotes.filter(n => n.date === dateStr);
+  const dayTimeOff = useMemo(() => timeOffRequests.filter(r => { const name = r.employee_name?.toLowerCase() || '', email = r.employee_email?.toLowerCase() || ''; if (name.includes('test') || email.includes('test')) return false; const check = new Date(dateStr); return check >= new Date(r.start_date) && check <= new Date(r.end_date) && r.status === 'approved'; }), [timeOffRequests, dateStr]);
+  const timeOffEmails = useMemo(() => dayTimeOff.map(r => r.employee_email), [dayTimeOff]);
+  const dayShifts = useMemo(() => shifts.filter(s => s.start_date === dateStr && !timeOffEmails.includes(s.employee_email)), [shifts, dateStr, timeOffEmails]);
+  const daySwaps = useMemo(() => shiftSwaps.filter(s => s.my_shift_date === dateStr || s.their_shift_date === dateStr), [shiftSwaps, dateStr]);
+  const dayStandbyEvents = useMemo(() => standbyEvents.filter(e => e.date === dateStr), [standbyEvents, dateStr]);
+  const dayNotes = useMemo(() => dailyNotes.filter(n => n.date === dateStr), [dailyNotes, dateStr]);
 
   const getDisplayName = (email, fullName) => {
     const prefs = userPreferences.find(p => p.created_by === email);

@@ -28,6 +28,45 @@ export function calcHours(startTime, endTime) {
   return Math.round((diff / 60) * 100) / 100;
 }
 
+/**
+ * Generates auto-shift records for all active users across a given month.
+ * Pure function — no side effects, easy to test.
+ */
+export function generateAutoShifts(users, manualShifts, currentMonth, getDisplayName, getShift, formatDate) {
+  const start = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
+  const end = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0);
+  const manualMap = new Map(manualShifts.map(s => [`${s.employee_email}-${s.start_date}`, true]));
+  const result = [];
+
+  const activeUsers = users.filter(u =>
+    u.assigned_shift && u.assigned_station && u.assigned_role && u.is_active !== false &&
+    !u.email?.toLowerCase().includes('test') &&
+    !getDisplayName(u)?.toLowerCase().includes('test')
+  );
+
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const shiftType = getShift(d);
+    const dateStr = formatDate(d, 'yyyy-MM-dd');
+    activeUsers
+      .filter(u => u.assigned_shift === shiftType && !manualMap.has(`${u.email}-${dateStr}`))
+      .forEach(u => result.push({
+        id: `auto-${u.email}-${dateStr}`,
+        employee_email: u.email,
+        employee_name: getDisplayName(u),
+        shift_type: shiftType,
+        station: u.assigned_station,
+        role: u.assigned_role,
+        start_date: dateStr,
+        end_date: dateStr,
+        start_time: '07:00',
+        end_time: '07:00',
+        status: 'scheduled',
+        is_auto_generated: true,
+      }));
+  }
+  return result;
+}
+
 export const INITIAL_SHIFT_FORM = { employee_email: '', employee_name: '', shift_type: 'A', station: '', role: 'firefighter', start_date: '', end_date: '', start_time: '07:00', end_time: '07:00', notes: '' };
 export const INITIAL_TIME_OFF_FORM = { leave_type: 'vacation', start_date: '', start_time: '07:00', end_date: '', end_time: '07:00', hours_requested: 0, reason: '' };
 export const INITIAL_SWAP_FORM = { my_shift_start_date: '', my_shift_end_date: '', my_shift_start_time: '07:00', my_shift_end_time: '07:00', their_shift_start_date: '', their_shift_end_date: '', their_shift_start_time: '07:00', their_shift_end_time: '07:00', hours_requested: 0, reason: '', target_employee_emails: [], role_filters: [] };
