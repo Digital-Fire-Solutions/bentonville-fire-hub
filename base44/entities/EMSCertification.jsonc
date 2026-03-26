@@ -1,0 +1,81 @@
+{
+  "name": "EMSCertification",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the EMS provider"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Name of the EMS provider"
+    },
+    "nremt_number": {
+      "type": "string",
+      "description": "NREMT certification number (e.g., A-1234567)"
+    },
+    "nremt_issue_date": {
+      "type": "string",
+      "format": "date",
+      "description": "NREMT issue date"
+    },
+    "nremt_expiration_date": {
+      "type": "string",
+      "format": "date",
+      "description": "NREMT expiration date"
+    },
+    "nremt_level": {
+      "type": "string",
+      "enum": [
+        "EMT",
+        "AEMT",
+        "Paramedic"
+      ],
+      "description": "NREMT certification level"
+    },
+    "state_license_number": {
+      "type": "string",
+      "description": "State license/certification number"
+    },
+    "state_license_issue_date": {
+      "type": "string",
+      "format": "date",
+      "description": "State license issue date"
+    },
+    "state_license_expiration_date": {
+      "type": "string",
+      "format": "date",
+      "description": "State license expiration date"
+    },
+    "state": {
+      "type": "string",
+      "description": "State that issued the license"
+    },
+    "cycle_start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Current recertification cycle start date"
+    },
+    "cycle_end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Current recertification cycle end date (earliest of NREMT/State expiration)"
+    },
+    "ceus_required": {
+      "type": "number",
+      "description": "CEU hours required for current cycle",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    }
+  },
+  "required": [
+    "user_email",
+    "user_name",
+    "nremt_number",
+    "nremt_expiration_date",
+    "nremt_level"
+  ]
+}

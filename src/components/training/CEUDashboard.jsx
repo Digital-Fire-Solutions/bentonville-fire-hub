@@ -1,9 +1,10 @@
 import React from 'react';
-import { Award, TrendingUp, AlertTriangle, Clock } from 'lucide-react';
+import { Award, TrendingUp, AlertTriangle, Clock, Calendar } from 'lucide-react';
 import { Button } from '../ui/button';
 import GlassCard from '../ui/GlassCard';
 import AssignedPathProgress from './AssignedPathProgress';
 import { format, differenceInDays, isBefore } from 'date-fns';
+import { useEMSCertificationCycle } from '../../hooks/useEMSCertificationCycle';
 
 export default function CEUDashboard({ 
   currentUser, 
@@ -14,8 +15,11 @@ export default function CEUDashboard({
   onAddCEU,
   onSelectCertification
 }) {
+  const { cycleInfo, filterCEUsByCurrentCycle } = useEMSCertificationCycle(currentUser?.email);
   const now = new Date();
   const totalHours = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
+  const { current: currentCycleCEUs } = filterCEUsByCurrentCycle(ceuRecords);
+  const currentCycleHours = currentCycleCEUs.reduce((s, ceu) => s + (ceu.ceu_hours || 0), 0);
   
   // Calculate hours by category
   const byCategory = {};
@@ -101,6 +105,55 @@ export default function CEUDashboard({
           </GlassCard>
         </button>
       </div>
+
+      {/* Recertification Cycle Info */}
+      {cycleInfo && (
+        <GlassCard padding="p-4" className="bg-gradient-to-r from-indigo-600/10 to-blue-600/10 border border-indigo-500/30">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Calendar className={`w-5 h-5 ${
+                  cycleInfo.isExpired ? 'text-red-400' : cycleInfo.isExpiringSoon ? 'text-yellow-400' : 'text-indigo-400'
+                }`} />
+                <div>
+                  <p className="text-white font-semibold text-sm">{cycleInfo.nremtLevel} Recert Cycle</p>
+                  <p className="text-slate-400 text-xs">
+                    {format(new Date(cycleInfo.cycleStart), 'MMM d')} - {format(new Date(cycleInfo.cycleEnd), 'MMM d, yyyy')}
+                  </p>
+                </div>
+              </div>
+              <div className="text-right">
+                {cycleInfo.isExpired ? (
+                  <p className="text-red-400 text-xs font-bold">EXPIRED</p>
+                ) : (
+                  <p className={`text-xs font-semibold ${
+                    cycleInfo.isExpiringSoon ? 'text-yellow-400' : 'text-green-400'
+                  }`}>
+                    {cycleInfo.daysRemaining} days left
+                  </p>
+                )}
+              </div>
+            </div>
+            
+            {/* CEU Progress */}
+            <div>
+              <div className="flex justify-between text-xs mb-1">
+                <span className="text-slate-300">CEU Progress (Current Cycle)</span>
+                <span className="text-slate-400">{currentCycleHours.toFixed(1)}/{cycleInfo.ceuRequired} hrs</span>
+              </div>
+              <div className="h-2 bg-slate-700/50 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    currentCycleHours >= cycleInfo.ceuRequired ? 'bg-green-500' :
+                    currentCycleHours >= (cycleInfo.ceuRequired * 0.6) ? 'bg-yellow-500' : 'bg-red-500'
+                  }`}
+                  style={{ width: `${Math.min((currentCycleHours / cycleInfo.ceuRequired) * 100, 100)}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </GlassCard>
+      )}
 
       {/* Career Paths */}
       <AssignedPathProgress userEmail={currentUser?.email} />
