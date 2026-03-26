@@ -1,4 +1,5 @@
 export const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
+export const STAFFING_ROLES = ['captain', 'engineer', 'firefighter', 'paramedic'];
 
 export const ROLE_COLORS = {
   captain: 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30',

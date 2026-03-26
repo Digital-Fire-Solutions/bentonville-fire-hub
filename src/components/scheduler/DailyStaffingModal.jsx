@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
-import { useAllPreferences } from '../../hooks/useUserPreferences';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useStandbyMutations } from '../../hooks/useStandbyMutations';
+import { useDailyData } from '../../hooks/useDailyData';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { format } from 'date-fns';
@@ -33,13 +33,8 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   useEffect(() => { base44.auth.me().then(setCurrentUser); }, []);
 
   const isAdmin = currentUser?.role === 'admin';
-  const dateStr = date ? format(date, 'yyyy-MM-dd') : null;
 
-  const { data: timeOffRequests = [] } = useQuery({ queryKey: ['time-off-requests'], queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200), staleTime: 10 * 60 * 1000, enabled: !!date });
-  const { data: shiftSwaps = [] } = useQuery({ queryKey: ['shift-swaps'], queryFn: () => base44.entities.ShiftSwap.list('-created_date', 100), staleTime: 10 * 60 * 1000, enabled: !!date });
-  const { data: userPreferences = [] } = useAllPreferences();
-  const { data: standbyEvents = [] } = useQuery({ queryKey: ['standby-events', date], queryFn: () => base44.entities.StandbyEvent.list(), enabled: !!date });
-  const { data: dailyNotes = [] } = useQuery({ queryKey: ['daily-notes', date], queryFn: () => base44.entities.DailyNote.list('-created_date', 50), enabled: !!date });
+  const { dateStr, userPreferences, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users });
 
   const invalidateShifts = () => queryClient.invalidateQueries(['employee-shifts']);
   const createShiftMutation = useMutation({ mutationFn: d => base44.entities.EmployeeShift.create(d), onSuccess: invalidateShifts });
@@ -56,11 +51,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   });
 
   const { createStandbyMutation, deleteStandbyMutation, updateStandbyMutation } = useStandbyMutations({ users, preferences: userPreferences });
-
-
-
-
-
   const { isSaving, executeMove } = useMoveStaff(shifts, stations);
 
   const handleDragOverScroll = useCallback((e) => {
@@ -74,20 +64,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
   const handleDragEndScroll = useCallback(() => { if (scrollAnimRef.current) { cancelAnimationFrame(scrollAnimRef.current); scrollAnimRef.current = null; } }, []);
 
   if (!date) return null;
-
-  const dayTimeOff = useMemo(() => timeOffRequests.filter(r => { const name = r.employee_name?.toLowerCase() || '', email = r.employee_email?.toLowerCase() || ''; if (name.includes('test') || email.includes('test')) return false; const check = new Date(dateStr); return check >= new Date(r.start_date) && check <= new Date(r.end_date) && r.status === 'approved'; }), [timeOffRequests, dateStr]);
-  const timeOffEmails = useMemo(() => dayTimeOff.map(r => r.employee_email), [dayTimeOff]);
-  const dayShifts = useMemo(() => shifts.filter(s => s.start_date === dateStr && !timeOffEmails.includes(s.employee_email)), [shifts, dateStr, timeOffEmails]);
-  const daySwaps = useMemo(() => shiftSwaps.filter(s => s.my_shift_date === dateStr || s.their_shift_date === dateStr), [shiftSwaps, dateStr]);
-  const dayStandbyEvents = useMemo(() => standbyEvents.filter(e => e.date === dateStr), [standbyEvents, dateStr]);
-  const dayNotes = useMemo(() => dailyNotes.filter(n => n.date === dateStr), [dailyNotes, dateStr]);
-
-  const getDisplayName = (email, fullName) => {
-    const prefs = userPreferences.find(p => p.created_by === email);
-    if (prefs?.chat_display_name) return prefs.chat_display_name;
-    const user = users?.find(u => u.email === email);
-    return (user?.first_name && user?.last_name) ? `${user.first_name} ${user.last_name}` : fullName;
-  };
 
   const handleDrop = (e, targetStationId) => {
     e.preventDefault(); setDragOverStation(null);

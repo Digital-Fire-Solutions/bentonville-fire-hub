@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { STAFFING_ROLES } from '../../constants/scheduler';
 import { AlertTriangle, CheckCircle, Users, Settings } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -25,8 +26,6 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
       setEditingStation(null);
     }
   });
-
-  const STAFFING_ROLES = ['captain', 'engineer', 'firefighter', 'paramedic'];
 
   const handleEditStation = (station) => {
     setEditingStation(station);
