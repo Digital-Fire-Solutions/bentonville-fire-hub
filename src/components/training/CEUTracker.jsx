@@ -171,7 +171,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
            <TrainingHistoryView
              records={ceuRecords}
              onEdit={() => {}}
-             onDelete={(id) => deleteCEUMutation.mutate(id)}
+             onDelete={(id) => { if (window.confirm('Delete this training record? This cannot be undone.')) deleteCEUMutation.mutate(id); }}
            />
          </div>
       </TabsContent>
@@ -182,7 +182,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
           categories={careerGroups}
           onAdd={() => setShowCertModal(true)}
           onEdit={setEditingCert}
-          onDelete={(id) => deleteCertMutation.mutate(id)}
+          onDelete={(id) => { if (window.confirm('Delete this certification? This cannot be undone.')) deleteCertMutation.mutate(id); }}
         />
       </TabsContent>
     </Tabs>
