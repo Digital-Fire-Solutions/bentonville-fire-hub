@@ -80,7 +80,7 @@ export default function StationStaffingWidget({
 
 
 
-  const getStationName = (stationId) => {
+  const getStationNameLocal = (stationId) => {
     if (stationId === 'unassigned') return 'Unassigned';
     const station = stations.find(s => s.id === stationId);
     return station ? `Station ${station.number}` : 'Unknown';
@@ -127,11 +127,7 @@ export default function StationStaffingWidget({
                         <SelectValue placeholder="Role" />
                       </SelectTrigger>
                       <SelectContent className="bg-slate-700 border-slate-600">
-                        <SelectItem value="captain" className="text-xs">Captain</SelectItem>
-                        <SelectItem value="engineer" className="text-xs">Engineer</SelectItem>
-                        <SelectItem value="firefighter" className="text-xs">Firefighter</SelectItem>
-                        <SelectItem value="paramedic" className="text-xs">Paramedic</SelectItem>
-                        <SelectItem value="emt" className="text-xs">EMT</SelectItem>
+                        {ROLE_ORDER.map(r => <SelectItem key={r} value={r} className="text-xs capitalize">{r.charAt(0).toUpperCase() + r.slice(1)}</SelectItem>)}
                       </SelectContent>
                     </Select>
                     <Button onClick={handleAddStaff} className="bg-indigo-600 hover:bg-indigo-700 text-xs h-8">
@@ -179,7 +175,7 @@ export default function StationStaffingWidget({
                       {station.number}
                     </div>
                     <h4 className="font-semibold text-white text-xs">
-                      {getStationName(station.id)}
+                      {getStationNameLocal(station.id)}
                     </h4>
                   </div>
                   <span className={`text-[10px] px-1.5 py-0.5 rounded ${
