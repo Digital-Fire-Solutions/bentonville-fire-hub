@@ -19,6 +19,15 @@ export function getShiftForDate(date) {
   return 'B';
 }
 
+export function calcHours(startTime, endTime) {
+  if (!startTime || !endTime) return 24;
+  const [sh, sm] = startTime.split(':').map(Number);
+  const [eh, em] = endTime.split(':').map(Number);
+  let diff = (eh * 60 + em) - (sh * 60 + sm);
+  if (diff <= 0) diff += 24 * 60;
+  return Math.round((diff / 60) * 100) / 100;
+}
+
 export const INITIAL_SHIFT_FORM = { employee_email: '', employee_name: '', shift_type: 'A', station: '', role: 'firefighter', start_date: '', end_date: '', start_time: '07:00', end_time: '07:00', notes: '' };
 export const INITIAL_TIME_OFF_FORM = { leave_type: 'vacation', start_date: '', start_time: '07:00', end_date: '', end_time: '07:00', hours_requested: 0, reason: '' };
 export const INITIAL_SWAP_FORM = { my_shift_start_date: '', my_shift_end_date: '', my_shift_start_time: '07:00', my_shift_end_time: '07:00', their_shift_start_date: '', their_shift_end_date: '', their_shift_start_time: '07:00', their_shift_end_time: '07:00', hours_requested: 0, reason: '', target_employee_emails: [], role_filters: [] };

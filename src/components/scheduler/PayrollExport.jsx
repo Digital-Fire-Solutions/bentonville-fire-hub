@@ -1,22 +1,15 @@
 import React, { useState, useMemo } from 'react';
 import { format, eachDayOfInterval } from 'date-fns';
+import { getShiftForDate, calcHours } from '../../utils/shiftUtils';
 import { Download, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import GlassCard from '@/components/ui/GlassCard';
-import { getShiftForDate } from '../../utils/shiftUtils';
 
 
 
-function calcHours(startTime, endTime) {
-  if (!startTime || !endTime) return 24;
-  const [sh, sm] = startTime.split(':').map(Number);
-  const [eh, em] = endTime.split(':').map(Number);
-  let diff = (eh * 60 + em) - (sh * 60 + sm);
-  if (diff <= 0) diff += 24 * 60;
-  return Math.round((diff / 60) * 100) / 100;
-}
+
 
 export default function PayrollExport({ users, stations, manualShifts }) {
   const [startDate, setStartDate] = useState('');
