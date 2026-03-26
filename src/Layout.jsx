@@ -22,6 +22,8 @@ export default function Layout({ children }) {
     ? 'EmployeeScheduler'
     : pathLower.includes('/departmentchecks')
     ? 'DepartmentChecks'
+    : pathLower.includes('/training')
+    ? 'Training'
     : null;
 
   // Scroll to top on page navigation
@@ -456,7 +458,11 @@ export default function Layout({ children }) {
         </button>
 
         <button
-          onClick={() => navigate(createPageUrl('Training'))}
+          onClick={() => {
+            if (!location.pathname.includes('/Training')) {
+              navigate(createPageUrl('Training'));
+            }
+          }}
           className={`sidebar-nav-item ${pathLower.includes('/training') ? 'active' : ''}`}
         >
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -464,6 +470,38 @@ export default function Layout({ children }) {
           </svg>
           <span>Training</span>
         </button>
+
+        {/* Training sub-nav */}
+        {expandedSection === 'Training' && (() => {
+          const urlParams = new URLSearchParams(location.search);
+          const activeTab = urlParams.get('tab') || 'dashboard';
+          const tabs = [
+            { id: 'dashboard', label: 'Analytics' },
+            { id: 'calendar', label: 'Calendar' },
+            { id: 'ceu', label: 'My Training' },
+            { id: 'resources', label: 'Resources' },
+            ...(currentUser?.role === 'admin' || currentUser?.role === 'training_officer' ? [{ id: 'admin', label: 'CEU Admin' }] : []),
+          ];
+          return tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => navigate(`/Training?tab=${tab.id}`)}
+              className={`sidebar-nav-item ${
+                activeTab === tab.id && pathLower.includes('/training')
+                  ? 'text-emerald-200 font-semibold'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+              style={{
+                padding: '6px 8px 6px 28px',
+                fontSize: '11px',
+                background: activeTab === tab.id && pathLower.includes('/training') ? 'rgba(16,185,129,0.18)' : '',
+                borderLeft: activeTab === tab.id && pathLower.includes('/training') ? '2px solid #34d399' : '2px solid transparent',
+              }}
+            >
+              <span>{tab.label}</span>
+            </button>
+          ));
+        })()}
       </nav>
 
       <div className="main-content-with-sidebar overflow-hidden">
