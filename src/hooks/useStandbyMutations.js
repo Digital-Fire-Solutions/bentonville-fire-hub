@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
+import { sendSMSToUsers } from '../utils/notifications';
 
 export function useStandbyMutations({ users }) {
   const queryClient = useQueryClient();
@@ -25,13 +26,11 @@ export function useStandbyMutations({ users }) {
         if (data.coverageAlertShifts?.length) targets = targets.filter(u => data.coverageAlertShifts.includes(u.assigned_shift));
         if (data.coverageAlertRoles?.length) targets = targets.filter(u => data.coverageAlertRoles.includes(u.role) || data.coverageAlertRoles.includes(u.assigned_role));
         const prefs = await base44.entities.UserPreferences.list();
-        const emails = targets.map(u => u.email);
-        for (const p of prefs.filter(p => p.sms_notifications_enabled && p.phone_number && emails.includes(p.created_by))) {
-          await base44.functions.invoke('sendSMS', {
-            to: p.phone_number,
-            message: `🚨 COVERAGE NEEDED: ${data.event_name} on ${data.date} ${data.start_time}-${data.end_time}. ${data.description || ''}`,
-          }).catch(() => {});
-        }
+        await sendSMSToUsers(
+          targets,
+          `🚨 COVERAGE NEEDED: ${data.event_name} on ${data.date} ${data.start_time}-${data.end_time}. ${data.description || ''}`,
+          prefs
+        );
       }
       return standby;
     },

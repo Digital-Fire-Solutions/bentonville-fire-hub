@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useAllPreferences } from '../../hooks/useUserPreferences';
+import { sendSMSToUsers } from '../../utils/notifications';
 import { AlertTriangle, Send } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -21,10 +23,7 @@ export default function CoverageAlertButton() {
     queryFn: () => base44.entities.User.list()
   });
 
-  const { data: preferences = [] } = useQuery({
-    queryKey: ['all-preferences-coverage'],
-    queryFn: () => base44.entities.UserPreferences.list()
-  });
+  const { data: preferences = [] } = useAllPreferences();
 
   const getFilteredUsers = () => {
     if (targetType === 'all') return users;
@@ -55,36 +54,17 @@ export default function CoverageAlertButton() {
   const sendCoverageMutation = useMutation({
     mutationFn: async (message) => {
       const targetUsers = getFilteredUsers();
-      const targetEmails = targetUsers.map(u => u.email);
-      const usersWithSMS = preferences.filter(p => 
-        p.sms_notifications_enabled && p.phone_number && targetEmails.includes(p.created_by)
-      );
-      
-      for (const pref of usersWithSMS) {
-        try {
-          await base44.functions.invoke('sendSMS', {
-            to: pref.phone_number,
-            message: `🚨 COVERAGE NEEDED: ${message}`
-          });
-        } catch (error) {
-          console.warn(`Failed to send SMS to ${pref.phone_number}:`, error.message);
-        }
-      }
-      
-      // Send email notifications to filtered users
-      for (const user of targetUsers) {
-        try {
-          await base44.integrations.Core.SendEmail({
+      const smsSent = await sendSMSToUsers(targetUsers, `🚨 COVERAGE NEEDED: ${message}`, preferences);
+      await Promise.all(
+        targetUsers.map(user =>
+          base44.integrations.Core.SendEmail({
             to: user.email,
             subject: '🚨 Coverage Alert',
-            body: `<h2>Coverage Needed</h2><p>${message}</p>`
-          });
-        } catch (error) {
-          console.error(`Failed to send email to ${user.email}:`, error);
-        }
-      }
-
-      return { sms: usersWithSMS.length, email: targetUsers.length };
+            body: `<h2>Coverage Needed</h2><p>${message}</p>`,
+          }).catch(() => {})
+        )
+      );
+      return { sms: smsSent, email: targetUsers.length };
     },
     onSuccess: (counts) => {
       toast.success(`Alert sent: ${counts.sms} SMS, ${counts.email} emails`);

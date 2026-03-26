@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMyPreferences, useAllPreferences } from '../../hooks/useUserPreferences';
 import { MessageCircle, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ChatGroupList from './ChatGroupList';
@@ -22,21 +23,8 @@ export default function ChatBubble() {
     fetchUser();
   }, []);
 
-  const { data: preferences } = useQuery({
-    queryKey: ['user-preferences-chat', currentUser?.email],
-    queryFn: async () => {
-      if (!currentUser?.email) return null;
-      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
-      return prefs[0] || null;
-    },
-    enabled: !!currentUser?.email
-  });
-
-  const { data: allPreferences = [] } = useQuery({
-    queryKey: ['all-user-preferences'],
-    queryFn: () => base44.entities.UserPreferences.list(),
-    enabled: !!currentUser?.email
-  });
+  const { data: preferences } = useMyPreferences(currentUser?.email);
+  const { data: allPreferences = [] } = useAllPreferences();
 
   const { data: chatStatuses = [] } = useQuery({
     queryKey: ['chat-statuses', currentUser?.email],
