@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { GripVertical, ChevronDown, ChevronUp, ArrowRight, GripHorizontal } from 'lucide-react';
 import UserSearchSelect from '../../ui/UserSearchSelect';
-import { ROLE_ORDER, getRoleLabel } from '../../../constants/scheduler';
+import { ROLE_ORDER, getRoleLabel, getStationName } from '../../../constants/scheduler';
 
 
 
@@ -40,23 +40,21 @@ export default function StationStaffingWidget({
   const [startTime, setStartTime] = useState('07:00');
   const [endTime, setEndTime] = useState('19:00');
 
-  const shiftsByStation = shifts.reduce((acc, shift) => {
-    const stationId = shift.station || 'unassigned';
-    if (!acc[stationId]) acc[stationId] = [];
-    acc[stationId].push(shift);
+  const shiftsByStation = useMemo(() => {
+    const acc = shifts.reduce((map, shift) => {
+      const stationId = shift.station || 'unassigned';
+      if (!map[stationId]) map[stationId] = [];
+      map[stationId].push(shift);
+      return map;
+    }, {});
+    Object.values(acc).forEach(arr => arr.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role)));
     return acc;
-  }, {});
+  }, [shifts]);
 
-  Object.keys(shiftsByStation).forEach(stationId => {
-    shiftsByStation[stationId].sort((a, b) => {
-      const aOrder = ROLE_ORDER.indexOf(a.role);
-      const bOrder = ROLE_ORDER.indexOf(b.role);
-      return aOrder - bOrder;
-    });
-  });
-
-  const assignedEmails = shifts.map(s => s.employee_email);
-  const availableUsers = users.filter(u => !assignedEmails.includes(u.email));
+  const availableUsers = useMemo(() => {
+    const assignedEmails = new Set(shifts.map(s => s.employee_email));
+    return users.filter(u => !assignedEmails.has(u.email));
+  }, [shifts, users]);
 
   const handleAddStaff = () => {
     if (!selectedEmployee || !selectedStation || !selectedRole) return;
@@ -79,12 +77,6 @@ export default function StationStaffingWidget({
   };
 
 
-
-  const getStationNameLocal = (stationId) => {
-    if (stationId === 'unassigned') return 'Unassigned';
-    const station = stations.find(s => s.id === stationId);
-    return station ? `Station ${station.number}` : 'Unknown';
-  };
 
   return (
     <div className="bg-slate-800/50 rounded-lg border border-slate-700 h-full flex flex-col">
@@ -142,8 +134,7 @@ export default function StationStaffingWidget({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {stations.map(station => {
             const stationShifts = shiftsByStation[station.id] || [];
-            const stationData = stations.find(s => s.id === station.id);
-            const minStaffing = stationData?.min_staffing 
+            const minStaffing = station?.min_staffing 
               ? Object.values(stationData.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
               : 0;
             const currentStaffing = stationShifts.length;
@@ -175,7 +166,7 @@ export default function StationStaffingWidget({
                       {station.number}
                     </div>
                     <h4 className="font-semibold text-white text-xs">
-                      {getStationNameLocal(station.id)}
+                      {getStationName(stations, station.id)}
                     </h4>
                   </div>
                   <span className={`text-[10px] px-1.5 py-0.5 rounded ${

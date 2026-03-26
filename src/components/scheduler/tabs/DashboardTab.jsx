@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { format } from 'date-fns';
 import { Calendar, FileText, ArrowRightLeft, Clock, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,14 +10,19 @@ import QuickOTWidget from '../widgets/QuickOTWidget';
 function formatDate(d) { return format(new Date(d + 'T12:00:00'), 'MMM d, yyyy'); }
 
 export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffRequests, mySwaps, leaveBalance, currentUser, onOpenStaffing, onOpenTimeOff, onOpenSwap }) {
-  const pendingTimeOff = myTimeOffRequests.filter(r => r.status === 'pending');
-  const nextApproved = myTimeOffRequests.find(r => r.status === 'approved' && new Date(r.end_date) >= new Date());
-  const activeSwap = mySwaps.find(s => s.status === 'pending_employee' || s.status === 'pending_admin');
-
-  const twelveMonthsAgo = new Date();
-  twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
-  const recentRequests = myTimeOffRequests.filter(r => new Date(r.created_date) >= twelveMonthsAgo).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
-  const recentSwaps = mySwaps.filter(s => new Date(s.created_date) >= twelveMonthsAgo).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+  const pendingTimeOff = useMemo(() => myTimeOffRequests.filter(r => r.status === 'pending'), [myTimeOffRequests]);
+  const nextApproved = useMemo(() => myTimeOffRequests.find(r => r.status === 'approved' && new Date(r.end_date) >= new Date()), [myTimeOffRequests]);
+  const activeSwap = useMemo(() => mySwaps.find(s => s.status === 'pending_employee' || s.status === 'pending_admin'), [mySwaps]);
+  const recentRequests = useMemo(() => {
+    const cutoff = new Date();
+    cutoff.setMonth(cutoff.getMonth() - 12);
+    return myTimeOffRequests.filter(r => new Date(r.created_date) >= cutoff).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+  }, [myTimeOffRequests]);
+  const recentSwaps = useMemo(() => {
+    const cutoff = new Date();
+    cutoff.setMonth(cutoff.getMonth() - 12);
+    return mySwaps.filter(s => new Date(s.created_date) >= cutoff).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+  }, [mySwaps]);
 
   return (
     <div className="space-y-4">

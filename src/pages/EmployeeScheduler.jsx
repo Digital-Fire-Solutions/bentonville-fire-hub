@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -58,11 +58,12 @@ export default function EmployeeScheduler() {
   const { createShiftMutation, updateShiftMutation, deleteShiftMutation, createTimeOffMutation, approveTimeOffMutation, denyTimeOffMutation, createSwapMutation } =
     useSchedulerMutations({ currentUser, users, shifts });
 
-  const myShifts = shifts.filter(s => s.employee_email === currentUser?.email && new Date(s.end_date) >= new Date()).sort((a, b) => new Date(a.start_date) - new Date(b.start_date));
-  const myTimeOffRequests = timeOffRequests.filter(r => r.employee_email === currentUser?.email).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
-  const mySwaps = shiftSwaps.filter(s => s.requesting_employee_email === currentUser?.email || s.target_employee_email === currentUser?.email);
-  const pendingRequests = timeOffRequests.filter(r => r.status === 'pending').sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
-  const pendingSwaps = shiftSwaps.filter(s => s.status === 'pending_employee' || s.status === 'pending_admin');
+  const myEmail = currentUser?.email;
+  const myShifts = useMemo(() => shifts.filter(s => s.employee_email === myEmail && new Date(s.end_date) >= new Date()).sort((a, b) => new Date(a.start_date) - new Date(b.start_date)), [shifts, myEmail]);
+  const myTimeOffRequests = useMemo(() => timeOffRequests.filter(r => r.employee_email === myEmail).sort((a, b) => new Date(b.created_date) - new Date(a.created_date)), [timeOffRequests, myEmail]);
+  const mySwaps = useMemo(() => shiftSwaps.filter(s => s.requesting_employee_email === myEmail || s.target_employee_email === myEmail), [shiftSwaps, myEmail]);
+  const pendingRequests = useMemo(() => timeOffRequests.filter(r => r.status === 'pending').sort((a, b) => new Date(b.created_date) - new Date(a.created_date)), [timeOffRequests]);
+  const pendingSwaps = useMemo(() => shiftSwaps.filter(s => s.status === 'pending_employee' || s.status === 'pending_admin'), [shiftSwaps]);
 
   const openShiftModal = (shift = null) => {
     setEditingShift(shift);
