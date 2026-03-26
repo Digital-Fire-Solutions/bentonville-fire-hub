@@ -13,11 +13,9 @@ export default function CEUCertifications({
   onEdit,
   onDelete
 }) {
-  const { getColor } = useCEUCategories();
+  const { getColor, categoryNames } = useCEUCategories();
   const [typeFilter, setTypeFilter] = useState('all');
   const now = new Date();
-
-  const categoryNames = categories.map(c => c.name);
 
   const filteredCerts = typeFilter === 'all'
     ? certifications

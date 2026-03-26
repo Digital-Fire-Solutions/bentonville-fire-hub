@@ -228,7 +228,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
                  <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select sub-category…" /></SelectTrigger>
                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
                    <SelectItem value={null} className="text-white">None</SelectItem>
-                   {getSubTypes(form.training_type).map(s => {
+                    {getSubTypes(form.training_type).map(s => {
                      const subName = typeof s === 'string' ? s : s.name;
                      return <SelectItem key={subName} value={subName} className="text-white">{subName}</SelectItem>;
                    })}
@@ -280,7 +280,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
                     <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue placeholder="Select group…" /></SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
                       <SelectItem value={null} className="text-white">None</SelectItem>
-                      {careerGroups.map(g => <SelectItem key={g.id} value={g.id} className="text-white">{g.name}</SelectItem>)}
+                       {careerGroups.map(g => <SelectItem key={g.id} value={g.id} className="text-white">{g.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
               </div>

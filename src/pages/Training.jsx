@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BookOpen, Award, Calendar, FolderOpen, Sparkles, ExternalLink, GraduationCap, TrendingUp, AlertTriangle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -46,10 +46,9 @@ export default function Training() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showScenarioGen, setShowScenarioGen] = useState(false);
   const navigate = useNavigate();
-
-  const urlParams = new URLSearchParams(window.location.search);
-  const activeTab = urlParams.get('tab') || 'dashboard';
-  const setActiveTab = (tab) => navigate(`/Training?tab=${tab}`);
+  const [searchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || 'dashboard';
+  const setActiveTab = (tab) => navigate(`/Training?tab=${tab}`, { replace: true });
 
   useEffect(() => {
     base44.auth.me().then(setCurrentUser).catch(() => {});
