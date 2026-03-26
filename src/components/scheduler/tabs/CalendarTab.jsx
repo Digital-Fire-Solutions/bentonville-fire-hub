@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isWithinInterval, parseISO } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,17 +8,33 @@ import { SHIFT_COLORS, getShiftForDate } from '../../../utils/shiftUtils';
 export default function CalendarTab({ shifts, stations, onDayClick }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
-  const monthStart = startOfMonth(currentMonth);
-  const monthEnd = endOfMonth(currentMonth);
-  const calStart = new Date(monthStart);
-  calStart.setDate(calStart.getDate() - monthStart.getDay());
-  const calEnd = new Date(monthEnd);
-  calEnd.setDate(calEnd.getDate() + (6 - monthEnd.getDay()));
-  const days = eachDayOfInterval({ start: calStart, end: calEnd });
+  const days = useMemo(() => {
+    const monthStart = startOfMonth(currentMonth);
+    const monthEnd = endOfMonth(currentMonth);
+    const calStart = new Date(monthStart);
+    calStart.setDate(calStart.getDate() - monthStart.getDay());
+    const calEnd = new Date(monthEnd);
+    calEnd.setDate(calEnd.getDate() + (6 - monthEnd.getDay()));
+    return eachDayOfInterval({ start: calStart, end: calEnd });
+  }, [currentMonth]);
 
-  const totalMinStaffing = stations.reduce((sum, s) => sum + (s.min_staffing ? Object.values(s.min_staffing).reduce((a, v) => a + (v || 0), 0) : 0), 0);
+  const totalMinStaffing = useMemo(() => stations.reduce((sum, s) => sum + (s.min_staffing ? Object.values(s.min_staffing).reduce((a, v) => a + (v || 0), 0) : 0), 0), [stations]);
 
-  const getShiftsForDay = (day) => shifts.filter(s => isWithinInterval(day, { start: parseISO(s.start_date), end: parseISO(s.end_date) }));
+  // Build a Map keyed by 'yyyy-MM-dd' for O(1) day lookup instead of O(n) filter per cell
+  const shiftsByDate = useMemo(() => {
+    const map = {};
+    shifts.forEach(s => {
+      const interval = { start: parseISO(s.start_date), end: parseISO(s.end_date) };
+      days.forEach(day => {
+        if (isWithinInterval(day, interval)) {
+          const key = format(day, 'yyyy-MM-dd');
+          if (!map[key]) map[key] = [];
+          map[key].push(s);
+        }
+      });
+    });
+    return map;
+  }, [shifts, days]);
 
   return (
     <div className="space-y-4">
@@ -38,7 +54,7 @@ export default function CalendarTab({ shifts, stations, onDayClick }) {
             </div>
           ))}
           {days.map((day, i) => {
-            const dayShifts = getShiftsForDay(day);
+            const dayShifts = shiftsByDate[format(day, 'yyyy-MM-dd')] || [];
             const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
             const expectedShift = getShiftForDate(day);
             const hasOpen = dayShifts.length < totalMinStaffing && isCurrentMonth;

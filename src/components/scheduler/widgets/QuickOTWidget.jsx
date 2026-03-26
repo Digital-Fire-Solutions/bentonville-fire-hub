@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, DollarSign, Clock, MapPin, Zap, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { getStationName } from '../../../constants/scheduler';
 
 export default function QuickOTWidget({ isAdmin, currentUser }) {
   const [filter, setFilter] = useState('all'); // 'all', 'shift', 'standby'
@@ -130,11 +131,6 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
     }
   });
 
-  const getStationName = (stationId) => {
-    const station = stations.find(s => s.id === stationId);
-    return station ? `Station ${station.number}` : stationId;
-  };
-
   const calculateHours = (shift) => {
     if (!shift.start_time || !shift.end_time) return 12;
     const [startH, startM] = shift.start_time.split(':').map(Number);
@@ -166,7 +162,7 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
     );
   }, [openShifts, standbyEvents, filter]);
 
-  const totalOTHours = filteredItems.reduce((sum, item) => sum + item.hours, 0);
+  const totalOTHours = useMemo(() => filteredItems.reduce((sum, item) => sum + item.hours, 0), [filteredItems]);
 
   return (
     <div className="bg-gradient-to-br from-green-900/20 to-emerald-900/20 backdrop-blur-sm rounded-lg border border-green-500/30 p-4">
@@ -328,7 +324,7 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
                     <>
                       <div className="flex items-center gap-1.5 text-xs text-slate-300">
                         <MapPin className="w-3 h-3 text-slate-400" />
-                        {getStationName(item.data.station)}
+                        {getStationName(stations, item.data.station)}
                       </div>
                       {item.data.role && (
                         <div className="text-[10px] text-slate-400 mt-1 capitalize">
