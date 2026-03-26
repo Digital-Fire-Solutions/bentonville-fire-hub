@@ -106,14 +106,7 @@ export default function CEUDashboard({
       {/* Career Paths */}
       <AssignedPathProgress userEmail={currentUser?.email} />
 
-      {/* Recert Tracker */}
-      {emsCategory && (
-        <RecertProgressChart 
-          userCerts={certifications} 
-          userCEUs={ceuRecords}
-          emsCategory={emsCategory}
-        />
-      )}
+
 
       {/* CEU by Category */}
       {Object.keys(byCategory).length > 0 && (
