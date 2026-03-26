@@ -1,0 +1,24 @@
+// ANCHOR: Dec 10, 2025 = C shift day 0. Pattern: CCAABB (each pair = 48h shift)
+const BASE_DATE = new Date(2025, 11, 10);
+
+export const SHIFT_COLORS = {
+  A: 'bg-blue-500/20 border-blue-500/40 text-blue-300',
+  B: 'bg-red-500/20 border-red-500/40 text-red-300',
+  C: 'bg-green-500/20 border-green-500/40 text-green-300',
+  'Kelly Day': 'bg-purple-500/20 border-purple-500/40 text-purple-300',
+  Training: 'bg-amber-500/20 border-amber-500/40 text-amber-300',
+  Other: 'bg-slate-500/20 border-slate-500/40 text-slate-300',
+};
+
+export function getShiftForDate(date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  const cycleDay = ((Math.round((d - BASE_DATE) / 86400000) % 6) + 6) % 6;
+  if (cycleDay < 2) return 'C';
+  if (cycleDay < 4) return 'A';
+  return 'B';
+}
+
+export const INITIAL_SHIFT_FORM = { employee_email: '', employee_name: '', shift_type: 'A', station: '', role: 'firefighter', start_date: '', end_date: '', start_time: '07:00', end_time: '07:00', notes: '' };
+export const INITIAL_TIME_OFF_FORM = { leave_type: 'vacation', start_date: '', start_time: '07:00', end_date: '', end_time: '07:00', hours_requested: 0, reason: '' };
+export const INITIAL_SWAP_FORM = { my_shift_start_date: '', my_shift_end_date: '', my_shift_start_time: '07:00', my_shift_end_time: '07:00', their_shift_start_date: '', their_shift_end_date: '', their_shift_start_time: '07:00', their_shift_end_time: '07:00', hours_requested: 0, reason: '', target_employee_emails: [], role_filters: [] };
