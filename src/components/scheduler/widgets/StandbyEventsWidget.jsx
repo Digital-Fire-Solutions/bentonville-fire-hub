@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { X, ChevronDown, ChevronUp, GripHorizontal, Info } from 'lucide-react';
+import { X, Info } from 'lucide-react';
+import { getRoleLabel } from '../../../constants/scheduler';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { format } from 'date-fns';
 
@@ -16,16 +17,6 @@ export default function StandbyEventsWidget({
   onToggleCollapse
 }) {
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const getRoleLabel = (role) => {
-    const labels = {
-      captain: 'Captain',
-      engineer: 'Engineer',
-      firefighter: 'Firefighter',
-      paramedic: 'Paramedic',
-      emt: 'EMT'
-    };
-    return labels[role] || role;
-  };
 
   return (
     <div className="bg-slate-800/50 rounded-lg border border-slate-700 flex flex-col">
