@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { useAllPreferences } from '../../hooks/useUserPreferences';
 import { useStandbyMutations } from '../../hooks/useStandbyMutations';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -36,7 +37,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   const { data: timeOffRequests = [] } = useQuery({ queryKey: ['time-off-requests-date', date], queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200), enabled: !!date });
   const { data: shiftSwaps = [] } = useQuery({ queryKey: ['shift-swaps-date', date], queryFn: () => base44.entities.ShiftSwap.list('-created_date', 100), enabled: !!date });
-  const { data: userPreferences = [] } = useQuery({ queryKey: ['user-preferences-all'], queryFn: () => base44.entities.UserPreferences.list(), staleTime: 30 * 60 * 1000 });
+  const { data: userPreferences = [] } = useAllPreferences();
   const { data: standbyEvents = [] } = useQuery({ queryKey: ['standby-events', date], queryFn: () => base44.entities.StandbyEvent.list(), enabled: !!date });
   const { data: dailyNotes = [] } = useQuery({ queryKey: ['daily-notes', date], queryFn: () => base44.entities.DailyNote.list('-created_date', 50), enabled: !!date });
 

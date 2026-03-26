@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { useMyPreferences } from './hooks/useUserPreferences';
 import { createPageUrl } from '@/utils';
 
 
@@ -40,18 +41,7 @@ export default function Layout({ children }) {
     fetchUser();
   }, []);
 
-  const { data: preferences } = useQuery({
-    queryKey: ['user-preferences-theme', currentUser?.email],
-    queryFn: async () => {
-      if (!currentUser?.email) return null;
-      const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
-      return prefs[0] || null;
-    },
-    enabled: !!currentUser?.email,
-    staleTime: 120 * 60 * 1000,
-    gcTime: 240 * 60 * 1000,
-    refetchOnWindowFocus: false
-  });
+  const { data: preferences } = useMyPreferences(currentUser?.email);
 
   const { data: appTheme } = useQuery({
     queryKey: ['app-theme'],
