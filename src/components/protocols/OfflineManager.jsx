@@ -172,7 +172,8 @@ export function useOfflineProtocols() {
   };
 
   const isProtocolOffline = (protocolId) => {
-    return !!offlineProtocols[protocolId];
+    // Use the index (persisted in localStorage) as source of truth — survives page refresh
+    return offlineIndex.some(p => p.id === protocolId);
   };
 
   const getOfflineProtocol = async (protocolId) => {
@@ -359,15 +360,15 @@ export function OfflineDownloadButton({ protocol, size = 'sm' }) {
       removeProtocolOffline(protocol.id);
     } else {
       if (!isOnline) return;
+      // Already cached — don't re-download
+      if (isOffline) return;
       setIsDownloading(true);
       
       // Try to get index data
       let indexData = null;
       try {
         const indexResults = await base44.entities.ProtocolSearchIndex.filter({ protocol_id: protocol.id });
-        if (indexResults.length > 0) {
-          indexData = indexResults[0];
-        }
+        if (indexResults.length > 0) indexData = indexResults[0];
       } catch (e) {}
       
       await saveProtocolOffline(protocol, indexData);
