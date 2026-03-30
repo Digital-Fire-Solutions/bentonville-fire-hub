@@ -108,13 +108,25 @@ export function useOfflineProtocols() {
     // Online/offline listeners
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
+
+    // Cross-instance sync via storage events
+    const handleStorage = (e) => {
+      if (e.key === OFFLINE_INDEX_KEY) {
+        setOfflineIndex(e.newValue ? JSON.parse(e.newValue) : []);
+      }
+      if (e.key === OFFLINE_SYNC_KEY) {
+        setLastSync(e.newValue ? new Date(e.newValue) : null);
+      }
+    };
     
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    window.addEventListener('storage', handleStorage);
     
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('storage', handleStorage);
     };
   }, []);
 
@@ -220,6 +232,10 @@ export function useOfflineProtocols() {
         failed++;
       }
     }
+
+    const syncTime = new Date().toISOString();
+    localStorage.setItem(OFFLINE_SYNC_KEY, syncTime);
+    setLastSync(new Date(syncTime));
 
     return { updated, failed, removed };
   };
@@ -350,6 +366,7 @@ function formatBytes(bytes) {
 export function OfflineDownloadButton({ protocol, size = 'sm' }) {
   const { isProtocolOffline, saveProtocolOffline, removeProtocolOffline, isOnline } = useOfflineProtocols();
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState(false);
   const isOffline = isProtocolOffline(protocol.id);
 
   const handleToggle = async (e) => {
@@ -360,9 +377,8 @@ export function OfflineDownloadButton({ protocol, size = 'sm' }) {
       removeProtocolOffline(protocol.id);
     } else {
       if (!isOnline) return;
-      // Already cached — don't re-download
-      if (isOffline) return;
       setIsDownloading(true);
+      setDownloadError(false);
       
       // Try to get index data
       let indexData = null;
@@ -371,8 +387,9 @@ export function OfflineDownloadButton({ protocol, size = 'sm' }) {
         if (indexResults.length > 0) indexData = indexResults[0];
       } catch (e) {}
       
-      await saveProtocolOffline(protocol, indexData);
+      const success = await saveProtocolOffline(protocol, indexData);
       setIsDownloading(false);
+      if (!success) setDownloadError(true);
     }
   };
 
@@ -392,6 +409,8 @@ export function OfflineDownloadButton({ protocol, size = 'sm' }) {
     >
       {isDownloading ? (
         <Loader2 className={`${iconSize} animate-spin`} />
+      ) : downloadError ? (
+        <AlertCircle className={iconSize} />
       ) : isOffline ? (
         <Check className={iconSize} />
       ) : (
