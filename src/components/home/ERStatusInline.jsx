@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -171,7 +171,6 @@ function ERStatusModal({ onClose, hospitals, isAdmin, currentUser, onUpdate, onA
 export default function ERStatusInline() {
   const [open, setOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
-  const [hospitals, setHospitals] = useState([]);
   const queryClient = useQueryClient();
   const fetchTimeoutRef = useRef(null);
 
@@ -179,28 +178,27 @@ export default function ERStatusInline() {
     base44.auth.me().then(setCurrentUser).catch(() => {});
   }, []);
 
-  React.useEffect(() => {
-    const fetchHospitals = async () => {
-      const data = await base44.entities.Hospital.filter({ is_active: true }, 'order', 50);
-      setHospitals(data);
-    };
-    fetchHospitals();
+  const { data: hospitals = [] } = useQuery({
+    queryKey: ['hospitals-inline'],
+    queryFn: () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50),
+    staleTime: 2 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
 
+  React.useEffect(() => {
     const unsubscribe = base44.entities.Hospital.subscribe((event) => {
       if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
-        // Debounce rapid successive updates to avoid rate limiting
         clearTimeout(fetchTimeoutRef.current);
         fetchTimeoutRef.current = setTimeout(() => {
-          fetchHospitals();
+          queryClient.invalidateQueries(['hospitals-inline']);
         }, 5000);
       }
     });
-
     return () => {
       unsubscribe();
       clearTimeout(fetchTimeoutRef.current);
     };
-  }, []);
+  }, [queryClient]);
 
   const isAdmin = currentUser?.role === 'admin';
 
@@ -219,9 +217,8 @@ export default function ERStatusInline() {
         status_updated_at: new Date().toISOString(),
       });
     },
-    onSuccess: (updatedHospital) => {
-      const updated = hospitals.map(h => h.id === updatedHospital.id ? updatedHospital : h);
-      setHospitals(updated);
+    onSuccess: () => {
+      queryClient.invalidateQueries(['hospitals-inline']);
     },
   });
 
