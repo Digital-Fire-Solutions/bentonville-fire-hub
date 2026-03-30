@@ -60,14 +60,23 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
       : [...favoriteProtocols, protocol.id];
     updateFavoritesMutation.mutate(newFavorites);
   };
-  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const iframeRef = useRef(null);
+
+  // Reset state when protocol changes
+  useEffect(() => {
+    setLoadError(false);
+    setIsLoading(true);
+  }, [protocol.id]);
 
   const handleDownload = () => {
     window.open(protocol.file_url, '_blank');
   };
 
   const handleRefresh = () => {
-    window.location.reload();
+    setLoadError(false);
+    setIsLoading(true);
   };
 
   return (
@@ -156,25 +165,58 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
         </div>
       </div>
 
-      {/* PDF Viewer - Google Docs Embed */}
+      {/* PDF Viewer */}
       <div 
-        className="w-full bg-slate-900/80 rounded-b-xl border border-t-0 border-slate-700/50 overflow-hidden"
-        style={{ 
-          height: 'calc(100vh - 260px)',
-          touchAction: 'none'
-        }}
+        className="w-full bg-slate-900/80 rounded-b-xl border border-t-0 border-slate-700/50 overflow-hidden relative"
+        style={{ height: 'calc(100vh - 260px)' }}
       >
         {!isOnline && isOffline ? (
           <OfflinePDFViewer protocolId={protocol.id} />
+        ) : loadError ? (
+          <div className="flex flex-col items-center justify-center h-full gap-5 p-8 text-center">
+            <FileText className="w-16 h-16 text-slate-600" />
+            <div>
+              <p className="text-white font-semibold text-lg mb-1">Unable to preview PDF</p>
+              <p className="text-slate-400 text-sm">Use one of the options below to view this document</p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
+              <button
+                onClick={() => window.open(protocol.file_url, '_blank')}
+                className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Open PDF
+              </button>
+              <button
+                onClick={handleDownload}
+                className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                Download
+              </button>
+            </div>
+          </div>
         ) : (
-          <iframe
-            src={`https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true`}
-            className="w-full h-full rounded-b-xl border-0"
-            title={protocol.title}
-            allow="fullscreen"
-            sandbox="allow-same-origin allow-scripts allow-popups allow-presentation"
-            style={{ touchAction: 'auto' }}
-          />
+          <>
+            {isLoading && (
+              <div className="absolute inset-0 flex items-center justify-center bg-slate-900/80 z-10">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                  <p className="text-slate-400 text-sm">Loading PDF...</p>
+                </div>
+              </div>
+            )}
+            <iframe
+              key={protocol.id}
+              ref={iframeRef}
+              src={protocol.file_url}
+              className="w-full h-full rounded-b-xl border-0"
+              title={protocol.title}
+              onLoad={() => setIsLoading(false)}
+              onError={() => { setIsLoading(false); setLoadError(true); }}
+              style={{ touchAction: 'auto' }}
+            />
+          </>
         )}
       </div>
 
