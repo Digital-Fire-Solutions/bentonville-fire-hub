@@ -255,29 +255,24 @@ export function useOfflineProtocols() {
     let failed = 0;
     let skipped = 0;
 
-    // Fetch all protocols of this type
     const protocols = await base44.entities.Protocol.filter({ type: protocolType });
     const total = protocols.length;
     
-    // Get current offline state from localStorage
-    const currentStored = localStorage.getItem(OFFLINE_STORAGE_KEY);
-    let currentOffline = currentStored ? JSON.parse(currentStored) : {};
-    
-    // Get current index
+    // Use index as source of truth for what's already cached
     const currentIndexStored = localStorage.getItem(OFFLINE_INDEX_KEY);
     let currentIndex = currentIndexStored ? JSON.parse(currentIndexStored) : [];
+    const cachedIds = new Set(currentIndex.map(p => p.id));
     
     for (let i = 0; i < protocols.length; i++) {
       const protocol = protocols[i];
       
       // Skip if already downloaded
-      if (currentOffline[protocol.id]) {
+      if (cachedIds.has(protocol.id)) {
         skipped++;
         continue;
       }
       
       try {
-        // Fetch PDF as blob and convert to base64
         const response = await fetch(protocol.file_url);
         if (!response.ok) throw new Error('Failed to fetch');
         
@@ -292,10 +287,8 @@ export function useOfflineProtocols() {
           indexData: null
         };
 
-        // Update the object
-        currentOffline[protocol.id] = offlineData;
+        await saveToIndexedDB(protocol.id, offlineData);
         
-        // Update index
         currentIndex = currentIndex.filter(p => p.id !== protocol.id);
         currentIndex.push({
           id: protocol.id,
@@ -305,9 +298,6 @@ export function useOfflineProtocols() {
           type: protocol.type,
           downloadedAt: offlineData.downloadedAt
         });
-        
-        // Save to IndexedDB for larger storage
-        await saveToIndexedDB(protocol.id, offlineData);
         localStorage.setItem(OFFLINE_INDEX_KEY, JSON.stringify(currentIndex));
         
         downloaded++;
@@ -318,10 +308,7 @@ export function useOfflineProtocols() {
       }
     }
 
-    // Update React state with final results
-    setOfflineProtocols(currentOffline);
     setOfflineIndex(currentIndex);
-
     return { downloaded, failed, total, skipped };
   };
 
