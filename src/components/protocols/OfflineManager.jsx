@@ -184,33 +184,35 @@ export function useOfflineProtocols() {
   };
 
   const syncOfflineProtocols = async () => {
-    if (!isOnline) return { updated: 0, failed: 0 };
+    if (!isOnline) return { updated: 0, failed: 0, removed: 0 };
     
     let updated = 0;
     let failed = 0;
+    let removed = 0;
 
     for (const protocol of offlineIndex) {
       try {
-        // Fetch latest version from server
         const serverProtocols = await base44.entities.Protocol.filter({ id: protocol.id });
-        if (serverProtocols.length > 0) {
-          const serverProtocol = serverProtocols[0];
-          const offlineVersion = offlineProtocols[protocol.id];
+        
+        if (serverProtocols.length === 0) {
+          // Protocol was deleted on server — remove from local cache
+          await removeProtocolOffline(protocol.id);
+          removed++;
+          continue;
+        }
+
+        const serverProtocol = serverProtocols[0];
+        const offlineVersion = await getFromIndexedDB(protocol.id);
+        
+        if (offlineVersion && new Date(serverProtocol.updated_date) > new Date(offlineVersion.downloadedAt)) {
+          let indexData = null;
+          try {
+            const indexResults = await base44.entities.ProtocolSearchIndex.filter({ protocol_id: protocol.id });
+            if (indexResults.length > 0) indexData = indexResults[0];
+          } catch (e) {}
           
-          // Check if updated
-          if (new Date(serverProtocol.updated_date) > new Date(offlineVersion.downloadedAt)) {
-            // Fetch updated index data if available
-            let indexData = null;
-            try {
-              const indexResults = await base44.entities.ProtocolSearchIndex.filter({ protocol_id: protocol.id });
-              if (indexResults.length > 0) {
-                indexData = indexResults[0];
-              }
-            } catch (e) {}
-            
-            await saveProtocolOffline(serverProtocol, indexData);
-            updated++;
-          }
+          await saveProtocolOffline(serverProtocol, indexData);
+          updated++;
         }
       } catch (error) {
         console.error(`Failed to sync ${protocol.title}:`, error);
@@ -218,11 +220,7 @@ export function useOfflineProtocols() {
       }
     }
 
-    const syncTime = new Date();
-    setLastSync(syncTime);
-    localStorage.setItem(OFFLINE_SYNC_KEY, syncTime.toISOString());
-
-    return { updated, failed };
+    return { updated, failed, removed };
   };
 
   const [storageSize, setStorageSize] = useState('0 Bytes');
@@ -475,7 +473,7 @@ export function OfflineStatusBanner() {
             <div className="flex items-center gap-2">
               {syncResult && (
                 <span className="text-xs text-green-400">
-                  {syncResult.updated} updated
+                  {syncResult.updated} updated{syncResult.removed > 0 ? `, ${syncResult.removed} removed` : ''}
                 </span>
               )}
               {isOnline && offlineIndex.length > 0 && (
