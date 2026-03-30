@@ -24,15 +24,17 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
   const [offlineSrc, setOfflineSrc] = useState(null);
 
   useEffect(() => {
-    // Only load cached content when actually offline — when online always use live URL
-    if (!isOnline && isOffline) {
+    // Cache-first: use local copy whenever available for instant loads
+    // Sync keeps the cache fresh, so stale content is not a concern
+    if (isOffline) {
       getOfflineProtocol(protocol.id).then(data => {
         if (data?.offlineContent) setOfflineSrc(data.offlineContent);
-      }).catch(() => {});
+        else setOfflineSrc(null);
+      }).catch(() => setOfflineSrc(null));
     } else {
       setOfflineSrc(null);
     }
-  }, [protocol.id, isOffline, isOnline]);
+  }, [protocol.id, isOffline]);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -226,10 +228,10 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
               </div>
             )}
             <iframe
-              key={`${protocol.id}-${viewMode}`}
-              src={viewMode === 'gdocs'
+              key={`${protocol.id}-${viewMode}-${!!offlineSrc}`}
+              src={offlineSrc || (viewMode === 'gdocs'
                 ? `https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true`
-                : protocol.file_url
+                : protocol.file_url)
               }
               className="w-full h-full rounded-xl border-0"
               title={protocol.title}
