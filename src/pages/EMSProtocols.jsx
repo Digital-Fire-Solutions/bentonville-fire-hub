@@ -74,12 +74,14 @@ export default function EMSProtocols() {
     queryFn: () => base44.entities.Protocol.filter({ type: 'EMS' })
   });
 
-  const { data: customSections = [] } = useQuery({
+  const { data: customSections = [], isLoading: isLoadingSections } = useQuery({
     queryKey: ['sections', 'EMS'],
     queryFn: async () => {
       const sections = await base44.entities.Section.filter({ type: 'EMS' });
       return sections.sort((a, b) => (a.order || 0) - (b.order || 0));
-    }
+    },
+    staleTime: 0,
+    refetchOnMount: 'always'
   });
 
   const { data: featureToggles = [] } = useQuery({
@@ -91,7 +93,7 @@ export default function EMSProtocols() {
   const aiAssistantsEnabled = featureToggles.find(t => t.feature_name === 'Protocol Navigator' && t.feature_category === 'general')?.is_enabled !== false;
 
   // Use custom sections if available, otherwise fall back to defaults
-  const EMS_SECTIONS = customSections.length > 0 ? customSections : DEFAULT_EMS_SECTIONS;
+  const EMS_SECTIONS = isLoadingSections ? [] : (customSections.length > 0 ? customSections : DEFAULT_EMS_SECTIONS);
 
   const favoriteProtocols = preferences?.favorite_protocols || [];
   const favoriteSections = preferences?.favorite_sections || [];
