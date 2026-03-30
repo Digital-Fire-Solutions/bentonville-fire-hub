@@ -1,9 +1,25 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useOfflineProtocols } from './OfflineManager';
 
 export default function OfflinePDFViewer({ protocolId }) {
-  const { getOfflineProtocol, isOnline } = useOfflineProtocols();
-  const offlineData = getOfflineProtocol(protocolId);
+  const { getOfflineProtocol } = useOfflineProtocols();
+  const [offlineData, setOfflineData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getOfflineProtocol(protocolId).then(data => {
+      setOfflineData(data);
+      setLoading(false);
+    }).catch(() => setLoading(false));
+  }, [protocolId]);
+
+  if (loading) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-slate-800/50 rounded-xl">
+        <div className="w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (!offlineData) {
     return (

@@ -15,6 +15,7 @@ import ContentContainer from '../components/layout/ContentContainer';
 import FavoriteButton from '../components/protocols/FavoriteButton';
 import ProtocolAssistant from '../components/protocols/ProtocolAssistant';
 import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
+import OfflineManager, { useOfflineProtocols } from '../components/protocols/OfflineManager';
 
 const DEFAULT_FIRE_SECTIONS = [
   { name: 'Operations', icon: '🚒', color: 'from-orange-600 to-orange-700' },
@@ -32,7 +33,21 @@ export default function FireSOGs() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [showSearchModal, setShowSearchModal] = useState(false);
+  const [showOfflineManager, setShowOfflineManager] = useState(false);
   const queryClient = useQueryClient();
+  const { offlineIndex, isOnline, downloadAllProtocols } = useOfflineProtocols();
+  const [isDownloadingAll, setIsDownloadingAll] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(null);
+  const fireOfflineCount = offlineIndex.filter(p => p.type === 'Fire').length;
+
+  const handleDownloadAll = async () => {
+    setIsDownloadingAll(true);
+    setDownloadProgress({ downloaded: 0, total: 0 });
+    const result = await downloadAllProtocols('Fire', (p) => setDownloadProgress(p));
+    setDownloadProgress(result);
+    setIsDownloadingAll(false);
+    setTimeout(() => setDownloadProgress(null), 4000);
+  };
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -186,6 +201,41 @@ export default function FireSOGs() {
         />
 
         <ContentContainer>
+          {/* Offline Download Banner */}
+          {isOnline && fireOfflineCount === 0 && (
+            <div className="mb-4 flex items-center gap-3 p-4 bg-cyan-600/10 border border-cyan-500/30 rounded-xl">
+              <div className="flex-1">
+                <p className="text-cyan-300 font-semibold text-sm">📥 Download All Fire SOGs for Offline Access</p>
+                <p className="text-slate-400 text-xs mt-0.5">Save all PDFs locally so they open instantly — no internet required</p>
+              </div>
+              <button
+                onClick={handleDownloadAll}
+                disabled={isDownloadingAll}
+                className="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-xl text-sm transition-colors flex-shrink-0 disabled:opacity-60"
+              >
+                {isDownloadingAll ? (
+                  <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />{downloadProgress ? `${downloadProgress.downloaded}/${downloadProgress.total || '?'}` : 'Starting...'}</>
+                ) : 'Download All'}
+              </button>
+            </div>
+          )}
+          {!isOnline && fireOfflineCount === 0 && (
+            <div className="mb-4 p-3 bg-amber-600/10 border border-amber-500/30 rounded-xl">
+              <p className="text-amber-300 text-sm">⚠️ You're offline and no SOGs are cached. Connect to the internet and tap "Download All" to enable offline access.</p>
+            </div>
+          )}
+          {fireOfflineCount > 0 && (
+            <div className="mb-4 flex items-center justify-between p-3 bg-green-600/10 border border-green-500/30 rounded-xl">
+              <p className="text-green-300 text-sm">✅ {fireOfflineCount} Fire SOGs available offline</p>
+              <button onClick={() => setShowOfflineManager(true)} className="text-xs text-green-400 underline">Manage</button>
+            </div>
+          )}
+          {downloadProgress && !isDownloadingAll && (
+            <div className="mb-4 p-3 bg-green-600/10 border border-green-500/30 rounded-xl">
+              <p className="text-green-300 text-sm">✅ Downloaded {downloadProgress.downloaded} protocols successfully!</p>
+            </div>
+          )}
+
           <div className="mb-6 flex flex-wrap items-center gap-2 sm:gap-3">
             <motion.button
               whileHover={{ scale: 1.01 }}
@@ -247,6 +297,12 @@ export default function FireSOGs() {
           isOpen={showSearchModal}
           onClose={() => setShowSearchModal(false)}
           defaultType="Fire"
+        />
+
+        <OfflineManager
+          isOpen={showOfflineManager}
+          onClose={() => setShowOfflineManager(false)}
+          protocolType="Fire"
         />
       </PageContainer>
 

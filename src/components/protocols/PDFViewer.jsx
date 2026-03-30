@@ -21,6 +21,17 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
   const queryClient = useQueryClient();
   const { isOnline, isProtocolOffline, getOfflineProtocol } = useOfflineProtocols();
   const isOffline = isProtocolOffline(protocol.id);
+  const [offlineSrc, setOfflineSrc] = useState(null);
+
+  useEffect(() => {
+    if (isOffline) {
+      getOfflineProtocol(protocol.id).then(data => {
+        if (data?.offlineContent) setOfflineSrc(data.offlineContent);
+      }).catch(() => {});
+    } else {
+      setOfflineSrc(null);
+    }
+  }, [protocol.id, isOffline]);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -201,7 +212,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
         className="w-full bg-slate-900/80 rounded-xl border border-slate-700/50 overflow-hidden relative"
         style={{ height: 'calc(100vh - 320px)', minHeight: '400px' }}
       >
-        {!isOnline && isOffline ? (
+        {(!isOnline && isOffline) ? (
           <OfflinePDFViewer protocolId={protocol.id} />
         ) : (
           <>
@@ -214,10 +225,10 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
               </div>
             )}
             <iframe
-              key={`${protocol.id}-${viewMode}`}
-              src={viewMode === 'gdocs'
+              key={`${protocol.id}-${viewMode}-${!!offlineSrc}`}
+              src={offlineSrc || (viewMode === 'gdocs'
                 ? `https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true`
-                : protocol.file_url
+                : protocol.file_url)
               }
               className="w-full h-full rounded-xl border-0"
               title={protocol.title}
