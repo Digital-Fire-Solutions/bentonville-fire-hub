@@ -133,7 +133,7 @@ export function useOfflineProtocols() {
   const saveProtocolOffline = async (protocol, indexData = null) => {
     try {
       // Fetch PDF as blob and convert to base64
-      const response = await fetch(protocol.file_url);
+      const response = await fetch(protocol.file_url, { mode: 'cors', credentials: 'omit' });
       const blob = await response.blob();
       const base64 = await blobToBase64(blob);
       
@@ -290,7 +290,7 @@ export function useOfflineProtocols() {
       }
       
       try {
-        const response = await fetch(protocol.file_url);
+        const response = await fetch(protocol.file_url, { mode: 'cors', credentials: 'omit' });
         if (!response.ok) throw new Error('Failed to fetch');
         
         const blob = await response.blob();
@@ -319,6 +319,8 @@ export function useOfflineProtocols() {
         
         downloaded++;
         if (onProgress) onProgress({ downloaded, total: total - skipped, current: protocol.title });
+        // Small delay between downloads to avoid memory pressure on mobile
+        await new Promise(r => setTimeout(r, 300));
       } catch (error) {
         console.error(`Failed to download ${protocol.title}:`, error);
         failed++;
