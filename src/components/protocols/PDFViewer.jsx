@@ -188,7 +188,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
               <div className="absolute inset-0 flex items-center justify-center bg-slate-900/80 z-10 pointer-events-none">
                 <div className="flex flex-col items-center gap-3">
                   <div className="w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                  <p className="text-slate-400 text-sm">{viewMode === 'gdocs' ? 'Trying alternate viewer...' : 'Loading PDF...'}</p>
+                  <p className="text-slate-400 text-sm">Loading PDF...</p>
                 </div>
               </div>
             )}
