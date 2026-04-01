@@ -66,12 +66,8 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
   };
 
   useEffect(() => {
-    setViewMode('inline');
+    setViewMode('gdocs');
     setIsLoading(true);
-    loadTimerRef.current = setTimeout(() => {
-      setViewMode('gdocs');
-      setIsLoading(true);
-    }, 8000);
     return () => clearTimeout(loadTimerRef.current);
   }, [protocol.id]);
 
@@ -96,11 +92,8 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
   };
 
   const handleRefresh = () => {
-    setViewMode('inline');
+    setViewMode('gdocs');
     setIsLoading(true);
-    loadTimerRef.current = setTimeout(() => {
-      setViewMode('gdocs');
-    }, 8000);
   };
 
   return (
