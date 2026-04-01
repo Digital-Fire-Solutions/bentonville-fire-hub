@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, Download, Trash2, ExternalLink, MoreVertical, MessageSquare, Flag, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Document, Page, pdfjs } from 'react-pdf';
+import { FileText, Download, Trash2, ExternalLink, RefreshCw, MoreVertical, MessageSquare, Flag, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { format } from 'date-fns';
@@ -12,9 +11,8 @@ import ProtocolComments from './ProtocolComments';
 import ProtocolSuggestions from './ProtocolSuggestions';
 import JarvisInsights from './JarvisInsights';
 import { OfflineDownloadButton, useOfflineProtocols } from './OfflineManager';
+import OfflinePDFViewer from './OfflinePDFViewer';
 import FeedbackModal from './FeedbackModal';
-
-pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) {
   const [showCollaboration, setShowCollaboration] = useState(false);
@@ -24,10 +22,9 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
   const { isOnline, isProtocolOffline, getOfflineProtocol } = useOfflineProtocols();
   const isOffline = isProtocolOffline(protocol.id);
   const [offlineSrc, setOfflineSrc] = useState(null);
-  const [numPages, setNumPages] = useState(null);
-  const [pageNumber, setPageNumber] = useState(initialPage || 1);
-  const [pdfLoading, setPdfLoading] = useState(true);
-  const [pdfError, setPdfError] = useState(false);
+  const [viewMode, setViewMode] = useState('inline');
+  const [isLoading, setIsLoading] = useState(true);
+  const loadTimerRef = useRef(null);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -69,10 +66,13 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
   };
 
   useEffect(() => {
-    setPageNumber(initialPage || 1);
-    setNumPages(null);
-    setPdfLoading(true);
-    setPdfError(false);
+    setViewMode('inline');
+    setIsLoading(true);
+    loadTimerRef.current = setTimeout(() => {
+      setViewMode('gdocs');
+      setIsLoading(true);
+    }, 8000);
+    return () => clearTimeout(loadTimerRef.current);
   }, [protocol.id]);
 
   useEffect(() => {
@@ -86,8 +86,21 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
     }
   }, [protocol.id, isOffline]);
 
+  const handleLoaded = () => {
+    clearTimeout(loadTimerRef.current);
+    setIsLoading(false);
+  };
+
   const handleDownload = () => {
     window.open(protocol.file_url, '_blank');
+  };
+
+  const handleRefresh = () => {
+    setViewMode('inline');
+    setIsLoading(true);
+    loadTimerRef.current = setTimeout(() => {
+      setViewMode('gdocs');
+    }, 8000);
   };
 
   return (
@@ -115,37 +128,40 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
           <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="lg" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-9 w-9 p-0 hover:bg-slate-700"
-              >
+              <Button size="sm" variant="ghost" className="h-9 w-9 p-0 hover:bg-slate-700">
                 <MoreVertical className="w-4 h-4 text-slate-400" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700 w-48">
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 onClick={() => setShowCollaboration(!showCollaboration)}
                 className="text-white hover:bg-slate-700 cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4 mr-2" />
                 {showCollaboration ? 'Hide Discussion' : 'Discussion'}
               </DropdownMenuItem>
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 onClick={() => setShowFeedbackModal(true)}
                 className="text-white hover:bg-slate-700 cursor-pointer"
               >
                 <Flag className="w-4 h-4 mr-2" />
                 Submit Feedback
               </DropdownMenuItem>
-              <DropdownMenuItem 
+              <DropdownMenuItem
+                onClick={handleRefresh}
+                className="text-white hover:bg-slate-700 cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Refresh
+              </DropdownMenuItem>
+              <DropdownMenuItem
                 onClick={handleDownload}
                 className="text-white hover:bg-slate-700 cursor-pointer"
               >
                 <Download className="w-4 h-4 mr-2" />
                 Download
               </DropdownMenuItem>
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 onClick={() => window.open(protocol.file_url, '_blank')}
                 className="text-white hover:bg-slate-700 cursor-pointer"
               >
@@ -155,7 +171,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
               {isAdmin && (
                 <>
                   <DropdownMenuSeparator className="bg-slate-700" />
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     onClick={onDelete}
                     className="text-red-400 hover:bg-red-600/20 cursor-pointer"
                   >
@@ -169,84 +185,36 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
         </div>
       </div>
 
-      {/* Download action */}
-      <div className="flex gap-2 mb-3">
-        <button
-          onClick={handleDownload}
-          className="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl transition-colors text-sm"
-        >
-          <Download className="w-4 h-4" />
-          Download
-        </button>
-        <button
-          onClick={() => window.open(protocol.file_url, '_blank')}
-          className="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-700/50 hover:bg-slate-600 text-slate-300 hover:text-white font-semibold rounded-xl transition-colors text-sm"
-        >
-          <ExternalLink className="w-4 h-4" />
-          Open in Browser
-        </button>
-      </div>
-
-      {/* PDF Viewer - react-pdf */}
-      <div 
+      {/* PDF Viewer */}
+      <div
         className="w-full bg-slate-900/80 rounded-xl border border-slate-700/50 overflow-hidden relative"
-        style={{ minHeight: '500px' }}
+        style={{ height: 'calc(100vh - 320px)', minHeight: '400px' }}
       >
-        {pdfLoading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-900/80 z-10 pointer-events-none">
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-              <p className="text-slate-400 text-sm">Loading PDF...</p>
-            </div>
-          </div>
-        )}
-        {pdfError && (
-          <div className="flex flex-col items-center justify-center py-16 gap-4">
-            <FileText className="w-12 h-12 text-slate-600" />
-            <p className="text-slate-400 text-sm">Could not render PDF inline.</p>
-            <button
-              onClick={() => window.open(protocol.file_url, '_blank')}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition-colors"
-            >
-              <ExternalLink className="w-4 h-4" /> Open in Browser
-            </button>
-          </div>
-        )}
-        <Document
-          file={offlineSrc || protocol.file_url}
-          onLoadSuccess={({ numPages }) => { setNumPages(numPages); setPdfLoading(false); setPdfError(false); }}
-          onLoadError={() => { setPdfLoading(false); setPdfError(true); }}
-          loading={null}
-          className="flex flex-col items-center py-4"
-        >
-          <Page
-            pageNumber={pageNumber}
-            width={Math.min(typeof window !== 'undefined' ? window.innerWidth - 48 : 700, 900)}
-            renderTextLayer={true}
-            renderAnnotationLayer={true}
-          />
-        </Document>
-        {/* Page navigation */}
-        {numPages && numPages > 1 && (
-          <div className="flex items-center justify-center gap-4 py-3 border-t border-slate-700/50 bg-slate-900/60">
-            <button
-              onClick={() => setPageNumber(p => Math.max(1, p - 1))}
-              disabled={pageNumber <= 1}
-              className="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-white transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="text-slate-300 text-sm font-medium">
-              Page {pageNumber} of {numPages}
-            </span>
-            <button
-              onClick={() => setPageNumber(p => Math.min(numPages, p + 1))}
-              disabled={pageNumber >= numPages}
-              className="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-white transition-colors"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+        {(!isOnline && isOffline) ? (
+          <OfflinePDFViewer protocolId={protocol.id} />
+        ) : (
+          <>
+            {isLoading && (
+              <div className="absolute inset-0 flex items-center justify-center bg-slate-900/80 z-10 pointer-events-none">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                  <p className="text-slate-400 text-sm">{viewMode === 'gdocs' ? 'Trying alternate viewer...' : 'Loading PDF...'}</p>
+                </div>
+              </div>
+            )}
+            <iframe
+              key={`${protocol.id}-${viewMode}-${!!offlineSrc}`}
+              src={offlineSrc || (viewMode === 'gdocs'
+                ? `https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true`
+                : protocol.file_url)
+              }
+              className="w-full h-full rounded-xl border-0"
+              title={protocol.title}
+              onLoad={handleLoaded}
+              allow="fullscreen"
+              style={{ touchAction: 'auto' }}
+            />
+          </>
         )}
       </div>
 
