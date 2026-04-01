@@ -18,7 +18,7 @@ export default function NavCard({ to, gradient, icon: Icon, title, subtitle, siz
   const effectiveGradient = isHoliday && holidayGradient ? holidayGradient : gradient;
   const effectiveCardBg = isHoliday && decorations.cardBg ? `bg-gradient-to-br ${decorations.cardBg}` : 'bg-slate-900/95';
   const effectiveIconBg = isHoliday && holidayGradient ? holidayGradient : gradient.replace('via-', '').split(' ')[0] + '/30 to-' + gradient.split('to-')[1] + '/20';
-  const iconColor = isHoliday ? 'text-white' : `text-${gradient.split('from-')[1]?.split(' ')[0]}`;
+  const iconColor = isHoliday ? 'text-white' : `text-${gradient.split('from-')[1]?.split(' ')[0]} opacity-60`;
   const subtitleColor = isHoliday ? (holidayTextColor || 'text-white/70') : `text-${gradient.split('from-')[1]?.split(' ')[0].split('-')[0]}-300/70`;
 
   const isRow = size === 'full';
