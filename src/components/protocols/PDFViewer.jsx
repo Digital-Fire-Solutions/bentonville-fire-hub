@@ -194,7 +194,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
             )}
             <iframe
               key={`${protocol.id}-${!!offlineSrc}`}
-              src={offlineSrc || protocol.file_url}
+              src={offlineSrc || `https://docs.google.com/viewer?url=${encodeURIComponent(protocol.file_url)}&embedded=true`}
               className="w-full h-full rounded-xl border-0"
               title={protocol.title}
               onLoad={handleLoaded}
