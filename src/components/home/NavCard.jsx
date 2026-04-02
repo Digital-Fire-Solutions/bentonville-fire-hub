@@ -39,7 +39,7 @@ export default function NavCard({ to, gradient, icon: Icon, title, subtitle, siz
               <div className={`relative ${ICON_SIZE[size]} ${isRow ? '' : 'mb-4 md:mb-5'}`}>
                 <div className={`absolute inset-0 bg-${glowColor}/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500`} />
                 <div className={`relative w-full h-full rounded-2xl bg-gradient-to-br ${effectiveIconBg} border border-white/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 ${decorations.buttonGlow || ''}`}>
-                  <Icon className={`${ICON_INNER[size]} ${iconColor}`} style={!isHoliday ? { opacity: 0.5 } : {}} />
+                  <Icon className={`${ICON_INNER[size]} ${iconColor}`} />
                 </div>
               </div>
               <div>

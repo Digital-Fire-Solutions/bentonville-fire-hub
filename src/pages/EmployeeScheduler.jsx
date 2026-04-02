@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Calendar, Users, TrendingUp, BarChart3, FileText, X, Menu } from 'lucide-react';
+import { Calendar, Users, TrendingUp, BarChart3, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { INITIAL_SHIFT_FORM, INITIAL_TIME_OFF_FORM, INITIAL_SWAP_FORM } from '../utils/shiftUtils';
@@ -134,14 +134,6 @@ export default function EmployeeScheduler() {
         iconColor="bg-gradient-to-br from-red-600 to-orange-500" iconGlow="bg-red-500/40"
         headerBg="linear-gradient(135deg, rgba(40,5,5,0.98) 0%, rgba(80,20,10,0.95) 40%, rgba(15,10,10,0.97) 100%)"
         accentColor="#ef4444"
-        leftContent={
-          <button
-            onClick={() => setShowNavDrawer(true)}
-            className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-        }
         rightContent={isAdmin && <CoverageAlertButton />}
       />
 

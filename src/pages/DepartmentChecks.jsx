@@ -60,9 +60,12 @@ export default function DepartmentChecks() {
         leftContent={
           <button
             onClick={() => setShowNavDrawer(true)}
-            className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="flex md:hidden items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all backdrop-blur-sm relative z-50"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
+            <span className="text-sm font-medium hidden sm:inline">
+              {activeSection === 'checks' ? 'Station Checks' : activeSection === 'narcotic-checks' ? 'Narcotics' : activeSection === 'receipts' ? 'Receipts' : activeSection === 'apparatus' ? 'Apparatus' : activeSection === 'maintenance' ? 'Maintenance' : 'Admin'}
+            </span>
           </button>
         }
       />

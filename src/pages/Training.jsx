@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BookOpen, Award, Calendar, FolderOpen, Sparkles, ExternalLink, GraduationCap, TrendingUp, AlertTriangle, Menu, X } from 'lucide-react';
-import SwipeableDrawer from '../components/layout/SwipeableDrawer';
+import { BookOpen, Award, Calendar, FolderOpen, Sparkles, ExternalLink, GraduationCap, TrendingUp, AlertTriangle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import PageHeader from '../components/layout/PageHeader';
@@ -47,7 +45,6 @@ function StatCard({ label, value, icon: Icon, color }) {
 export default function Training() {
   const [currentUser, setCurrentUser] = useState(null);
   const [showScenarioGen, setShowScenarioGen] = useState(false);
-  const [showNavDrawer, setShowNavDrawer] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') || 'dashboard';
@@ -119,14 +116,7 @@ export default function Training() {
         iconGlow="bg-emerald-500/40"
         headerBg="linear-gradient(135deg, rgba(2,40,35,0.97) 0%, rgba(5,50,42,0.93) 40%, rgba(15,23,42,0.95) 100%)"
         accentColor="#10b981"
-        leftContent={
-          <button
-            onClick={() => setShowNavDrawer(true)}
-            className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-        }
+
         rightContent={
           <a href="https://www.nwatoa.site/training-calendar/" target="_blank" rel="noopener noreferrer">
             <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="flex items-center gap-1.5 px-3 py-2 bg-slate-700/60 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition-all text-sm border border-white/10">
@@ -138,30 +128,26 @@ export default function Training() {
       />
 
       <ContentContainer>
-        {/* Nav Drawer */}
-        {showNavDrawer && createPortal(
-          <SwipeableDrawer onClose={() => setShowNavDrawer(false)}>
-            <div className="fixed top-0 left-0 h-full w-52 z-[9999] bg-zinc-950 border-r border-emerald-900/40 shadow-2xl flex flex-col">
-              <div className="p-4 border-b border-emerald-900/40 flex items-center justify-between">
-                <h2 className="text-white font-bold text-sm tracking-widest uppercase">🎓 Training</h2>
-                <button onClick={() => setShowNavDrawer(false)} className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-emerald-900/30 transition-colors"><X className="w-4 h-4" /></button>
-              </div>
-              <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-                {TABS.filter(tab => !tab.adminOnly || isAdmin).map(tab => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button key={tab.id} onClick={() => { setActiveTab(tab.id); setShowNavDrawer(false); }} className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${isActive ? 'bg-emerald-500/20 text-emerald-300 border-l-2 border-emerald-500' : 'text-slate-400 hover:text-slate-200 hover:bg-emerald-900/20'}`}>
-                      <span className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 bg-emerald-500/15 text-emerald-400"><Icon className="w-3.5 h-3.5" /></span>
-                      <span className="flex-1 text-left text-xs">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-          </SwipeableDrawer>,
-          document.body
-        )}
+        {/* Mobile tab bar (hidden on desktop — sidebar handles desktop) */}
+        <div className="flex md:hidden overflow-x-auto gap-1 mb-4 pb-1">
+          {TABS.filter(tab => !tab.adminOnly || isAdmin).map(tab => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
+                  activeTab === tab.id
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                    : 'text-slate-400 bg-slate-800/50 border border-slate-700/50 hover:text-slate-200'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
 
         {/* Loading skeleton */}
         {!currentUser && (
