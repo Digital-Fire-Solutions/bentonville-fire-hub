@@ -134,6 +134,17 @@ export default function EmployeeScheduler() {
         iconColor="bg-gradient-to-br from-red-600 to-orange-500" iconGlow="bg-red-500/40"
         headerBg="linear-gradient(135deg, rgba(40,5,5,0.98) 0%, rgba(80,20,10,0.95) 40%, rgba(15,10,10,0.97) 100%)"
         accentColor="#ef4444"
+        leftContent={
+          <button
+            onClick={() => setShowNavDrawer(true)}
+            className="flex md:hidden items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all backdrop-blur-sm relative z-50"
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+            <span className="text-sm font-medium hidden sm:inline">
+              {activeSection === 'dashboard' ? 'My Dashboard' : activeSection === 'calendar' ? 'Calendar' : activeSection === 'requests' ? 'Requests' : activeSection === 'staffing' ? 'Staffing' : activeSection === 'payroll' ? 'Payroll' : 'Menu'}
+            </span>
+          </button>
+        }
         rightContent={isAdmin && <CoverageAlertButton />}
       />
 
