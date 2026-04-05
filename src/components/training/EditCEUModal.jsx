@@ -6,11 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Upload, ExternalLink, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCEUCategories } from './useCEUCategories';
 
 export default function EditCEUModal({ record, onClose }) {
   const { categoryNames, getSubTypes } = useCEUCategories();
+  const [certFile, setCertFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState({
     training_title: record.training_title || '',
     provider_name: record.provider_name || '',
@@ -31,10 +34,18 @@ export default function EditCEUModal({ record, onClose }) {
     }
   });
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    let certificate_url = record.certificate_url || '';
+    if (certFile) {
+      setUploading(true);
+      const res = await base44.integrations.Core.UploadFile({ file: certFile });
+      certificate_url = res.file_url;
+      setUploading(false);
+    }
     updateMutation.mutate({
       ...form,
-      ceu_hours: parseFloat(form.ceu_hours)
+      ceu_hours: parseFloat(form.ceu_hours),
+      certificate_url
     });
   };
 
@@ -123,6 +134,29 @@ export default function EditCEUModal({ record, onClose }) {
             </div>
           )}
 
+          {/* Certificate Upload */}
+          <div>
+            <Label>Certificate</Label>
+            {record.certificate_url && !certFile && (
+              <div className="flex items-center gap-2 mt-1 mb-1 text-xs text-slate-400">
+                <span>Current:</span>
+                <a href={record.certificate_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-blue-400 hover:text-blue-300">
+                  <ExternalLink className="w-3 h-3" /> View existing cert
+                </a>
+              </div>
+            )}
+            <label className="mt-1 flex items-center gap-3 cursor-pointer w-full rounded-md border border-slate-600 bg-slate-700 hover:bg-slate-600 transition-colors px-3 py-2">
+              <Upload className="w-4 h-4 text-slate-300 flex-shrink-0" />
+              <span className="text-sm text-slate-200 truncate flex-1">{certFile ? certFile.name : 'Upload new certificate… (PDF, JPG, PNG)'}</span>
+              {certFile && (
+                <button type="button" onClick={e => { e.preventDefault(); setCertFile(null); }} className="text-slate-400 hover:text-white">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setCertFile(e.target.files[0])} className="sr-only" />
+            </label>
+          </div>
+
           <div>
             <Label>Notes</Label>
             <Input
@@ -135,10 +169,10 @@ export default function EditCEUModal({ record, onClose }) {
 
           <Button
             onClick={handleSave}
-            disabled={!form.training_title || !form.ceu_hours || !form.completion_date || updateMutation.isPending}
+            disabled={!form.training_title || !form.ceu_hours || !form.completion_date || updateMutation.isPending || uploading}
             className="w-full bg-emerald-600 hover:bg-emerald-700"
           >
-            {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+            {uploading ? 'Uploading...' : updateMutation.isPending ? 'Saving...' : 'Save Changes'}
           </Button>
         </div>
       </DialogContent>
