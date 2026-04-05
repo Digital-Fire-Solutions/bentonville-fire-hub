@@ -135,7 +135,7 @@ export default function StationStaffingWidget({
           {stations.map(station => {
             const stationShifts = shiftsByStation[station.id] || [];
             const minStaffing = station?.min_staffing 
-              ? Object.values(stationData.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
+              ? Object.values(station.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
               : 0;
             const currentStaffing = stationShifts.length;
             const meetsMin = currentStaffing >= minStaffing;
