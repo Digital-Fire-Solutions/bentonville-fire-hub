@@ -1,0 +1,58 @@
+{
+  "name": "TrainingResource",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Resource title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Resource description"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL to the uploaded file"
+    },
+    "file_name": {
+      "type": "string",
+      "description": "Original filename"
+    },
+    "category": {
+      "type": "string",
+      "description": "Resource category"
+    },
+    "subcategory": {
+      "type": "string",
+      "description": "Resource subcategory within the category"
+    },
+    "resource_type": {
+      "type": "string",
+      "enum": [
+        "pdf",
+        "video",
+        "document",
+        "link",
+        "other"
+      ],
+      "default": "pdf",
+      "description": "Type of resource"
+    },
+    "video_url": {
+      "type": "string",
+      "description": "YouTube/Vimeo/external video URL"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Tags for searching"
+    }
+  },
+  "required": [
+    "title",
+    "category"
+  ]
+}

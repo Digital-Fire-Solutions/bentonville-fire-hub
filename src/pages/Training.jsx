@@ -14,7 +14,7 @@ import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import TrainingCalendar from '../components/training/TrainingCalendar';
 import CEUTracker from '../components/training/CEUTracker';
-import TrainingResources from '../components/training/TrainingResources';
+import TrainingResources from '../components/training/TrainingResources.jsx';
 import ScenarioGenerator from '../components/training/ScenarioGenerator';
 import AdminCEUOverview from '../components/training/AdminCEUOverview';
 
