@@ -166,27 +166,6 @@ export default function Training() {
       )}
 
       <ContentContainer>
-        {/* Mobile tab bar (hidden on desktop — sidebar handles desktop) */}
-        <div className="flex md:hidden overflow-x-auto gap-1 mb-4 pb-1">
-          {TABS.filter(tab => !tab.adminOnly || isAdmin).map(tab => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
-                  activeTab === tab.id
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                    : 'text-slate-400 bg-slate-800/50 border border-slate-700/50 hover:text-slate-200'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
         {/* Loading skeleton */}
         {!currentUser && (
           <div className="space-y-4 animate-pulse">
