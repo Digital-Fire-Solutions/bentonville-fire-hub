@@ -132,7 +132,7 @@ export default function StationStaffingWidget({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {stations.map(station => {
+          {[...stations].sort((a, b) => (a.number || 0) - (b.number || 0)).map(station => {
             const stationShifts = shiftsByStation[station.id] || [];
             const minStaffing = station?.min_staffing 
               ? Object.values(station.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
