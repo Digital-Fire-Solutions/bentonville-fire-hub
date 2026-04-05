@@ -73,70 +73,45 @@ export default function TrainingHistoryView({ records, onEdit, onDelete }) {
 
       {/* Records */}
       {filteredRecords.length === 0 ? (
-        <GlassCard padding="p-6" className="text-center">
-          <p className="text-slate-400">No matching records</p>
+        <GlassCard padding="p-4" className="text-center">
+          <p className="text-slate-400 text-sm">No matching records</p>
         </GlassCard>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-white/5 rounded-xl overflow-hidden border border-white/5">
           {filteredRecords.map(rec => (
-            <GlassCard
+            <div
               key={rec.id}
-              padding="p-4"
-              className="border border-white/5 hover:border-white/10 transition-colors"
+              className="flex items-center gap-3 px-3 py-2.5 bg-slate-800/40 hover:bg-slate-800/60 transition-colors"
             >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-white truncate">{rec.training_title}</p>
-                    <p className="text-xs text-slate-400">{rec.provider_name}</p>
-                  </div>
-                  <span className="text-lg font-bold text-emerald-400 flex-shrink-0">{rec.ceu_hours}h</span>
-                </div>
+              {/* Hours badge */}
+              <span className="text-sm font-bold text-emerald-400 w-10 text-right flex-shrink-0">{rec.ceu_hours}h</span>
 
-                <div className="flex flex-wrap gap-2 items-center">
-                  <span className={`text-xs px-2 py-0.5 rounded border ${getColor(rec.training_type)}`}>
-                    {rec.training_type}
-                  </span>
+              {/* Main info */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <p className="text-sm font-medium text-white truncate">{rec.training_title}</p>
+                  {rec.is_capce_verified && <CheckCircle className="w-3 h-3 text-emerald-400 flex-shrink-0" />}
+                </div>
+                <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  <span className="text-xs text-slate-500">{format(new Date(rec.completion_date), 'MMM d, yyyy')}</span>
+                  {rec.provider_name && <span className="text-xs text-slate-600">· {rec.provider_name}</span>}
+                  <span className={`text-xs px-1.5 py-0 rounded border ${getColor(rec.training_type)}`}>{rec.training_type}</span>
                   {rec.training_sub_type && (
-                    <span className="text-xs px-2 py-0.5 rounded border border-slate-600 text-slate-300 bg-slate-700/50">
-                      {rec.training_sub_type}
-                    </span>
+                    <span className="text-xs px-1.5 py-0 rounded border border-slate-600 text-slate-400 bg-slate-700/50">{rec.training_sub_type}</span>
                   )}
-                  {rec.is_capce_verified && (
-                    <div className="flex items-center gap-1 ml-auto">
-                      <CheckCircle className="w-3 h-3 text-emerald-400" />
-                      <span className="text-xs text-emerald-300 font-semibold">CAPCE Verified</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="text-xs text-slate-400 pt-1 border-t border-white/5">
-                  <p>{format(new Date(rec.completion_date), 'MMM d, yyyy')}</p>
-                  {rec.notes && <p className="line-clamp-1 text-slate-500 mt-1">{rec.notes}</p>}
-                </div>
-
-                <div className="flex gap-2 pt-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onEdit(rec)}
-                    className="flex-1 text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 h-8 text-xs"
-                  >
-                    <Edit2 className="w-3 h-3 mr-1" />
-                    <span className="hidden sm:inline">Edit</span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onDelete(rec.id)}
-                    className="flex-1 text-red-400 hover:text-red-300 hover:bg-red-500/10 h-8 text-xs"
-                  >
-                    <Trash2 className="w-3 h-3 mr-1" />
-                    <span className="hidden sm:inline">Delete</span>
-                  </Button>
                 </div>
               </div>
-            </GlassCard>
+
+              {/* Actions */}
+              <div className="flex items-center gap-1 flex-shrink-0">
+                <button onClick={() => onEdit(rec)} className="p-1.5 text-slate-500 hover:text-blue-400 hover:bg-blue-500/10 rounded transition-colors">
+                  <Edit2 className="w-3.5 h-3.5" />
+                </button>
+                <button onClick={() => onDelete(rec.id)} className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded transition-colors">
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
           ))}
         </div>
       )}
