@@ -256,7 +256,8 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
         <span>Uploaded {format(new Date(protocol.created_date), 'MMM d, yyyy')}</span>
       </div>
 
-      {/* Jarvis Insights - hidden by default */}
+      {/* Jarvis Insights */}
+      <JarvisInsights protocol={protocol} />
 
       {/* Feedback Modal */}
       <FeedbackModal
