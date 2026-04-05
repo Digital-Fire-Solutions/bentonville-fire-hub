@@ -364,44 +364,30 @@ export default function TrainingResources({ isAdmin }) {
           )}
         </div>
 
-        {/* Category filter */}
-        <div className="flex items-center bg-slate-800/50 rounded-lg border border-white/5 p-0.5 gap-0.5 overflow-x-auto max-w-full">
-          <button
-            onClick={() => { setCatFilter('all'); setSubFilter('all'); }}
-            className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${catFilter === 'all' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'}`}
-          >
-            All
-          </button>
+        {/* Category dropdown */}
+        <select
+          value={catFilter}
+          onChange={e => { setCatFilter(e.target.value); setSubFilter('all'); }}
+          className="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+        >
+          <option value="all">All Categories</option>
           {categories.map(c => (
-            <button
-              key={c.name}
-              onClick={() => { setCatFilter(c.name); setSubFilter('all'); }}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${catFilter === c.name ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'}`}
-            >
-              {c.name}
-            </button>
+            <option key={c.name} value={c.name}>{c.name}</option>
           ))}
-        </div>
+        </select>
 
-        {/* Subcategory filter — only shown when a category is selected */}
+        {/* Subcategory dropdown — only when category selected */}
         {catFilter !== 'all' && availableSubcats.length > 0 && (
-          <div className="flex items-center bg-slate-800/40 rounded-lg border border-white/5 p-0.5 gap-0.5 overflow-x-auto">
-            <button
-              onClick={() => setSubFilter('all')}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${subFilter === 'all' ? 'bg-slate-600 text-white' : 'text-slate-500 hover:text-white'}`}
-            >
-              All
-            </button>
+          <select
+            value={subFilter}
+            onChange={e => setSubFilter(e.target.value)}
+            className="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+          >
+            <option value="all">All — {catFilter}</option>
             {availableSubcats.map(s => (
-              <button
-                key={s}
-                onClick={() => setSubFilter(s)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${subFilter === s ? 'bg-slate-600 text-white' : 'text-slate-500 hover:text-white'}`}
-              >
-                {s}
-              </button>
+              <option key={s} value={s}>{s}</option>
             ))}
-          </div>
+          </select>
         )}
 
         {/* View toggle */}
