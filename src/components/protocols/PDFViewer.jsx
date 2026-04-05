@@ -10,7 +10,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FavoriteButton from './FavoriteButton';
 import ProtocolComments from './ProtocolComments';
 import ProtocolSuggestions from './ProtocolSuggestions';
-import JarvisInsights from './JarvisInsights';
+
 import { OfflineDownloadButton, useOfflineProtocols } from './OfflineManager';
 import FeedbackModal from './FeedbackModal';
 
@@ -255,9 +255,6 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
         <span>{protocol.file_name || 'Document'}</span>
         <span>Uploaded {format(new Date(protocol.created_date), 'MMM d, yyyy')}</span>
       </div>
-
-      {/* Jarvis Insights */}
-      <JarvisInsights protocol={protocol} />
 
       {/* Feedback Modal */}
       <FeedbackModal
