@@ -348,63 +348,67 @@ export default function TrainingResources({ isAdmin }) {
       )}
 
       {/* Toolbar */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <div className="relative flex-1 min-w-48">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-          <Input
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search resources…"
-            className="bg-slate-800/50 border-slate-700 text-white pl-10"
-          />
-          {search && (
-            <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white">
-              <X className="w-3.5 h-3.5" />
-            </button>
+      <div className="space-y-2">
+        {/* Row 1: Search + Add */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <Input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search resources…"
+              className="bg-slate-800/50 border-slate-700 text-white pl-10 pr-8"
+            />
+            {search && (
+              <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white">
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+          {isAdmin && (
+            <Button onClick={() => setShowUpload(true)} className="bg-emerald-600 hover:bg-emerald-700 flex-shrink-0">
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline ml-1">Add</span>
+            </Button>
           )}
         </div>
 
-        {/* Category dropdown */}
-        <select
-          value={catFilter}
-          onChange={e => { setCatFilter(e.target.value); setSubFilter('all'); }}
-          className="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
-        >
-          <option value="all">All Categories</option>
-          {categories.map(c => (
-            <option key={c.name} value={c.name}>{c.name}</option>
-          ))}
-        </select>
-
-        {/* Subcategory dropdown — only when category selected */}
-        {catFilter !== 'all' && availableSubcats.length > 0 && (
+        {/* Row 2: Filters + View toggle */}
+        <div className="flex items-center gap-2">
           <select
-            value={subFilter}
-            onChange={e => setSubFilter(e.target.value)}
-            className="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+            value={catFilter}
+            onChange={e => { setCatFilter(e.target.value); setSubFilter('all'); }}
+            className="flex-1 min-w-0 bg-slate-800/70 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer appearance-none"
           >
-            <option value="all">All — {catFilter}</option>
-            {availableSubcats.map(s => (
-              <option key={s} value={s}>{s}</option>
+            <option value="all">All Categories</option>
+            {categories.map(c => (
+              <option key={c.name} value={c.name}>{c.name}</option>
             ))}
           </select>
-        )}
 
-        {/* View toggle */}
-        <div className="flex items-center bg-slate-800/50 rounded-lg border border-white/5 p-0.5">
-          <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-slate-600 text-white' : 'text-slate-500 hover:text-white'}`}>
-            <LayoutGrid className="w-4 h-4" />
-          </button>
-          <button onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-slate-600 text-white' : 'text-slate-500 hover:text-white'}`}>
-            <List className="w-4 h-4" />
-          </button>
+          {catFilter !== 'all' && availableSubcats.length > 0 && (
+            <select
+              value={subFilter}
+              onChange={e => setSubFilter(e.target.value)}
+              className="flex-1 min-w-0 bg-slate-800/70 border border-slate-700 text-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer appearance-none"
+            >
+              <option value="all">All Subs</option>
+              {availableSubcats.map(s => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          )}
+
+          {/* View toggle */}
+          <div className="flex items-center bg-slate-800/50 rounded-lg border border-white/5 p-0.5 flex-shrink-0">
+            <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-md transition-all ${viewMode === 'grid' ? 'bg-slate-600 text-white' : 'text-slate-500 hover:text-white'}`}>
+              <LayoutGrid className="w-4 h-4" />
+            </button>
+            <button onClick={() => setViewMode('list')} className={`p-1.5 rounded-md transition-all ${viewMode === 'list' ? 'bg-slate-600 text-white' : 'text-slate-500 hover:text-white'}`}>
+              <List className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-
-        {isAdmin && (
-          <Button onClick={() => setShowUpload(true)} className="bg-emerald-600 hover:bg-emerald-700 flex-shrink-0">
-            <Plus className="w-4 h-4 mr-1" /> Add
-          </Button>
-        )}
       </div>
 
       {/* Content */}
