@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, TrendingUp, AlertTriangle, Clock, Calendar } from 'lucide-react';
+import { Award, TrendingUp, AlertTriangle, Clock, Calendar, CheckCircle, ChevronRight } from 'lucide-react';
 import { Button } from '../ui/button';
 import GlassCard from '../ui/GlassCard';
 import AssignedPathProgress from './AssignedPathProgress';
@@ -13,6 +13,7 @@ export default function CEUDashboard({
   categories, 
   myAssignments,
   onAddCEU,
+  onCompleteAssignment,
   onSelectCertification
 }) {
   const { cycleInfo, filterCEUsByCurrentCycle } = useEMSCertificationCycle(currentUser?.email);
@@ -64,9 +65,27 @@ export default function CEUDashboard({
             </div>
           )}
           {pendingAssignments.length > 0 && (
-            <div className="flex items-start gap-3 bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
-              <Award className="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" />
-              <div className="text-white text-sm">{pendingAssignments.length} training assignment(s) pending</div>
+            <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <Award className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                <p className="text-blue-300 font-semibold text-xs uppercase tracking-wide">{pendingAssignments.length} Training Assignment{pendingAssignments.length > 1 ? 's' : ''} Pending</p>
+              </div>
+              {pendingAssignments.map(a => (
+                <div key={a.id} className="flex items-center justify-between gap-2 bg-blue-900/20 rounded-lg px-3 py-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white text-sm font-medium truncate">{a.training_title}</p>
+                    <p className="text-slate-400 text-xs">{a.training_type} · {a.required_hours}h required{a.due_date ? ` · Due ${a.due_date}` : ''}</p>
+                    {a.notes && <p className="text-slate-500 text-xs italic mt-0.5">{a.notes}</p>}
+                  </div>
+                  <button
+                    onClick={() => onCompleteAssignment(a)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition-colors flex-shrink-0"
+                  >
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    Complete
+                  </button>
+                </div>
+              ))}
             </div>
           )}
         </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Award, Plus, Upload, CheckCircle, Clock, AlertTriangle, TrendingUp, X, Pencil, Download } from 'lucide-react';
+import { Award, Plus, Upload, CheckCircle, Clock, AlertTriangle, TrendingUp, X, Pencil, Download, CheckCircle2 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -43,6 +43,7 @@ export default function CEUTracker({ currentUser, isAdmin }) {
 
   const [activeTab, setActiveTab] = useState('dashboard');
   const [showAddModal, setShowAddModal] = useState(() => !!params.get('assignment'));
+  const [completingAssignment, setCompletingAssignment] = useState(null);
   const [showCertModal, setShowCertModal] = useState(false);
   const [showCAPCEImport, setShowCAPCEImport] = useState(false);
   const [editingCert, setEditingCert] = useState(null);
@@ -83,6 +84,11 @@ export default function CEUTracker({ currentUser, isAdmin }) {
     enabled: !!viewUser
   });
 
+  const completeAssignmentMutation = useMutation({
+    mutationFn: (id) => base44.entities.CEUAssignment.update(id, { status: 'completed' }),
+    onSuccess: () => queryClient.invalidateQueries(['ceu-assignments'])
+  });
+
   const addCEUMutation = useMutation({
     mutationFn: async (data) => {
       let cert_url = '';
@@ -102,6 +108,10 @@ export default function CEUTracker({ currentUser, isAdmin }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries(['ceu-records']);
+      if (completingAssignment) {
+        completeAssignmentMutation.mutate(completingAssignment.id);
+        setCompletingAssignment(null);
+      }
       setShowAddModal(false);
       setForm({ training_title: '', provider_name: '', ceu_hours: '', training_type: 'EMS', training_sub_type: '', completion_date: '', expiration_date: '', notes: '' });
       setCertFile(null);
@@ -180,6 +190,20 @@ export default function CEUTracker({ currentUser, isAdmin }) {
           categories={careerGroups}
           myAssignments={myAssignments}
           onAddCEU={() => setShowAddModal(true)}
+          onCompleteAssignment={(assignment) => {
+            setCompletingAssignment(assignment);
+            setForm({
+              training_title: assignment.training_title,
+              provider_name: '',
+              ceu_hours: String(assignment.required_hours || ''),
+              training_type: assignment.training_type || 'EMS',
+              training_sub_type: assignment.training_sub_type || '',
+              completion_date: new Date().toISOString().split('T')[0],
+              expiration_date: '',
+              notes: assignment.notes || ''
+            });
+            setShowAddModal(true);
+          }}
           onSelectCertification={(cert) => {
             setEditingCert(cert);
           }}
@@ -208,9 +232,15 @@ export default function CEUTracker({ currentUser, isAdmin }) {
     </Tabs>
 
     {/* Add CEU Modal */}
-      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+      <Dialog open={showAddModal} onOpenChange={(open) => { setShowAddModal(open); if (!open) setCompletingAssignment(null); }}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-lg w-[95vw] max-h-[90vh] overflow-y-auto !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">
-          <DialogHeader><DialogTitle>Log CEU Training</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{completingAssignment ? 'Complete Training Assignment' : 'Log CEU Training'}</DialogTitle></DialogHeader>
+          {completingAssignment && (
+            <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2 text-xs text-emerald-300">
+              <CheckCircle className="w-4 h-4 flex-shrink-0" />
+              Completing assignment: <span className="font-semibold ml-1">{completingAssignment.training_title}</span>
+            </div>
+          )}
           <div className="space-y-3">
             <div>
               <Label>Training Title</Label>
