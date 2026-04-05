@@ -270,17 +270,12 @@ function CategorySection({ catConfig, resources, isAdmin, onDelete, onPlayVideo,
 
 // ─── Main Component ──────────────────────────────────────────────────────────
 
-const TYPE_FILTERS = [
-  { value: 'all', label: 'All' },
-  { value: 'pdf', label: 'PDFs' },
-  { value: 'video', label: 'Videos' },
-  { value: 'link', label: 'Links' },
-  { value: 'document', label: 'Docs' },
-];
+
 
 export default function TrainingResources({ isAdmin }) {
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
+  const [catFilter, setCatFilter] = useState('all');
+  const [subFilter, setSubFilter] = useState('all');
   const [viewMode, setViewMode] = useState('grid');
   const [showUpload, setShowUpload] = useState(false);
   const [playingVideo, setPlayingVideo] = useState(null);
@@ -301,12 +296,16 @@ export default function TrainingResources({ isAdmin }) {
     if (window.confirm('Delete this resource?')) deleteMutation.mutate(id);
   };
 
+  const selectedCatConfig = categories.find(c => c.name === catFilter);
+  const availableSubcats = selectedCatConfig?.subcategories || [];
+
   const filtered = useMemo(() => resources.filter(r => {
     const q = search.toLowerCase();
     if (q && ![r.title, r.description, r.category, r.subcategory, ...(r.tags || [])].some(v => v?.toLowerCase().includes(q))) return false;
-    if (typeFilter !== 'all' && r.resource_type !== typeFilter) return false;
+    if (catFilter !== 'all' && r.category !== catFilter) return false;
+    if (subFilter !== 'all' && r.subcategory !== subFilter) return false;
     return true;
-  }), [resources, search, typeFilter]);
+  }), [resources, search, catFilter, subFilter]);
 
   // Build ordered category groups
   const grouped = useMemo(() => {
@@ -365,18 +364,45 @@ export default function TrainingResources({ isAdmin }) {
           )}
         </div>
 
-        {/* Type pills */}
-        <div className="flex items-center bg-slate-800/50 rounded-lg border border-white/5 p-0.5 gap-0.5">
-          {TYPE_FILTERS.map(t => (
+        {/* Category filter */}
+        <div className="flex items-center bg-slate-800/50 rounded-lg border border-white/5 p-0.5 gap-0.5 overflow-x-auto max-w-full">
+          <button
+            onClick={() => { setCatFilter('all'); setSubFilter('all'); }}
+            className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${catFilter === 'all' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'}`}
+          >
+            All
+          </button>
+          {categories.map(c => (
             <button
-              key={t.value}
-              onClick={() => setTypeFilter(t.value)}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${typeFilter === t.value ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'}`}
+              key={c.name}
+              onClick={() => { setCatFilter(c.name); setSubFilter('all'); }}
+              className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${catFilter === c.name ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'}`}
             >
-              {t.label}
+              {c.name}
             </button>
           ))}
         </div>
+
+        {/* Subcategory filter — only shown when a category is selected */}
+        {catFilter !== 'all' && availableSubcats.length > 0 && (
+          <div className="flex items-center bg-slate-800/40 rounded-lg border border-white/5 p-0.5 gap-0.5 overflow-x-auto">
+            <button
+              onClick={() => setSubFilter('all')}
+              className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${subFilter === 'all' ? 'bg-slate-600 text-white' : 'text-slate-500 hover:text-white'}`}
+            >
+              All
+            </button>
+            {availableSubcats.map(s => (
+              <button
+                key={s}
+                onClick={() => setSubFilter(s)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all flex-shrink-0 ${subFilter === s ? 'bg-slate-600 text-white' : 'text-slate-500 hover:text-white'}`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* View toggle */}
         <div className="flex items-center bg-slate-800/50 rounded-lg border border-white/5 p-0.5">
