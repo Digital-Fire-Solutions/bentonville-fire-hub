@@ -222,8 +222,8 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
           <Page
             pageNumber={pageNumber}
             width={Math.min(typeof window !== 'undefined' ? window.innerWidth - 48 : 700, 900)}
-            renderTextLayer={true}
-            renderAnnotationLayer={true}
+            renderTextLayer={false}
+            renderAnnotationLayer={false}
           />
         </Document>
         {/* Page navigation */}
