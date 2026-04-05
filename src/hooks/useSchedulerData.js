@@ -49,6 +49,8 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
       return balances[0] || null;
     },
     enabled: !!currentUser,
+    staleTime: 15 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   const { data: employeeRoles = [] } = useQuery({

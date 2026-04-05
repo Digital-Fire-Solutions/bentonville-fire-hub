@@ -32,12 +32,16 @@ export function useDailyData({ date, shifts, users }) {
     queryKey: ['standby-events', dateStr],
     queryFn: () => base44.entities.StandbyEvent.list(),
     enabled: !!date,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   const { data: dailyNotes = [] } = useQuery({
     queryKey: ['daily-notes', dateStr],
     queryFn: () => base44.entities.DailyNote.list('-created_date', 50),
     enabled: !!date,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   const dayTimeOff = useMemo(() => {
