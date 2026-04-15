@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { ExternalLink, Link2, Zap, Eye, EyeOff, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
@@ -42,8 +42,8 @@ export default function QuickLinksMenu({ compact = false }) {
       return prefs[0] || null;
     },
     enabled: !!currentUser?.email,
-    staleTime: 5 * 60 * 1000,
-    cacheTime: 10 * 60 * 1000
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000
   });
 
   const updateMutation = useMutation({

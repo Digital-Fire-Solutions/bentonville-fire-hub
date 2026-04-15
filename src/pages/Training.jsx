@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Suspense } from 'react';
 import { BookOpen, Award, Calendar, FolderOpen, Sparkles, ExternalLink, GraduationCap, TrendingUp, AlertTriangle, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -15,7 +16,7 @@ import GlassCard from '../components/ui/GlassCard';
 import TrainingCalendar from '../components/training/TrainingCalendar';
 import CEUTracker from '../components/training/CEUTracker';
 import TrainingResources from '../components/training/TrainingResources.jsx';
-import ScenarioGenerator from '../components/training/ScenarioGenerator';
+const ScenarioGenerator = React.lazy(() => import('../components/training/ScenarioGenerator'));
 import AdminCEUOverview from '../components/training/AdminCEUOverview';
 
 import { ShieldCheck } from 'lucide-react';
@@ -62,6 +63,8 @@ export default function Training() {
   const { data: featureToggles = [] } = useQuery({
     queryKey: ['feature-toggles'],
     queryFn: () => base44.entities.FeatureToggle.list(),
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
     initialData: []
   });
 
@@ -81,12 +84,16 @@ export default function Training() {
 
   const { data: upcomingEvents = [] } = useQuery({
     queryKey: ['upcoming-training-events'],
-    queryFn: () => base44.entities.Event.list('-date', 50)
+    queryFn: () => base44.entities.Event.list('-date', 50),
+    staleTime: 15 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
   });
 
   const { data: settingsList = [] } = useQuery({
     queryKey: ['ceu-settings'],
-    queryFn: () => base44.entities.CEUSettings.list()
+    queryFn: () => base44.entities.CEUSettings.list(),
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
   });
 
   const totalCEUs = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
@@ -286,7 +293,11 @@ export default function Training() {
         {activeTab === 'admin' && isAdmin && <AdminCEUOverview currentUser={currentUser} isTrainingOfficer={currentUser?.role === 'training_officer'} />}
       </ContentContainer>
 
-      {aiEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
+      {aiEnabled && (
+        <Suspense fallback={null}>
+          <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />
+        </Suspense>
+      )}
 
       {aiEnabled && (activeTab === 'resources' || activeTab === 'dashboard') && (
         <motion.button
