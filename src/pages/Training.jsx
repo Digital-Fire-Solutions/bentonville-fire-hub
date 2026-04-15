@@ -100,11 +100,10 @@ export default function Training() {
   const emsCategory = categories.find(c => c.name === 'EMS');
 
   const expiringSoon = certifications.filter(c => {
-    if (!c.expiration_date) return false;
     const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
     return days >= 0 && days <= 60;
   });
-  const expired = certifications.filter(c => c.expiration_date && new Date(c.expiration_date) < now);
+  const expired = certifications.filter(c => new Date(c.expiration_date) < now);
 
   const nextEvent = upcomingEvents
     .filter(e => e.date && new Date(e.date + 'T12:00:00') >= now && (e.type === 'training' || e.type === 'afa'))
@@ -191,46 +190,41 @@ export default function Training() {
                 <h3 className="text-white font-semibold text-lg">EMS Recertification Chart</h3>
               </div>
               
-              {(() => {
-                const chartData = (emsCategory?.sub_types || [])
-                  .filter(st => st !== null && st !== undefined && typeof st !== 'boolean')
-                  .map(st => {
-                    const subTypeName = typeof st === 'string' ? st : (typeof st === 'object' ? st?.name : null);
-                    if (!subTypeName || typeof subTypeName !== 'string') return null;
-                    const requiredHours = typeof st === 'object'
-                      ? (userLevel === 'Paramedic' ? (st.paramedic_hours || 0) : (st.emt_hours || 0))
-                      : 0;
-                    const earnedHours = ceuRecords
-                      .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
-                      .reduce((sum, r) => sum + (r.ceu_hours || 0), 0);
-                    return { name: String(subTypeName), required: Number(requiredHours), earned: Number(earnedHours) };
-                  })
-                  .filter(d => d !== null && d.required > 0);
-
-                if (!chartData.length) {
-                  return (
-                    <GlassCard padding="p-5">
-                      <p className="text-slate-400 text-sm">No recertification categories configured</p>
-                    </GlassCard>
-                  );
-                }
-
-                return (
-                  <GlassCard padding="p-6">
-                    <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 60 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                        <XAxis dataKey="name" stroke="rgba(148,163,184,0.7)" angle={-45} textAnchor="end" height={100} />
-                        <YAxis stroke="rgba(148,163,184,0.7)" />
-                        <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.95)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', color: '#fff' }} />
-                        <Legend wrapperStyle={{ color: 'rgba(148,163,184,0.9)' }} />
-                        <Bar dataKey="earned" fill="#10b981" name="Earned (hrs)" />
-                        <Bar dataKey="required" fill="rgba(59,130,246,0.5)" name="Required (hrs)" />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </GlassCard>
-                );
-              })()}
+              {emsCategory && emsCategory.sub_types ? (
+                <GlassCard padding="p-6">
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart 
+                      data={emsCategory.sub_types.map(st => {
+                        const subTypeName = typeof st === 'string' ? st : st.name;
+                        const requiredHours = userLevel === 'Paramedic' 
+                          ? (typeof st === 'object' ? st.paramedic_hours || 0 : 0)
+                          : (typeof st === 'object' ? st.emt_hours || 0 : 0);
+                        const earnedHours = ceuRecords
+                          .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
+                          .reduce((sum, r) => sum + r.ceu_hours, 0);
+                        return {
+                          name: subTypeName,
+                          required: requiredHours,
+                          earned: earnedHours
+                        };
+                      }).filter(d => d.required > 0)}
+                      margin={{ top: 20, right: 30, left: 0, bottom: 60 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                      <XAxis dataKey="name" stroke="rgba(148,163,184,0.7)" angle={-45} textAnchor="end" height={100} />
+                      <YAxis stroke="rgba(148,163,184,0.7)" />
+                      <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.95)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', color: '#fff' }} />
+                      <Legend wrapperStyle={{ color: 'rgba(148,163,184,0.9)' }} />
+                      <Bar dataKey="earned" fill="#10b981" name="Earned (hrs)" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="required" fill="rgba(59,130,246,0.5)" name="Required (hrs)" radius={[8, 8, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </GlassCard>
+              ) : (
+                <GlassCard padding="p-5">
+                  <p className="text-slate-400 text-sm">No recertification categories configured</p>
+                </GlassCard>
+              )}
             </div>
 
             {/* Alerts */}
@@ -247,7 +241,7 @@ export default function Training() {
                       <span className="text-red-400 font-bold text-xs uppercase">Expired</span>
                       <p className="text-white text-sm">{c.certification_name}</p>
                     </div>
-                    <span className="text-slate-400 text-xs">{c.expiration_date ? new Date(c.expiration_date).toLocaleDateString() : ''}</span>
+                    <span className="text-slate-400 text-xs">{new Date(c.expiration_date).toLocaleDateString()}</span>
                   </button>
                 ))}
                 {expiringSoon.map(c => {
@@ -294,7 +288,7 @@ export default function Training() {
 
       {aiEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
 
-      {aiEnabled && activeTab === 'resources' && (
+      {aiEnabled && (activeTab === 'resources' || activeTab === 'dashboard') && (
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
