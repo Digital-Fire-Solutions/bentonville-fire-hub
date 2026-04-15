@@ -53,19 +53,19 @@ export default function Home() {
 
   const burnThreshold = preferences?.burn_threshold || 10;
 
-  const { data: alerts = [] } = useQuery({ queryKey: ['weather-alerts'], queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true }), refetchInterval: 15 * 60 * 1000, staleTime: 10 * 60 * 1000, refetchOnWindowFocus: false, retry: 1 });
-  const { data: layoutConfig } = useQuery({ queryKey: ['home-layout-config'], queryFn: async () => { const c = await base44.entities.HomeLayoutConfig.filter({ is_active: true }); return c[0] || null; }, staleTime: 60 * 60 * 1000, refetchOnWindowFocus: false, retry: 2 });
-  const { data: featureToggles = [] } = useQuery({ queryKey: ['feature-toggles'], queryFn: () => base44.entities.FeatureToggle.list(), staleTime: 5 * 60 * 1000, refetchOnWindowFocus: false, initialData: [] });
-  const { data: appCustomization } = useQuery({ queryKey: ['app-customization'], queryFn: async () => { const c = await base44.entities.AppCustomization.filter({ is_active: true }); return c[0] || null; }, staleTime: 60 * 60 * 1000, refetchOnWindowFocus: false, retry: 2 });
-  const { data: hourlyWeather } = useQuery({ queryKey: ['hourly-weather'], queryFn: async () => { const r = await base44.functions.invoke('getHourlyWeather'); return r.data; }, staleTime: 6 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000 });
-  const { data: burnStatusData } = useQuery({ queryKey: ['burn-status'], queryFn: async () => { const s = await base44.entities.BurnStatus.list(); return s[0] || null; }, staleTime: 15 * 60 * 1000, refetchOnWindowFocus: false });
+  const { data: alerts = [] } = useQuery({ queryKey: ['weather-alerts'], queryFn: () => base44.entities.WeatherAlert.filter({ is_active: true }), refetchInterval: 30 * 60 * 1000, staleTime: 25 * 60 * 1000, refetchOnWindowFocus: false, retry: 1 });
+  const { data: layoutConfig } = useQuery({ queryKey: ['home-layout-config'], queryFn: async () => { const c = await base44.entities.HomeLayoutConfig.filter({ is_active: true }); return c[0] || null; }, staleTime: 120 * 60 * 1000, gcTime: 240 * 60 * 1000, refetchOnWindowFocus: false, retry: 1 });
+  const { data: featureToggles = [] } = useQuery({ queryKey: ['feature-toggles'], queryFn: () => base44.entities.FeatureToggle.list(), staleTime: 30 * 60 * 1000, gcTime: 60 * 60 * 1000, refetchOnWindowFocus: false, initialData: [] });
+  const { data: appCustomization } = useQuery({ queryKey: ['app-customization'], queryFn: async () => { const c = await base44.entities.AppCustomization.filter({ is_active: true }); return c[0] || null; }, staleTime: 120 * 60 * 1000, gcTime: 240 * 60 * 1000, refetchOnWindowFocus: false, retry: 1 });
+  const { data: hourlyWeather } = useQuery({ queryKey: ['hourly-weather'], queryFn: async () => { const r = await base44.functions.invoke('getHourlyWeather'); return r.data; }, staleTime: 6 * 60 * 60 * 1000, gcTime: 12 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000, refetchOnWindowFocus: false });
+  const { data: burnStatusData } = useQuery({ queryKey: ['burn-status'], queryFn: async () => { const s = await base44.entities.BurnStatus.list(); return s[0] || null; }, staleTime: 30 * 60 * 1000, gcTime: 60 * 60 * 1000, refetchOnWindowFocus: false });
 
   useEffect(() => {
     const fetchHospitals = () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50).then(setHospitals);
     fetchHospitals();
     const unsubscribe = base44.entities.Hospital.subscribe(() => {
       clearTimeout(fetchTimeoutRef.current);
-      fetchTimeoutRef.current = setTimeout(fetchHospitals, 5000);
+      fetchTimeoutRef.current = setTimeout(fetchHospitals, 30000);
     });
     return () => { unsubscribe(); clearTimeout(fetchTimeoutRef.current); };
   }, []);
