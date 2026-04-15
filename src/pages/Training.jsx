@@ -105,7 +105,7 @@ export default function Training() {
   const categories = categorySetting?.setting_value?.list || [];
   const emsCategory = categories.find(c => c.name === 'EMS');
 
-  const emsChartData = React.useMemo(() => {
+  const emsChartData = useMemo(() => {
     if (!emsCategory?.sub_types?.length) return [];
     return emsCategory.sub_types
       .filter(st => st != null)
