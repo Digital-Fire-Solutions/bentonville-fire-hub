@@ -46,7 +46,6 @@ export default function CEUAdminSettings() {
     onSuccess: () => {
       queryClient.invalidateQueries(['ceu-settings']);
       toast.success('Settings saved');
-      setDirty(false);
     }
   });
 
