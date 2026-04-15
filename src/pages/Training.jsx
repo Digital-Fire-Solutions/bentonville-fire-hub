@@ -107,10 +107,11 @@ export default function Training() {
   const emsCategory = categories.find(c => c.name === 'EMS');
 
   const expiringSoon = certifications.filter(c => {
+    if (!c?.expiration_date) return false;
     const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
     return days >= 0 && days <= 60;
   });
-  const expired = certifications.filter(c => new Date(c.expiration_date) < now);
+  const expired = certifications.filter(c => c?.expiration_date && new Date(c.expiration_date) < now);
 
   const nextEvent = upcomingEvents
     .filter(e => e.date && new Date(e.date + 'T12:00:00') >= now && (e.type === 'training' || e.type === 'afa'))
@@ -237,7 +238,7 @@ export default function Training() {
             {/* Alerts */}
             {(expired.length > 0 || expiringSoon.length > 0) && (
               <div className="space-y-2">
-                {expired.map(c => (
+                {expired.filter(Boolean).map(c => (
                   <button
                     key={c.id}
                     onClick={() => setActiveTab('ceu')}
@@ -251,7 +252,7 @@ export default function Training() {
                     <span className="text-slate-400 text-xs">{new Date(c.expiration_date).toLocaleDateString()}</span>
                   </button>
                 ))}
-                {expiringSoon.map(c => {
+                {expiringSoon.filter(Boolean).map(c => {
                   const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
                   return (
                     <button
