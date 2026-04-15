@@ -871,23 +871,23 @@ export default function NarcoticsAdmin({ stations, currentUser }) {
 
     if (vialsToDelete.length === 0) return;
 
-    // Export all logs for these vials
-    const allTransactions = [];
-    const allChecks = [];
-    for (const vial of vialsToDelete) {
-      const txs = await base44.entities.NarcoticsTransaction.filter({ inventory_id: vial.id });
-      allTransactions.push(...txs);
-      
-      const checks = await base44.entities.NarcoticsCheck.filter({
-        location_id: vial.location_id
-      }, '-check_date', 100);
-      allChecks.push(...checks.filter(check => 
-        check.items?.some(item => 
-          item.medication_name === medName && 
-          item.lot_number === lotNumber
-        )
-      ));
-    }
+    // Export all logs for these vials - fetch in parallel to avoid rate limits
+    const txResults = await Promise.all(
+      vialsToDelete.map(vial => base44.entities.NarcoticsTransaction.filter({ inventory_id: vial.id }))
+    );
+    const allTransactions = txResults.flat();
+
+    // Deduplicate location IDs before fetching checks
+    const uniqueLocationIds = [...new Set(vialsToDelete.map(v => v.location_id).filter(Boolean))];
+    const checkResults = await Promise.all(
+      uniqueLocationIds.map(locId => base44.entities.NarcoticsCheck.filter({ location_id: locId }, '-check_date', 100))
+    );
+    const allChecks = checkResults.flat().filter(check =>
+      check.items?.some(item =>
+        item.medication_name === medName &&
+        item.lot_number === lotNumber
+      )
+    );
 
     if (allTransactions.length > 0) {
       const doc = new jsPDF();
