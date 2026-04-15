@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera, Cloud, MessageSquare, BookOpen, FileText, CalendarDays, Activity, Flame, LogOut, Trash2, AlertCircle, Sliders } from 'lucide-react';
+import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera, Cloud, MessageSquare, BookOpen, FileText, CalendarDays, Activity, Flame, LogOut, Trash2, AlertCircle, Sliders, Stethoscope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -49,6 +49,16 @@ export default function Profile() {
   const { data: protocols = [] } = useQuery({
     queryKey: ['all-protocols'],
     queryFn: () => base44.entities.Protocol.list()
+  });
+
+  const { data: departmentRanks = [] } = useQuery({
+    queryKey: ['department-ranks'],
+    queryFn: () => base44.entities.DepartmentRank.list('order')
+  });
+
+  const { data: emsLevels = [] } = useQuery({
+    queryKey: ['ems-levels'],
+    queryFn: () => base44.entities.EMSLevel.list('order')
   });
 
   const [formData, setFormData] = useState({
@@ -222,11 +232,23 @@ export default function Profile() {
                   <span className="text-slate-400 text-sm capitalize">{currentUser.role || 'User'}</span>
                 </div>
                 {preferences?.shift && (
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-blue-400" />
-                    <span className="text-blue-400 text-sm font-medium">{preferences.shift}-Shift</span>
-                  </div>
-                )}
+                    <div className="flex items-center gap-2">
+                      <Users className="w-4 h-4 text-blue-400" />
+                      <span className="text-blue-400 text-sm font-medium">{preferences.shift}-Shift</span>
+                    </div>
+                  )}
+                  {currentUser.department_rank_id && (
+                    <div className="flex items-center gap-2">
+                      <Flame className="w-4 h-4 text-orange-400" />
+                      <span className="text-orange-400 text-sm font-medium">{departmentRanks.find(r => r.id === currentUser.department_rank_id)?.abbreviation || departmentRanks.find(r => r.id === currentUser.department_rank_id)?.name}</span>
+                    </div>
+                  )}
+                  {currentUser.ems_level && currentUser.ems_level !== 'None' && (
+                    <div className="flex items-center gap-2">
+                      <Stethoscope className="w-4 h-4 text-blue-400" />
+                      <span className="text-blue-400 text-sm font-medium">{currentUser.ems_level}</span>
+                    </div>
+                  )}
               </div>
               {currentUser.created_date && (
                 <div className="flex items-center gap-2 mt-2">
@@ -265,47 +287,71 @@ export default function Profile() {
             </GlassCard>
 
             <GlassCard className="border-blue-500/20">
-              <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                <Users className="w-5 h-5 text-blue-400" />
-                Shift & Team Assignment
-              </h3>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Your Shift</Label>
-                  <Select
-                    value={formData.shift}
-                    onValueChange={(value) => setFormData({ ...formData, shift: value })}
-                  >
-                    <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
-                      <SelectValue placeholder="Select shift" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                      <SelectItem value="A" className="text-white">A-Shift</SelectItem>
-                      <SelectItem value="B" className="text-white">B-Shift</SelectItem>
-                      <SelectItem value="C" className="text-white">C-Shift</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <p className="text-slate-500 text-sm">Required for accessing shift chat groups</p>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Specialty Team (Optional)</Label>
-                  <Select
-                    value={formData.specialty_team}
-                    onValueChange={(value) => setFormData({ ...formData, specialty_team: value })}
-                  >
-                    <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
-                      <SelectValue placeholder="None" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                      <SelectItem value={null} className="text-white">None</SelectItem>
-                      <SelectItem value="TRT" className="text-white">TRT</SelectItem>
-                      <SelectItem value="Hazmat" className="text-white">Hazmat</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <p className="text-slate-500 text-sm">Access to specialty team events and resources</p>
-                </div>
-              </div>
-            </GlassCard>
+               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                 <Users className="w-5 h-5 text-blue-400" />
+                 Shift & Team Assignment
+               </h3>
+               <div className="space-y-4">
+                 <div className="space-y-2">
+                   <Label className="text-slate-300">Your Shift</Label>
+                   <Select
+                     value={formData.shift}
+                     onValueChange={(value) => setFormData({ ...formData, shift: value })}
+                   >
+                     <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
+                       <SelectValue placeholder="Select shift" />
+                     </SelectTrigger>
+                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                       <SelectItem value="A" className="text-white">A-Shift</SelectItem>
+                       <SelectItem value="B" className="text-white">B-Shift</SelectItem>
+                       <SelectItem value="C" className="text-white">C-Shift</SelectItem>
+                     </SelectContent>
+                   </Select>
+                   <p className="text-slate-500 text-sm">Required for accessing shift chat groups</p>
+                 </div>
+                 <div className="space-y-2">
+                   <Label className="text-slate-300">Specialty Team (Optional)</Label>
+                   <Select
+                     value={formData.specialty_team}
+                     onValueChange={(value) => setFormData({ ...formData, specialty_team: value })}
+                   >
+                     <SelectTrigger className="bg-slate-800/50 border-white/10 text-white w-40">
+                       <SelectValue placeholder="None" />
+                     </SelectTrigger>
+                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                       <SelectItem value={null} className="text-white">None</SelectItem>
+                       <SelectItem value="TRT" className="text-white">TRT</SelectItem>
+                       <SelectItem value="Hazmat" className="text-white">Hazmat</SelectItem>
+                     </SelectContent>
+                   </Select>
+                   <p className="text-slate-500 text-sm">Access to specialty team events and resources</p>
+                 </div>
+               </div>
+             </GlassCard>
+
+             <GlassCard className="border-orange-500/20">
+               <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                 <Flame className="w-5 h-5 text-orange-400" />
+                 Department Rank & EMS Level
+               </h3>
+               <p className="text-slate-400 text-sm mb-4">Your rank and certification level (managed by administrators)</p>
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div className="space-y-2 bg-slate-800/30 border border-white/10 rounded-lg p-3">
+                   <Label className="text-slate-300 flex items-center gap-1"><Flame className="w-3 h-3 text-orange-400" /> Department Rank</Label>
+                   <div className="text-white">
+                     {currentUser.department_rank_id 
+                       ? departmentRanks.find(r => r.id === currentUser.department_rank_id)?.name || 'Not set'
+                       : 'Not set'}
+                   </div>
+                 </div>
+                 <div className="space-y-2 bg-slate-800/30 border border-white/10 rounded-lg p-3">
+                   <Label className="text-slate-300 flex items-center gap-1"><Stethoscope className="w-3 h-3 text-blue-400" /> EMS Level</Label>
+                   <div className="text-white">
+                     {currentUser.ems_level && currentUser.ems_level !== 'None' ? currentUser.ems_level : 'Not set'}
+                   </div>
+                 </div>
+               </div>
+             </GlassCard>
 
             <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
               <Button onClick={handleSave} disabled={saveMutation.isPending} className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 shadow-lg shadow-blue-500/25">
