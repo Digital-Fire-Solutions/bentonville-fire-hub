@@ -24,6 +24,7 @@ export default function CEUAdminSettings() {
   const [newSubType, setNewSubType] = useState({});
   const [subTypeHours, setSubTypeHours] = useState({});
   const [subTypeCertLevel, setSubTypeCertLevel] = useState({});
+  const [dirty, setDirty] = useState(false);
   const [expandedCat, setExpandedCat] = useState(null);
 
   const { data: settingsList = [], isLoading } = useQuery({
