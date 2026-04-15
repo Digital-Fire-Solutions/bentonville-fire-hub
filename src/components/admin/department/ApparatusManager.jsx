@@ -106,6 +106,9 @@ function ApparatusRow({ apparatus, apparatusTypes, stations, onSave, onDelete })
               {apparatus.check_category_id && (
                 <span className="text-xs px-2 py-0.5 bg-green-500/20 text-green-300 border border-green-500/30 rounded-full">✓ Checks linked</span>
               )}
+              {apparatus.narcotics_location_id && (
+                <span className="text-xs px-2 py-0.5 bg-red-500/20 text-red-300 border border-red-500/30 rounded-full">✓ Narcotics linked</span>
+              )}
             </div>
             {(apparatus.year || apparatus.make_model) && (
               <p className="text-slate-400 text-xs">{[apparatus.year, apparatus.make_model].filter(Boolean).join(' · ')}</p>
@@ -151,13 +154,15 @@ export default function ApparatusManager() {
     queryClient.invalidateQueries({ queryKey: ['narcotics-locations'] });
     queryClient.invalidateQueries({ queryKey: ['apparatus-shared'] });
     queryClient.invalidateQueries({ queryKey: ['check-categories-all'] });
+    queryClient.invalidateQueries({ queryKey: ['narcotics-inventory-all'] });
   };
 
-  // Creates apparatus + a linked CheckCategory for the checks system
+  // Creates apparatus + linked CheckCategory + NarcoticsLocation (if applicable)
   const createMutation = useMutation({
     mutationFn: async (data) => {
-      // Create CheckCategory if a station is assigned
       let checkCategoryId = null;
+      let narcoticsLocationId = null;
+
       if (data.station_id) {
         const category = await base44.entities.CheckCategory.create({
           name: data.unit_id,
@@ -168,25 +173,36 @@ export default function ApparatusManager() {
         });
         checkCategoryId = category.id;
       }
-      return base44.entities.Apparatus.create({ ...data, check_category_id: checkCategoryId });
+
+      if (data.has_narcotics && data.station_id) {
+        const loc = await base44.entities.NarcoticsLocation.create({
+          name: data.unit_id,
+          station_id: data.station_id,
+          location_type: 'vehicle',
+          is_active: true,
+          order: 0,
+        });
+        narcoticsLocationId = loc.id;
+      }
+
+      return base44.entities.Apparatus.create({ ...data, check_category_id: checkCategoryId, narcotics_location_id: narcoticsLocationId });
     },
     onSuccess: () => { invalidate(); setForm({ ...BLANK }); setShowAdd(false); toast.success('Apparatus added and linked to checks'); }
   });
 
-  // Updates apparatus + syncs the linked CheckCategory
+  // Updates apparatus + syncs CheckCategory and NarcoticsLocation
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }) => {
       const existing = apparatusList.find(a => a.id === id);
 
+      // --- CheckCategory sync ---
       if (data.station_id && existing?.check_category_id) {
-        // Update existing CheckCategory
         await base44.entities.CheckCategory.update(existing.check_category_id, {
           name: data.unit_id,
           station_id: data.station_id,
           check_frequency: data.check_frequency || 'daily',
         });
       } else if (data.station_id && !existing?.check_category_id) {
-        // Create a new CheckCategory
         const category = await base44.entities.CheckCategory.create({
           name: data.unit_id,
           station_id: data.station_id,
@@ -196,9 +212,32 @@ export default function ApparatusManager() {
         });
         data = { ...data, check_category_id: category.id };
       } else if (!data.station_id && existing?.check_category_id) {
-        // Deactivate the CheckCategory if station removed
         await base44.entities.CheckCategory.update(existing.check_category_id, { is_active: false });
         data = { ...data, check_category_id: null };
+      }
+
+      // --- NarcoticsLocation sync ---
+      if (data.has_narcotics && data.station_id && existing?.narcotics_location_id) {
+        // Update existing location name/station
+        await base44.entities.NarcoticsLocation.update(existing.narcotics_location_id, {
+          name: data.unit_id,
+          station_id: data.station_id,
+          is_active: true,
+        });
+      } else if (data.has_narcotics && data.station_id && !existing?.narcotics_location_id) {
+        // Create new narcotics location
+        const loc = await base44.entities.NarcoticsLocation.create({
+          name: data.unit_id,
+          station_id: data.station_id,
+          location_type: 'vehicle',
+          is_active: true,
+          order: 0,
+        });
+        data = { ...data, narcotics_location_id: loc.id };
+      } else if (!data.has_narcotics && existing?.narcotics_location_id) {
+        // Deactivate location if narcotics toggled off
+        await base44.entities.NarcoticsLocation.update(existing.narcotics_location_id, { is_active: false });
+        data = { ...data, narcotics_location_id: null };
       }
 
       return base44.entities.Apparatus.update(id, data);
@@ -211,6 +250,9 @@ export default function ApparatusManager() {
       const existing = apparatusList.find(a => a.id === id);
       if (existing?.check_category_id) {
         await base44.entities.CheckCategory.update(existing.check_category_id, { is_active: false });
+      }
+      if (existing?.narcotics_location_id) {
+        await base44.entities.NarcoticsLocation.update(existing.narcotics_location_id, { is_active: false });
       }
       return base44.entities.Apparatus.delete(id);
     },

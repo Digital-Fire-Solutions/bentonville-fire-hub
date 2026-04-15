@@ -44,6 +44,10 @@
       "type": "string",
       "description": "Linked CheckCategory ID for the department checks system"
     },
+    "narcotics_location_id": {
+      "type": "string",
+      "description": "Linked NarcoticsLocation ID for the narcotics tracking system"
+    },
     "is_active": {
       "type": "boolean",
       "default": true,
