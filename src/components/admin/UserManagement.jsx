@@ -17,7 +17,7 @@ const ROLES = [
   { value: 'user', label: 'User', color: 'bg-blue-500', description: 'Standard access' }
 ];
 
-function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelete, onScheduleChange, stations, departmentRanks, emsLevels }) {
+function UserRow({ user, currentUserEmail, onStatusChange, onDelete, onScheduleChange, stations, departmentRanks, emsLevels }) {
   const isCurrentUser = user.email === currentUserEmail;
   const isActive = user.is_active !== false;
   const [isExpanded, setIsExpanded] = useState(false);
@@ -74,25 +74,9 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
         </div>
         
         <div className="flex items-center gap-3">
-          <Select
-            value={user.role || 'user'}
-            onValueChange={(value) => onRoleChange(user, value)}
-            disabled={isCurrentUser}
-          >
-            <SelectTrigger className={`w-28 h-8 text-xs ${user.role === 'admin' ? 'border-purple-500/50 text-purple-300' : 'border-blue-500/50 text-blue-300'} bg-transparent`}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-800 border-slate-700 text-white">
-              {ROLES.map(role => (
-                <SelectItem key={role.value} value={role.value} className="text-white">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full ${role.color}`} />
-                    {role.label}
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className={`w-28 h-8 text-xs px-3 py-1.5 rounded-md flex items-center ${userRank?.is_admin ? 'bg-purple-500/20 text-purple-300 border border-purple-500/50' : 'bg-blue-500/20 text-blue-300 border border-blue-500/50'}`}>
+            {userRank?.is_admin ? 'Admin' : 'User'}
+          </div>
           
           <button 
             onClick={() => setIsExpanded(!isExpanded)}
@@ -353,14 +337,7 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
     }
   });
 
-  const handleRoleChange = (user, newRole) => {
-    setConfirmDialog({
-      open: true,
-      user,
-      action: 'role',
-      newValue: newRole
-    });
-  };
+
 
   const handleStatusChange = (user, activate) => {
     setConfirmDialog({
@@ -402,12 +379,7 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
   };
 
   const confirmAction = () => {
-    if (confirmDialog.action === 'role') {
-      updateUserMutation.mutate({
-        userId: confirmDialog.user.id,
-        data: { role: confirmDialog.newValue }
-      });
-    } else if (confirmDialog.action === 'status') {
+    if (confirmDialog.action === 'status') {
       updateUserMutation.mutate({
         userId: confirmDialog.user.id,
         data: { is_active: confirmDialog.newValue }
@@ -421,11 +393,16 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
     const matchesSearch = 
       getUserDisplayName(user)?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+    const rank = departmentRanks.find(r => r.id === user.department_rank_id);
+    const isAdmin = rank?.is_admin;
+    const matchesRole = roleFilter === 'all' || (roleFilter === 'admin' && isAdmin);
     return matchesSearch && matchesRole;
   });
 
-  const adminCount = users.filter(u => u.role === 'admin').length;
+  const adminCount = users.filter(u => {
+    const rank = departmentRanks.find(r => r.id === u.department_rank_id);
+    return rank?.is_admin;
+  }).length;
   const activeCount = users.filter(u => u.is_active !== false).length;
 
   return (
@@ -464,9 +441,8 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
               <SelectValue placeholder="Filter role" />
             </SelectTrigger>
             <SelectContent className="bg-slate-800 border-slate-700 text-white">
-              <SelectItem value="all" className="text-white">All Roles</SelectItem>
-              <SelectItem value="admin" className="text-white">Admins</SelectItem>
-              <SelectItem value="user" className="text-white">Users</SelectItem>
+              <SelectItem value="all" className="text-white">All</SelectItem>
+              <SelectItem value="admin" className="text-white">Admins Only</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -484,7 +460,7 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
                 key={user.id}
                 user={user}
                 currentUserEmail={currentUserEmail}
-                onRoleChange={handleRoleChange}
+
                 onStatusChange={handleStatusChange}
                 onDelete={handleDelete}
                 onScheduleChange={handleScheduleChange}
@@ -503,15 +479,11 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
         <DialogContent className="bg-slate-900 border-slate-700 text-white max-w-md mx-auto">
           <DialogHeader>
             <DialogTitle>
-              {confirmDialog.action === 'role' ? 'Change User Role' : confirmDialog.action === 'delete' ? 'Delete User' : 'Change Account Status'}
+              {confirmDialog.action === 'delete' ? 'Delete User' : 'Change Account Status'}
             </DialogTitle>
           </DialogHeader>
           <div className="py-4">
-            {confirmDialog.action === 'role' ? (
-              <p className="text-slate-300">
-                Are you sure you want to change <span className="text-white font-medium">{getUserDisplayName(confirmDialog.user) || confirmDialog.user?.email}</span>'s role to <span className="text-white font-medium">{confirmDialog.newValue}</span>?
-              </p>
-            ) : confirmDialog.action === 'delete' ? (
+            {confirmDialog.action === 'delete' ? (
               <div>
                 <p className="text-red-400 font-medium mb-2">⚠️ This action cannot be undone!</p>
                 <p className="text-slate-300">
@@ -531,9 +503,9 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
             <Button 
               onClick={confirmAction}
               disabled={updateUserMutation.isPending || deleteUserMutation.isPending}
-              className={confirmDialog.action === 'delete' || (confirmDialog.action === 'status' && !confirmDialog.newValue) ? 'bg-red-600 hover:bg-red-700' : 'bg-indigo-600 hover:bg-indigo-700'}
+              className={confirmDialog.action === 'delete' ? 'bg-red-600 hover:bg-red-700' : ''}
             >
-              {updateUserMutation.isPending || deleteUserMutation.isPending ? 'Processing...' : confirmDialog.action === 'delete' ? 'Delete User' : 'Confirm'}
+              {updateUserMutation.isPending || deleteUserMutation.isPending ? 'Processing...' : confirmDialog.action === 'delete' ? 'Delete User' : 'Change Status'}
             </Button>
           </DialogFooter>
         </DialogContent>
