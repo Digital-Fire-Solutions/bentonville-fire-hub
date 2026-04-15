@@ -288,7 +288,7 @@ export default function Training() {
 
       {aiEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
 
-      {aiEnabled && (activeTab === 'resources' || activeTab === 'dashboard') && (
+      {aiEnabled && activeTab === 'resources' && (
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
