@@ -29,7 +29,8 @@ const BLANK = { name: '', number: '', address: '', min_staffing: 3, max_staffing
 
 function StationRow({ station, onSave, onDelete }) {
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ ...station });
+  const normalizeStaffing = (val) => typeof val === 'object' && val !== null ? Object.values(val).reduce((s, v) => s + (v || 0), 0) : (Number(val) || 0);
+  const [form, setForm] = useState({ ...station, min_staffing: normalizeStaffing(station.min_staffing), max_staffing: normalizeStaffing(station.max_staffing) });
 
   const save = () => { onSave(station.id, form); setEditing(false); };
   const cancel = () => { setForm({ ...station }); setEditing(false); };
@@ -84,7 +85,7 @@ function StationRow({ station, onSave, onDelete }) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-white font-semibold">{station.name}</p>
-            <p className="text-slate-400 text-xs">Min: {station.min_staffing} · Max: {station.max_staffing}{station.address ? ` · ${station.address}` : ''}</p>
+            <p className="text-slate-400 text-xs">Min: {typeof station.min_staffing === 'object' ? Object.values(station.min_staffing || {}).reduce((s, v) => s + (v || 0), 0) : (station.min_staffing ?? 0)} · Max: {typeof station.max_staffing === 'object' ? Object.values(station.max_staffing || {}).reduce((s, v) => s + (v || 0), 0) : (station.max_staffing ?? 0)}{station.address ? ` · ${station.address}` : ''}</p>
           </div>
           <div className="flex items-center gap-1">
             <button onClick={() => setEditing(true)} className="p-1.5 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"><Edit2 className="w-4 h-4" /></button>
