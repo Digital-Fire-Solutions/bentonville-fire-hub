@@ -192,17 +192,20 @@ export default function Training() {
               </div>
               
               {(() => {
-                const chartData = (emsCategory?.sub_types || []).filter(Boolean).map(st => {
-                  const subTypeName = typeof st === 'string' ? st : st?.name;
-                  if (!subTypeName) return null;
-                  const requiredHours = userLevel === 'Paramedic'
-                    ? (typeof st === 'object' ? st.paramedic_hours || 0 : 0)
-                    : (typeof st === 'object' ? st.emt_hours || 0 : 0);
-                  const earnedHours = ceuRecords
-                    .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
-                    .reduce((sum, r) => sum + (r.ceu_hours || 0), 0);
-                  return { name: subTypeName, required: requiredHours, earned: earnedHours };
-                }).filter(d => d && d.required > 0);
+                const chartData = (emsCategory?.sub_types || [])
+                  .filter(st => st !== null && st !== undefined && typeof st !== 'boolean')
+                  .map(st => {
+                    const subTypeName = typeof st === 'string' ? st : (typeof st === 'object' ? st?.name : null);
+                    if (!subTypeName || typeof subTypeName !== 'string') return null;
+                    const requiredHours = typeof st === 'object'
+                      ? (userLevel === 'Paramedic' ? (st.paramedic_hours || 0) : (st.emt_hours || 0))
+                      : 0;
+                    const earnedHours = ceuRecords
+                      .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
+                      .reduce((sum, r) => sum + (r.ceu_hours || 0), 0);
+                    return { name: String(subTypeName), required: Number(requiredHours), earned: Number(earnedHours) };
+                  })
+                  .filter(d => d !== null && d.required > 0);
 
                 if (!chartData.length) {
                   return (
@@ -244,7 +247,7 @@ export default function Training() {
                       <span className="text-red-400 font-bold text-xs uppercase">Expired</span>
                       <p className="text-white text-sm">{c.certification_name}</p>
                     </div>
-                    <span className="text-slate-400 text-xs">{new Date(c.expiration_date).toLocaleDateString()}</span>
+                    <span className="text-slate-400 text-xs">{c.expiration_date ? new Date(c.expiration_date).toLocaleDateString() : ''}</span>
                   </button>
                 ))}
                 {expiringSoon.map(c => {
