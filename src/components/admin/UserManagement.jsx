@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
 
 const ROLES = [
   { value: 'admin', label: 'Admin', color: 'bg-purple-500', description: 'Full access to all features' },
@@ -322,24 +323,28 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
   const updateUserMutation = useMutation({
     mutationFn: ({ userId, data }) => base44.entities.User.update(userId, data),
     onSuccess: () => {
+      toast.success('User updated successfully');
       queryClient.invalidateQueries({ queryKey: ['all-users-management'] });
       queryClient.invalidateQueries({ queryKey: ['all-users'] });
       setConfirmDialog({ open: false, user: null, action: null });
     },
     onError: (error) => {
       console.error('Error updating user:', error);
+      toast.error(`Failed to update user: ${error.message || 'Unknown error'}`);
     }
   });
 
   const deleteUserMutation = useMutation({
     mutationFn: (userId) => base44.entities.User.delete(userId),
     onSuccess: () => {
+      toast.success('User deleted successfully');
       queryClient.invalidateQueries({ queryKey: ['all-users-management'] });
       queryClient.invalidateQueries({ queryKey: ['all-users'] });
       setConfirmDialog({ open: false, user: null, action: null });
     },
     onError: (error) => {
       console.error('Error deleting user:', error);
+      toast.error(`Failed to delete user: ${error.message || 'Unknown error'}`);
     }
   });
 
