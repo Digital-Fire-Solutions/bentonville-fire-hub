@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Suspense } from 'react';
 import { BookOpen, Award, Calendar, FolderOpen, Sparkles, ExternalLink, GraduationCap, TrendingUp, AlertTriangle, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -68,7 +67,7 @@ export default function Training() {
     initialData: []
   });
 
-  const aiEnabled = featureToggles.find(t => t.feature_name === 'Protocol Navigator' && t.feature_category === 'general')?.is_enabled !== false;
+  const aiEnabled = (featureToggles || []).find(t => t?.feature_name === 'Protocol Navigator' && t?.feature_category === 'general')?.is_enabled !== false;
 
   const { data: ceuRecords = [] } = useQuery({
     queryKey: ['ceu-records-summary', currentUser?.email],
