@@ -276,10 +276,12 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
                 </Select>
               </div>
             </div>
-            </div>
-            </motion.div>
-            );
-            }
+          </div>
+        </motion.div>
+      );
+    }
+  );
+}
 
 export default function UserManagement({ currentUserEmail, defaultCollapsed = false }) {
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
