@@ -95,18 +95,18 @@ export default function Training() {
     gcTime: 60 * 60 * 1000,
   });
 
-  const totalCEUs = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
+  const totalCEUs = (ceuRecords || []).reduce((s, r) => s + (r?.ceu_hours || 0), 0);
   const now = new Date();
   
   // Determine user level and get EMS category settings
-  const hasParamedic = certifications.some(c => c.certification_name?.toLowerCase().includes('paramedic'));
+  const hasParamedic = (certifications || []).some(c => c?.certification_name?.toLowerCase().includes('paramedic'));
   const userLevel = hasParamedic ? 'Paramedic' : 'EMT';
-  const categorySetting = settingsList.find(s => s.setting_key === 'categories');
+  const categorySetting = (settingsList || []).find(s => s?.setting_key === 'categories');
   const categories = categorySetting?.setting_value?.list || [];
-  const emsCategory = categories.find(c => c.name === 'EMS');
+  const emsCategory = categories.find(c => c?.name === 'EMS');
 
   const emsChartData = useMemo(() => {
-    if (!emsCategory?.sub_types?.length) return [];
+    if (!Array.isArray(emsCategory?.sub_types) || emsCategory.sub_types.length === 0) return [];
     return emsCategory.sub_types
       .filter(st => st != null)
       .map(st => {
@@ -115,20 +115,20 @@ export default function Training() {
         const requiredHours = userLevel === 'Paramedic'
           ? (typeof st === 'object' ? (st?.paramedic_hours || 0) : 0)
           : (typeof st === 'object' ? (st?.emt_hours || 0) : 0);
-        const earnedHours = ceuRecords
-          .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
-          .reduce((sum, r) => sum + (r.ceu_hours || 0), 0);
-        return { name: subTypeName, required: requiredHours, earned: earnedHours };
+        const earnedHours = (ceuRecords || [])
+          .filter(r => r?.training_sub_type === subTypeName && r?.training_type === 'EMS')
+          .reduce((sum, r) => sum + (r?.ceu_hours || 0), 0);
+        return { name: subTypeName, required: Number(requiredHours) || 0, earned: Number(earnedHours) || 0 };
       })
-      .filter(d => d !== null && d.required > 0);
+      .filter(d => d !== null && typeof d.name === 'string' && d.name.length > 0);
   }, [emsCategory, ceuRecords, userLevel]);
 
-  const expiringSoon = certifications.filter(c => {
+  const expiringSoon = (certifications || []).filter(c => {
     if (!c?.expiration_date) return false;
     const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
     return days >= 0 && days <= 60;
   });
-  const expired = certifications.filter(c => c?.expiration_date && new Date(c.expiration_date) < now);
+  const expired = (certifications || []).filter(c => c?.expiration_date && new Date(c.expiration_date) < now);
 
   const nextEvent = upcomingEvents
     .filter(e => e.date && new Date(e.date + 'T12:00:00') >= now && (e.type === 'training' || e.type === 'afa'))
@@ -215,7 +215,7 @@ export default function Training() {
                 <h3 className="text-white font-semibold text-lg">EMS Recertification Chart</h3>
               </div>
               
-              {emsChartData.length > 0 ? (
+              {Array.isArray(emsChartData) && emsChartData.length > 0 ? (
                 <GlassCard padding="p-6">
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={emsChartData} margin={{ top: 20, right: 30, left: 0, bottom: 60 }}>
