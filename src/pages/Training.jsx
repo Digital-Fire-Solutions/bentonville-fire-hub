@@ -201,20 +201,20 @@ export default function Training() {
                 <GlassCard padding="p-6">
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart 
-                      data={(emsCategory.sub_types || []).filter(Boolean).map(st => {
-                        const subTypeName = typeof st === 'string' ? st : st.name;
+                      data={(emsCategory.sub_types || []).filter(st => st != null && (typeof st === 'string' ? st : st?.name)).map(st => {
+                        const subTypeName = typeof st === 'string' ? st : (st?.name || '');
                         const requiredHours = userLevel === 'Paramedic' 
-                          ? (typeof st === 'object' ? st.paramedic_hours || 0 : 0)
-                          : (typeof st === 'object' ? st.emt_hours || 0 : 0);
+                          ? (typeof st === 'object' ? (st?.paramedic_hours || 0) : 0)
+                          : (typeof st === 'object' ? (st?.emt_hours || 0) : 0);
                         const earnedHours = ceuRecords
                           .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
-                          .reduce((sum, r) => sum + r.ceu_hours, 0);
+                          .reduce((sum, r) => sum + (r.ceu_hours || 0), 0);
                         return {
                           name: subTypeName,
                           required: requiredHours,
                           earned: earnedHours
                         };
-                      }).filter(d => d.required > 0)}
+                      }).filter(d => d.required > 0 && d.name)}
                       margin={{ top: 20, right: 30, left: 0, bottom: 60 }}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
