@@ -134,9 +134,9 @@ export default function StationStaffingWidget({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {[...stations].sort((a, b) => (a.number || 0) - (b.number || 0)).map(station => {
             const stationShifts = shiftsByStation[station.id] || [];
-            const minStaffing = station?.min_staffing 
-              ? Object.values(station.min_staffing).reduce((sum, val) => sum + (val || 0), 0) 
-              : 0;
+            const minStaffing = typeof station?.min_staffing === 'object' && station.min_staffing !== null
+              ? Object.values(station.min_staffing).reduce((sum, val) => sum + (val || 0), 0)
+              : (Number(station?.min_staffing) || 0);
             const currentStaffing = stationShifts.length;
             const meetsMin = currentStaffing >= minStaffing;
             const stationColor = station.color || 'bg-blue-600';
