@@ -8,7 +8,11 @@
     },
     "type": {
       "type": "string",
-      "description": "Apparatus type (fully custom, e.g., Engine, Medic, Ladder, Tanker, Brush, Command)"
+      "description": "Apparatus type (e.g., Engine, Medic, Ladder, Tanker, Brush, Command)"
+    },
+    "station_id": {
+      "type": "string",
+      "description": "ID of the station this apparatus is assigned to"
     },
     "description": {
       "type": "string",
@@ -25,7 +29,20 @@
     "has_narcotics": {
       "type": "boolean",
       "default": false,
-      "description": "Whether this apparatus carries narcotics \u2014 auto-creates a narcotics location"
+      "description": "Whether this apparatus carries narcotics"
+    },
+    "check_frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly"
+      ],
+      "default": "daily",
+      "description": "How often checks are required"
+    },
+    "check_category_id": {
+      "type": "string",
+      "description": "Linked CheckCategory ID for the department checks system"
     },
     "is_active": {
       "type": "boolean",

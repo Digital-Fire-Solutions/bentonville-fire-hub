@@ -4,17 +4,19 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Edit2, Check, X, Truck, FlaskConical } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 
-const BLANK = { unit_id: '', type: '', description: '', year: '', make_model: '', has_narcotics: false, is_active: true };
+const BLANK = { unit_id: '', type: '', station_id: '', description: '', year: '', make_model: '', has_narcotics: false, check_frequency: 'daily', is_active: true };
 
-function ApparatusRow({ apparatus, apparatusTypes, onSave, onDelete }) {
+function ApparatusRow({ apparatus, apparatusTypes, stations, onSave, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ ...apparatus });
-  const [customType, setCustomType] = useState('');
 
   const save = () => { onSave(apparatus.id, form); setEditing(false); };
   const cancel = () => { setForm({ ...apparatus }); setEditing(false); };
+
+  const stationName = stations.find(s => s.id === apparatus.station_id)?.name || 'Unassigned';
 
   return (
     <div className="bg-slate-800/50 border border-white/10 rounded-xl p-4">
@@ -27,20 +29,34 @@ function ApparatusRow({ apparatus, apparatusTypes, onSave, onDelete }) {
             </div>
             <div>
               <label className="text-xs text-slate-400 mb-1 block">Type *</label>
-              <div className="flex gap-1">
-                <select value={apparatusTypes.includes(form.type) ? form.type : '__custom__'}
-                  onChange={e => { if (e.target.value !== '__custom__') setForm({ ...form, type: e.target.value }); }}
-                  className="flex-1 bg-slate-700 border border-slate-600 text-white rounded-md px-2 h-8 text-sm">
-                  {apparatusTypes.map(t => <option key={t} value={t}>{t}</option>)}
-                  <option value="__custom__">+ Custom...</option>
-                </select>
-              </div>
-              {(!apparatusTypes.includes(form.type) || form.type === '__custom__') && (
-                <Input value={form.type === '__custom__' ? customType : form.type}
-                  onChange={e => setForm({ ...form, type: e.target.value })}
-                  className="bg-slate-700 border-slate-600 text-white h-8 text-sm mt-1"
-                  placeholder="Custom type..." />
+              <select value={apparatusTypes.includes(form.type) ? form.type : '__custom__'}
+                onChange={e => { if (e.target.value !== '__custom__') setForm({ ...form, type: e.target.value }); }}
+                className="w-full bg-slate-700 border border-slate-600 text-white rounded-md px-2 h-8 text-sm">
+                {apparatusTypes.map(t => <option key={t} value={t}>{t}</option>)}
+                <option value="__custom__">+ Custom...</option>
+              </select>
+              {!apparatusTypes.includes(form.type) && (
+                <Input value={form.type} onChange={e => setForm({ ...form, type: e.target.value })}
+                  className="bg-slate-700 border-slate-600 text-white h-8 text-sm mt-1" placeholder="Custom type..." />
               )}
+            </div>
+            <div>
+              <label className="text-xs text-slate-400 mb-1 block">Station</label>
+              <select value={form.station_id || ''}
+                onChange={e => setForm({ ...form, station_id: e.target.value })}
+                className="w-full bg-slate-700 border border-slate-600 text-white rounded-md px-2 h-8 text-sm">
+                <option value="">No Station</option>
+                {stations.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs text-slate-400 mb-1 block">Check Frequency</label>
+              <select value={form.check_frequency || 'daily'}
+                onChange={e => setForm({ ...form, check_frequency: e.target.value })}
+                className="w-full bg-slate-700 border border-slate-600 text-white rounded-md px-2 h-8 text-sm">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+              </select>
             </div>
             <div>
               <label className="text-xs text-slate-400 mb-1 block">Year</label>
@@ -81,10 +97,14 @@ function ApparatusRow({ apparatus, apparatusTypes, onSave, onDelete }) {
             <div className="flex items-center gap-2 flex-wrap">
               <p className="text-white font-bold">{apparatus.unit_id}</p>
               <span className="text-xs px-2 py-0.5 bg-slate-700 text-slate-300 rounded-full">{apparatus.type}</span>
+              <span className="text-xs px-2 py-0.5 bg-slate-600/50 text-slate-400 rounded-full">{stationName}</span>
               {apparatus.has_narcotics && (
                 <span className="text-xs px-2 py-0.5 bg-orange-500/20 text-orange-300 border border-orange-500/30 rounded-full flex items-center gap-1">
                   <FlaskConical className="w-3 h-3" />Narcotics
                 </span>
+              )}
+              {apparatus.check_category_id && (
+                <span className="text-xs px-2 py-0.5 bg-green-500/20 text-green-300 border border-green-500/30 rounded-full">✓ Checks linked</span>
               )}
             </div>
             {(apparatus.year || apparatus.make_model) && (
@@ -104,12 +124,17 @@ function ApparatusRow({ apparatus, apparatusTypes, onSave, onDelete }) {
 export default function ApparatusManager() {
   const [form, setForm] = useState({ ...BLANK });
   const [showAdd, setShowAdd] = useState(false);
-  const [customTypeInput, setCustomTypeInput] = useState('');
   const queryClient = useQueryClient();
 
   const { data: apparatusList = [] } = useQuery({
     queryKey: ['apparatus-list'],
     queryFn: () => base44.entities.Apparatus.list('unit_id'),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: stations = [] } = useQuery({
+    queryKey: ['stations'],
+    queryFn: () => base44.entities.Station.filter({ is_active: true }, 'number'),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -124,20 +149,71 @@ export default function ApparatusManager() {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['apparatus-list'] });
     queryClient.invalidateQueries({ queryKey: ['narcotics-locations'] });
+    queryClient.invalidateQueries({ queryKey: ['apparatus-shared'] });
+    queryClient.invalidateQueries({ queryKey: ['check-categories-all'] });
   };
 
+  // Creates apparatus + a linked CheckCategory for the checks system
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.Apparatus.create(data),
-    onSuccess: () => { invalidate(); setForm({ ...BLANK }); setShowAdd(false); toast.success('Apparatus added'); }
+    mutationFn: async (data) => {
+      // Create CheckCategory if a station is assigned
+      let checkCategoryId = null;
+      if (data.station_id) {
+        const category = await base44.entities.CheckCategory.create({
+          name: data.unit_id,
+          station_id: data.station_id,
+          check_frequency: data.check_frequency || 'daily',
+          is_active: true,
+          order: 0,
+        });
+        checkCategoryId = category.id;
+      }
+      return base44.entities.Apparatus.create({ ...data, check_category_id: checkCategoryId });
+    },
+    onSuccess: () => { invalidate(); setForm({ ...BLANK }); setShowAdd(false); toast.success('Apparatus added and linked to checks'); }
   });
 
+  // Updates apparatus + syncs the linked CheckCategory
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Apparatus.update(id, data),
+    mutationFn: async ({ id, data }) => {
+      const existing = apparatusList.find(a => a.id === id);
+
+      if (data.station_id && existing?.check_category_id) {
+        // Update existing CheckCategory
+        await base44.entities.CheckCategory.update(existing.check_category_id, {
+          name: data.unit_id,
+          station_id: data.station_id,
+          check_frequency: data.check_frequency || 'daily',
+        });
+      } else if (data.station_id && !existing?.check_category_id) {
+        // Create a new CheckCategory
+        const category = await base44.entities.CheckCategory.create({
+          name: data.unit_id,
+          station_id: data.station_id,
+          check_frequency: data.check_frequency || 'daily',
+          is_active: true,
+          order: 0,
+        });
+        data = { ...data, check_category_id: category.id };
+      } else if (!data.station_id && existing?.check_category_id) {
+        // Deactivate the CheckCategory if station removed
+        await base44.entities.CheckCategory.update(existing.check_category_id, { is_active: false });
+        data = { ...data, check_category_id: null };
+      }
+
+      return base44.entities.Apparatus.update(id, data);
+    },
     onSuccess: () => { invalidate(); toast.success('Apparatus updated'); }
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => base44.entities.Apparatus.delete(id),
+    mutationFn: async (id) => {
+      const existing = apparatusList.find(a => a.id === id);
+      if (existing?.check_category_id) {
+        await base44.entities.CheckCategory.update(existing.check_category_id, { is_active: false });
+      }
+      return base44.entities.Apparatus.delete(id);
+    },
     onSuccess: () => { invalidate(); toast.success('Apparatus removed'); }
   });
 
@@ -164,7 +240,7 @@ export default function ApparatusManager() {
             <div>
               <label className="text-xs text-slate-400 mb-1 block">Type *</label>
               <select value={apparatusTypes.includes(form.type) ? form.type : (form.type ? '__custom__' : '')}
-                onChange={e => { if (e.target.value !== '__custom__') setForm({ ...form, type: e.target.value }); else setForm({ ...form, type: customTypeInput }); }}
+                onChange={e => { if (e.target.value !== '__custom__') setForm({ ...form, type: e.target.value }); }}
                 className="w-full bg-slate-700 border border-slate-600 text-white rounded-md px-2 h-8 text-sm">
                 <option value="">Select type...</option>
                 {apparatusTypes.map(t => <option key={t} value={t}>{t}</option>)}
@@ -173,6 +249,24 @@ export default function ApparatusManager() {
               {form.type && !apparatusTypes.includes(form.type) && (
                 <Input value={form.type} onChange={e => setForm({ ...form, type: e.target.value })} className="bg-slate-700 border-slate-600 text-white h-8 text-sm mt-1" placeholder="Custom type..." />
               )}
+            </div>
+            <div>
+              <label className="text-xs text-slate-400 mb-1 block">Station</label>
+              <select value={form.station_id || ''}
+                onChange={e => setForm({ ...form, station_id: e.target.value })}
+                className="w-full bg-slate-700 border border-slate-600 text-white rounded-md px-2 h-8 text-sm">
+                <option value="">No Station</option>
+                {stations.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs text-slate-400 mb-1 block">Check Frequency</label>
+              <select value={form.check_frequency || 'daily'}
+                onChange={e => setForm({ ...form, check_frequency: e.target.value })}
+                className="w-full bg-slate-700 border border-slate-600 text-white rounded-md px-2 h-8 text-sm">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+              </select>
             </div>
             <div>
               <label className="text-xs text-slate-400 mb-1 block">Year</label>
@@ -195,8 +289,9 @@ export default function ApparatusManager() {
               <p className="text-slate-400 text-xs">Automatically tracked in narcotics module</p>
             </div>
           </label>
-          <Button size="sm" onClick={() => createMutation.mutate(form)} disabled={!form.unit_id || !form.type} className="bg-emerald-600 hover:bg-emerald-700 h-8">
-            <Plus className="w-3.5 h-3.5 mr-1" />Add Apparatus
+          <p className="text-xs text-slate-500">Assigning a station will automatically create a linked apparatus entry in the Department Checks system.</p>
+          <Button size="sm" onClick={() => createMutation.mutate(form)} disabled={!form.unit_id || !form.type || createMutation.isPending} className="bg-emerald-600 hover:bg-emerald-700 h-8">
+            <Plus className="w-3.5 h-3.5 mr-1" />{createMutation.isPending ? 'Adding...' : 'Add Apparatus'}
           </Button>
         </div>
       )}
@@ -206,9 +301,9 @@ export default function ApparatusManager() {
           <p className="text-xs text-orange-400 uppercase tracking-widest font-semibold mb-2 flex items-center gap-1.5"><FlaskConical className="w-3 h-3" />Narcotics Units</p>
           <div className="space-y-2">
             {narcoticsApparatus.map(a => (
-              <ApparatusRow key={a.id} apparatus={a} apparatusTypes={apparatusTypes}
+              <ApparatusRow key={a.id} apparatus={a} apparatusTypes={apparatusTypes} stations={stations}
                 onSave={(id, data) => updateMutation.mutate({ id, data })}
-                onDelete={(id) => { if (window.confirm('Delete this apparatus?')) deleteMutation.mutate(id); }} />
+                onDelete={(id) => { if (window.confirm('Delete this apparatus and its linked check category?')) deleteMutation.mutate(id); }} />
             ))}
           </div>
         </div>
@@ -219,9 +314,9 @@ export default function ApparatusManager() {
           {narcoticsApparatus.length > 0 && <p className="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-2 mt-3">All Other Units</p>}
           <div className="space-y-2">
             {regularApparatus.map(a => (
-              <ApparatusRow key={a.id} apparatus={a} apparatusTypes={apparatusTypes}
+              <ApparatusRow key={a.id} apparatus={a} apparatusTypes={apparatusTypes} stations={stations}
                 onSave={(id, data) => updateMutation.mutate({ id, data })}
-                onDelete={(id) => { if (window.confirm('Delete this apparatus?')) deleteMutation.mutate(id); }} />
+                onDelete={(id) => { if (window.confirm('Delete this apparatus and its linked check category?')) deleteMutation.mutate(id); }} />
             ))}
           </div>
         </div>
