@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BookOpen, Award, Calendar, FolderOpen, Sparkles, ExternalLink, GraduationCap, TrendingUp, AlertTriangle, X } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+
 import PageHeader from '../components/layout/PageHeader';
 import SwipeableDrawer from '../components/layout/SwipeableDrawer';
 import PageContainer from '../components/layout/PageContainer';
@@ -106,27 +106,22 @@ export default function Training() {
   const emsCategory = categories.find(c => c?.name === 'EMS');
 
   const emsChartData = useMemo(() => {
-    try {
-      const subTypes = emsCategory?.sub_types;
-      if (!Array.isArray(subTypes) || subTypes.length === 0) return [];
-      const result = [];
-      for (const st of subTypes) {
-        if (st == null) continue;
-        const subTypeName = typeof st === 'string' ? st : (st?.name || '');
-        if (!subTypeName) continue;
-        const requiredHours = userLevel === 'Paramedic'
-          ? (typeof st === 'object' ? Number(st?.paramedic_hours) || 0 : 0)
-          : (typeof st === 'object' ? Number(st?.emt_hours) || 0 : 0);
-        const earnedHours = (ceuRecords || [])
-          .filter(r => r?.training_sub_type === subTypeName && r?.training_type === 'EMS')
+    const subTypes = emsCategory?.sub_types;
+    if (!Array.isArray(subTypes) || subTypes.length === 0) return [];
+    return subTypes
+      .filter(st => st != null)
+      .map(st => {
+        const name = typeof st === 'string' ? st : String(st?.name || '');
+        if (!name) return null;
+        const required = userLevel === 'Paramedic'
+          ? Number(st?.paramedic_hours) || 0
+          : Number(st?.emt_hours) || 0;
+        const earned = (ceuRecords || [])
+          .filter(r => r?.training_sub_type === name && r?.training_type === 'EMS')
           .reduce((sum, r) => sum + (Number(r?.ceu_hours) || 0), 0);
-        // Only push strictly plain objects with primitive values
-        result.push({ name: String(subTypeName), required: requiredHours, earned: earnedHours });
-      }
-      return result;
-    } catch {
-      return [];
-    }
+        return { name, required, earned };
+      })
+      .filter(Boolean);
   }, [emsCategory, ceuRecords, userLevel]);
 
   const expiringSoon = (certifications || []).filter(c => {
@@ -222,18 +217,26 @@ export default function Training() {
               </div>
               
               {Array.isArray(emsChartData) && emsChartData.length > 0 ? (
-                <GlassCard padding="p-6">
-                  <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={emsChartData.map(d => ({ name: d.name, required: d.required, earned: d.earned }))} margin={{ top: 20, right: 30, left: 0, bottom: 60 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                      <XAxis dataKey="name" stroke="rgba(148,163,184,0.7)" angle={-45} textAnchor="end" height={100} />
-                      <YAxis stroke="rgba(148,163,184,0.7)" />
-                      <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.95)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', color: '#fff' }} />
-                      <Legend wrapperStyle={{ color: 'rgba(148,163,184,0.9)' }} />
-                      <Bar dataKey="earned" fill="#10b981" name="Earned (hrs)" />
-                      <Bar dataKey="required" fill="rgba(59,130,246,0.5)" name="Required (hrs)" />
-                    </BarChart>
-                  </ResponsiveContainer>
+                <GlassCard padding="p-5">
+                  <div className="space-y-4">
+                    {emsChartData.map(d => {
+                      const pct = d.required > 0 ? Math.min((d.earned / d.required) * 100, 100) : (d.earned > 0 ? 100 : 0);
+                      const color = pct >= 100 ? 'bg-emerald-500' : pct >= 60 ? 'bg-yellow-500' : 'bg-red-500';
+                      return (
+                        <div key={d.name}>
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm text-white font-medium">{d.name}</span>
+                            <span className={`text-xs font-semibold ${pct >= 100 ? 'text-emerald-400' : pct >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
+                              {d.earned}h / {d.required}h required
+                            </span>
+                          </div>
+                          <div className="h-3 bg-slate-700 rounded-full overflow-hidden">
+                            <div className={`h-full ${color} rounded-full transition-all duration-700`} style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </GlassCard>
               ) : (
                 <GlassCard padding="p-5">
