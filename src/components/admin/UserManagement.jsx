@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Flame, Stethoscope } from 'lucide-react';
 import { Users, Shield, UserCheck, UserX, Search, MoreVertical, Check, ChevronDown, ChevronRight, Trash2 } from 'lucide-react';
 import { getUserDisplayName } from '../utils/userUtils';
 import { Input } from '@/components/ui/input';
@@ -16,10 +17,11 @@ const ROLES = [
   { value: 'user', label: 'User', color: 'bg-blue-500', description: 'Standard access' }
 ];
 
-function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelete, onScheduleChange, stations }) {
+function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelete, onScheduleChange, stations, departmentRanks, emsLevels }) {
   const isCurrentUser = user.email === currentUserEmail;
   const isActive = user.is_active !== false;
   const [isExpanded, setIsExpanded] = useState(false);
+  const userRank = departmentRanks?.find(r => r.id === user.department_rank_id);
   const [localFirstName, setLocalFirstName] = useState(user.first_name || '');
   const [localLastName, setLocalLastName] = useState(user.last_name || '');
   const [localStateLicense, setLocalStateLicense] = useState(user.state_license_number || '');
@@ -54,6 +56,16 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
                   'bg-green-500/20 text-green-300'
                 }`}>
                   {user.assigned_shift}-Shift
+                </span>
+              )}
+              {userRank && (
+                <span className={`text-xs px-2 py-0.5 rounded text-white ${userRank.color || 'bg-slate-600'}`}>
+                  {userRank.abbreviation || userRank.name}
+                </span>
+              )}
+              {user.ems_level && user.ems_level !== 'None' && (
+                <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                  {user.ems_level}
                 </span>
               )}
             </div>
@@ -236,42 +248,53 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
                 />
               </div>
             </div>
+            {/* Department Rank & EMS Level */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Primary Role</label>
+                <label className="text-xs text-slate-400 block mb-1 flex items-center gap-1">
+                  <Flame className="w-3 h-3 text-red-400" /> Department Rank
+                </label>
                 <Select
-                  value={user.assigned_role || 'none'}
-                  onValueChange={(value) => onScheduleChange(user, { assigned_role: value === 'none' ? null : value })}
+                  value={user.department_rank_id || 'none'}
+                  onValueChange={(value) => onScheduleChange(user, { department_rank_id: value === 'none' ? null : value })}
                 >
                   <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
-                    <SelectValue placeholder="Select primary role" />
+                    <SelectValue placeholder="Select rank" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="none" className="text-slate-400 text-xs">No Role</SelectItem>
-                    <SelectItem value="captain" className="text-white text-xs">Captain</SelectItem>
-                    <SelectItem value="engineer" className="text-white text-xs">Engineer</SelectItem>
-                    <SelectItem value="firefighter" className="text-white text-xs">Firefighter</SelectItem>
-                    <SelectItem value="paramedic" className="text-white text-xs">Paramedic</SelectItem>
-                    <SelectItem value="emt" className="text-white text-xs">EMT</SelectItem>
+                    <SelectItem value="none" className="text-slate-400 text-xs">No Rank</SelectItem>
+                    {departmentRanks.map(r => (
+                      <SelectItem key={r.id} value={r.id} className="text-white text-xs">
+                        <span className="flex items-center gap-2">
+                          <span className={`inline-block w-2 h-2 rounded-full ${r.color || 'bg-slate-500'}`} />
+                          {r.name}{r.abbreviation ? ` (${r.abbreviation})` : ''}
+                        </span>
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Secondary Role (Optional)</label>
+                <label className="text-xs text-slate-400 block mb-1 flex items-center gap-1">
+                  <Stethoscope className="w-3 h-3 text-blue-400" /> EMS Level
+                </label>
                 <Select
-                  value={user.assigned_role_secondary || 'none'}
-                  onValueChange={(value) => onScheduleChange(user, { assigned_role_secondary: value === 'none' ? null : value })}
+                  value={user.ems_level || 'none'}
+                  onValueChange={(value) => onScheduleChange(user, { ems_level: value === 'none' ? null : value })}
                 >
                   <SelectTrigger className="bg-slate-700/50 border-slate-600/50 text-white text-xs h-8">
-                    <SelectValue placeholder="Select secondary role" />
+                    <SelectValue placeholder="Select EMS level" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
-                    <SelectItem value="none" className="text-slate-400 text-xs">No Role</SelectItem>
-                    <SelectItem value="captain" className="text-white text-xs">Captain</SelectItem>
-                    <SelectItem value="engineer" className="text-white text-xs">Engineer</SelectItem>
-                    <SelectItem value="firefighter" className="text-white text-xs">Firefighter</SelectItem>
-                    <SelectItem value="paramedic" className="text-white text-xs">Paramedic</SelectItem>
-                    <SelectItem value="emt" className="text-white text-xs">EMT</SelectItem>
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                    <SelectItem value="none" className="text-slate-400 text-xs">No EMS Level</SelectItem>
+                    {emsLevels.map(l => (
+                      <SelectItem key={l.id} value={l.name} className="text-white text-xs">
+                        <span className="flex items-center gap-2">
+                          <span className={`inline-block w-2 h-2 rounded-full ${l.color || 'bg-blue-500'}`} />
+                          {l.name}{l.abbreviation ? ` (${l.abbreviation})` : ''}
+                        </span>
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -298,6 +321,18 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
   const { data: stations = [] } = useQuery({
     queryKey: ['stations-user-mgmt'],
     queryFn: () => base44.entities.Station.filter({ is_active: true }, 'number')
+  });
+
+  const { data: departmentRanks = [] } = useQuery({
+    queryKey: ['department-ranks'],
+    queryFn: () => base44.entities.DepartmentRank.list('order'),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: emsLevels = [] } = useQuery({
+    queryKey: ['ems-levels'],
+    queryFn: () => base44.entities.EMSLevel.list('order'),
+    staleTime: 5 * 60 * 1000,
   });
 
   const updateUserMutation = useMutation({
@@ -454,6 +489,8 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
                 onDelete={handleDelete}
                 onScheduleChange={handleScheduleChange}
                 stations={stations}
+                departmentRanks={departmentRanks}
+                emsLevels={emsLevels}
               />
             ))}
           </AnimatePresence>

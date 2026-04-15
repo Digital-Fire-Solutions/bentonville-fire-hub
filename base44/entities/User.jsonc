@@ -28,6 +28,22 @@
       "type": "string",
       "description": "User's home station ID"
     },
+    "department_rank_id": {
+      "type": "string",
+      "description": "ID of the user's DepartmentRank record (fire/operational rank)"
+    },
+    "ems_level": {
+      "type": "string",
+      "enum": [
+        "EMT",
+        "AEMT",
+        "Paramedic",
+        "First Responder",
+        "None"
+      ],
+      "default": "None",
+      "description": "User's EMS certification level"
+    },
     "assigned_role": {
       "type": "string",
       "enum": [
@@ -38,7 +54,7 @@
         "paramedic",
         "emt"
       ],
-      "description": "User's primary role"
+      "description": "User's primary operational role (legacy)"
     },
     "assigned_role_secondary": {
       "type": "string",
@@ -50,7 +66,7 @@
         "paramedic",
         "emt"
       ],
-      "description": "User's secondary role"
+      "description": "User's secondary operational role (legacy)"
     },
     "is_active": {
       "type": "boolean",
@@ -65,7 +81,7 @@
         "user"
       ],
       "default": "user",
-      "description": "App-level role. training_officer has access to CEU/cert admin tools and receives monthly cert expiration reports."
+      "description": "App-level role. training_officer has access to CEU/cert admin tools."
     },
     "state_license_number": {
       "type": "string",
