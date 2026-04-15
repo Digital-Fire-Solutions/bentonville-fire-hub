@@ -30,18 +30,13 @@ function UserProfileCard({ user, onClick }) {
       className="bg-slate-900/50 border border-slate-700/50 rounded-xl p-4 cursor-pointer hover:border-slate-600/50 transition-all"
     >
       <div className="flex items-center gap-3">
-        <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg ${
-          user.role === 'admin' ? 'bg-gradient-to-br from-purple-500 to-purple-600' : 'bg-gradient-to-br from-blue-500 to-blue-600'
-        }`}>
-          {initials}
-        </div>
+        <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg bg-gradient-to-br from-blue-500 to-blue-600">
+            {initials}
+          </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h4 className="text-white font-medium truncate">{displayName}</h4>
-            {user.role === 'admin' && (
-              <Shield className="w-4 h-4 text-purple-400" />
-            )}
-          </div>
+              <h4 className="text-white font-medium truncate">{displayName}</h4>
+            </div>
           <p className="text-slate-400 text-sm truncate">{user.email}</p>
           {user.assigned_shift && (
             <span className={`inline-block mt-1 text-xs px-2 py-0.5 rounded ${
@@ -65,6 +60,16 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
   const [localFirstName, setLocalFirstName] = useState(user?.first_name || '');
   const [localLastName, setLocalLastName] = useState(user?.last_name || '');
   const queryClient = useQueryClient();
+
+  const { data: departmentRanks = [] } = useQuery({
+    queryKey: ['department-ranks'],
+    queryFn: () => base44.entities.DepartmentRank.list('order')
+  });
+
+  const { data: emsLevels = [] } = useQuery({
+    queryKey: ['ems-levels'],
+    queryFn: () => base44.entities.EMSLevel.list('order')
+  });
 
   useEffect(() => {
     if (user && isOpen) {
@@ -123,15 +128,14 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
       last_name: localLastName,
       full_name: `${localFirstName} ${localLastName}`.trim(),
       phone_number: editedUser.phone_number,
-      role: editedUser.role,
       assigned_shift: editedUser.assigned_shift,
       assigned_station: editedUser.assigned_station,
-      assigned_role: editedUser.assigned_role,
-      assigned_role_secondary: editedUser.assigned_role_secondary,
+      department_rank_id: editedUser.department_rank_id,
+      ems_level: editedUser.ems_level,
       state_license_number: editedUser.state_license_number,
       national_registry_number: editedUser.national_registry_number
     };
-    
+
     updateUserMutation.mutate({
       userId: editedUser.id,
       data: updates
@@ -154,9 +158,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
         <div className="space-y-6 mt-4">
           {/* Header */}
           <div className="flex items-center gap-4">
-            <div className={`w-20 h-20 rounded-full flex items-center justify-center text-white font-bold text-2xl ${
-              user?.role === 'admin' ? 'bg-gradient-to-br from-purple-500 to-purple-600' : 'bg-gradient-to-br from-blue-500 to-blue-600'
-            }`}>
+            <div className="w-20 h-20 rounded-full flex items-center justify-center text-white font-bold text-2xl bg-gradient-to-br from-blue-500 to-blue-600">
               {user?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || '?'}
             </div>
             <div>
@@ -165,9 +167,6 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
               </h3>
               <p className="text-slate-400">{user?.email}</p>
               <div className="flex gap-2 mt-1">
-                {user?.role === 'admin' && (
-                  <span className="text-xs bg-purple-500/20 text-purple-300 px-2 py-1 rounded">Admin</span>
-                )}
                 {user?.is_active === false && (
                   <span className="text-xs bg-red-500/20 text-red-300 px-2 py-1 rounded">Inactive</span>
                 )}
@@ -216,23 +215,8 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
                   className="bg-slate-700 border-slate-600 text-white"
                 />
               </div>
-              <div>
-                <label className="text-xs text-slate-400 block mb-1">Role</label>
-                <Select
-                  value={editedUser?.role || 'user'}
-                  onValueChange={(value) => setEditedUser({ ...editedUser, role: value })}
-                >
-                  <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="user" className="text-white">User</SelectItem>
-                    <SelectItem value="admin" className="text-white">Admin</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
-            </div>
-          </div>
+              </div>
 
           {/* Assignment Information */}
           <div className="bg-slate-800/50 rounded-xl p-4 space-y-4">
@@ -279,42 +263,40 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
                 </Select>
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Primary Role</label>
+                <label className="text-xs text-slate-400 block mb-1">Department Rank</label>
                 <Select
-                  value={editedUser?.assigned_role || 'none'}
-                  onValueChange={(value) => setEditedUser({ ...editedUser, assigned_role: value === 'none' ? null : value })}
+                  value={editedUser?.department_rank_id || 'none'}
+                  onValueChange={(value) => setEditedUser({ ...editedUser, department_rank_id: value === 'none' ? null : value })}
                 >
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue placeholder="Select role" />
+                    <SelectValue placeholder="Select rank" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="none" className="text-white">No Role</SelectItem>
-                    <SelectItem value="battalion_chief" className="text-white">Battalion Chief</SelectItem>
-                    <SelectItem value="captain" className="text-white">Captain</SelectItem>
-                    <SelectItem value="engineer" className="text-white">Engineer</SelectItem>
-                    <SelectItem value="firefighter" className="text-white">Firefighter</SelectItem>
-                    <SelectItem value="paramedic" className="text-white">Paramedic</SelectItem>
-                    <SelectItem value="emt" className="text-white">EMT</SelectItem>
+                    <SelectItem value="none" className="text-white">No Rank</SelectItem>
+                    {departmentRanks.map(r => (
+                      <SelectItem key={r.id} value={r.id} className="text-white">
+                        {r.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <label className="text-xs text-slate-400 block mb-1">Secondary Role</label>
+                <label className="text-xs text-slate-400 block mb-1">EMS Level</label>
                 <Select
-                  value={editedUser?.assigned_role_secondary || 'none'}
-                  onValueChange={(value) => setEditedUser({ ...editedUser, assigned_role_secondary: value === 'none' ? null : value })}
+                  value={editedUser?.ems_level || 'none'}
+                  onValueChange={(value) => setEditedUser({ ...editedUser, ems_level: value === 'none' ? null : value })}
                 >
                   <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
-                    <SelectValue placeholder="Select role" />
+                    <SelectValue placeholder="Select EMS level" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="none" className="text-white">No Role</SelectItem>
-                    <SelectItem value="battalion_chief" className="text-white">Battalion Chief</SelectItem>
-                    <SelectItem value="captain" className="text-white">Captain</SelectItem>
-                    <SelectItem value="engineer" className="text-white">Engineer</SelectItem>
-                    <SelectItem value="firefighter" className="text-white">Firefighter</SelectItem>
-                    <SelectItem value="paramedic" className="text-white">Paramedic</SelectItem>
-                    <SelectItem value="emt" className="text-white">EMT</SelectItem>
+                    <SelectItem value="none" className="text-white">No EMS Level</SelectItem>
+                    {emsLevels.map(l => (
+                      <SelectItem key={l.id} value={l.name} className="text-white">
+                        {l.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -419,7 +401,6 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
 
 export default function UserProfileSystem({ currentUserEmail }) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [roleFilter, setRoleFilter] = useState('all');
   const [shiftFilter, setShiftFilter] = useState('all');
   const [selectedUser, setSelectedUser] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
@@ -478,9 +459,8 @@ export default function UserProfileSystem({ currentUserEmail }) {
     const matchesSearch = 
       fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesRole = roleFilter === 'all' || user.role === roleFilter;
     const matchesShift = shiftFilter === 'all' || user.assigned_shift === shiftFilter;
-    return matchesSearch && matchesRole && matchesShift;
+    return matchesSearch && matchesShift;
   });
 
   return (
@@ -496,16 +476,6 @@ export default function UserProfileSystem({ currentUserEmail }) {
             className="pl-10 bg-slate-700/50 border-slate-600/50 text-white"
           />
         </div>
-        <Select value={roleFilter} onValueChange={setRoleFilter}>
-          <SelectTrigger className="w-32 bg-slate-700/50 border-slate-600/50 text-white">
-            <SelectValue placeholder="Role" />
-          </SelectTrigger>
-          <SelectContent className="bg-slate-800 border-slate-700">
-            <SelectItem value="all">All Roles</SelectItem>
-            <SelectItem value="admin">Admins</SelectItem>
-            <SelectItem value="user">Users</SelectItem>
-          </SelectContent>
-        </Select>
         <Select value={shiftFilter} onValueChange={setShiftFilter}>
           <SelectTrigger className="w-32 bg-slate-700/50 border-slate-600/50 text-white">
             <SelectValue placeholder="Shift" />
