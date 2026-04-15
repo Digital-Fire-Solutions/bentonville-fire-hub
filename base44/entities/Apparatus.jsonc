@@ -1,0 +1,40 @@
+{
+  "name": "Apparatus",
+  "type": "object",
+  "properties": {
+    "unit_id": {
+      "type": "string",
+      "description": "Unit designation (e.g., E1, M2, L3, Rescue 1)"
+    },
+    "type": {
+      "type": "string",
+      "description": "Apparatus type (fully custom, e.g., Engine, Medic, Ladder, Tanker, Brush, Command)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Additional description or notes"
+    },
+    "year": {
+      "type": "string",
+      "description": "Year of the apparatus"
+    },
+    "make_model": {
+      "type": "string",
+      "description": "Make and model"
+    },
+    "has_narcotics": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this apparatus carries narcotics \u2014 auto-creates a narcotics location"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this apparatus is in service"
+    }
+  },
+  "required": [
+    "unit_id",
+    "type"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "DepartmentConfig",
+  "type": "object",
+  "properties": {
+    "uses_stations": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this department uses stations"
+    },
+    "station_grouping_label": {
+      "type": "string",
+      "default": "Station",
+      "description": "What stations are called (e.g., Station, Post, Division, District)"
+    },
+    "apparatus_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "Engine",
+        "Medic",
+        "Ladder",
+        "Rescue",
+        "Tanker",
+        "Brush",
+        "Command",
+        "Other"
+      ],
+      "description": "Custom apparatus type labels for this department"
+    },
+    "department_name": {
+      "type": "string",
+      "description": "Full department name"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": []
+}

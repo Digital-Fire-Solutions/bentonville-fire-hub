@@ -6,9 +6,10 @@ import { useQuery } from '@tanstack/react-query';
 import { 
   Shield, Settings, CheckSquare, Calendar, Users, 
   ChevronRight, ChevronDown, Bell,
-  Database, Layers, BarChart3
+  Database, Layers, BarChart3, Building2
 } from 'lucide-react';
 import UserProfileSystem from '../components/admin/UserProfileSystem';
+import DepartmentSetup from '../components/admin/department/DepartmentSetup';
 import ScheduleReports from '../components/admin/ScheduleReports';
 import ChecklistManager from '../components/admin/ChecklistManager';
 import ChecklistAlertManager from '../components/admin/ChecklistAlertManager';
@@ -75,7 +76,8 @@ export default function AdminDashboard() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [expandedSections, setExpandedSections] = useState({
-    general: true,
+    department: true,
+    general: false,
     checks: false,
     scheduler: false,
     users: false
@@ -127,6 +129,20 @@ export default function AdminDashboard() {
 
       <ContentContainer>
         <div className="space-y-6">
+          {/* Department Setup */}
+          <CategoryCard
+            icon={Building2}
+            title="Department Setup"
+            description="Stations, apparatus, ranks, and department configuration"
+            color="bg-gradient-to-br from-cyan-500 to-blue-600"
+            isExpanded={expandedSections.department}
+            onToggle={() => toggleSection('department')}
+          >
+            <div className="p-6">
+              <DepartmentSetup />
+            </div>
+          </CategoryCard>
+
           {/* General Settings */}
           <CategoryCard
             icon={Settings}

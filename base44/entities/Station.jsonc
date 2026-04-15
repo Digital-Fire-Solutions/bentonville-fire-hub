@@ -1,0 +1,45 @@
+{
+  "name": "Station",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Station name (e.g., 'Station 1', 'North Post')"
+    },
+    "number": {
+      "type": "number",
+      "description": "Station number for sorting"
+    },
+    "address": {
+      "type": "string",
+      "description": "Station address"
+    },
+    "contact_phone": {
+      "type": "string",
+      "description": "Station phone number"
+    },
+    "color": {
+      "type": "string",
+      "default": "bg-blue-600",
+      "description": "Tailwind color class"
+    },
+    "min_staffing": {
+      "type": "number",
+      "default": 3,
+      "description": "Minimum total personnel required"
+    },
+    "max_staffing": {
+      "type": "number",
+      "default": 6,
+      "description": "Maximum total personnel capacity"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "name",
+    "number"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "DepartmentRank",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Rank name (e.g., Fire Chief, Captain, Lieutenant, FF/Paramedic, EMT)"
+    },
+    "abbreviation": {
+      "type": "string",
+      "description": "Short abbreviation (e.g., FC, Capt, Lt, FF/PM)"
+    },
+    "is_admin": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this rank grants admin-level app permissions"
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "Display order (lower = higher rank)"
+    },
+    "color": {
+      "type": "string",
+      "default": "bg-slate-600",
+      "description": "Tailwind color class for badge display"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "name"
+  ]
+}
