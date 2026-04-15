@@ -201,7 +201,7 @@ export default function Training() {
                 <GlassCard padding="p-6">
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart 
-                      data={emsCategory.sub_types.map(st => {
+                      data={(emsCategory.sub_types || []).filter(Boolean).map(st => {
                         const subTypeName = typeof st === 'string' ? st : st.name;
                         const requiredHours = userLevel === 'Paramedic' 
                           ? (typeof st === 'object' ? st.paramedic_hours || 0 : 0)
