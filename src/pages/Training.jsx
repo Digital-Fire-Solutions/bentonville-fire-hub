@@ -222,8 +222,8 @@ export default function Training() {
                       <YAxis stroke="rgba(148,163,184,0.7)" />
                       <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.95)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', color: '#fff' }} />
                       <Legend wrapperStyle={{ color: 'rgba(148,163,184,0.9)' }} />
-                      <Bar dataKey="earned" fill="#10b981" name="Earned (hrs)" radius={[8, 8, 0, 0]} />
-                      <Bar dataKey="required" fill="rgba(59,130,246,0.5)" name="Required (hrs)" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="earned" fill="#10b981" name="Earned (hrs)" radius={4} />
+                      <Bar dataKey="required" fill="rgba(59,130,246,0.5)" name="Required (hrs)" radius={4} />
                     </BarChart>
                   </ResponsiveContainer>
                 </GlassCard>
