@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BookOpen, Award, Calendar, FolderOpen, Sparkles, ExternalLink, GraduationCap, TrendingUp, AlertTriangle, X } from 'lucide-react';
 import { motion } from 'framer-motion';
-
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import PageHeader from '../components/layout/PageHeader';
 import SwipeableDrawer from '../components/layout/SwipeableDrawer';
 import PageContainer from '../components/layout/PageContainer';
@@ -15,7 +15,7 @@ import GlassCard from '../components/ui/GlassCard';
 import TrainingCalendar from '../components/training/TrainingCalendar';
 import CEUTracker from '../components/training/CEUTracker';
 import TrainingResources from '../components/training/TrainingResources.jsx';
-const ScenarioGenerator = React.lazy(() => import('../components/training/ScenarioGenerator'));
+import ScenarioGenerator from '../components/training/ScenarioGenerator';
 import AdminCEUOverview from '../components/training/AdminCEUOverview';
 
 import { ShieldCheck } from 'lucide-react';
@@ -62,12 +62,10 @@ export default function Training() {
   const { data: featureToggles = [] } = useQuery({
     queryKey: ['feature-toggles'],
     queryFn: () => base44.entities.FeatureToggle.list(),
-    staleTime: 10 * 60 * 1000,
-    gcTime: 30 * 60 * 1000,
     initialData: []
   });
 
-  const aiEnabled = (featureToggles || []).find(t => t?.feature_name === 'Protocol Navigator' && t?.feature_category === 'general')?.is_enabled !== false;
+  const aiEnabled = featureToggles.find(t => t.feature_name === 'Protocol Navigator' && t.feature_category === 'general')?.is_enabled !== false;
 
   const { data: ceuRecords = [] } = useQuery({
     queryKey: ['ceu-records-summary', currentUser?.email],
@@ -83,53 +81,29 @@ export default function Training() {
 
   const { data: upcomingEvents = [] } = useQuery({
     queryKey: ['upcoming-training-events'],
-    queryFn: () => base44.entities.Event.list('-date', 50),
-    staleTime: 15 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
+    queryFn: () => base44.entities.Event.list('-date', 50)
   });
 
   const { data: settingsList = [] } = useQuery({
     queryKey: ['ceu-settings'],
-    queryFn: () => base44.entities.CEUSettings.list(),
-    staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
+    queryFn: () => base44.entities.CEUSettings.list()
   });
 
-  const totalCEUs = (ceuRecords || []).reduce((s, r) => s + (r?.ceu_hours || 0), 0);
+  const totalCEUs = ceuRecords.reduce((s, r) => s + (r.ceu_hours || 0), 0);
   const now = new Date();
   
   // Determine user level and get EMS category settings
-  const hasParamedic = (certifications || []).some(c => c?.certification_name?.toLowerCase().includes('paramedic'));
+  const hasParamedic = certifications.some(c => c.certification_name?.toLowerCase().includes('paramedic'));
   const userLevel = hasParamedic ? 'Paramedic' : 'EMT';
-  const categorySetting = (settingsList || []).find(s => s?.setting_key === 'categories');
+  const categorySetting = settingsList.find(s => s.setting_key === 'categories');
   const categories = categorySetting?.setting_value?.list || [];
-  const emsCategory = categories.find(c => c?.name === 'EMS');
+  const emsCategory = categories.find(c => c.name === 'EMS');
 
-  const emsChartData = useMemo(() => {
-    const subTypes = emsCategory?.sub_types;
-    if (!Array.isArray(subTypes) || subTypes.length === 0) return [];
-    return subTypes
-      .filter(st => st != null)
-      .map(st => {
-        const name = typeof st === 'string' ? st : String(st?.name || '');
-        if (!name) return null;
-        const required = userLevel === 'Paramedic'
-          ? Number(st?.paramedic_hours) || 0
-          : Number(st?.emt_hours) || 0;
-        const earned = (ceuRecords || [])
-          .filter(r => r?.training_sub_type === name && r?.training_type === 'EMS')
-          .reduce((sum, r) => sum + (Number(r?.ceu_hours) || 0), 0);
-        return { name, required, earned };
-      })
-      .filter(Boolean);
-  }, [emsCategory, ceuRecords, userLevel]);
-
-  const expiringSoon = (certifications || []).filter(c => {
-    if (!c?.expiration_date) return false;
+  const expiringSoon = certifications.filter(c => {
     const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
     return days >= 0 && days <= 60;
   });
-  const expired = (certifications || []).filter(c => c?.expiration_date && new Date(c.expiration_date) < now);
+  const expired = certifications.filter(c => new Date(c.expiration_date) < now);
 
   const nextEvent = upcomingEvents
     .filter(e => e.date && new Date(e.date + 'T12:00:00') >= now && (e.type === 'training' || e.type === 'afa'))
@@ -216,27 +190,35 @@ export default function Training() {
                 <h3 className="text-white font-semibold text-lg">EMS Recertification Chart</h3>
               </div>
               
-              {Array.isArray(emsChartData) && emsChartData.length > 0 ? (
-                <GlassCard padding="p-5">
-                  <div className="space-y-4">
-                    {emsChartData.map(d => {
-                      const pct = d.required > 0 ? Math.min((d.earned / d.required) * 100, 100) : (d.earned > 0 ? 100 : 0);
-                      const color = pct >= 100 ? 'bg-emerald-500' : pct >= 60 ? 'bg-yellow-500' : 'bg-red-500';
-                      return (
-                        <div key={d.name}>
-                          <div className="flex justify-between items-center mb-1">
-                            <span className="text-sm text-white font-medium">{d.name}</span>
-                            <span className={`text-xs font-semibold ${pct >= 100 ? 'text-emerald-400' : pct >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
-                              {d.earned}h / {d.required}h required
-                            </span>
-                          </div>
-                          <div className="h-3 bg-slate-700 rounded-full overflow-hidden">
-                            <div className={`h-full ${color} rounded-full transition-all duration-700`} style={{ width: `${pct}%` }} />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+              {emsCategory && emsCategory.sub_types ? (
+                <GlassCard padding="p-6">
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart 
+                      data={emsCategory.sub_types.map(st => {
+                        const subTypeName = typeof st === 'string' ? st : st.name;
+                        const requiredHours = userLevel === 'Paramedic' 
+                          ? (typeof st === 'object' ? st.paramedic_hours || 0 : 0)
+                          : (typeof st === 'object' ? st.emt_hours || 0 : 0);
+                        const earnedHours = ceuRecords
+                          .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
+                          .reduce((sum, r) => sum + r.ceu_hours, 0);
+                        return {
+                          name: subTypeName,
+                          required: requiredHours,
+                          earned: earnedHours
+                        };
+                      }).filter(d => d.required > 0)}
+                      margin={{ top: 20, right: 30, left: 0, bottom: 60 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                      <XAxis dataKey="name" stroke="rgba(148,163,184,0.7)" angle={-45} textAnchor="end" height={100} />
+                      <YAxis stroke="rgba(148,163,184,0.7)" />
+                      <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.95)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', color: '#fff' }} />
+                      <Legend wrapperStyle={{ color: 'rgba(148,163,184,0.9)' }} />
+                      <Bar dataKey="earned" fill="#10b981" name="Earned (hrs)" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="required" fill="rgba(59,130,246,0.5)" name="Required (hrs)" radius={[8, 8, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </GlassCard>
               ) : (
                 <GlassCard padding="p-5">
@@ -248,7 +230,7 @@ export default function Training() {
             {/* Alerts */}
             {(expired.length > 0 || expiringSoon.length > 0) && (
               <div className="space-y-2">
-                {expired.filter(Boolean).map(c => (
+                {expired.map(c => (
                   <button
                     key={c.id}
                     onClick={() => setActiveTab('ceu')}
@@ -262,7 +244,7 @@ export default function Training() {
                     <span className="text-slate-400 text-xs">{new Date(c.expiration_date).toLocaleDateString()}</span>
                   </button>
                 ))}
-                {expiringSoon.filter(Boolean).map(c => {
+                {expiringSoon.map(c => {
                   const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
                   return (
                     <button
@@ -304,11 +286,7 @@ export default function Training() {
         {activeTab === 'admin' && isAdmin && <AdminCEUOverview currentUser={currentUser} isTrainingOfficer={currentUser?.role === 'training_officer'} />}
       </ContentContainer>
 
-      {aiEnabled && (
-        <Suspense fallback={null}>
-          <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />
-        </Suspense>
-      )}
+      {aiEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
 
       {aiEnabled && (activeTab === 'resources' || activeTab === 'dashboard') && (
         <motion.button

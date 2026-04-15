@@ -81,16 +81,12 @@ export default function EMSProtocols() {
       const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
       return prefs[0] || null;
     },
-    enabled: !!currentUser?.email,
-    staleTime: 30 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
+    enabled: !!currentUser?.email
   });
 
   const { data: protocols = [] } = useQuery({
     queryKey: ['all-ems-protocols'],
-    queryFn: () => base44.entities.Protocol.filter({ type: 'EMS' }),
-    staleTime: 15 * 60 * 1000,
-    gcTime: 60 * 60 * 1000,
+    queryFn: () => base44.entities.Protocol.filter({ type: 'EMS' })
   });
 
   const { data: customSections = [], isLoading: isLoadingSections } = useQuery({

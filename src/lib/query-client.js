@@ -6,8 +6,6 @@ export const queryClientInstance = new QueryClient({
 		queries: {
 			refetchOnWindowFocus: false,
 			retry: 1,
-			staleTime: 5 * 60 * 1000,       // 5 min default — avoid redundant refetches
-			gcTime: 30 * 60 * 1000,          // 30 min — keep cache alive across page navigations
 		},
 	},
 });

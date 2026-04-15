@@ -28,7 +28,7 @@ export function useStandbyMutations({ users, preferences = [] }) {
         await sendSMSToUsers(
           targets,
           `🚨 COVERAGE NEEDED: ${data.event_name} on ${data.date} ${data.start_time}-${data.end_time}. ${data.description || ''}`,
-          preferences
+          prefs
         );
       }
       return standby;
