@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
@@ -106,6 +107,24 @@ export default function Training() {
   const categories = categorySetting?.setting_value?.list || [];
   const emsCategory = categories.find(c => c.name === 'EMS');
 
+  const emsChartData = React.useMemo(() => {
+    if (!emsCategory?.sub_types?.length) return [];
+    return emsCategory.sub_types
+      .filter(st => st != null)
+      .map(st => {
+        const subTypeName = typeof st === 'string' ? st : (st?.name || '');
+        if (!subTypeName) return null;
+        const requiredHours = userLevel === 'Paramedic'
+          ? (typeof st === 'object' ? (st?.paramedic_hours || 0) : 0)
+          : (typeof st === 'object' ? (st?.emt_hours || 0) : 0);
+        const earnedHours = ceuRecords
+          .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
+          .reduce((sum, r) => sum + (r.ceu_hours || 0), 0);
+        return { name: subTypeName, required: requiredHours, earned: earnedHours };
+      })
+      .filter(d => d !== null && d.required > 0);
+  }, [emsCategory, ceuRecords, userLevel]);
+
   const expiringSoon = certifications.filter(c => {
     if (!c?.expiration_date) return false;
     const days = Math.floor((new Date(c.expiration_date) - now) / (1000 * 60 * 60 * 24));
@@ -198,33 +217,17 @@ export default function Training() {
                 <h3 className="text-white font-semibold text-lg">EMS Recertification Chart</h3>
               </div>
               
-              {emsCategory && emsCategory.sub_types ? (
+              {emsChartData.length > 0 ? (
                 <GlassCard padding="p-6">
                   <ResponsiveContainer width="100%" height={300}>
-                    <BarChart 
-                      data={(emsCategory.sub_types || []).filter(st => st != null && (typeof st === 'string' ? st : st?.name)).map(st => {
-                        const subTypeName = typeof st === 'string' ? st : (st?.name || '');
-                        const requiredHours = userLevel === 'Paramedic' 
-                          ? (typeof st === 'object' ? (st?.paramedic_hours || 0) : 0)
-                          : (typeof st === 'object' ? (st?.emt_hours || 0) : 0);
-                        const earnedHours = ceuRecords
-                          .filter(r => r.training_sub_type === subTypeName && r.training_type === 'EMS')
-                          .reduce((sum, r) => sum + (r.ceu_hours || 0), 0);
-                        return {
-                          name: subTypeName,
-                          required: requiredHours,
-                          earned: earnedHours
-                        };
-                      }).filter(d => d.required > 0 && d.name)}
-                      margin={{ top: 20, right: 30, left: 0, bottom: 60 }}
-                    >
+                    <BarChart data={emsChartData} margin={{ top: 20, right: 30, left: 0, bottom: 60 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                       <XAxis dataKey="name" stroke="rgba(148,163,184,0.7)" angle={-45} textAnchor="end" height={100} />
                       <YAxis stroke="rgba(148,163,184,0.7)" />
                       <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.95)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '8px', color: '#fff' }} />
                       <Legend wrapperStyle={{ color: 'rgba(148,163,184,0.9)' }} />
-                      <Bar dataKey="earned" fill="#10b981" name="Earned (hrs)" radius={4} />
-                      <Bar dataKey="required" fill="rgba(59,130,246,0.5)" name="Required (hrs)" radius={4} />
+                      <Bar dataKey="earned" fill="#10b981" name="Earned (hrs)" />
+                      <Bar dataKey="required" fill="rgba(59,130,246,0.5)" name="Required (hrs)" />
                     </BarChart>
                   </ResponsiveContainer>
                 </GlassCard>
