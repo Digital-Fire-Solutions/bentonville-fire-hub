@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, Shield, ChevronRight, Settings, Smartphone, Camera, Cloud, MessageSquare, BookOpen, FileText, CalendarDays, Activity, Flame, LogOut, Trash2, AlertCircle, Sliders, Stethoscope } from 'lucide-react';
+import { User, Bell, Users, Star, Save, Loader2, Mail, Calendar, ChevronRight, Settings, Smartphone, Camera, Cloud, MessageSquare, BookOpen, FileText, CalendarDays, Activity, Flame, LogOut, Trash2, AlertCircle, Sliders, Stethoscope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -227,10 +227,6 @@ export default function Profile() {
                 <span className="text-slate-400 text-sm">{currentUser.email}</span>
               </div>
               <div className="flex items-center gap-4 mt-2">
-                <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-slate-400" />
-                  <span className="text-slate-400 text-sm capitalize">{currentUser.role || 'User'}</span>
-                </div>
                 {preferences?.shift && (
                     <div className="flex items-center gap-2">
                       <Users className="w-4 h-4 text-blue-400" />
