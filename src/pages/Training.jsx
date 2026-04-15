@@ -106,21 +106,27 @@ export default function Training() {
   const emsCategory = categories.find(c => c?.name === 'EMS');
 
   const emsChartData = useMemo(() => {
-    if (!Array.isArray(emsCategory?.sub_types) || emsCategory.sub_types.length === 0) return [];
-    return emsCategory.sub_types
-      .filter(st => st != null)
-      .map(st => {
+    try {
+      const subTypes = emsCategory?.sub_types;
+      if (!Array.isArray(subTypes) || subTypes.length === 0) return [];
+      const result = [];
+      for (const st of subTypes) {
+        if (st == null) continue;
         const subTypeName = typeof st === 'string' ? st : (st?.name || '');
-        if (!subTypeName) return null;
+        if (!subTypeName) continue;
         const requiredHours = userLevel === 'Paramedic'
-          ? (typeof st === 'object' ? (st?.paramedic_hours || 0) : 0)
-          : (typeof st === 'object' ? (st?.emt_hours || 0) : 0);
+          ? (typeof st === 'object' ? Number(st?.paramedic_hours) || 0 : 0)
+          : (typeof st === 'object' ? Number(st?.emt_hours) || 0 : 0);
         const earnedHours = (ceuRecords || [])
           .filter(r => r?.training_sub_type === subTypeName && r?.training_type === 'EMS')
-          .reduce((sum, r) => sum + (r?.ceu_hours || 0), 0);
-        return { name: subTypeName, required: Number(requiredHours) || 0, earned: Number(earnedHours) || 0 };
-      })
-      .filter(d => d !== null && typeof d.name === 'string' && d.name.length > 0);
+          .reduce((sum, r) => sum + (Number(r?.ceu_hours) || 0), 0);
+        // Only push strictly plain objects with primitive values
+        result.push({ name: String(subTypeName), required: requiredHours, earned: earnedHours });
+      }
+      return result;
+    } catch {
+      return [];
+    }
   }, [emsCategory, ceuRecords, userLevel]);
 
   const expiringSoon = (certifications || []).filter(c => {
@@ -218,7 +224,7 @@ export default function Training() {
               {Array.isArray(emsChartData) && emsChartData.length > 0 ? (
                 <GlassCard padding="p-6">
                   <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={emsChartData} margin={{ top: 20, right: 30, left: 0, bottom: 60 }}>
+                    <BarChart data={emsChartData.map(d => ({ name: d.name, required: d.required, earned: d.earned }))} margin={{ top: 20, right: 30, left: 0, bottom: 60 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                       <XAxis dataKey="name" stroke="rgba(148,163,184,0.7)" angle={-45} textAnchor="end" height={100} />
                       <YAxis stroke="rgba(148,163,184,0.7)" />
