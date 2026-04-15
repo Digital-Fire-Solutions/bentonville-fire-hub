@@ -321,19 +321,25 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
 
   const updateUserMutation = useMutation({
     mutationFn: ({ userId, data }) => base44.entities.User.update(userId, data),
-    onSuccess: async () => {
-      await queryClient.refetchQueries(['all-users-management']);
-      queryClient.invalidateQueries(['all-users']);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['all-users-management'] });
+      queryClient.invalidateQueries({ queryKey: ['all-users'] });
       setConfirmDialog({ open: false, user: null, action: null });
+    },
+    onError: (error) => {
+      console.error('Error updating user:', error);
     }
   });
 
   const deleteUserMutation = useMutation({
     mutationFn: (userId) => base44.entities.User.delete(userId),
     onSuccess: () => {
-      queryClient.invalidateQueries(['all-users-management']);
-      queryClient.invalidateQueries(['all-users']);
+      queryClient.invalidateQueries({ queryKey: ['all-users-management'] });
+      queryClient.invalidateQueries({ queryKey: ['all-users'] });
       setConfirmDialog({ open: false, user: null, action: null });
+    },
+    onError: (error) => {
+      console.error('Error deleting user:', error);
     }
   });
 
