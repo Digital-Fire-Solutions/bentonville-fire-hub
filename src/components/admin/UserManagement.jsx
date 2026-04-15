@@ -278,7 +278,9 @@ function UserRow({ user, currentUserEmail, onRoleChange, onStatusChange, onDelet
             </div>
           </div>
         </motion.div>
-      );
+      )}
+    </motion.div>
+  );
 }
 
 export default function UserManagement({ currentUserEmail, defaultCollapsed = false }) {
