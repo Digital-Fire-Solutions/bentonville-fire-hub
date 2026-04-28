@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, ChevronDown, ChevronRight, Download, Settings, Shield, Bell } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronRight, Download, Settings, Pencil, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -15,6 +15,7 @@ export default function ChecksAdmin({ stations, currentUser }) {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [expandedCatTypes, setExpandedCatTypes] = useState({});
   const [newItemForm, setNewItemForm] = useState(null);
+  const [editingItem, setEditingItem] = useState(null); // { id, ...fields }
   const queryClient = useQueryClient();
 
   const { data: categories = [] } = useQuery({
@@ -45,6 +46,11 @@ export default function ChecksAdmin({ stations, currentUser }) {
   const deleteItemMutation = useMutation({
     mutationFn: (id) => base44.entities.CheckItem.delete(id),
     onSuccess: () => { invalidateItems(); toast.success('Item deleted'); },
+  });
+
+  const updateItemMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.CheckItem.update(id, data),
+    onSuccess: () => { invalidateItems(); setEditingItem(null); toast.success('Item updated'); },
   });
 
   const loadTemplateMutation = useMutation({
@@ -186,21 +192,53 @@ export default function ChecksAdmin({ stations, currentUser }) {
                   <p className="text-xs text-slate-500 uppercase tracking-widest mb-2">{sub}</p>
                   <div className="space-y-1">
                     {subItems.map(item => (
-                      <div key={item.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-800/30 group">
-                        <div className="flex-1">
-                          <span className="text-sm text-slate-200">{item.label}</span>
-                          {item.unit && <span className="text-xs text-slate-500 ml-2">({item.unit})</span>}
-                          <span className={`ml-2 text-xs px-1.5 py-0.5 rounded ${item.input_type === 'numeric' ? 'bg-blue-500/20 text-blue-300' : 'bg-green-500/20 text-green-300'}`}>
-                            {item.input_type}
-                          </span>
+                      editingItem?.id === item.id ? (
+                        <div key={item.id} className="p-2 rounded-lg bg-slate-800/60 border border-blue-500/30 space-y-2">
+                          <div className="grid grid-cols-2 gap-2">
+                            <Input placeholder="Label" value={editingItem.label || ''} onChange={e => setEditingItem(p => ({ ...p, label: e.target.value }))} className="bg-slate-700 border-slate-600 text-white text-xs h-7" />
+                            <Input placeholder="Name (key)" value={editingItem.name || ''} onChange={e => setEditingItem(p => ({ ...p, name: e.target.value }))} className="bg-slate-700 border-slate-600 text-white text-xs h-7" />
+                            <select value={editingItem.category_type || ''} onChange={e => setEditingItem(p => ({ ...p, category_type: e.target.value }))} className="bg-slate-700 border border-slate-600 text-white rounded-md px-2 h-7 text-xs">
+                              {CATEGORY_TYPES.map(ct => <option key={ct.value} value={ct.value}>{ct.label}</option>)}
+                            </select>
+                            <Input placeholder="Subcategory" value={editingItem.subcategory || ''} onChange={e => setEditingItem(p => ({ ...p, subcategory: e.target.value }))} className="bg-slate-700 border-slate-600 text-white text-xs h-7" />
+                            <select value={editingItem.input_type || 'pass_fail'} onChange={e => setEditingItem(p => ({ ...p, input_type: e.target.value }))} className="bg-slate-700 border border-slate-600 text-white rounded-md px-2 h-7 text-xs">
+                              <option value="pass_fail">Pass / Fail</option>
+                              <option value="numeric">Numeric</option>
+                              <option value="text">Text</option>
+                            </select>
+                            {editingItem.input_type === 'numeric' && (
+                              <Input placeholder="Unit (PSI, mi...)" value={editingItem.unit || ''} onChange={e => setEditingItem(p => ({ ...p, unit: e.target.value }))} className="bg-slate-700 border-slate-600 text-white text-xs h-7" />
+                            )}
+                          </div>
+                          <div className="flex gap-2">
+                            <button onClick={() => updateItemMutation.mutate({ id: editingItem.id, data: editingItem })} className="flex items-center gap-1 px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-md">
+                              <Check className="w-3 h-3" /> Save
+                            </button>
+                            <button onClick={() => setEditingItem(null)} className="flex items-center gap-1 px-2 py-1 bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs rounded-md">
+                              <X className="w-3 h-3" /> Cancel
+                            </button>
+                          </div>
                         </div>
-                        <button
-                          onClick={() => deleteItemMutation.mutate(item.id)}
-                          className="opacity-0 group-hover:opacity-100 p-1 hover:bg-red-500/20 rounded text-red-400 transition-all"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                      ) : (
+                        <div key={item.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-800/30 group">
+                          <div className="flex-1">
+                            <span className="text-sm text-slate-200">{item.label}</span>
+                            {item.unit && <span className="text-xs text-slate-500 ml-2">({item.unit})</span>}
+                            <span className={`ml-2 text-xs px-1.5 py-0.5 rounded ${item.input_type === 'numeric' ? 'bg-blue-500/20 text-blue-300' : 'bg-green-500/20 text-green-300'}`}>
+                              {item.input_type}
+                            </span>
+                            <span className="ml-1 text-xs text-slate-600">{item.subcategory}</span>
+                          </div>
+                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                            <button onClick={() => setEditingItem({ ...item })} className="p-1 hover:bg-blue-500/20 rounded text-blue-400">
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button onClick={() => deleteItemMutation.mutate(item.id)} className="p-1 hover:bg-red-500/20 rounded text-red-400">
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      )
                     ))}
                   </div>
                 </div>
