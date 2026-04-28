@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, ChevronDown, ChevronRight, Download, Settings, Pencil, Check, X } from 'lucide-react';
@@ -10,13 +10,24 @@ import { CATEGORY_TYPES, APPARATUS_TEMPLATES } from '../../constants/apparatusCh
 import NarcoticsAdmin from './NarcoticsAdmin';
 import ChecklistAlertManager from '../admin/ChecklistAlertManager';
 
-export default function ChecksAdmin({ stations, currentUser }) {
+export default function ChecksAdmin({ stations, currentUser, onNavigationChange }) {
   const [selectedStation, setSelectedStation] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [expandedCatTypes, setExpandedCatTypes] = useState({});
   const [newItemForm, setNewItemForm] = useState(null);
   const [editingItem, setEditingItem] = useState(null); // { id, ...fields }
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!onNavigationChange) return;
+    if (selectedCategory) {
+      onNavigationChange({ onBack: () => setSelectedCategory(null) });
+    } else if (selectedStation) {
+      onNavigationChange({ onBack: () => setSelectedStation(null) });
+    } else {
+      onNavigationChange({ onBack: null });
+    }
+  }, [selectedStation, selectedCategory]);
 
   const { data: categories = [] } = useQuery({
     queryKey: ['check-categories-admin', selectedStation?.id],
@@ -126,10 +137,7 @@ export default function ChecksAdmin({ stations, currentUser }) {
   if (!selectedCategory) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" onClick={() => setSelectedStation(null)} className="border-slate-700 text-slate-300">← Back</Button>
-          <h2 className="text-white font-bold text-lg">{selectedStation.name} — Select Apparatus</h2>
-        </div>
+        <h2 className="text-white font-bold text-lg">{selectedStation.name} — Select Apparatus</h2>
         <div className="grid md:grid-cols-2 gap-3">
           {categories.map(cat => (
             <GlassCard key={cat.id} className="p-4 cursor-pointer hover:bg-slate-800/50 transition-colors border border-slate-700/50" onClick={() => setSelectedCategory(cat)}>
@@ -153,10 +161,7 @@ export default function ChecksAdmin({ stations, currentUser }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" onClick={() => setSelectedCategory(null)} className="border-slate-700 text-slate-300">← Back</Button>
-          <h2 className="text-white font-bold text-lg">{selectedCategory.name}</h2>
-        </div>
+        <h2 className="text-white font-bold text-lg">{selectedCategory.name}</h2>
         <Button
           size="sm"
           onClick={() => { if (window.confirm('This will replace ALL existing check items with the standard NFPA template. Continue?')) loadTemplateMutation.mutate(); }}

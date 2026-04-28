@@ -234,7 +234,7 @@ export default function DepartmentChecks() {
             {isAdmin && activeSection === 'apparatus' && <ApparatusStatus />}
             {isAdmin && activeSection === 'maintenance' && <MaintenanceCalendar stations={stations} currentUser={currentUser} />}
             {isAdmin && activeSection === 'compliance' && <CheckComplianceDashboard stations={stations} currentUser={currentUser} />}
-            {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} currentUser={currentUser} />}
+            {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} currentUser={currentUser} onNavigationChange={setNavigationState} />}
           </div>
         </div>
       </ContentContainer>
