@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill, ArrowLeft, Menu, X, BarChart2 } from 'lucide-react';
+import { ClipboardCheck, Settings, Shield, Package, ArrowLeft, Menu, X } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -11,12 +11,9 @@ import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import SwipeableDrawer from '../components/layout/SwipeableDrawer';
 import ApparatusCheckSelector from '../components/checks/ApparatusCheckSelector';
-import ApparatusStatus from '../components/checks/ApparatusStatus';
 import NarcoticsChecks from '../components/checks/NarcoticsChecks';
-import ApparatusDocumentManager from '../components/checks/ApparatusDocumentManager';
-import MaintenanceCalendar from '../components/checks/MaintenanceCalendar';
-import ChecksAdmin from '../components/checks/ChecksAdmin';
-import CheckComplianceDashboard from '../components/checks/CheckComplianceDashboard';
+import MaintenanceTabs from '../components/checks/MaintenanceTabs';
+import AdminSetupTabs from '../components/checks/AdminSetupTabs';
 import { useIsAdmin } from '../hooks/useIsAdmin';
 
 export default function DepartmentChecks() {
@@ -135,72 +132,24 @@ export default function DepartmentChecks() {
                     </button>
                   )}
 
-                  <button
-                    onClick={() => { setActiveSection('receipts'); setShowNavDrawer(false); }}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                      activeSection === 'receipts' 
-                        ? 'bg-blue-500/25 text-blue-300 border-l-2 border-blue-500'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                    }`}
-                  >
-                    <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
-                      activeSection === 'receipts' ? '' : 'bg-blue-500/15 text-blue-400'
-                    }`}>
-                      <FileText className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="flex-1 text-left text-xs">Receipts & Invoices</span>
-                  </button>
-
                   {isAdmin && (
                     <>
                       <div className="my-2 border-t border-slate-700/50" />
                       
                       <button
-                        onClick={() => { setActiveSection('apparatus'); setShowNavDrawer(false); }}
+                        onClick={() => { setActiveSection('maintenance'); setShowNavDrawer(false); }}
                         className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                          activeSection === 'apparatus' 
+                          activeSection === 'maintenance' 
                             ? 'bg-amber-500/25 text-amber-300 border-l-2 border-amber-500'
                             : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                         }`}
                       >
                         <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
-                          activeSection === 'apparatus' ? '' : 'bg-amber-500/15 text-amber-400'
+                          activeSection === 'maintenance' ? '' : 'bg-amber-500/15 text-amber-400'
                         }`}>
                           <Package className="w-3.5 h-3.5" />
                         </span>
-                        <span className="flex-1 text-left text-xs">Apparatus Status</span>
-                      </button>
-
-                      <button
-                        onClick={() => { setActiveSection('maintenance'); setShowNavDrawer(false); }}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                          activeSection === 'maintenance' 
-                            ? 'bg-pink-500/25 text-pink-300 border-l-2 border-pink-500'
-                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                        }`}
-                      >
-                        <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
-                          activeSection === 'maintenance' ? '' : 'bg-pink-500/15 text-pink-400'
-                        }`}>
-                          <FileBarChart className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="flex-1 text-left text-xs">Maintenance Calendar</span>
-                      </button>
-
-                      <button
-                        onClick={() => { setActiveSection('compliance'); setShowNavDrawer(false); }}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                          activeSection === 'compliance'
-                            ? 'bg-teal-500/25 text-teal-300 border-l-2 border-teal-500'
-                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                        }`}
-                      >
-                        <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
-                          activeSection === 'compliance' ? '' : 'bg-teal-500/15 text-teal-400'
-                        }`}>
-                          <BarChart2 className="w-3.5 h-3.5" />
-                        </span>
-                        <span className="flex-1 text-left text-xs">Compliance Report</span>
+                        <span className="flex-1 text-left text-xs">Maintenance</span>
                       </button>
 
                       <button
@@ -230,11 +179,8 @@ export default function DepartmentChecks() {
           <div className="min-h-[50vh]">
             {activeSection === 'checks' && <ApparatusCheckSelector currentUser={currentUser} onNavigationChange={setNavigationState} />}
             {isParamedic && activeSection === 'narcotic-checks' && <NarcoticsChecks stations={stations} currentUser={currentUser} />}
-            {activeSection === 'receipts' && <ApparatusDocumentManager stations={stations} currentUser={currentUser} />}
-            {isAdmin && activeSection === 'apparatus' && <ApparatusStatus />}
-            {isAdmin && activeSection === 'maintenance' && <MaintenanceCalendar stations={stations} currentUser={currentUser} />}
-            {isAdmin && activeSection === 'compliance' && <CheckComplianceDashboard stations={stations} currentUser={currentUser} />}
-            {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} currentUser={currentUser} onNavigationChange={setNavigationState} />}
+            {isAdmin && activeSection === 'maintenance' && <MaintenanceTabs stations={stations} currentUser={currentUser} />}
+            {isAdmin && activeSection === 'admin' && <AdminSetupTabs stations={stations} currentUser={currentUser} onNavigationChange={setNavigationState} />}
           </div>
         </div>
       </ContentContainer>
