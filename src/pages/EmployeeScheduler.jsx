@@ -9,6 +9,7 @@ import { INITIAL_SHIFT_FORM, INITIAL_TIME_OFF_FORM, INITIAL_SWAP_FORM } from '..
 import { useSchedulerData } from '../hooks/useSchedulerData';
 import { useSchedulerMutations } from '../hooks/useSchedulerMutations';
 import { getUserDisplayName } from '../components/utils/userUtils';
+import { useIsAdmin } from '../hooks/useIsAdmin';
 
 import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
@@ -50,7 +51,7 @@ export default function EmployeeScheduler() {
 
   useEffect(() => { base44.auth.me().then(setCurrentUser); }, []);
 
-  const isAdmin = currentUser?.role === 'admin';
+  const isAdmin = useIsAdmin(currentUser);
 
   const { stations, users, manualShifts, shifts, timeOffRequests, shiftSwaps, leaveBalance, employeeRoles, isLoading } =
     useSchedulerData({ currentUser, isAdmin, currentMonth });

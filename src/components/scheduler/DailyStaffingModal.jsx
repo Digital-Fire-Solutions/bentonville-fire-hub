@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { getUserDisplayName } from '../utils/userUtils';
 import { getShiftForDate } from '../../utils/shiftUtils';
+import { useIsAdmin } from '../../hooks/useIsAdmin';
 import { useMoveStaff } from '../../hooks/useMoveStaff';
 import StationStaffingWidget from './widgets/StationStaffingWidget';
 import StandbyEventsWidget from './widgets/StandbyEventsWidget';
@@ -32,7 +33,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   useEffect(() => { base44.auth.me().then(setCurrentUser); }, []);
 
-  const isAdmin = currentUser?.role === 'admin';
+  const isAdmin = useIsAdmin(currentUser);
 
   const { dateStr, userPreferences, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users });
 
