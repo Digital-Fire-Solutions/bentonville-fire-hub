@@ -212,7 +212,11 @@ export default function StationStaffingWidget({
                                     {rank ? (rank.abbreviation || rank.name) : getRoleLabel(shift.role)}
                                   </span>
                                   {emsLevel && (
-                                    <span className="text-[9px] px-1.5 py-0.5 rounded border font-medium bg-emerald-500/20 border-emerald-500/40 text-emerald-300">
+                                    <span className={`text-[9px] px-1.5 py-0.5 rounded border font-medium ${
+                                      emsLevel?.toLowerCase().includes('paramedic')
+                                        ? 'bg-yellow-500/20 border-yellow-400/50 text-yellow-300'
+                                        : 'bg-white/10 border-white/30 text-white'
+                                    }`}>
                                       {emsLevel}
                                     </span>
                                   )}
