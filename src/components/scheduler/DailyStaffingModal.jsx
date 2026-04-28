@@ -37,7 +37,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
 
 
-  const { dateStr, userPreferences, users: resolvedUsers, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users: propUsers });
+  const { dateStr, userPreferences, users: resolvedUsers, departmentRanks, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users: propUsers });
 
   const invalidateShifts = () => queryClient.invalidateQueries(['employee-shifts']);
   const createShiftMutation = useMutation({ mutationFn: d => base44.entities.EmployeeShift.create(d), onSuccess: invalidateShifts });
@@ -114,7 +114,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
               </Tabs>
 
               <StationStaffingWidget
-                stations={stations} shifts={dayShifts} users={resolvedUsers} dateStr={dateStr}
+                stations={stations} shifts={dayShifts} users={resolvedUsers} departmentRanks={departmentRanks} dateStr={dateStr}
                 isAdmin={isAdmin} currentUser={currentUser}
                 onCreateShift={d => createShiftMutation.mutate(d)}
                 onUpdateShift={(id, data) => updateShiftMutation.mutate({ id, data })}

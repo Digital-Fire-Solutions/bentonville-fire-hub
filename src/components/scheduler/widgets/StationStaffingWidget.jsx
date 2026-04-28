@@ -12,6 +12,7 @@ export default function StationStaffingWidget({
   stations,
   shifts,
   users,
+  departmentRanks = [],
   dateStr,
   isAdmin,
   currentUser,
@@ -197,16 +198,15 @@ export default function StationStaffingWidget({
                             <span className="text-xs font-medium truncate text-white">
                               {getDisplayName(shift.employee_email, shift.employee_name)}
                             </span>
-                            <span className="text-[10px] text-slate-400 capitalize">
-                              • {getRoleLabel(shift.role)}
-                            </span>
                             {(() => {
                               const user = users.find(u => u.email === shift.employee_email);
-                              return user?.secondary_role ? (
-                                <span className="text-[10px] px-1 py-0.5 rounded bg-slate-600/50 text-slate-300 capitalize">
-                                  {getRoleLabel(user.secondary_role)}
+                              const rank = departmentRanks.find(r => r.id === user?.department_rank_id);
+                              const role = getRoleLabel(shift.role);
+                              return (
+                                <span className="text-[10px] text-slate-400">
+                                  • {rank ? `${rank.abbreviation || rank.name} / ${role}` : role}
                                 </span>
-                              ) : null;
+                              );
                             })()}
                           </div>
                           {shift.start_time && shift.end_time && (

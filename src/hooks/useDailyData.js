@@ -119,6 +119,7 @@ export function useDailyData({ date, shifts, users: propUsers }) {
     dateStr,
     userPreferences: [],
     users,
+    departmentRanks,
     dayTimeOff,
     timeOffEmails,
     dayShifts,
