@@ -1,20 +1,16 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Activity, Flame, BookOpen } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
 import ChatBubble from '../components/chat/ChatBubble';
-import NotificationBell from '../components/notifications/NotificationBell.jsx';
 import NewsTicker from '../components/home/NewsTicker';
 import WidgetCatalog from '../components/dashboard/WidgetCatalog';
 import HomeHeader from '../components/home/HomeHeader';
 import NavCard from '../components/home/NavCard';
-
-const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1, delayChildren: 0.2 } } };
 
 const DEFAULT_WIDGETS = [
   { id: 'bulletin', name: 'Bulletin Board', enabled: true, size: 'full', order: 0, design: 'default' },
@@ -24,20 +20,21 @@ const DEFAULT_WIDGETS = [
 ];
 
 export default function Home() {
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null);
   const [showCatalog, setShowCatalog] = useState(false);
   const [dragOverZone, setDragOverZone] = useState(false);
-  const [hospitals, setHospitals] = useState([]);
   const { themeId, decorations, isHoliday } = useTheme();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const fetchTimeoutRef = React.useRef(null);
 
-  useEffect(() => {
-    base44.auth.me().then(user => { setIsAdmin(user?.role === 'admin'); setCurrentUser(user); }).catch(() => {});
-  }, []);
+  const { data: currentUser = null } = useQuery({
+    queryKey: ['current-user'],
+    queryFn: () => base44.auth.me(),
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+  const isAdmin = currentUser?.role === 'admin';
 
   useEffect(() => {
     if (searchParams.get('editDashboard') === 'true') { setShowCatalog(true); setSearchParams({}); }
@@ -60,9 +57,7 @@ export default function Home() {
   const { data: hourlyWeather } = useQuery({ queryKey: ['hourly-weather'], queryFn: async () => { const r = await base44.functions.invoke('getHourlyWeather'); return r.data; }, staleTime: 6 * 60 * 60 * 1000, gcTime: 12 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000, refetchOnWindowFocus: false });
   const { data: burnStatusData } = useQuery({ queryKey: ['burn-status'], queryFn: async () => { const s = await base44.entities.BurnStatus.list(); return s[0] || null; }, staleTime: 30 * 60 * 1000, gcTime: 60 * 60 * 1000, refetchOnWindowFocus: false });
 
-  useEffect(() => {
-    base44.entities.Hospital.filter({ is_active: true }, 'order', 50).then(setHospitals);
-  }, []);
+
 
   const burnStatus = useMemo(() => {
     if (burnStatusData?.override_status !== undefined && burnStatusData?.override_status !== null) return { canBurn: burnStatusData.override_status, loading: false };
@@ -115,7 +110,7 @@ export default function Home() {
         isHoliday={isHoliday} decorations={decorations}
       />
 
-      <NewsTicker />
+      <NewsTicker userIsAdmin={isAdmin} />
 
       <div
         className={`relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8 transition-all duration-200 ${dragOverZone ? 'ring-2 ring-emerald-500/50 bg-emerald-500/5 rounded-2xl' : ''}`}
@@ -123,7 +118,7 @@ export default function Home() {
         onDragLeave={() => setDragOverZone(false)}
         onDrop={handleDrop}
       >
-        <motion.div variants={containerVariants} initial="hidden" animate="visible" className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full">
+        <div className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full">
 
           {/* EMS + Fire row (or standalone) */}
           {showRowLayout ? (
@@ -142,7 +137,7 @@ export default function Home() {
           {getWidget('training')?.enabled && (
             <NavCard to="Training" gradient="from-emerald-400 via-emerald-500 to-teal-600" icon={BookOpen} title="Training" subtitle="Resources & Schedule" size={getWidget('training').size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.accentColor} particle={decorations.particles?.[2]} />
           )}
-        </motion.div>
+        </div>
       </div>
 
       <WidgetCatalog isOpen={showCatalog} onClose={() => setShowCatalog(false)} onAddWidget={handleAddWidget} addedWidgetIds={preferences?.dashboard_widgets?.map(w => w.id) || DEFAULT_WIDGETS.map(w => w.id)} />
