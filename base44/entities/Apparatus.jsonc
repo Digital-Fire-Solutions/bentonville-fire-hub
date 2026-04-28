@@ -48,6 +48,29 @@
       "type": "string",
       "description": "Linked NarcoticsLocation ID for the narcotics tracking system"
     },
+    "staffing_requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Role key (e.g., captain, engineer, firefighter, paramedic, emt)"
+          },
+          "label": {
+            "type": "string",
+            "description": "Custom display label for this position"
+          },
+          "count": {
+            "type": "number",
+            "default": 1,
+            "description": "Number of people needed in this role"
+          }
+        }
+      },
+      "default": [],
+      "description": "Required staffing roles for this apparatus"
+    },
     "is_active": {
       "type": "boolean",
       "default": true,

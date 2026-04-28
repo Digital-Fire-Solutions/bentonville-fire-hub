@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
+import ApparatusStaffingEditor from './ApparatusStaffingEditor';
 
 const BLANK = { unit_id: '', type: '', station_id: '', description: '', year: '', make_model: '', has_narcotics: false, check_frequency: 'daily', is_active: true };
 
@@ -83,6 +84,12 @@ function ApparatusRow({ apparatus, apparatusTypes, stations, onSave, onDelete })
               <p className="text-slate-400 text-xs">Auto-adds to narcotics tracking locations</p>
             </div>
           </label>
+          <div className="border-t border-white/10 pt-3">
+            <ApparatusStaffingEditor
+              requirements={form.staffing_requirements || []}
+              onChange={reqs => setForm({ ...form, staffing_requirements: reqs })}
+            />
+          </div>
           <div className="flex gap-2 pt-1">
             <Button size="sm" onClick={save} className="bg-emerald-600 hover:bg-emerald-700 h-8"><Check className="w-3.5 h-3.5 mr-1" />Save</Button>
             <Button size="sm" variant="ghost" onClick={cancel} className="h-8 text-slate-400"><X className="w-3.5 h-3.5 mr-1" />Cancel</Button>
@@ -112,6 +119,15 @@ function ApparatusRow({ apparatus, apparatusTypes, stations, onSave, onDelete })
             </div>
             {(apparatus.year || apparatus.make_model) && (
               <p className="text-slate-400 text-xs">{[apparatus.year, apparatus.make_model].filter(Boolean).join(' · ')}</p>
+            )}
+            {apparatus.staffing_requirements?.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1">
+                {apparatus.staffing_requirements.map((req, i) => (
+                  <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/30 text-indigo-300">
+                    {req.count > 1 ? `${req.count}× ` : ''}{req.label}
+                  </span>
+                ))}
+              </div>
             )}
           </div>
           <div className="flex items-center gap-1">
@@ -331,6 +347,12 @@ export default function ApparatusManager() {
               <p className="text-slate-400 text-xs">Automatically tracked in narcotics module</p>
             </div>
           </label>
+          <div className="border-t border-white/10 pt-3">
+            <ApparatusStaffingEditor
+              requirements={form.staffing_requirements || []}
+              onChange={reqs => setForm({ ...form, staffing_requirements: reqs })}
+            />
+          </div>
           <p className="text-xs text-slate-500">Assigning a station will automatically create a linked apparatus entry in the Department Checks system.</p>
           <Button size="sm" onClick={() => createMutation.mutate(form)} disabled={!form.unit_id || !form.type || createMutation.isPending} className="bg-emerald-600 hover:bg-emerald-700 h-8">
             <Plus className="w-3.5 h-3.5 mr-1" />{createMutation.isPending ? 'Adding...' : 'Add Apparatus'}
