@@ -6,14 +6,15 @@ import { base44 } from '@/api/base44Client';
  * Falls back to false while loading or if no rank is assigned.
  */
 export function useIsAdmin(currentUser) {
-  const { data: rank } = useQuery({
-    queryKey: ['department-rank-single', currentUser?.department_rank_id],
-    queryFn: () => base44.entities.DepartmentRank.filter({ id: currentUser.department_rank_id }),
+  const { data: ranks = [] } = useQuery({
+    queryKey: ['department-ranks'],
+    queryFn: () => base44.entities.DepartmentRank.list('order'),
     enabled: !!currentUser?.department_rank_id,
     staleTime: 10 * 60 * 1000,
     refetchOnWindowFocus: false,
-    select: (data) => data[0] || null,
   });
 
+  if (!currentUser?.department_rank_id) return false;
+  const rank = ranks.find(r => r.id === currentUser.department_rank_id);
   return rank?.is_admin === true;
 }
