@@ -77,6 +77,6 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
