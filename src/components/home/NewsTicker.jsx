@@ -183,33 +183,27 @@ function BulletinAdminModal({ isOpen, onClose }) {
   );
 }
 
-export default function NewsTicker({ isAdmin = false }) {
+export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
   const tickerRef = useRef(null);
   const innerRef = useRef(null);
   const [duration, setDuration] = useState(30);
   const [showAdmin, setShowAdmin] = useState(false);
 
-  const { data: currentUser } = useQuery({
-    queryKey: ['news-ticker-user'],
-    queryFn: () => base44.auth.me(),
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const userIsAdmin = currentUser?.role === 'admin';
-
   const { data: bulletins = [] } = useQuery({
     queryKey: ['bulletins-ticker'],
     queryFn: () => base44.entities.Bulletin.filter({ is_active: true }),
-    refetchInterval: 60 * 1000,
-    staleTime: 30 * 1000,
+    refetchInterval: 10 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   const today = new Date().toISOString().slice(0, 10);
   const { data: dailyNotes = [] } = useQuery({
     queryKey: ['daily-notes-ticker', today],
     queryFn: () => base44.entities.DailyNote.filter({ date: today }),
-    refetchInterval: 60 * 1000,
-    staleTime: 30 * 1000,
+    refetchInterval: 10 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   const sorted = [...bulletins].sort((a, b) => {

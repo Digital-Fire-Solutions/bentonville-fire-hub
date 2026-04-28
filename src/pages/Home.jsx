@@ -61,13 +61,7 @@ export default function Home() {
   const { data: burnStatusData } = useQuery({ queryKey: ['burn-status'], queryFn: async () => { const s = await base44.entities.BurnStatus.list(); return s[0] || null; }, staleTime: 30 * 60 * 1000, gcTime: 60 * 60 * 1000, refetchOnWindowFocus: false });
 
   useEffect(() => {
-    const fetchHospitals = () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50).then(setHospitals);
-    fetchHospitals();
-    const unsubscribe = base44.entities.Hospital.subscribe(() => {
-      clearTimeout(fetchTimeoutRef.current);
-      fetchTimeoutRef.current = setTimeout(fetchHospitals, 30000);
-    });
-    return () => { unsubscribe(); clearTimeout(fetchTimeoutRef.current); };
+    base44.entities.Hospital.filter({ is_active: true }, 'order', 50).then(setHospitals);
   }, []);
 
   const burnStatus = useMemo(() => {

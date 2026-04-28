@@ -35,15 +35,15 @@ export default function QuickLinksMenu({ compact = false }) {
   }, []);
 
   const { data: preferences } = useQuery({
-    queryKey: ['user-preferences-quicklinks', currentUser?.email],
+    queryKey: ['user-preferences', currentUser?.email],
     queryFn: async () => {
       if (!currentUser?.email) return null;
       const prefs = await base44.entities.UserPreferences.filter({ created_by: currentUser.email });
       return prefs[0] || null;
     },
     enabled: !!currentUser?.email,
-    staleTime: 5 * 60 * 1000,
-    cacheTime: 10 * 60 * 1000
+    staleTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   const updateMutation = useMutation({
@@ -54,7 +54,7 @@ export default function QuickLinksMenu({ compact = false }) {
         return base44.entities.UserPreferences.create({ quick_links: quickLinks });
       }
     },
-    onSuccess: () => queryClient.invalidateQueries(['user-preferences-quicklinks'])
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['user-preferences', currentUser?.email] })
   });
 
   const quickLinks = useMemo(() => {

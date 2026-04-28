@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -172,33 +172,17 @@ export default function ERStatusInline() {
   const [open, setOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const queryClient = useQueryClient();
-  const fetchTimeoutRef = useRef(null);
 
   React.useEffect(() => {
     base44.auth.me().then(setCurrentUser).catch(() => {});
   }, []);
 
   const { data: hospitals = [] } = useQuery({
-    queryKey: ['hospitals-inline'],
+    queryKey: ['hospitals'],
     queryFn: () => base44.entities.Hospital.filter({ is_active: true }, 'order', 50),
-    staleTime: 2 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
-
-  React.useEffect(() => {
-    const unsubscribe = base44.entities.Hospital.subscribe((event) => {
-      if (event.type === 'update' || event.type === 'delete' || event.type === 'create') {
-        clearTimeout(fetchTimeoutRef.current);
-        fetchTimeoutRef.current = setTimeout(() => {
-          queryClient.invalidateQueries(['hospitals-inline']);
-        }, 5000);
-      }
-    });
-    return () => {
-      unsubscribe();
-      clearTimeout(fetchTimeoutRef.current);
-    };
-  }, [queryClient]);
 
   const isAdmin = currentUser?.role === 'admin';
 
@@ -218,18 +202,18 @@ export default function ERStatusInline() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['hospitals-inline']);
+      queryClient.invalidateQueries({ queryKey: ['hospitals'] });
     },
   });
 
   const addMutation = useMutation({
     mutationFn: ({ name, abbr }) => base44.entities.Hospital.create({ name, abbreviation: abbr, status: 'normal', is_active: true, order: hospitals.length }),
-    onSuccess: () => queryClient.invalidateQueries(['hospitals']),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['hospitals'] }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Hospital.update(id, { is_active: false }),
-    onSuccess: () => queryClient.invalidateQueries(['hospitals']),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['hospitals'] }),
   });
 
   const hasDivert = hospitals.some(h => h.status === 'divert');
@@ -243,8 +227,7 @@ export default function ERStatusInline() {
 
   return (
     <>
-      <motion.button
-        whileTap={{ scale: 0.92 }}
+      <button
         onClick={() => setOpen(true)}
         className={`flex items-center gap-1.5 h-7 px-2.5 rounded-lg border transition-all text-xs font-semibold ${btnBg}`}
       >
@@ -253,7 +236,7 @@ export default function ERStatusInline() {
         {(hasDivert || hasDelay) && (
           <span className="leading-none font-bold">{hasDivert ? 'DIVERT' : 'DELAY'}</span>
         )}
-      </motion.button>
+      </button>
 
       {open && createPortal(
         <AnimatePresence>
