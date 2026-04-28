@@ -19,7 +19,7 @@ import MoveDialog from './modals/MoveDialog';
 import OpenShiftDialog from './modals/OpenShiftDialog';
 import StandbyDialog from './modals/StandbyDialog';
 
-export default function DailyStaffingModal({ isOpen, onClose, date, stations, shifts, users }) {
+export default function DailyStaffingModal({ isOpen, onClose, date, stations, shifts, users: propUsers }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [draggedShift, setDraggedShift] = useState(null);
   const [dragOverStation, setDragOverStation] = useState(null);
@@ -35,7 +35,9 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   const isAdmin = useIsAdmin(currentUser);
 
-  const { dateStr, userPreferences, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users });
+
+
+  const { dateStr, userPreferences, users: resolvedUsers, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users });
 
   const invalidateShifts = () => queryClient.invalidateQueries(['employee-shifts']);
   const createShiftMutation = useMutation({ mutationFn: d => base44.entities.EmployeeShift.create(d), onSuccess: invalidateShifts });
@@ -112,7 +114,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
               </Tabs>
 
               <StationStaffingWidget
-                stations={stations} shifts={dayShifts} users={users} dateStr={dateStr}
+                stations={stations} shifts={dayShifts} users={resolvedUsers} dateStr={dateStr}
                 isAdmin={isAdmin} currentUser={currentUser}
                 onCreateShift={d => createShiftMutation.mutate(d)}
                 onUpdateShift={(id, data) => updateShiftMutation.mutate({ id, data })}
@@ -129,14 +131,14 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 currentShiftType={getShiftForDate(date)}
               />
 
-              {date.getDay() >= 1 && date.getDay() <= 5 && users && (
+              {date.getDay() >= 1 && date.getDay() <= 5 && resolvedUsers?.length > 0 && (
                 <div className="bg-slate-800/50 rounded-xl p-4 border border-slate-700/50">
                   <h3 className="text-white font-semibold mb-3 flex items-center gap-2"><span className="text-purple-400">📋</span> Administration</h3>
                   <div className="flex flex-wrap gap-2">
-                    {users.filter(u => u?.assigned_shift === 'Administration' && !timeOffEmails.includes(u?.email)).map(user => (
+                    {resolvedUsers.filter(u => u?.assigned_shift === 'Administration' && !timeOffEmails.includes(u?.email)).map(user => (
                       <div key={user?.id} className="bg-purple-900/30 border border-purple-600/50 rounded-lg px-3 py-2 text-sm text-white">{getDisplayName(user?.email, getUserDisplayName(user))}</div>
                     ))}
-                    {users.filter(u => u?.assigned_shift === 'Administration').length === 0 && <p className="text-slate-500 text-sm">No administration staff assigned</p>}
+                    {resolvedUsers.filter(u => u?.assigned_shift === 'Administration').length === 0 && <p className="text-slate-500 text-sm">No administration staff assigned</p>}
                   </div>
                 </div>
               )}
