@@ -37,7 +37,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
 
 
-  const { dateStr, userPreferences, users: resolvedUsers, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users });
+  const { dateStr, userPreferences, users: resolvedUsers, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users: propUsers });
 
   const invalidateShifts = () => queryClient.invalidateQueries(['employee-shifts']);
   const createShiftMutation = useMutation({ mutationFn: d => base44.entities.EmployeeShift.create(d), onSuccess: invalidateShifts });
@@ -53,7 +53,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     onSuccess: () => { queryClient.invalidateQueries(['daily-notes']); toast.success('Note deleted'); },
   });
 
-  const { createStandbyMutation, deleteStandbyMutation, updateStandbyMutation } = useStandbyMutations({ users, preferences: userPreferences });
+  const { createStandbyMutation, deleteStandbyMutation, updateStandbyMutation } = useStandbyMutations({ users: resolvedUsers, preferences: userPreferences });
   const { isSaving, executeMove } = useMoveStaff(shifts, stations);
 
   const handleDragOverScroll = useCallback((e) => {
