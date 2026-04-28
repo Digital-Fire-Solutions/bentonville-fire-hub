@@ -15,7 +15,7 @@ import ApparatusStatus from '../components/checks/ApparatusStatus';
 import NarcoticsChecks from '../components/checks/NarcoticsChecks';
 import ApparatusDocumentManager from '../components/checks/ApparatusDocumentManager';
 import MaintenanceCalendar from '../components/checks/MaintenanceCalendar';
-import ChecksAdmin from '../components/checks/ChecksAdmin';
+import ChecksAdmin from '../components/checks/ChecksAdmin.jsx';
 import CheckComplianceDashboard from '../components/checks/CheckComplianceDashboard';
 import { useIsAdmin } from '../hooks/useIsAdmin';
 

@@ -1,0 +1,69 @@
+{
+  "name": "CheckItem",
+  "type": "object",
+  "properties": {
+    "category_id": {
+      "type": "string",
+      "description": "ID of the parent CheckCategory (apparatus)"
+    },
+    "station_id": {
+      "type": "string",
+      "description": "Station ID"
+    },
+    "category_type": {
+      "type": "string",
+      "description": "Top-level category (e.g., Engine & Powertrain, Cab & Controls)"
+    },
+    "subcategory": {
+      "type": "string",
+      "description": "Subcategory within the top-level category (e.g., Fluids, Tires)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Internal name"
+    },
+    "label": {
+      "type": "string",
+      "description": "Display label shown on form"
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional helper text / instructions"
+    },
+    "input_type": {
+      "type": "string",
+      "enum": [
+        "pass_fail",
+        "numeric",
+        "text"
+      ],
+      "default": "pass_fail",
+      "description": "Type of input expected"
+    },
+    "unit": {
+      "type": "string",
+      "description": "Unit for numeric inputs (e.g., PSI, miles, %)"
+    },
+    "check_frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly"
+      ],
+      "default": "daily"
+    },
+    "order": {
+      "type": "number",
+      "default": 0
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "category_id",
+    "name",
+    "category_type"
+  ]
+}

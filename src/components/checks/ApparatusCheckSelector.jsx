@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useApparatusData } from '../hooks/useApparatusData';
 import { Button } from '../ui/button';
 import GlassCard from '../ui/GlassCard';
-import ApparatusCheckForm from './ApparatusCheckForm';
+import ApparatusCheckForm from './ApparatusCheckForm.jsx';
 import { ChevronRight, Wrench, Building2 } from 'lucide-react';
 import { Progress } from '../ui/progress';
 
