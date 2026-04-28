@@ -31,15 +31,37 @@ export function calcHours(startTime, endTime) {
 /**
  * Generates auto-shift records for all active users across a given month.
  * Pure function — no side effects, easy to test.
+ *
+ * Role resolution priority:
+ *  1. u.assigned_role (legacy direct field)
+ *  2. DepartmentRank.name lowercased (derived from u.department_rank_id)
+ *  3. Fallback: 'firefighter'
  */
-export function generateAutoShifts(users, manualShifts, currentMonth, getDisplayName, getShift, formatDate) {
+export function generateAutoShifts(users, manualShifts, currentMonth, getDisplayName, getShift, formatDate, departmentRanks = []) {
   const start = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
   const end = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0);
   const manualMap = new Map(manualShifts.map(s => [`${s.employee_email}-${s.start_date}`, true]));
   const result = [];
 
+  // Build a rank lookup: rankId -> normalized role string
+  const rankRoleMap = new Map();
+  const VALID_ROLES = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
+  departmentRanks.forEach(rank => {
+    // Try to match rank name to a known role key (case-insensitive, space→underscore)
+    const normalized = rank.name?.toLowerCase().replace(/[\s/]+/g, '_');
+    const matched = VALID_ROLES.find(r => normalized?.includes(r));
+    rankRoleMap.set(rank.id, matched || 'firefighter');
+  });
+
+  const resolveRole = (u) => {
+    if (u.assigned_role) return u.assigned_role;
+    if (u.department_rank_id && rankRoleMap.has(u.department_rank_id)) return rankRoleMap.get(u.department_rank_id);
+    return 'firefighter';
+  };
+
   const activeUsers = users.filter(u =>
-    u.assigned_shift && u.assigned_station && u.assigned_role && u.is_active !== false &&
+    u.assigned_shift && u.assigned_station && u.is_active !== false &&
+    (u.assigned_role || u.department_rank_id) &&
     !u.email?.toLowerCase().includes('test') &&
     !getDisplayName(u)?.toLowerCase().includes('test')
   );
@@ -55,7 +77,7 @@ export function generateAutoShifts(users, manualShifts, currentMonth, getDisplay
         employee_name: getDisplayName(u),
         shift_type: shiftType,
         station: u.assigned_station,
-        role: u.assigned_role,
+        role: resolveRole(u),
         start_date: dateStr,
         end_date: dateStr,
         start_time: '07:00',

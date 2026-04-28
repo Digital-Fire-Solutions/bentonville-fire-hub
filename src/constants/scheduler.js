@@ -1,7 +1,8 @@
-export const ROLE_ORDER = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
-export const STAFFING_ROLES = ['captain', 'engineer', 'firefighter', 'paramedic'];
+export const ROLE_ORDER = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
+export const STAFFING_ROLES = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic'];
 
 export const ROLE_COLORS = {
+  battalion_chief: 'text-purple-300 bg-purple-500/10 border-purple-500/30',
   captain: 'text-yellow-300 bg-yellow-500/10 border-yellow-500/30',
   engineer: 'text-blue-300 bg-blue-500/10 border-blue-500/30',
   firefighter: 'text-red-300 bg-red-500/10 border-red-500/30',
@@ -9,9 +10,9 @@ export const ROLE_COLORS = {
   emt: 'text-teal-300 bg-teal-500/10 border-teal-500/30',
 };
 
-export const ROLE_ABBR = { captain: 'C', engineer: 'E', firefighter: 'FF', paramedic: 'PM', emt: 'EMT' };
+export const ROLE_ABBR = { battalion_chief: 'BC', captain: 'C', engineer: 'E', firefighter: 'FF', paramedic: 'PM', emt: 'EMT' };
 
-export const ROLE_LABELS = { captain: 'Captain', engineer: 'Engineer', firefighter: 'Firefighter', paramedic: 'Paramedic', emt: 'EMT' };
+export const ROLE_LABELS = { battalion_chief: 'Battalion Chief', captain: 'Captain', engineer: 'Engineer', firefighter: 'Firefighter', paramedic: 'Paramedic', emt: 'EMT' };
 
 export const getRoleLabel = (role) => ROLE_LABELS[role] || role;
 

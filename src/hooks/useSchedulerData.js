@@ -62,9 +62,18 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
     refetchOnMount: false,
   });
 
+  // Needed to resolve role from department_rank_id when assigned_role is not set
+  const { data: departmentRanks = [] } = useQuery({
+    queryKey: ['department-ranks'],
+    queryFn: () => base44.entities.DepartmentRank.list('order'),
+    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+  });
+
   const autoShifts = React.useMemo(
-    () => users.length ? generateAutoShifts(users, manualShifts, currentMonth, getUserDisplayName, getShiftForDate, format) : [],
-    [users, manualShifts, currentMonth]
+    () => users.length ? generateAutoShifts(users, manualShifts, currentMonth, getUserDisplayName, getShiftForDate, format, departmentRanks) : [],
+    [users, manualShifts, currentMonth, departmentRanks]
   );
 
   const shifts = React.useMemo(() => [...manualShifts, ...autoShifts], [manualShifts, autoShifts]);
