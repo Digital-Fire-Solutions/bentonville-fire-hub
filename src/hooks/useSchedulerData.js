@@ -71,10 +71,16 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
     refetchOnMount: false,
   });
 
-  const autoShifts = React.useMemo(
-    () => users.length ? generateAutoShifts(users, manualShifts, currentMonth, getUserDisplayName, getShiftForDate, format, departmentRanks) : [],
-    [users, manualShifts, currentMonth, departmentRanks]
-  );
+  // Generate auto-shifts for prev, current, and next month so calendar navigation works
+  const autoShifts = React.useMemo(() => {
+    if (!users.length) return [];
+    const months = [
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1),
+      currentMonth,
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1),
+    ];
+    return months.flatMap(m => generateAutoShifts(users, manualShifts, m, getUserDisplayName, getShiftForDate, format, departmentRanks));
+  }, [users, manualShifts, currentMonth, departmentRanks]);
 
   const shifts = React.useMemo(() => [...manualShifts, ...autoShifts], [manualShifts, autoShifts]);
 

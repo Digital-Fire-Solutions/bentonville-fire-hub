@@ -61,7 +61,6 @@ export function generateAutoShifts(users, manualShifts, currentMonth, getDisplay
 
   const activeUsers = users.filter(u =>
     u.assigned_shift && u.assigned_station && u.is_active !== false &&
-    (u.assigned_role || u.department_rank_id) &&
     !u.email?.toLowerCase().includes('test') &&
     !getDisplayName(u)?.toLowerCase().includes('test')
   );
