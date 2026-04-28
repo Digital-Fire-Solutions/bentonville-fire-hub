@@ -18,7 +18,6 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
   const { data: users = [], isLoading: isLoadingUsers } = useQuery({
     queryKey: ['users-list'],
     queryFn: () => base44.entities.User.list(),
-    enabled: isAdmin,
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -84,7 +83,7 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
 
   const shifts = React.useMemo(() => [...manualShifts, ...autoShifts], [manualShifts, autoShifts]);
 
-  const isLoading = isLoadingShifts || isLoadingTimeOff || isLoadingSwaps || (isAdmin && isLoadingUsers);
+  const isLoading = isLoadingShifts || isLoadingTimeOff || isLoadingSwaps || isLoadingUsers;
 
   return { stations, users, manualShifts, shifts, timeOffRequests, shiftSwaps, leaveBalance, employeeRoles, isLoading };
 }
