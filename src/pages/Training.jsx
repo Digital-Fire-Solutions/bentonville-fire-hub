@@ -10,6 +10,7 @@ import PageHeader from '../components/layout/PageHeader';
 import SwipeableDrawer from '../components/layout/SwipeableDrawer';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
+import { useIsAdmin } from '../hooks/useIsAdmin';
 
 import GlassCard from '../components/ui/GlassCard';
 import TrainingCalendar from '../components/training/TrainingCalendar';
@@ -57,7 +58,8 @@ export default function Training() {
     base44.auth.me().then(setCurrentUser).catch(() => {});
   }, []);
 
-  const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'training_officer';
+  const isAdminByRank = useIsAdmin(currentUser);
+  const isAdmin = isAdminByRank || currentUser?.role === 'admin' || currentUser?.role === 'training_officer';
 
   const { data: featureToggles = [] } = useQuery({
     queryKey: ['feature-toggles'],
