@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill, ArrowLeft, Menu, X } from 'lucide-react';
+import { ClipboardCheck, Settings, FileText, FileBarChart, Shield, Package, Pill, ArrowLeft, Menu, X, BarChart2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -16,6 +16,8 @@ import NarcoticsChecks from '../components/checks/NarcoticsChecks';
 import ApparatusDocumentManager from '../components/checks/ApparatusDocumentManager';
 import MaintenanceCalendar from '../components/checks/MaintenanceCalendar';
 import ChecksAdmin from '../components/checks/ChecksAdmin';
+import CheckComplianceDashboard from '../components/checks/CheckComplianceDashboard';
+import { useIsAdmin } from '../hooks/useIsAdmin';
 
 export default function DepartmentChecks() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -34,8 +36,11 @@ export default function DepartmentChecks() {
     fetchUser();
   }, []);
 
-  const isAdmin = currentUser?.role === 'admin';
-  const isParamedic = currentUser?.role === 'paramedic' || isAdmin;
+  const isAdminByRank = useIsAdmin(currentUser);
+  const isAdmin = isAdminByRank || currentUser?.role === 'admin';
+
+  // Narcotics access: admin, or user whose rank grants narcotics access, or legacy 'paramedic' role
+  const isParamedic = isAdmin || currentUser?.role === 'paramedic' || currentUser?.narcotics_access === true;
 
   const { data: stations = [] } = useQuery({
     queryKey: ['stations'],
@@ -183,6 +188,22 @@ export default function DepartmentChecks() {
                       </button>
 
                       <button
+                        onClick={() => { setActiveSection('compliance'); setShowNavDrawer(false); }}
+                        className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                          activeSection === 'compliance'
+                            ? 'bg-teal-500/25 text-teal-300 border-l-2 border-teal-500'
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                        }`}
+                      >
+                        <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
+                          activeSection === 'compliance' ? '' : 'bg-teal-500/15 text-teal-400'
+                        }`}>
+                          <BarChart2 className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="flex-1 text-left text-xs">Compliance Report</span>
+                      </button>
+
+                      <button
                         onClick={() => { setActiveSection('admin'); setShowNavDrawer(false); }}
                         className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                           activeSection === 'admin' 
@@ -212,6 +233,7 @@ export default function DepartmentChecks() {
             {activeSection === 'receipts' && <ApparatusDocumentManager stations={stations} currentUser={currentUser} />}
             {isAdmin && activeSection === 'apparatus' && <ApparatusStatus />}
             {isAdmin && activeSection === 'maintenance' && <MaintenanceCalendar stations={stations} currentUser={currentUser} />}
+            {isAdmin && activeSection === 'compliance' && <CheckComplianceDashboard stations={stations} currentUser={currentUser} />}
             {isAdmin && activeSection === 'admin' && <ChecksAdmin stations={stations} currentUser={currentUser} />}
           </div>
         </div>

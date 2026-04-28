@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays, isSameMonth, isSameDay, addMonths, subMonths } from 'date-fns';
 import { ChevronLeft, ChevronRight, Plus, Trash2, Wrench } from 'lucide-react';
+import { useIsAdmin } from '../../hooks/useIsAdmin';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
@@ -12,7 +13,8 @@ import { useApparatusData } from '../hooks/useApparatusData';
 import { toast } from 'sonner';
 
 export default function MaintenanceCalendar({ stations, currentUser }) {
-  const isAdmin = currentUser?.role === 'admin';
+  const isAdminByRank = useIsAdmin(currentUser);
+  const isAdmin = isAdminByRank || currentUser?.role === 'admin';
   const queryClient = useQueryClient();
   const { categories } = useApparatusData();
 

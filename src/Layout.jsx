@@ -363,6 +363,7 @@ export default function Layout({ children }) {
             { id: 'receipts', label: 'Receipts & Invoices' },
             { id: 'apparatus', label: 'Apparatus Status' },
             { id: 'maintenance', label: 'Maintenance Calendar' },
+            { id: 'compliance', label: 'Compliance Report' },
             { id: 'admin', label: 'Admin Setup' },
           ];
           return tabs.map(tab => (

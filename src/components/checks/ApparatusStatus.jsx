@@ -163,6 +163,26 @@ export default function ApparatusStatus() {
       changed_by_name: user.full_name
     });
 
+    // Notify all users when apparatus goes OOS or into repair
+    if (moveData.targetStatus === 'Out of Service' || moveData.targetStatus === 'Repairing') {
+      const allUsers = await base44.entities.User.list();
+      const stationName = stationsData.find(s => s.id === moveData.item.station_id)?.name || '';
+      const notifTitle = moveData.targetStatus === 'Out of Service'
+        ? `🚨 ${moveData.item.name} — Out of Service`
+        : `🔧 ${moveData.item.name} — Now Repairing`;
+      const notifMsg = `${moveData.item.name}${stationName ? ` (${stationName})` : ''} has been placed ${moveData.targetStatus === 'Out of Service' ? 'out of service' : 'in for repairs'}.${moveReason ? ` Reason: ${moveReason}` : ''} Updated by ${user.full_name}.`;
+      await Promise.all(allUsers.map(u =>
+        base44.entities.Notification.create({
+          user_email: u.email,
+          type: 'system',
+          title: notifTitle,
+          message: notifMsg,
+          priority: moveData.targetStatus === 'Out of Service' ? 'high' : 'normal',
+          is_read: false,
+        })
+      ));
+    }
+
     toast.success(`${moveData.item.name} moved to ${moveData.targetStatus}`);
     setShowMoveDialog(false);
     setMoveData(null);
