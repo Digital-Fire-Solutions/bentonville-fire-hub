@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, ChevronDown, ChevronRight, Download, Settings } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronRight, Download, Settings, Shield, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import GlassCard from '../ui/GlassCard';
 import { CATEGORY_TYPES, APPARATUS_TEMPLATES } from '../../constants/apparatusCheckTemplates';
+import NarcoticsAdmin from './NarcoticsAdmin';
+import ChecklistAlertManager from '../admin/ChecklistAlertManager';
 
 export default function ChecksAdmin({ stations, currentUser }) {
   const [selectedStation, setSelectedStation] = useState(null);
@@ -81,12 +83,13 @@ export default function ChecksAdmin({ stations, currentUser }) {
 
   if (!selectedStation) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-6">
+        {/* Check Items Setup */}
         <GlassCard className="p-4 border-indigo-500/20 bg-indigo-500/5">
           <div className="flex items-center gap-3">
             <Settings className="w-6 h-6 text-indigo-400" />
             <div>
-              <h2 className="text-lg font-bold text-white">Checks Admin Setup</h2>
+              <h2 className="text-lg font-bold text-white">Apparatus Check Items</h2>
               <p className="text-slate-400 text-sm">Configure check items for each apparatus</p>
             </div>
           </div>
@@ -104,6 +107,12 @@ export default function ChecksAdmin({ stations, currentUser }) {
             </GlassCard>
           ))}
         </div>
+
+        {/* Alerts Manager */}
+        <ChecklistAlertManager collapsed={false} onToggle={() => {}} />
+
+        {/* Narcotics Admin */}
+        <NarcoticsAdmin stations={stations} currentUser={currentUser} />
       </div>
     );
   }
