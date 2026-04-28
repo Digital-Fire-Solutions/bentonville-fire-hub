@@ -1,7 +1,5 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useAllPreferences } from './useUserPreferences';
-import { useStandbyMutations } from './useStandbyMutations';
 import { base44 } from '@/api/base44Client';
 import { format } from 'date-fns';
 import { generateAutoShifts, getShiftForDate } from '../utils/shiftUtils';
@@ -27,8 +25,6 @@ export function useDailyData({ date, shifts, users: propUsers }) {
     staleTime: 10 * 60 * 1000,
     enabled: !!date,
   });
-
-  const { data: userPreferences = [] } = useAllPreferences();
 
   // Fetch users and ranks directly so auto-shifts always work regardless of parent role
   const { data: fetchedUsers = [] } = useQuery({
@@ -113,15 +109,15 @@ export function useDailyData({ date, shifts, users: propUsers }) {
   );
 
   const getDisplayName = (email, fullName) => {
-    const prefs = userPreferences.find(p => p.created_by === email);
-    if (prefs?.chat_display_name) return prefs.chat_display_name;
     const user = users?.find(u => u.email === email);
-    return (user?.first_name && user?.last_name) ? `${user.first_name} ${user.last_name}` : fullName;
+    if (user?.first_name && user?.last_name) return `${user.first_name} ${user.last_name}`;
+    if (user?.full_name) return user.full_name;
+    return fullName || email || '';
   };
 
   return {
     dateStr,
-    userPreferences,
+    userPreferences: [],
     users,
     dayTimeOff,
     timeOffEmails,
