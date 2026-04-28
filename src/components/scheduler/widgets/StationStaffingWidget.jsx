@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { GripVertical, ChevronDown, ChevronUp, ArrowRight, GripHorizontal } from 'lucide-react';
 import UserSearchSelect from '../../ui/UserSearchSelect';
-import { ROLE_ORDER, getRoleLabel, getStationName } from '../../../constants/scheduler';
+import { ROLE_ORDER, getRoleLabel, getStationName, ROLE_COLORS } from '../../../constants/scheduler';
 
 
 
@@ -201,10 +201,21 @@ export default function StationStaffingWidget({
                             {(() => {
                               const user = users.find(u => u.email === shift.employee_email);
                               const rank = departmentRanks.find(r => r.id === user?.department_rank_id);
-                              const role = getRoleLabel(shift.role);
+                              const emsLevel = user?.ems_level;
+                              // Rank badge: use rank's own tailwind color or fallback from ROLE_COLORS
+                              const rankColor = rank?.color
+                                ? `${rank.color} text-white`
+                                : (ROLE_COLORS[shift.role] || 'bg-slate-600/50 text-slate-300');
                               return (
-                                <span className="text-[10px] text-slate-400">
-                                  • {rank ? `${rank.abbreviation || rank.name} / ${role}` : role}
+                                <span className="flex items-center gap-1 flex-wrap">
+                                  <span className={`text-[9px] px-1.5 py-0.5 rounded border font-medium ${rankColor}`}>
+                                    {rank ? (rank.abbreviation || rank.name) : getRoleLabel(shift.role)}
+                                  </span>
+                                  {emsLevel && (
+                                    <span className="text-[9px] px-1.5 py-0.5 rounded border font-medium bg-emerald-500/20 border-emerald-500/40 text-emerald-300">
+                                      {emsLevel}
+                                    </span>
+                                  )}
                                 </span>
                               );
                             })()}
