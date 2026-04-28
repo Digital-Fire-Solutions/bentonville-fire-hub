@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Edit2, Check, X, Truck, FlaskConical } from 'lucide-react';
+import { Plus, Trash2, Edit2, Check, X, Truck, FlaskConical, Copy } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -10,7 +10,7 @@ import ApparatusStaffingEditor from './ApparatusStaffingEditor';
 
 const BLANK = { unit_id: '', type: '', station_id: '', description: '', year: '', make_model: '', has_narcotics: false, check_frequency: 'daily', is_active: true };
 
-function ApparatusRow({ apparatus, apparatusTypes, stations, onSave, onDelete }) {
+function ApparatusRow({ apparatus, apparatusTypes, stations, onSave, onDelete, onCopy }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ ...apparatus });
 
@@ -131,8 +131,9 @@ function ApparatusRow({ apparatus, apparatusTypes, stations, onSave, onDelete })
             )}
           </div>
           <div className="flex items-center gap-1">
-            <button onClick={() => setEditing(true)} className="p-1.5 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"><Edit2 className="w-4 h-4" /></button>
-            <button onClick={() => onDelete(apparatus.id)} className="p-1.5 hover:bg-red-500/10 rounded-lg text-slate-500 hover:text-red-400 transition-colors"><Trash2 className="w-4 h-4" /></button>
+            <button onClick={() => setEditing(true)} className="p-1.5 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors" title="Edit"><Edit2 className="w-4 h-4" /></button>
+            <button onClick={() => onCopy(apparatus)} className="p-1.5 hover:bg-blue-500/10 rounded-lg text-slate-500 hover:text-blue-400 transition-colors" title="Copy"><Copy className="w-4 h-4" /></button>
+            <button onClick={() => onDelete(apparatus.id)} className="p-1.5 hover:bg-red-500/10 rounded-lg text-slate-500 hover:text-red-400 transition-colors" title="Delete"><Trash2 className="w-4 h-4" /></button>
           </div>
         </div>
       )}
@@ -275,6 +276,14 @@ export default function ApparatusManager() {
     onSuccess: () => { invalidate(); toast.success('Apparatus removed'); }
   });
 
+  const handleCopy = (apparatus) => {
+    const { id, check_category_id, narcotics_location_id, created_date, updated_date, created_by, ...rest } = apparatus;
+    setForm({ ...rest, unit_id: '' });
+    setShowAdd(true);
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+    toast.info('Copied — enter a new Unit ID and save');
+  };
+
   const narcoticsApparatus = apparatusList.filter(a => a.has_narcotics);
   const regularApparatus = apparatusList.filter(a => !a.has_narcotics);
 
@@ -367,7 +376,8 @@ export default function ApparatusManager() {
             {narcoticsApparatus.map(a => (
               <ApparatusRow key={a.id} apparatus={a} apparatusTypes={apparatusTypes} stations={stations}
                 onSave={(id, data) => updateMutation.mutate({ id, data })}
-                onDelete={(id) => { if (window.confirm('Delete this apparatus and its linked check category?')) deleteMutation.mutate(id); }} />
+                onDelete={(id) => { if (window.confirm('Delete this apparatus and its linked check category?')) deleteMutation.mutate(id); }}
+                onCopy={handleCopy} />
             ))}
           </div>
         </div>
@@ -380,7 +390,8 @@ export default function ApparatusManager() {
             {regularApparatus.map(a => (
               <ApparatusRow key={a.id} apparatus={a} apparatusTypes={apparatusTypes} stations={stations}
                 onSave={(id, data) => updateMutation.mutate({ id, data })}
-                onDelete={(id) => { if (window.confirm('Delete this apparatus and its linked check category?')) deleteMutation.mutate(id); }} />
+                onDelete={(id) => { if (window.confirm('Delete this apparatus and its linked check category?')) deleteMutation.mutate(id); }}
+                onCopy={handleCopy} />
             ))}
           </div>
         </div>
