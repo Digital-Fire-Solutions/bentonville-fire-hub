@@ -20,7 +20,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
   const assistantTitle = isHazMat ? 'HazMat Specialist' : isFire ? 'Fire SOG Assistant' : 'Protocol Assistant';
   const assistantImage = isHazMat ?
   'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/cb702d170_Gemini_Generated_Image_mmylv5mmylv5mmyl.png' :
-  isFire ? 'https://media.base44.com/images/public/691e6615851305b0a2ce7c54/c283c5605_generated_image.png' :
+  isFire ? 'https://media.base44.com/images/public/691e6615851305b0a2ce7c54/9534d0fc2_generated_image.png' :
   'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/82dc2b4a1_8a4056df-f07f-4701-83d6-d1c0b47e2a8f.png';
   const assistantColor = isHazMat ? 'from-yellow-600 to-yellow-700' : isFire ? 'from-orange-600 to-red-700' : 'from-blue-600 to-indigo-700';
 
