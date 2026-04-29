@@ -428,18 +428,18 @@ export default function RigSideReport({ station, stationApparatus, currentUser }
   const [showNewAlert, setShowNewAlert] = useState(false);
   const [filterStatus, setFilterStatus] = useState('open');
 
+  const { data: alerts = [] } = useQuery({
+    queryKey: ['handoff-alerts', station.id],
+    queryFn: () => base44.entities.HandoffAlert.filter({ station_id: station.id }, '-created_date'),
+    refetchInterval: 60 * 1000,
+  });
+
   const handleDeleteAlert = async (alertId) => {
     if (!window.confirm('Delete this alert?')) return;
     await base44.entities.HandoffAlert.delete(alertId);
     queryClient.invalidateQueries({ queryKey: ['handoff-alerts', station.id] });
     toast.success('Alert deleted');
   };
-
-  const { data: alerts = [] } = useQuery({
-    queryKey: ['handoff-alerts', station.id],
-    queryFn: () => base44.entities.HandoffAlert.filter({ station_id: station.id }, '-created_date'),
-    refetchInterval: 60 * 1000,
-  });
 
   const filteredAlerts = filterStatus === 'all'
     ? alerts
