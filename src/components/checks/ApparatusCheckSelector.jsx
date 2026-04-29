@@ -5,7 +5,7 @@ import { useApparatusData } from '../hooks/useApparatusData';
 import GlassCard from '../ui/GlassCard';
 import ApparatusCheckForm from './ApparatusCheckForm';
 import RigSideReport from './RigSideReport';
-import { ChevronRight, Wrench, Building2, ClipboardList, BookOpen } from 'lucide-react';
+import { ChevronRight, Wrench, Building2, ClipboardList, BookOpen, AlertTriangle } from 'lucide-react';
 import { Progress } from '../ui/progress';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
@@ -33,6 +33,13 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
   const { data: stations = [] } = useQuery({
     queryKey: ['stations'],
     queryFn: () => base44.entities.Station.filter({ is_active: true }, 'name')
+  });
+
+  // Fetch open alerts for all stations to show badges
+  const { data: allOpenAlerts = [] } = useQuery({
+    queryKey: ['all-open-handoff-alerts'],
+    queryFn: () => base44.entities.HandoffAlert.filter({ status: 'open' }),
+    staleTime: 60 * 1000,
   });
 
   // Auto-populate a HandoffAlert when a check has failures
@@ -197,15 +204,41 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
     );
   }
 
+  // Overall summary
+  const totalApparatus = categories.filter(c => c.is_active).length;
+  const totalCheckedToday = categories.filter(c => {
+    if (!c.last_check_date || !c.is_active) return false;
+    return new Date(c.last_check_date).toDateString() === new Date().toDateString();
+  }).length;
+  const totalOpenAlerts = allOpenAlerts.length;
+
   // Station selection view
   return (
     <div className="space-y-4">
-      <GlassCard className="p-6 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/20">
-        <div className="flex items-center gap-3">
-          <Wrench className="w-8 h-8 text-blue-400" />
-          <div>
-            <h2 className="text-2xl font-bold text-white">Apparatus Checks</h2>
-            <p className="text-slate-400 text-sm">Select your station to begin daily inspection</p>
+      {/* Summary bar */}
+      <GlassCard className="p-4 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/20">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-3">
+            <Wrench className="w-7 h-7 text-blue-400 flex-shrink-0" />
+            <div>
+              <h2 className="text-xl font-bold text-white">Apparatus Checks</h2>
+              <p className="text-slate-400 text-xs">Select your station to begin daily inspection</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="text-center">
+              <p className="text-2xl font-bold text-blue-400">{totalCheckedToday}<span className="text-slate-500 text-sm font-normal">/{totalApparatus}</span></p>
+              <p className="text-xs text-slate-400">Checked Today</p>
+            </div>
+            {totalOpenAlerts > 0 && (
+              <div className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/30">
+                <AlertTriangle className="w-4 h-4 text-amber-400" />
+                <div>
+                  <p className="text-amber-300 font-bold text-sm leading-none">{totalOpenAlerts}</p>
+                  <p className="text-amber-400/70 text-xs">Open Alerts</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </GlassCard>
@@ -218,6 +251,7 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
             const lastCheck = new Date(a.last_check_date);
             return lastCheck.toDateString() === new Date().toDateString();
           }).length;
+          const stationOpenAlerts = allOpenAlerts.filter(a => a.station_id === station.id).length;
 
           const stationColor = station.color || 'bg-blue-600';
           const borderColor = stationColor.replace('bg-', 'border-');
@@ -233,12 +267,19 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
               <div className="space-y-3 relative z-10">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3 flex-1">
-                    <div className={`w-12 h-12 rounded-xl ${stationColor} flex items-center justify-center shadow-xl flex-shrink-0 border-2 border-white/10`}>
-                      <span className="text-white font-bold text-lg">{station.number}</span>
+                    <div className="relative">
+                      <div className={`w-12 h-12 rounded-xl ${stationColor} flex items-center justify-center shadow-xl flex-shrink-0 border-2 border-white/10`}>
+                        <span className="text-white font-bold text-lg">{station.number}</span>
+                      </div>
+                      {stationOpenAlerts > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-amber-500 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-lg">
+                          {stationOpenAlerts}
+                        </span>
+                      )}
                     </div>
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{station.name}</h3>
-                      <p className="text-xs text-slate-400 mt-1">{stationApparatus.length} apparatus</p>
+                      <p className="text-xs text-slate-400 mt-1">{stationApparatus.length} apparatus{stationOpenAlerts > 0 ? ` · ${stationOpenAlerts} open alert${stationOpenAlerts > 1 ? 's' : ''}` : ''}</p>
                     </div>
                   </div>
                   <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition" />

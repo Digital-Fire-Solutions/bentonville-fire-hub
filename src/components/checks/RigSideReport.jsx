@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import {
   AlertTriangle, Info, Zap, CheckCircle2, Clock, MessageSquare,
-  Plus, ChevronDown, ChevronRight, Send, Pencil, Save, X
+  Plus, ChevronDown, ChevronRight, Send, Pencil, Save, X, Trash2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,10 +48,12 @@ const STATUS_CONFIG = {
 };
 
 // ─── Alert Card ───────────────────────────────────────────────────────────────
-function AlertCard({ alert, currentUser, onUpdate }) {
+function AlertCard({ alert, currentUser, onUpdate, onDelete }) {
   const [expanded, setExpanded] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editForm, setEditForm] = useState({ title: alert.title, description: alert.description || '', priority: alert.priority });
   const queryClient = useQueryClient();
   const cfg = PRIORITY_CONFIG[alert.priority] || PRIORITY_CONFIG.info;
   const Icon = cfg.icon;
@@ -91,10 +93,16 @@ function AlertCard({ alert, currentUser, onUpdate }) {
     await updateAlert({ status });
   };
 
+  const saveEdit = async () => {
+    await updateAlert(editForm);
+    setEditing(false);
+    toast.success('Alert updated');
+  };
+
   return (
     <div className={`rounded-xl border ${cfg.border} ${cfg.bg} overflow-hidden`}>
       {/* Header */}
-      <button className="w-full flex items-start gap-3 p-4 text-left" onClick={() => setExpanded(e => !e)}>
+      <button className="w-full flex items-start gap-3 p-4 text-left" onClick={() => !editing && setExpanded(e => !e)}>
         <div className={`mt-0.5 flex-shrink-0 w-8 h-8 rounded-lg ${cfg.bg} flex items-center justify-center border ${cfg.border}`}>
           <Icon className={`w-4 h-4 ${cfg.color}`} />
         </div>
@@ -123,11 +131,43 @@ function AlertCard({ alert, currentUser, onUpdate }) {
       {/* Expanded content */}
       {expanded && (
         <div className="px-4 pb-4 space-y-4 border-t border-slate-700/40 pt-3">
-          {alert.description && (
-            <p className="text-slate-300 text-sm">{alert.description}</p>
+
+          {/* Edit form */}
+          {editing ? (
+            <div className="space-y-2">
+              <select
+                value={editForm.priority}
+                onChange={e => setEditForm(p => ({ ...p, priority: e.target.value }))}
+                className="bg-slate-700 border border-slate-600 text-white rounded-md px-3 h-8 text-xs w-full"
+              >
+                <option value="info">Info / FYI</option>
+                <option value="caution">Caution</option>
+                <option value="critical">Critical</option>
+              </select>
+              <input
+                value={editForm.title}
+                onChange={e => setEditForm(p => ({ ...p, title: e.target.value }))}
+                className="w-full bg-slate-700 border border-slate-600 text-white rounded-md px-3 h-8 text-sm"
+              />
+              <textarea
+                value={editForm.description}
+                onChange={e => setEditForm(p => ({ ...p, description: e.target.value }))}
+                rows={2}
+                className="w-full bg-slate-700 border border-slate-600 text-white rounded-md px-3 py-1.5 text-sm resize-none"
+              />
+              <div className="flex gap-2">
+                <Button size="sm" onClick={saveEdit} className="bg-emerald-600 hover:bg-emerald-700 h-7 text-xs">
+                  <Save className="w-3 h-3 mr-1" /> Save
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setEditing(false)} className="h-7 text-slate-400 text-xs">Cancel</Button>
+              </div>
+            </div>
+          ) : (
+            alert.description && <p className="text-slate-300 text-sm">{alert.description}</p>
           )}
 
           {/* Action buttons */}
+          {!editing && (
           <div className="flex gap-2 flex-wrap">
             {alert.status !== 'resolved' && (
               <>
@@ -153,7 +193,20 @@ function AlertCard({ alert, currentUser, onUpdate }) {
                 Re-open
               </button>
             )}
+            <button
+              onClick={() => setEditing(true)}
+              className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-slate-700/50 text-slate-400 border border-slate-600/50 hover:bg-slate-700 transition-colors ml-auto"
+            >
+              <Pencil className="w-3 h-3" /> Edit
+            </button>
+            <button
+              onClick={() => onDelete?.(alert.id)}
+              className="flex items-center gap-1 text-xs px-2 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition-colors"
+            >
+              <Trash2 className="w-3 h-3" />
+            </button>
           </div>
+          )}
 
           {alert.resolved_by && (
             <p className="text-xs text-green-400">✓ Resolved by {alert.resolved_by} · {alert.resolved_date ? format(new Date(alert.resolved_date), 'MMM d, h:mm a') : ''}</p>
@@ -375,6 +428,13 @@ export default function RigSideReport({ station, stationApparatus, currentUser }
   const [showNewAlert, setShowNewAlert] = useState(false);
   const [filterStatus, setFilterStatus] = useState('open');
 
+  const handleDeleteAlert = async (alertId) => {
+    if (!window.confirm('Delete this alert?')) return;
+    await base44.entities.HandoffAlert.delete(alertId);
+    queryClient.invalidateQueries({ queryKey: ['handoff-alerts', station.id] });
+    toast.success('Alert deleted');
+  };
+
   const { data: alerts = [] } = useQuery({
     queryKey: ['handoff-alerts', station.id],
     queryFn: () => base44.entities.HandoffAlert.filter({ station_id: station.id }, '-created_date'),
@@ -460,7 +520,7 @@ export default function RigSideReport({ station, stationApparatus, currentUser }
         ) : (
           <div className="space-y-3">
             {filteredAlerts.map(alert => (
-              <AlertCard key={alert.id} alert={alert} currentUser={currentUser} onUpdate={() => queryClient.invalidateQueries({ queryKey: ['handoff-alerts', station.id] })} />
+              <AlertCard key={alert.id} alert={alert} currentUser={currentUser} onUpdate={() => queryClient.invalidateQueries({ queryKey: ['handoff-alerts', station.id] })} onDelete={handleDeleteAlert} />
             ))}
           </div>
         )}

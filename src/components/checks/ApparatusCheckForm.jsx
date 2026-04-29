@@ -8,12 +8,23 @@ import { toast } from 'sonner';
 import GlassCard from '../ui/GlassCard';
 import { CATEGORY_TYPES } from '../../constants/apparatusCheckTemplates';
 import { format } from 'date-fns';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export default function ApparatusCheckForm({ categoryId, categoryName, onComplete }) {
   const [responses, setResponses] = useState({});
   const [notes, setNotes] = useState({});
   const [expandedSections, setExpandedSections] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: items = [], isLoading } = useQuery({
@@ -194,12 +205,34 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
 
       {/* Submit */}
       <Button
-        onClick={handleSubmit}
+        onClick={() => setShowConfirm(true)}
         disabled={submitting || answeredItems === 0}
-        className="w-full bg-emerald-600 hover:bg-emerald-700 h-12 text-base font-semibold"
+        className="w-full bg-emerald-600 hover:bg-emerald-700 h-14 text-base font-semibold"
       >
         {submitting ? 'Submitting...' : `Submit Check (${answeredItems}/${totalItems} items)`}
       </Button>
+
+      <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
+        <AlertDialogContent className="bg-slate-900 border-slate-700 text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Submit Check?</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              You've answered {answeredItems} of {totalItems} items.
+              {answeredItems < totalItems && ` ${totalItems - answeredItems} items are unanswered and will be skipped.`}
+              {' '}This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-slate-800 border-slate-700 text-white hover:bg-slate-700">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleSubmit}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
+              Submit Check
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -221,31 +254,31 @@ function CheckItemRow({ item, value, note, onChange, onNoteChange }) {
         </div>
 
         {item.input_type === 'pass_fail' ? (
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => { onChange(value === 'pass' ? undefined : 'pass'); setShowNote(false); }}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+              className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border min-w-[72px] justify-center ${
                 value === 'pass' ? 'bg-green-600 border-green-500 text-white shadow-lg' : 'border-slate-600 text-slate-400 hover:border-green-500/50 hover:text-green-400'
               }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5" /> Pass
+              <CheckCircle2 className="w-4 h-4" /> Pass
             </button>
             <button
               onClick={() => { onChange(value === 'fail' ? undefined : 'fail'); setShowNote(value !== 'fail'); }}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+              className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border min-w-[72px] justify-center ${
                 value === 'fail' ? 'bg-red-600 border-red-500 text-white shadow-lg' : 'border-slate-600 text-slate-400 hover:border-red-500/50 hover:text-red-400'
               }`}
             >
-              <XCircle className="w-3.5 h-3.5" /> Fail
+              <XCircle className="w-4 h-4" /> Fail
             </button>
             <button
               onClick={() => { onChange(value === 'alert' ? undefined : 'alert'); setShowNote(value !== 'alert'); }}
-              className={`p-1.5 rounded-lg text-xs transition-all border ${
+              className={`p-2.5 rounded-xl transition-all border ${
                 value === 'alert' ? 'bg-amber-600 border-amber-500 text-white' : 'border-slate-600 text-slate-500 hover:border-amber-500/50 hover:text-amber-400'
               }`}
               title="Flag for attention"
             >
-              <AlertTriangle className="w-3.5 h-3.5" />
+              <AlertTriangle className="w-4 h-4" />
             </button>
           </div>
         ) : item.input_type === 'numeric' ? (
