@@ -67,7 +67,34 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
     }
   };
 
-  // If viewing check form
+  // Derived values (no hooks below this line)
+  const stationApparatus = selectedStation
+    ? categories.filter(c => c.station_id === selectedStation.id && c.is_active).sort((a, b) => a.order - b.order)
+    : [];
+
+  const totalApparatus = categories.filter(c => c.is_active).length;
+  const totalCheckedToday = categories.filter(c => {
+    if (!c.last_check_date || !c.is_active) return false;
+    return new Date(c.last_check_date).toDateString() === new Date().toDateString();
+  }).length;
+  const totalOpenAlerts = allOpenAlerts.length;
+
+  const getCheckStatus = (apparatus) => {
+    if (!apparatus.last_check_date) return 'Not Checked';
+    const lastCheck = new Date(apparatus.last_check_date);
+    const today = new Date();
+    if (lastCheck.toDateString() === today.toDateString()) return `✓ Checked Today (${apparatus.last_check_status})`;
+    const daysSince = Math.floor((today - lastCheck) / (1000 * 60 * 60 * 24));
+    return `Last: ${daysSince}d ago (${apparatus.last_check_status})`;
+  };
+
+  const getCheckProgress = (apparatus) => {
+    if (!apparatus.last_check_date) return 0;
+    const daysSince = Math.floor((new Date() - new Date(apparatus.last_check_date)) / (1000 * 60 * 60 * 24));
+    return Math.max(0, 100 - daysSince * 100);
+  };
+
+  // View: check form
   if (selectedCategory) {
     return (
       <div className="space-y-4">
@@ -84,33 +111,10 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
     );
   }
 
-  // If at a station — tabs: Apparatus Checks | Rig Side Report
+  // View: station detail
   if (selectedStation) {
-    const stationApparatus = categories
-      .filter(c => c.station_id === selectedStation.id && c.is_active)
-      .sort((a, b) => a.order - b.order);
-
-    const getCheckStatus = (apparatus) => {
-      if (!apparatus.last_check_date) return 'Not Checked';
-      const lastCheck = new Date(apparatus.last_check_date);
-      const today = new Date();
-      const isToday = lastCheck.toDateString() === today.toDateString();
-      if (isToday) return `✓ Checked Today (${apparatus.last_check_status})`;
-      const daysSince = Math.floor((today - lastCheck) / (1000 * 60 * 60 * 24));
-      return `Last: ${daysSince}d ago (${apparatus.last_check_status})`;
-    };
-
-    const getCheckProgress = (apparatus) => {
-      if (!apparatus.last_check_date) return 0;
-      const lastCheck = new Date(apparatus.last_check_date);
-      const now = new Date();
-      const daysSince = Math.floor((now - lastCheck) / (1000 * 60 * 60 * 24));
-      return Math.max(0, 100 - daysSince * 100);
-    };
-
     return (
       <div className="space-y-4">
-        {/* Station header */}
         <GlassCard className="p-5 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-slate-700/50 relative overflow-hidden">
           <div className={`absolute inset-0 ${selectedStation.color || 'bg-blue-600'} opacity-10`} />
           <div className={`absolute top-0 left-0 right-0 h-1.5 ${selectedStation.color || 'bg-blue-600'}`} />
@@ -125,41 +129,25 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
           </div>
         </GlassCard>
 
-        {/* Tab switcher */}
         <div className="flex gap-1 bg-slate-800/50 rounded-xl p-1 border border-slate-700/50">
           <button
             onClick={() => setStationTab('checks')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${
-              stationTab === 'checks'
-                ? 'bg-blue-600 text-white shadow-lg'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${stationTab === 'checks' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-slate-200'}`}
           >
-            <ClipboardList className="w-4 h-4" />
-            Apparatus Checks
+            <ClipboardList className="w-4 h-4" /> Apparatus Checks
           </button>
           <button
             onClick={() => setStationTab('report')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${
-              stationTab === 'report'
-                ? 'bg-orange-600 text-white shadow-lg'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${stationTab === 'report' ? 'bg-orange-600 text-white shadow-lg' : 'text-slate-400 hover:text-slate-200'}`}
           >
-            <BookOpen className="w-4 h-4" />
-            Rig Side Report
+            <BookOpen className="w-4 h-4" /> Rig Side Report
           </button>
         </div>
 
-        {/* Tab content */}
         {stationTab === 'checks' && (
           <div className="grid md:grid-cols-2 gap-4">
             {stationApparatus.map(apparatus => (
-              <GlassCard
-                key={apparatus.id}
-                className="p-4 hover:bg-slate-800/50 transition-colors border border-slate-700/50 cursor-pointer group"
-                onClick={() => setSelectedCategory(apparatus)}
-              >
+              <GlassCard key={apparatus.id} className="p-4 hover:bg-slate-800/50 transition-colors border border-slate-700/50 cursor-pointer group" onClick={() => setSelectedCategory(apparatus)}>
                 <div className="space-y-3">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -171,11 +159,7 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-400">Check Status</span>
-                      <span className={`font-semibold ${
-                        apparatus.last_check_status === 'pass' ? 'text-green-400' :
-                        apparatus.last_check_status === 'fail' ? 'text-red-400' :
-                        'text-slate-400'
-                      }`}>
+                      <span className={`font-semibold ${apparatus.last_check_status === 'pass' ? 'text-green-400' : apparatus.last_check_status === 'fail' ? 'text-red-400' : 'text-slate-400'}`}>
                         {apparatus.last_check_status || 'Pending'}
                       </span>
                     </div>
@@ -184,38 +168,22 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
                 </div>
               </GlassCard>
             ))}
-
             {stationApparatus.length === 0 && (
-              <GlassCard className="p-6 text-center text-slate-400 col-span-2">
-                <p>No apparatus at this station.</p>
-              </GlassCard>
+              <GlassCard className="p-6 text-center text-slate-400 col-span-2"><p>No apparatus at this station.</p></GlassCard>
             )}
           </div>
         )}
 
         {stationTab === 'report' && (
-          <RigSideReport
-            station={selectedStation}
-            stationApparatus={stationApparatus}
-            currentUser={currentUser}
-          />
+          <RigSideReport station={selectedStation} stationApparatus={stationApparatus} currentUser={currentUser} />
         )}
       </div>
     );
   }
 
-  // Overall summary
-  const totalApparatus = categories.filter(c => c.is_active).length;
-  const totalCheckedToday = categories.filter(c => {
-    if (!c.last_check_date || !c.is_active) return false;
-    return new Date(c.last_check_date).toDateString() === new Date().toDateString();
-  }).length;
-  const totalOpenAlerts = allOpenAlerts.length;
-
-  // Station selection view
+  // View: station list
   return (
     <div className="space-y-4">
-      {/* Summary bar */}
       <GlassCard className="p-4 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/20">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
@@ -245,23 +213,13 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {stations.map(station => {
-          const stationApparatus = categories.filter(c => c.station_id === station.id && c.is_active);
-          const checkedToday = stationApparatus.filter(a => {
-            if (!a.last_check_date) return false;
-            const lastCheck = new Date(a.last_check_date);
-            return lastCheck.toDateString() === new Date().toDateString();
-          }).length;
+          const stApparatus = categories.filter(c => c.station_id === station.id && c.is_active);
+          const checkedToday = stApparatus.filter(a => a.last_check_date && new Date(a.last_check_date).toDateString() === new Date().toDateString()).length;
           const stationOpenAlerts = allOpenAlerts.filter(a => a.station_id === station.id).length;
-
           const stationColor = station.color || 'bg-blue-600';
           const borderColor = stationColor.replace('bg-', 'border-');
-
           return (
-            <GlassCard
-              key={station.id}
-              className={`p-4 hover:bg-slate-800/50 transition-all cursor-pointer border-2 ${borderColor} group relative overflow-hidden shadow-lg`}
-              onClick={() => setSelectedStation(station)}
-            >
+            <GlassCard key={station.id} className={`p-4 hover:bg-slate-800/50 transition-all cursor-pointer border-2 ${borderColor} group relative overflow-hidden shadow-lg`} onClick={() => setSelectedStation(station)}>
               <div className={`absolute inset-0 ${stationColor} opacity-5`} />
               <div className={`absolute top-0 left-0 right-0 h-2 ${stationColor}`} />
               <div className="space-y-3 relative z-10">
@@ -279,7 +237,7 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
                     </div>
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{station.name}</h3>
-                      <p className="text-xs text-slate-400 mt-1">{stationApparatus.length} apparatus{stationOpenAlerts > 0 ? ` · ${stationOpenAlerts} open alert${stationOpenAlerts > 1 ? 's' : ''}` : ''}</p>
+                      <p className="text-xs text-slate-400 mt-1">{stApparatus.length} apparatus{stationOpenAlerts > 0 ? ` · ${stationOpenAlerts} open alert${stationOpenAlerts > 1 ? 's' : ''}` : ''}</p>
                     </div>
                   </div>
                   <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition" />
@@ -287,9 +245,9 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-400">Daily Progress</span>
-                    <span className="font-semibold text-blue-400">{checkedToday}/{stationApparatus.length}</span>
+                    <span className="font-semibold text-blue-400">{checkedToday}/{stApparatus.length}</span>
                   </div>
-                  <Progress value={stationApparatus.length > 0 ? (checkedToday / stationApparatus.length) * 100 : 0} className="h-2" />
+                  <Progress value={stApparatus.length > 0 ? (checkedToday / stApparatus.length) * 100 : 0} className="h-2" />
                 </div>
               </div>
             </GlassCard>
@@ -298,9 +256,7 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
       </div>
 
       {stations.length === 0 && (
-        <GlassCard className="p-6 text-center text-slate-400">
-          <p>No stations configured.</p>
-        </GlassCard>
+        <GlassCard className="p-6 text-center text-slate-400"><p>No stations configured.</p></GlassCard>
       )}
     </div>
   );
