@@ -1,0 +1,48 @@
+{
+  "name": "RigSideReport",
+  "type": "object",
+  "properties": {
+    "station_id": {
+      "type": "string",
+      "description": "ID of the station this report belongs to"
+    },
+    "shift_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the shift"
+    },
+    "shift": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "Shift identifier"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Name of person who wrote the report"
+    },
+    "author_email": {
+      "type": "string",
+      "description": "Email of report author"
+    },
+    "notes": {
+      "type": "string",
+      "description": "General shift notes / handoff narrative"
+    },
+    "equipment_used": {
+      "type": "string",
+      "description": "Equipment used this shift that needs attention or restocking"
+    },
+    "upcoming_items": {
+      "type": "string",
+      "description": "Upcoming events, deadlines, or items for oncoming crew"
+    }
+  },
+  "required": [
+    "station_id",
+    "shift_date"
+  ]
+}

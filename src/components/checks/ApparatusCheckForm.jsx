@@ -102,7 +102,12 @@ export default function ApparatusCheckForm({ categoryId, categoryName, onComplet
       queryClient.invalidateQueries({ queryKey: ['check-categories'] });
       queryClient.invalidateQueries({ queryKey: ['check-logs'] });
       toast.success(hasFailures ? 'Check submitted with failures noted' : 'Check completed successfully!');
-      onComplete?.();
+
+      // Collect failed items with their labels and notes to pass back
+      const failedItems = items
+        .filter(item => responses[item.id] === 'fail')
+        .map(item => ({ label: item.label, notes: notes[item.id] || '' }));
+      onComplete?.(failedItems);
     } catch (err) {
       toast.error('Failed to submit check');
     } finally {

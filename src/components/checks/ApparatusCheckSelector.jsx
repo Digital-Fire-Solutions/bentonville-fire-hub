@@ -1,26 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApparatusData } from '../hooks/useApparatusData';
-import { Button } from '../ui/button';
 import GlassCard from '../ui/GlassCard';
 import ApparatusCheckForm from './ApparatusCheckForm';
-import { ChevronRight, Wrench, Building2 } from 'lucide-react';
+import RigSideReport from './RigSideReport';
+import { ChevronRight, Wrench, Building2, ClipboardList, BookOpen } from 'lucide-react';
 import { Progress } from '../ui/progress';
+import { format } from 'date-fns';
+import { toast } from 'sonner';
 
 export default function ApparatusCheckSelector({ currentUser, onNavigationChange }) {
   const { categories } = useApparatusData();
   const [selectedStation, setSelectedStation] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [stationTab, setStationTab] = useState('checks'); // 'checks' | 'report'
+  const queryClient = useQueryClient();
 
   React.useEffect(() => {
     if (onNavigationChange) {
       onNavigationChange({
         level: selectedCategory ? 'apparatus' : selectedStation ? 'station' : 'stations',
-        onBack: selectedCategory 
+        onBack: selectedCategory
           ? () => setSelectedCategory(null)
-          : selectedStation 
-          ? () => setSelectedStation(null)
+          : selectedStation
+          ? () => { setSelectedStation(null); setStationTab('checks'); }
           : null
       });
     }
@@ -31,6 +35,31 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
     queryFn: () => base44.entities.Station.filter({ is_active: true }, 'name')
   });
 
+  // Auto-populate a HandoffAlert when a check has failures
+  const handleCheckComplete = async (categoryName, stationId, failedItems) => {
+    if (!failedItems || failedItems.length === 0) return;
+    try {
+      await Promise.all(failedItems.map(item =>
+        base44.entities.HandoffAlert.create({
+          station_id: stationId,
+          apparatus_name: categoryName,
+          title: `Failed check: ${item.label}`,
+          description: item.notes ? `Notes: ${item.notes}` : `${item.label} failed during apparatus check.`,
+          priority: 'caution',
+          status: 'open',
+          source: 'apparatus_check',
+          created_by_name: currentUser?.full_name || currentUser?.email,
+          shift_date: format(new Date(), 'yyyy-MM-dd'),
+          comments: [],
+        })
+      ));
+      queryClient.invalidateQueries({ queryKey: ['handoff-alerts', stationId] });
+      toast.success(`${failedItems.length} failure(s) added to Rig Side Report`);
+    } catch (e) {
+      // Non-critical — don't block the check flow
+    }
+  };
+
   // If viewing check form
   if (selectedCategory) {
     return (
@@ -38,25 +67,21 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
         <ApparatusCheckForm
           categoryId={selectedCategory.id}
           categoryName={selectedCategory.name}
-          onComplete={() => setSelectedCategory(null)}
+          stationId={selectedStation?.id}
+          onComplete={(failedItems) => {
+            handleCheckComplete(selectedCategory.name, selectedStation?.id, failedItems);
+            setSelectedCategory(null);
+          }}
         />
       </div>
     );
   }
 
-  // If selecting apparatus at a station
+  // If at a station — tabs: Apparatus Checks | Rig Side Report
   if (selectedStation) {
     const stationApparatus = categories
       .filter(c => c.station_id === selectedStation.id && c.is_active)
       .sort((a, b) => a.order - b.order);
-
-    const getCheckProgress = (apparatus) => {
-      if (!apparatus.last_check_date) return 0;
-      const lastCheck = new Date(apparatus.last_check_date);
-      const now = new Date();
-      const daysSince = Math.floor((now - lastCheck) / (1000 * 60 * 60 * 24));
-      return Math.max(0, 100 - (daysSince * (100 / 1)));
-    };
 
     const getCheckStatus = (apparatus) => {
       if (!apparatus.last_check_date) return 'Not Checked';
@@ -68,9 +93,18 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
       return `Last: ${daysSince}d ago (${apparatus.last_check_status})`;
     };
 
+    const getCheckProgress = (apparatus) => {
+      if (!apparatus.last_check_date) return 0;
+      const lastCheck = new Date(apparatus.last_check_date);
+      const now = new Date();
+      const daysSince = Math.floor((now - lastCheck) / (1000 * 60 * 60 * 24));
+      return Math.max(0, 100 - daysSince * 100);
+    };
+
     return (
       <div className="space-y-4">
-        <GlassCard className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-slate-700/50 relative overflow-hidden">
+        {/* Station header */}
+        <GlassCard className="p-5 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-slate-700/50 relative overflow-hidden">
           <div className={`absolute inset-0 ${selectedStation.color || 'bg-blue-600'} opacity-10`} />
           <div className={`absolute top-0 left-0 right-0 h-1.5 ${selectedStation.color || 'bg-blue-600'}`} />
           <div className="flex items-center gap-3 relative z-10">
@@ -79,48 +113,85 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
             </div>
             <div>
               <h2 className="text-2xl font-bold text-white">{selectedStation.name}</h2>
-              <p className="text-slate-400 text-sm">Select an apparatus to perform checks</p>
+              <p className="text-slate-400 text-sm">{stationApparatus.length} apparatus</p>
             </div>
           </div>
         </GlassCard>
 
-        <div className="grid md:grid-cols-2 gap-4">
-          {stationApparatus.map(apparatus => (
-            <GlassCard
-              key={apparatus.id}
-              className="p-4 hover:bg-slate-800/50 transition-colors border border-slate-700/50 cursor-pointer group"
-              onClick={() => setSelectedCategory(apparatus)}
-            >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{apparatus.name}</h3>
-                    <p className="text-xs text-slate-400 mt-1">{getCheckStatus(apparatus)}</p>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition" />
-                </div>
-                <div className="space-y-2">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-400">Check Status</span>
-                    <span className={`font-semibold ${
-                      apparatus.last_check_status === 'pass' ? 'text-green-400' :
-                      apparatus.last_check_status === 'fail' ? 'text-red-400' :
-                      'text-slate-400'
-                    }`}>
-                      {apparatus.last_check_status || 'Pending'}
-                    </span>
-                  </div>
-                  <Progress value={getCheckProgress(apparatus)} className="h-2" />
-                </div>
-              </div>
-            </GlassCard>
-          ))}
+        {/* Tab switcher */}
+        <div className="flex gap-1 bg-slate-800/50 rounded-xl p-1 border border-slate-700/50">
+          <button
+            onClick={() => setStationTab('checks')}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${
+              stationTab === 'checks'
+                ? 'bg-blue-600 text-white shadow-lg'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <ClipboardList className="w-4 h-4" />
+            Apparatus Checks
+          </button>
+          <button
+            onClick={() => setStationTab('report')}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${
+              stationTab === 'report'
+                ? 'bg-orange-600 text-white shadow-lg'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+            Rig Side Report
+          </button>
         </div>
 
-        {stationApparatus.length === 0 && (
-          <GlassCard className="p-6 text-center text-slate-400">
-            <p>No apparatus at this station.</p>
-          </GlassCard>
+        {/* Tab content */}
+        {stationTab === 'checks' && (
+          <div className="grid md:grid-cols-2 gap-4">
+            {stationApparatus.map(apparatus => (
+              <GlassCard
+                key={apparatus.id}
+                className="p-4 hover:bg-slate-800/50 transition-colors border border-slate-700/50 cursor-pointer group"
+                onClick={() => setSelectedCategory(apparatus)}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{apparatus.name}</h3>
+                      <p className="text-xs text-slate-400 mt-1">{getCheckStatus(apparatus)}</p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-slate-400">Check Status</span>
+                      <span className={`font-semibold ${
+                        apparatus.last_check_status === 'pass' ? 'text-green-400' :
+                        apparatus.last_check_status === 'fail' ? 'text-red-400' :
+                        'text-slate-400'
+                      }`}>
+                        {apparatus.last_check_status || 'Pending'}
+                      </span>
+                    </div>
+                    <Progress value={getCheckProgress(apparatus)} className="h-2" />
+                  </div>
+                </div>
+              </GlassCard>
+            ))}
+
+            {stationApparatus.length === 0 && (
+              <GlassCard className="p-6 text-center text-slate-400 col-span-2">
+                <p>No apparatus at this station.</p>
+              </GlassCard>
+            )}
+          </div>
+        )}
+
+        {stationTab === 'report' && (
+          <RigSideReport
+            station={selectedStation}
+            stationApparatus={stationApparatus}
+            currentUser={currentUser}
+          />
         )}
       </div>
     );
@@ -145,13 +216,12 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
           const checkedToday = stationApparatus.filter(a => {
             if (!a.last_check_date) return false;
             const lastCheck = new Date(a.last_check_date);
-            const today = new Date();
-            return lastCheck.toDateString() === today.toDateString();
+            return lastCheck.toDateString() === new Date().toDateString();
           }).length;
 
           const stationColor = station.color || 'bg-blue-600';
           const borderColor = stationColor.replace('bg-', 'border-');
-          
+
           return (
             <GlassCard
               key={station.id}
