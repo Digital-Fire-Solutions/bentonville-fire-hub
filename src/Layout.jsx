@@ -360,10 +360,7 @@ export default function Layout({ children }) {
           const tabs = [
             { id: 'checks', label: 'Station Checks' },
             { id: 'narcotic-checks', label: 'Narcotics Checks' },
-            { id: 'receipts', label: 'Receipts & Invoices' },
-            { id: 'apparatus', label: 'Apparatus Status' },
-            { id: 'maintenance', label: 'Maintenance Calendar' },
-            { id: 'compliance', label: 'Compliance Report' },
+            { id: 'maintenance', label: 'Maintenance' },
             { id: 'admin', label: 'Admin Setup' },
           ];
           return tabs.map(tab => (

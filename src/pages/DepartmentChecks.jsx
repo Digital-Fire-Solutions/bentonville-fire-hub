@@ -66,7 +66,7 @@ export default function DepartmentChecks() {
           >
             <Menu className="w-4 h-4" />
             <span className="text-sm font-medium hidden sm:inline">
-              {activeSection === 'checks' ? 'Station Checks' : activeSection === 'narcotic-checks' ? 'Narcotics' : activeSection === 'receipts' ? 'Receipts' : activeSection === 'apparatus' ? 'Apparatus' : activeSection === 'maintenance' ? 'Maintenance' : 'Admin'}
+              {activeSection === 'checks' ? 'Station Checks' : activeSection === 'narcotic-checks' ? 'Narcotics' : activeSection === 'maintenance' ? 'Maintenance' : 'Admin Setup'}
             </span>
           </button>
         }
