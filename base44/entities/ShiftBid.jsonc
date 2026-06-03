@@ -1,0 +1,67 @@
+{
+  "name": "ShiftBid",
+  "type": "object",
+  "properties": {
+    "shift_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the shift"
+    },
+    "shift_type": {
+      "type": "string",
+      "description": "Type of shift"
+    },
+    "station": {
+      "type": "string",
+      "description": "Station assignment"
+    },
+    "role": {
+      "type": "string",
+      "description": "Role for this shift"
+    },
+    "hours": {
+      "type": "number",
+      "description": "Shift hours"
+    },
+    "bidder_email": {
+      "type": "string",
+      "description": "Employee who placed bid"
+    },
+    "bidder_name": {
+      "type": "string",
+      "description": "Employee name"
+    },
+    "bid_amount": {
+      "type": "number",
+      "description": "Bid priority score"
+    },
+    "bid_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When bid was placed"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "accepted",
+        "rejected",
+        "expired"
+      ],
+      "default": "pending",
+      "description": "Bid status"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Bid notes"
+    }
+  },
+  "required": [
+    "shift_date",
+    "shift_type",
+    "station",
+    "role",
+    "bidder_email",
+    "bidder_name"
+  ]
+}

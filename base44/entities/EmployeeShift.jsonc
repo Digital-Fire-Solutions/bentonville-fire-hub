@@ -1,0 +1,96 @@
+{
+  "name": "EmployeeShift",
+  "type": "object",
+  "properties": {
+    "employee_email": {
+      "type": "string",
+      "description": "Employee email"
+    },
+    "employee_name": {
+      "type": "string",
+      "description": "Employee name"
+    },
+    "shift_type": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "Kelly Day",
+        "Training",
+        "Other"
+      ],
+      "description": "Shift designation"
+    },
+    "station": {
+      "type": "string",
+      "description": "Station assignment"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "captain",
+        "engineer",
+        "firefighter",
+        "paramedic",
+        "emt",
+        "other"
+      ],
+      "description": "Role for this shift"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Shift start date"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Shift end date"
+    },
+    "start_time": {
+      "type": "string",
+      "description": "Start time"
+    },
+    "end_time": {
+      "type": "string",
+      "description": "End time"
+    },
+    "is_overtime": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is this an overtime shift"
+    },
+    "is_swap": {
+      "type": "boolean",
+      "default": false,
+      "description": "Is this a swapped shift"
+    },
+    "swap_id": {
+      "type": "string",
+      "description": "Related swap request ID"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Shift notes"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "confirmed",
+        "completed",
+        "cancelled"
+      ],
+      "default": "scheduled",
+      "description": "Shift status"
+    }
+  },
+  "required": [
+    "employee_email",
+    "employee_name",
+    "shift_type",
+    "start_date",
+    "end_date"
+  ]
+}

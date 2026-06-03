@@ -1,0 +1,282 @@
+{
+  "name": "UserPreferences",
+  "type": "object",
+  "properties": {
+    "temperature_unit": {
+      "type": "string",
+      "enum": [
+        "fahrenheit",
+        "celsius"
+      ],
+      "default": "fahrenheit",
+      "description": "Temperature unit preference"
+    },
+    "speed_unit": {
+      "type": "string",
+      "enum": [
+        "mph",
+        "kph"
+      ],
+      "default": "mph",
+      "description": "Speed unit preference"
+    },
+    "default_page": {
+      "type": "string",
+      "enum": [
+        "Home",
+        "EMSProtocols",
+        "FireSOGs",
+        "Training"
+      ],
+      "default": "Home",
+      "description": "Default landing page"
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "dark",
+        "light"
+      ],
+      "default": "dark",
+      "description": "Color theme preference"
+    },
+    "phone_number": {
+      "type": "string",
+      "description": "Phone number for SMS notifications (format: +1XXXXXXXXXX)"
+    },
+    "sms_notifications_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable SMS text notifications"
+    },
+    "email_notifications_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable email notifications"
+    },
+    "weather_alerts_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable weather alert notifications"
+    },
+    "bulletin_notifications_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable bulletin notifications"
+    },
+    "training_notifications_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable training material notifications"
+    },
+    "protocol_update_notifications_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable protocol update notifications"
+    },
+    "event_notifications_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable event notifications"
+    },
+    "ems_notifications_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable EMS-specific notifications"
+    },
+    "fire_notifications_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable Fire-specific notifications"
+    },
+    "alert_expiration_hours": {
+      "type": "number",
+      "default": 12,
+      "description": "Hours before alerts expire (admin only)"
+    },
+    "favorite_protocols": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "IDs of favorite protocols"
+    },
+    "favorite_sections": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "IDs of favorite sections (e.g., 'EMS-General Guidelines')"
+    },
+    "favorite_subcategories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "IDs of favorite subcategories (e.g., 'EMS-General Guidelines-Pain Management')"
+    },
+    "display_density": {
+      "type": "string",
+      "enum": [
+        "compact",
+        "comfortable"
+      ],
+      "default": "comfortable",
+      "description": "Display density for lists"
+    },
+    "shift": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "User's assigned shift"
+    },
+    "specialty_team": {
+      "type": "string",
+      "enum": [
+        "TRT",
+        "Hazmat"
+      ],
+      "description": "User's specialty team assignment"
+    },
+    "chat_display_name": {
+      "type": "string",
+      "description": "Display name shown in chat messages"
+    },
+    "hidden_chat_groups": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "List of chat group IDs the user has hidden"
+    },
+    "profile_picture": {
+      "type": "string",
+      "description": "URL to user's profile picture"
+    },
+    "quick_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "default": [],
+      "description": "User's customized quick links"
+    },
+    "staffing_dashboard_layout": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "collapsed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "default": [
+        {
+          "id": "stations",
+          "x": 0,
+          "y": 0,
+          "width": 5,
+          "height": 8,
+          "collapsed": false
+        },
+        {
+          "id": "notes",
+          "x": 5,
+          "y": 0,
+          "width": 3,
+          "height": 4,
+          "collapsed": false
+        },
+        {
+          "id": "standby",
+          "x": 5,
+          "y": 4,
+          "width": 3,
+          "height": 2,
+          "collapsed": false
+        },
+        {
+          "id": "timeoff",
+          "x": 5,
+          "y": 6,
+          "width": 3,
+          "height": 2,
+          "collapsed": false
+        }
+      ],
+      "description": "Daily staffing dashboard widget layout with grid positions and sizes"
+    },
+    "dashboard_widgets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          }
+        }
+      },
+      "default": [
+        {
+          "id": "upcoming-training",
+          "order": 0
+        },
+        {
+          "id": "certification-expiration",
+          "order": 1
+        },
+        {
+          "id": "hospital-status",
+          "order": 2
+        }
+      ],
+      "description": "User's personalized dashboard widgets and their order"
+    },
+    "collapsed_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "IDs of collapsed career development paths"
+    }
+  },
+  "required": []
+}

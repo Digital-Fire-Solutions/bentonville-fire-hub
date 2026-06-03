@@ -1,0 +1,80 @@
+{
+  "name": "EquipmentItem",
+  "type": "object",
+  "properties": {
+    "category_id": {
+      "type": "string",
+      "description": "Equipment category ID"
+    },
+    "current_location_type": {
+      "type": "string",
+      "enum": [
+        "apparatus",
+        "station",
+        "maintenance",
+        "training",
+        "lost"
+      ],
+      "default": "station",
+      "description": "Current location type"
+    },
+    "current_location_id": {
+      "type": "string",
+      "description": "ID of current location (apparatus ID, station ID, etc.)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Equipment name"
+    },
+    "serial_number": {
+      "type": "string",
+      "description": "Serial/asset number"
+    },
+    "manufacturer": {
+      "type": "string",
+      "description": "Manufacturer name"
+    },
+    "model": {
+      "type": "string",
+      "description": "Model number"
+    },
+    "purchase_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date purchased"
+    },
+    "purchase_cost": {
+      "type": "number",
+      "description": "Purchase cost"
+    },
+    "maintenance_due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Next maintenance due date"
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "excellent",
+        "good",
+        "fair",
+        "poor",
+        "out_of_service"
+      ],
+      "default": "good"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "category_id",
+    "name",
+    "current_location_type"
+  ]
+}

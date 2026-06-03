@@ -1,0 +1,29 @@
+{
+  "name": "DailyNote",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date for this note"
+    },
+    "content": {
+      "type": "string",
+      "description": "Note content"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Name of the admin who created the note"
+    },
+    "author_email": {
+      "type": "string",
+      "description": "Email of the admin who created the note"
+    }
+  },
+  "required": [
+    "date",
+    "content",
+    "author_name",
+    "author_email"
+  ]
+}

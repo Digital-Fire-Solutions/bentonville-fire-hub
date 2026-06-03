@@ -1,0 +1,105 @@
+{
+  "name": "CallbackRequest",
+  "type": "object",
+  "properties": {
+    "shift_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date needing coverage"
+    },
+    "shift_type": {
+      "type": "string",
+      "description": "Type of shift needing coverage"
+    },
+    "station": {
+      "type": "string",
+      "description": "Station needing coverage"
+    },
+    "role": {
+      "type": "string",
+      "description": "Role needing coverage"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "sick_call",
+        "emergency",
+        "minimum_staffing",
+        "vacation",
+        "other"
+      ],
+      "description": "Reason for callback"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "routine",
+        "urgent",
+        "critical"
+      ],
+      "default": "routine",
+      "description": "Priority level"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "filled",
+        "cancelled"
+      ],
+      "default": "open",
+      "description": "Current status"
+    },
+    "created_by": {
+      "type": "string",
+      "description": "Admin who created callback"
+    },
+    "responses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "employee_email": {
+            "type": "string"
+          },
+          "employee_name": {
+            "type": "string"
+          },
+          "response": {
+            "type": "string",
+            "enum": [
+              "interested",
+              "declined"
+            ]
+          },
+          "response_time": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "default": [],
+      "description": "Employee responses"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Employee who filled the shift"
+    },
+    "assigned_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When assignment was made"
+    },
+    "hours": {
+      "type": "number",
+      "description": "Hours for this shift"
+    }
+  },
+  "required": [
+    "shift_date",
+    "shift_type",
+    "station",
+    "role",
+    "reason"
+  ]
+}

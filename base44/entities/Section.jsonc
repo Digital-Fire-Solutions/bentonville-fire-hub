@@ -1,0 +1,45 @@
+{
+  "name": "Section",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Section name"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Emoji icon for the section"
+    },
+    "color": {
+      "type": "string",
+      "description": "Tailwind gradient color classes (e.g., 'from-blue-600 to-blue-700')"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "EMS",
+        "Fire"
+      ],
+      "description": "Whether this is an EMS or Fire section"
+    },
+    "subcategories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "List of subcategories within this section"
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "Display order"
+    }
+  },
+  "required": [
+    "name",
+    "icon",
+    "color",
+    "type"
+  ]
+}

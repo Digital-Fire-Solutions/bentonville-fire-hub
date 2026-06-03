@@ -1,0 +1,60 @@
+{
+  "name": "ShiftTemplate",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Template name (e.g., '24-Hour A-Shift')"
+    },
+    "shift_type": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "Shift designation"
+    },
+    "duration_hours": {
+      "type": "number",
+      "description": "Shift duration in hours"
+    },
+    "start_time": {
+      "type": "string",
+      "description": "Default start time (e.g., '07:00')"
+    },
+    "end_time": {
+      "type": "string",
+      "description": "Default end time (e.g., '07:00')"
+    },
+    "rotation_pattern": {
+      "type": "string",
+      "enum": [
+        "fixed",
+        "rotating",
+        "kelly"
+      ],
+      "default": "rotating",
+      "description": "Shift rotation pattern"
+    },
+    "days_on": {
+      "type": "number",
+      "description": "Number of consecutive days on duty"
+    },
+    "days_off": {
+      "type": "number",
+      "description": "Number of consecutive days off"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "name",
+    "shift_type",
+    "duration_hours",
+    "start_time",
+    "end_time"
+  ]
+}

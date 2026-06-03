@@ -1,0 +1,33 @@
+{
+  "name": "ChecklistSection",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Section name"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "Station",
+        "Apparatus",
+        "Equipment"
+      ],
+      "description": "Main category"
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "Display order"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether section is active"
+    }
+  },
+  "required": [
+    "name",
+    "category"
+  ]
+}

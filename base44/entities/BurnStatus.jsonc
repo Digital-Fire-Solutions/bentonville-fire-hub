@@ -1,0 +1,19 @@
+{
+  "name": "BurnStatus",
+  "type": "object",
+  "properties": {
+    "override_status": {
+      "type": "boolean",
+      "description": "Admin override for burn status (true=YES, false=NO, null=auto)"
+    },
+    "set_by": {
+      "type": "string",
+      "description": "Email of admin who set the override"
+    },
+    "set_by_name": {
+      "type": "string",
+      "description": "Name of admin who set the override"
+    }
+  },
+  "required": []
+}

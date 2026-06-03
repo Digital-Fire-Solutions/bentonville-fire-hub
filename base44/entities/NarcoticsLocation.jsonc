@@ -1,0 +1,37 @@
+{
+  "name": "NarcoticsLocation",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Location name (e.g., Pyxis, Medic 1)"
+    },
+    "station_id": {
+      "type": "string",
+      "description": "Station ID this location belongs to"
+    },
+    "location_type": {
+      "type": "string",
+      "enum": [
+        "pyxis",
+        "vehicle",
+        "backup",
+        "training"
+      ],
+      "default": "vehicle",
+      "description": "Type of storage location"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    },
+    "order": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "name",
+    "station_id"
+  ]
+}

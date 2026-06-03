@@ -1,0 +1,51 @@
+{
+  "name": "CheckLog",
+  "type": "object",
+  "properties": {
+    "line_item_id": {
+      "type": "string",
+      "description": "ID of the line item being checked"
+    },
+    "item_id": {
+      "type": "string",
+      "description": "ID of the parent item"
+    },
+    "station_id": {
+      "type": "string",
+      "description": "ID of the station"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "alert"
+      ],
+      "description": "Check status"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "checked_by": {
+      "type": "string",
+      "description": "Name of person who performed check"
+    },
+    "checked_by_email": {
+      "type": "string",
+      "description": "Email of person who performed check"
+    },
+    "check_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of check"
+    }
+  },
+  "required": [
+    "line_item_id",
+    "item_id",
+    "station_id",
+    "status",
+    "check_date"
+  ]
+}

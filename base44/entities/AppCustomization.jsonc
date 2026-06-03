@@ -1,0 +1,39 @@
+{
+  "name": "AppCustomization",
+  "type": "object",
+  "properties": {
+    "header_text": {
+      "type": "string",
+      "default": "Bentonville Fire Hub",
+      "description": "Custom header text"
+    },
+    "header_subtitle": {
+      "type": "string",
+      "default": "Fire & EMS Operations Center",
+      "description": "Custom header subtitle"
+    },
+    "logo_url": {
+      "type": "string",
+      "default": "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/155d70d43_CroptheBentonville.png",
+      "description": "Custom logo URL"
+    },
+    "background_url": {
+      "type": "string",
+      "default": "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg",
+      "description": "Custom background image URL"
+    },
+    "show_date_widget": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show/hide date widget on home"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this customization is active"
+    }
+  },
+  "required": [
+    "header_text"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "name": "TimeOffRequest",
+  "type": "object",
+  "properties": {
+    "employee_email": {
+      "type": "string",
+      "description": "Employee email"
+    },
+    "employee_name": {
+      "type": "string",
+      "description": "Employee name"
+    },
+    "leave_type": {
+      "type": "string",
+      "enum": [
+        "vacation",
+        "sick",
+        "personal",
+        "fmla",
+        "training",
+        "other"
+      ],
+      "default": "vacation",
+      "description": "Type of leave"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Start date of leave"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "End date of leave"
+    },
+    "hours_requested": {
+      "type": "number",
+      "description": "Number of hours requested"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Reason for time off"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "denied",
+        "cancelled"
+      ],
+      "default": "pending",
+      "description": "Request status"
+    },
+    "admin_notes": {
+      "type": "string",
+      "description": "Notes from administrator"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "description": "Admin who reviewed"
+    },
+    "reviewed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When request was reviewed"
+    },
+    "impacts_minimum_staffing": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this impacts minimum staffing"
+    }
+  },
+  "required": [
+    "employee_email",
+    "employee_name",
+    "start_date",
+    "end_date"
+  ]
+}

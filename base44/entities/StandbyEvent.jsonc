@@ -1,0 +1,71 @@
+{
+  "name": "StandbyEvent",
+  "type": "object",
+  "properties": {
+    "event_name": {
+      "type": "string",
+      "description": "Name of the standby event",
+      "default": "Standby Event"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the standby event"
+    },
+    "location": {
+      "type": "string",
+      "description": "Location of the standby event"
+    },
+    "start_time": {
+      "type": "string",
+      "description": "Start time (24h format)"
+    },
+    "end_time": {
+      "type": "string",
+      "description": "End time (24h format)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Event description"
+    },
+    "personnel_needed": {
+      "type": "number",
+      "description": "Number of personnel needed"
+    },
+    "roles_needed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Roles required for this event"
+    },
+    "signups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "employee_email": {
+            "type": "string"
+          },
+          "employee_name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "description": "List of personnel who signed up"
+    },
+    "event_id": {
+      "type": "string",
+      "description": "Reference to the Events calendar entry"
+    }
+  },
+  "required": [
+    "event_name",
+    "date",
+    "personnel_needed"
+  ]
+}

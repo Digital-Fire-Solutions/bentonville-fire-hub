@@ -1,0 +1,75 @@
+{
+  "name": "CEUAssignment",
+  "type": "object",
+  "properties": {
+    "assigned_to_email": {
+      "type": "string",
+      "description": "Email of user the CEU is assigned to"
+    },
+    "assigned_to_name": {
+      "type": "string",
+      "description": "Name of user the CEU is assigned to"
+    },
+    "assigned_by_email": {
+      "type": "string",
+      "description": "Email of admin who assigned it"
+    },
+    "assigned_by_name": {
+      "type": "string",
+      "description": "Name of admin who assigned it"
+    },
+    "training_title": {
+      "type": "string",
+      "description": "Title of required training"
+    },
+    "training_type": {
+      "type": "string",
+      "enum": [
+        "EMS",
+        "Fire",
+        "HazMat",
+        "TRT",
+        "General",
+        "Leadership"
+      ],
+      "description": "Category of training"
+    },
+    "training_sub_type": {
+      "type": "string",
+      "description": "Sub-category of training (admin-defined)"
+    },
+    "required_hours": {
+      "type": "number",
+      "description": "Hours required for this assignment"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Due date for completion"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional instructions or notes"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "overdue"
+      ],
+      "default": "pending"
+    },
+    "notification_sent": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "assigned_to_email",
+    "assigned_to_name",
+    "training_title",
+    "training_type",
+    "required_hours"
+  ]
+}

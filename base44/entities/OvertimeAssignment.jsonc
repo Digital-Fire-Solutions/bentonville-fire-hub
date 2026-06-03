@@ -1,0 +1,67 @@
+{
+  "name": "OvertimeAssignment",
+  "type": "object",
+  "properties": {
+    "employee_email": {
+      "type": "string",
+      "description": "Employee assigned to overtime"
+    },
+    "employee_name": {
+      "type": "string",
+      "description": "Employee name"
+    },
+    "shift_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of overtime shift"
+    },
+    "shift_type": {
+      "type": "string",
+      "description": "Shift type"
+    },
+    "station": {
+      "type": "string",
+      "description": "Station assignment"
+    },
+    "role": {
+      "type": "string",
+      "description": "Role for this overtime"
+    },
+    "hours": {
+      "type": "number",
+      "description": "Overtime hours"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "coverage",
+        "minimum_staffing",
+        "special_event",
+        "training",
+        "other"
+      ],
+      "description": "Reason for overtime"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "offered",
+        "accepted",
+        "declined",
+        "mandatory"
+      ],
+      "default": "offered",
+      "description": "Status of assignment"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    }
+  },
+  "required": [
+    "employee_email",
+    "employee_name",
+    "shift_date",
+    "hours"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "UserChatStatus",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "group_id": {
+      "type": "string",
+      "description": "Chat group identifier"
+    },
+    "last_read_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of when user last read this group"
+    }
+  },
+  "required": [
+    "user_email",
+    "group_id"
+  ]
+}

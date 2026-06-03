@@ -1,0 +1,42 @@
+{
+  "name": "CallbackListOrder",
+  "type": "object",
+  "properties": {
+    "list_type": {
+      "type": "string",
+      "enum": [
+        "standby",
+        "shift"
+      ],
+      "description": "Type of callback list"
+    },
+    "user_order": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      },
+      "default": [],
+      "description": "Ordered list of users for callback"
+    }
+  },
+  "required": [
+    "list_type"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "WeatherAlert",
+  "type": "object",
+  "properties": {
+    "message": {
+      "type": "string",
+      "description": "Alert message"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "warning",
+        "watch",
+        "advisory"
+      ],
+      "default": "warning"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the alert expires"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "message"
+  ]
+}

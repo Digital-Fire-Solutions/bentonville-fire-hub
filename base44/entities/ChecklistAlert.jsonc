@@ -1,0 +1,91 @@
+{
+  "name": "ChecklistAlert",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "description": "Associated ChecklistRun ID"
+    },
+    "log_id": {
+      "type": "string",
+      "description": "Associated checklist log ID"
+    },
+    "section_id": {
+      "type": "string",
+      "description": "Section ID"
+    },
+    "section_name": {
+      "type": "string",
+      "description": "Section name"
+    },
+    "item_id": {
+      "type": "string",
+      "description": "Item ID"
+    },
+    "item_name": {
+      "type": "string",
+      "description": "Item name"
+    },
+    "checked_by_email": {
+      "type": "string",
+      "description": "Email of person who flagged the item"
+    },
+    "checked_by_name": {
+      "type": "string",
+      "description": "Name of person who flagged the item"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "fail",
+        "needs_attention"
+      ],
+      "description": "Alert type"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes from the checker"
+    },
+    "shift": {
+      "type": "string",
+      "description": "Shift when flagged"
+    },
+    "resolution_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "in_progress",
+        "resolved"
+      ],
+      "default": "pending",
+      "description": "Resolution status"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Admin assigned to handle this"
+    },
+    "resolution_notes": {
+      "type": "string",
+      "description": "Notes on resolution"
+    },
+    "resolved_by": {
+      "type": "string",
+      "description": "Admin who resolved the alert"
+    },
+    "resolved_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the alert was resolved"
+    }
+  },
+  "required": [
+    "log_id",
+    "section_id",
+    "section_name",
+    "item_id",
+    "item_name",
+    "checked_by_email",
+    "checked_by_name",
+    "status"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "name": "LeaveBalance",
+  "type": "object",
+  "properties": {
+    "employee_email": {
+      "type": "string",
+      "description": "Employee email"
+    },
+    "employee_name": {
+      "type": "string",
+      "description": "Employee name"
+    },
+    "vacation_hours": {
+      "type": "number",
+      "default": 0,
+      "description": "Available vacation hours"
+    },
+    "sick_hours": {
+      "type": "number",
+      "default": 0,
+      "description": "Available sick hours"
+    },
+    "personal_hours": {
+      "type": "number",
+      "default": 0,
+      "description": "Available personal hours"
+    },
+    "comp_hours": {
+      "type": "number",
+      "default": 0,
+      "description": "Compensatory time hours"
+    },
+    "year": {
+      "type": "number",
+      "description": "Calendar year for this balance"
+    },
+    "last_accrual_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Last accrual date"
+    }
+  },
+  "required": [
+    "employee_email",
+    "employee_name",
+    "year"
+  ]
+}

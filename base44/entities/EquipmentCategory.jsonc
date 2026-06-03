@@ -1,0 +1,36 @@
+{
+  "name": "EquipmentCategory",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Category name (Medical, Extrication, SCBA, etc.)"
+    },
+    "icon": {
+      "type": "string",
+      "default": "\ud83d\udce6",
+      "description": "Category icon"
+    },
+    "color": {
+      "type": "string",
+      "default": "blue",
+      "description": "Category color theme"
+    },
+    "requires_tracking": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether items in this category require detailed tracking"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    },
+    "order": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

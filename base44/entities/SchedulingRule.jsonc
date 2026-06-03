@@ -1,0 +1,80 @@
+{
+  "name": "SchedulingRule",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Rule name"
+    },
+    "rule_type": {
+      "type": "string",
+      "enum": [
+        "overtime_rotation",
+        "callback_priority",
+        "rest_period",
+        "max_consecutive",
+        "fair_share"
+      ],
+      "description": "Type of scheduling rule"
+    },
+    "description": {
+      "type": "string",
+      "description": "Rule description"
+    },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "min_rest_hours": {
+          "type": "number",
+          "description": "Minimum rest hours between shifts"
+        },
+        "max_consecutive_days": {
+          "type": "number",
+          "description": "Maximum consecutive days"
+        },
+        "max_hours_per_week": {
+          "type": "number",
+          "description": "Maximum hours per week"
+        },
+        "callback_order": {
+          "type": "string",
+          "enum": [
+            "seniority",
+            "reverse_seniority",
+            "rotation",
+            "volunteer"
+          ],
+          "description": "Order for callback"
+        }
+      },
+      "description": "Rule parameters"
+    },
+    "applies_to": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Roles this rule applies to"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether rule is currently enforced"
+    },
+    "violation_action": {
+      "type": "string",
+      "enum": [
+        "block",
+        "warn",
+        "allow"
+      ],
+      "default": "warn",
+      "description": "What to do when rule is violated"
+    }
+  },
+  "required": [
+    "name",
+    "rule_type"
+  ]
+}

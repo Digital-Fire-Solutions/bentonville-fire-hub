@@ -1,0 +1,70 @@
+{
+  "name": "BiennialInventory",
+  "type": "object",
+  "properties": {
+    "inventory_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date of biennial inventory"
+    },
+    "next_due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Next biennial inventory due date (2 years from last)"
+    },
+    "performed_by": {
+      "type": "string",
+      "description": "Person who performed inventory"
+    },
+    "performed_by_email": {
+      "type": "string",
+      "description": "Email of person who performed inventory"
+    },
+    "witness_name": {
+      "type": "string",
+      "description": "Witness name"
+    },
+    "witness_email": {
+      "type": "string",
+      "description": "Witness email"
+    },
+    "inventory_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "medication_name": {
+            "type": "string"
+          },
+          "location_name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "lot_number": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Snapshot of all inventory at time of biennial"
+    },
+    "total_items_counted": {
+      "type": "number",
+      "description": "Total number of items in inventory"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Any notes or observations"
+    },
+    "report_url": {
+      "type": "string",
+      "description": "URL to generated PDF report"
+    }
+  },
+  "required": [
+    "inventory_date",
+    "performed_by",
+    "performed_by_email"
+  ]
+}

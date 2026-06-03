@@ -1,0 +1,38 @@
+{
+  "name": "CareerDevelopmentGroup",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name of the career development group (e.g., Captain Promotion, Paramedic)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of what this group represents"
+    },
+    "required_certifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "certification_name": {
+            "type": "string"
+          },
+          "certifying_body": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "description": "List of required certifications for this group"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this group is active"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

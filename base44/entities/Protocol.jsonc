@@ -1,0 +1,57 @@
+{
+  "name": "Protocol",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of the protocol or SOG"
+    },
+    "description": {
+      "type": "string",
+      "description": "Brief description of the protocol"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL to the uploaded file"
+    },
+    "file_name": {
+      "type": "string",
+      "description": "Original filename"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "EMS",
+        "Fire"
+      ],
+      "description": "Whether this is an EMS protocol or Fire SOG"
+    },
+    "section": {
+      "type": "string",
+      "description": "The section this protocol belongs to"
+    },
+    "subcategory": {
+      "type": "string",
+      "description": "The subcategory within the section"
+    },
+    "order": {
+      "type": "number",
+      "description": "Display order within section",
+      "default": 0
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Tags for searching and filtering"
+    }
+  },
+  "required": [
+    "title",
+    "file_url",
+    "type",
+    "section"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "HomeLayoutConfig",
+  "type": "object",
+  "properties": {
+    "widgets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large",
+              "full"
+            ]
+          },
+          "order": {
+            "type": "number"
+          },
+          "design": {
+            "type": "string",
+            "enum": [
+              "default",
+              "minimal",
+              "compact",
+              "expanded"
+            ]
+          }
+        }
+      },
+      "description": "Configuration for each home screen widget"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this is the active layout configuration"
+    }
+  },
+  "required": [
+    "widgets"
+  ]
+}

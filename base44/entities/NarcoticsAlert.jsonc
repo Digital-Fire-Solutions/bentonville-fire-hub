@@ -1,0 +1,89 @@
+{
+  "name": "NarcoticsAlert",
+  "type": "object",
+  "properties": {
+    "inventory_id": {
+      "type": "string",
+      "description": "Related inventory item ID"
+    },
+    "location_id": {
+      "type": "string",
+      "description": "Location ID"
+    },
+    "station_id": {
+      "type": "string",
+      "description": "Station ID"
+    },
+    "medication_name": {
+      "type": "string",
+      "description": "Medication name"
+    },
+    "alert_type": {
+      "type": "string",
+      "enum": [
+        "low_quantity",
+        "high_quantity",
+        "expired",
+        "expiring_soon",
+        "discrepancy",
+        "broken_seal",
+        "tampered",
+        "theft",
+        "loss",
+        "biennial_inventory_due"
+      ],
+      "description": "Type of alert"
+    },
+    "message": {
+      "type": "string",
+      "description": "Alert message"
+    },
+    "current_quantity": {
+      "type": "number",
+      "description": "Current quantity when alert triggered"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "default": "medium",
+      "description": "Alert severity level"
+    },
+    "dea_form_106_generated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether DEA Form 106 was generated for this incident"
+    },
+    "law_enforcement_notified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether law enforcement was notified"
+    },
+    "is_resolved": {
+      "type": "boolean",
+      "default": false
+    },
+    "resolved_by": {
+      "type": "string",
+      "description": "Who resolved the alert"
+    },
+    "resolved_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resolution_notes": {
+      "type": "string",
+      "description": "Notes about resolution"
+    }
+  },
+  "required": [
+    "location_id",
+    "medication_name",
+    "alert_type",
+    "message"
+  ]
+}

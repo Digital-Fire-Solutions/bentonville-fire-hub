@@ -1,0 +1,32 @@
+{
+  "name": "FeatureToggle",
+  "type": "object",
+  "properties": {
+    "feature_name": {
+      "type": "string",
+      "description": "Name of the feature"
+    },
+    "feature_category": {
+      "type": "string",
+      "enum": [
+        "scheduler",
+        "department_checks",
+        "general"
+      ],
+      "description": "Category of feature"
+    },
+    "is_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether feature is enabled"
+    },
+    "description": {
+      "type": "string",
+      "description": "Feature description"
+    }
+  },
+  "required": [
+    "feature_name",
+    "feature_category"
+  ]
+}

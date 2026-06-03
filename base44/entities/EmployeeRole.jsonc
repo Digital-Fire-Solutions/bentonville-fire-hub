@@ -1,0 +1,59 @@
+{
+  "name": "EmployeeRole",
+  "type": "object",
+  "properties": {
+    "employee_email": {
+      "type": "string",
+      "description": "Employee email"
+    },
+    "employee_name": {
+      "type": "string",
+      "description": "Employee name"
+    },
+    "primary_role": {
+      "type": "string",
+      "enum": [
+        "captain",
+        "engineer",
+        "firefighter",
+        "paramedic",
+        "emt"
+      ],
+      "description": "Primary role"
+    },
+    "certifications": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "List of certifications"
+    },
+    "qualified_roles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Additional roles qualified for"
+    },
+    "home_station": {
+      "type": "string",
+      "description": "Primary station assignment"
+    },
+    "hire_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of hire"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "employee_email",
+    "employee_name",
+    "primary_role"
+  ]
+}

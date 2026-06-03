@@ -1,0 +1,28 @@
+{
+  "name": "ProtocolSubscription",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the subscribed user"
+    },
+    "protocol_id": {
+      "type": "string",
+      "description": "ID of the subscribed protocol"
+    },
+    "notify_updates": {
+      "type": "boolean",
+      "default": true,
+      "description": "Notify when protocol is updated"
+    },
+    "notify_comments": {
+      "type": "boolean",
+      "default": true,
+      "description": "Notify when new comments are added"
+    }
+  },
+  "required": [
+    "user_email",
+    "protocol_id"
+  ]
+}

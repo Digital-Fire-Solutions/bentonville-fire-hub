@@ -1,0 +1,78 @@
+{
+  "name": "BloodProduct",
+  "type": "object",
+  "properties": {
+    "product_name": {
+      "type": "string",
+      "description": "Blood product name (e.g., O Negative, AB Positive)"
+    },
+    "product_type": {
+      "type": "string",
+      "enum": [
+        "whole_blood",
+        "packed_rbc",
+        "plasma",
+        "platelets",
+        "cryoprecipitate"
+      ],
+      "description": "Type of blood product"
+    },
+    "station": {
+      "type": "string",
+      "description": "Station where stored"
+    },
+    "unit_number": {
+      "type": "string",
+      "description": "Unit identification number"
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Product expiration date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "available",
+        "used",
+        "expired",
+        "quarantined"
+      ],
+      "default": "available",
+      "description": "Current status"
+    },
+    "storage_temp": {
+      "type": "number",
+      "description": "Storage temperature in Fahrenheit"
+    },
+    "last_check_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last inspection date"
+    },
+    "next_check_due": {
+      "type": "string",
+      "format": "date",
+      "description": "Next check due date"
+    },
+    "check_interval_hours": {
+      "type": "number",
+      "default": 24,
+      "description": "Hours between required checks"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "barcode": {
+      "type": "string",
+      "description": "Barcode identifier"
+    }
+  },
+  "required": [
+    "product_name",
+    "product_type",
+    "station",
+    "expiration_date"
+  ]
+}

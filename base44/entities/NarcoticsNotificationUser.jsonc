@@ -1,0 +1,40 @@
+{
+  "name": "NarcoticsNotificationUser",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of user to notify"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Name of user"
+    },
+    "notification_types": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "low_quantity",
+          "high_quantity",
+          "expired",
+          "expiring_soon",
+          "discrepancy",
+          "all"
+        ]
+      },
+      "default": [
+        "all"
+      ],
+      "description": "Types of alerts to receive"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "user_email",
+    "user_name"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "ChecklistLog",
+  "type": "object",
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "description": "Associated ChecklistRun ID"
+    },
+    "section_id": {
+      "type": "string",
+      "description": "Section ID"
+    },
+    "item_id": {
+      "type": "string",
+      "description": "Item ID"
+    },
+    "checked_by_email": {
+      "type": "string",
+      "description": "Email of person who checked"
+    },
+    "checked_by_name": {
+      "type": "string",
+      "description": "Name of person who checked"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "needs_attention"
+      ],
+      "description": "Check status"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "alert_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether admin alert was sent"
+    },
+    "shift": {
+      "type": "string",
+      "description": "Shift when check was performed"
+    },
+    "file_urls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Uploaded file URLs for documentation"
+    }
+  },
+  "required": [
+    "section_id",
+    "item_id",
+    "checked_by_email",
+    "checked_by_name",
+    "status"
+  ]
+}

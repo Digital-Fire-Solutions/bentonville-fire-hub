@@ -1,0 +1,86 @@
+{
+  "name": "ChoreAssignment",
+  "type": "object",
+  "properties": {
+    "chore_name": {
+      "type": "string",
+      "description": "Name of the chore"
+    },
+    "description": {
+      "type": "string",
+      "description": "Chore description"
+    },
+    "station": {
+      "type": "string",
+      "description": "Station where chore is assigned"
+    },
+    "assigned_to_email": {
+      "type": "string",
+      "description": "Employee assigned"
+    },
+    "assigned_to_name": {
+      "type": "string",
+      "description": "Employee name"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When chore is due"
+    },
+    "frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly",
+        "bi-weekly",
+        "monthly",
+        "quarterly"
+      ],
+      "description": "How often this chore recurs"
+    },
+    "rotation_group": {
+      "type": "string",
+      "description": "Rotation group for auto-assignment"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "in_progress",
+        "completed",
+        "overdue"
+      ],
+      "default": "pending",
+      "description": "Current status"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When completed"
+    },
+    "completed_by": {
+      "type": "string",
+      "description": "Who completed it"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Completion notes"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "low",
+        "normal",
+        "high"
+      ],
+      "default": "normal",
+      "description": "Priority level"
+    }
+  },
+  "required": [
+    "chore_name",
+    "station",
+    "due_date",
+    "frequency"
+  ]
+}

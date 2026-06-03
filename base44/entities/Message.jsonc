@@ -1,0 +1,28 @@
+{
+  "name": "Message",
+  "type": "object",
+  "properties": {
+    "content": {
+      "type": "string",
+      "description": "Message text content"
+    },
+    "sender_email": {
+      "type": "string",
+      "description": "Email of the sender"
+    },
+    "sender_name": {
+      "type": "string",
+      "description": "Display name of the sender"
+    },
+    "group_id": {
+      "type": "string",
+      "description": "Chat group identifier (e.g., 'A-Station 1', 'B-Shift')"
+    }
+  },
+  "required": [
+    "content",
+    "sender_email",
+    "sender_name",
+    "group_id"
+  ]
+}

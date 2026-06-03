@@ -1,0 +1,63 @@
+{
+  "name": "NarcoticsMedication",
+  "type": "object",
+  "properties": {
+    "medication_name": {
+      "type": "string",
+      "description": "Name of the controlled substance"
+    },
+    "dea_schedule": {
+      "type": "string",
+      "enum": [
+        "I",
+        "II",
+        "III",
+        "IV",
+        "V"
+      ],
+      "description": "DEA schedule classification"
+    },
+    "ndc_number": {
+      "type": "string",
+      "description": "National Drug Code - remembered for reuse"
+    },
+    "concentration": {
+      "type": "string",
+      "description": "Drug concentration (e.g., '2mg/ml', '10mg') - remembered for reuse"
+    },
+    "vial_volume": {
+      "type": "string",
+      "description": "Volume per vial (e.g., '5ml', '10ml') - remembered for reuse"
+    },
+    "default_unit": {
+      "type": "string",
+      "enum": [
+        "vials",
+        "ampules",
+        "tablets",
+        "patches",
+        "ml",
+        "mg"
+      ],
+      "default": "vials"
+    },
+    "min_quantity": {
+      "type": "number",
+      "default": 0,
+      "description": "Minimum quantity alert threshold"
+    },
+    "max_quantity": {
+      "type": "number",
+      "default": 100,
+      "description": "Maximum quantity alert threshold"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "medication_name",
+    "dea_schedule"
+  ]
+}

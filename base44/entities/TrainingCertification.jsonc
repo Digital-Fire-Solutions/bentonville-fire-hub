@@ -1,0 +1,69 @@
+{
+  "name": "TrainingCertification",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    },
+    "certification_name": {
+      "type": "string",
+      "description": "e.g., Paramedic, EMT-B, FF I, FF II, HazMat Ops"
+    },
+    "certification_number": {
+      "type": "string"
+    },
+    "certifying_body": {
+      "type": "string",
+      "description": "e.g., NREMT, State EMS Board, IFSAC"
+    },
+    "training_type": {
+      "type": "string",
+      "enum": [
+        "EMS",
+        "Fire",
+        "HazMat",
+        "TRT",
+        "General",
+        "Leadership"
+      ],
+      "description": "CEU category this certification falls under"
+    },
+    "training_sub_type": {
+      "type": "string",
+      "description": "Sub-category of training (admin-defined)"
+    },
+    "issue_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Optional \u2014 some certifications do not expire"
+    },
+    "required_ceus": {
+      "type": "number",
+      "default": 0,
+      "description": "CEUs required for renewal"
+    },
+    "certificate_url": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "needs_completion": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set to true when pushed by admin \u2014 user must fill in cert number, issue date, expiration date"
+    }
+  },
+  "required": [
+    "user_email",
+    "user_name",
+    "certification_name"
+  ]
+}

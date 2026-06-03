@@ -189,14 +189,31 @@ export default function EmployeeScheduler() {
 
           {/* Tab Content */}
           {activeSection === 'dashboard' && (
-            <DashboardTab
-              isAdmin={isAdmin} myShifts={myShifts} stations={stations}
-              myTimeOffRequests={myTimeOffRequests} mySwaps={mySwaps}
-              leaveBalance={leaveBalance} currentUser={currentUser}
-              onOpenStaffing={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
-              onOpenTimeOff={() => setShowTimeOffModal(true)}
-              onOpenSwap={() => setShowSwapModal(true)}
-            />
+            <>
+              {/* Mobile: stacked layout */}
+              <div className="md:hidden space-y-4">
+                <DashboardTab
+                  isAdmin={isAdmin} myShifts={myShifts} stations={stations}
+                  myTimeOffRequests={myTimeOffRequests} mySwaps={mySwaps}
+                  leaveBalance={leaveBalance} currentUser={currentUser}
+                  onOpenStaffing={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
+                  onOpenTimeOff={() => setShowTimeOffModal(true)}
+                  onOpenSwap={() => setShowSwapModal(true)}
+                />
+              </div>
+              {/* Desktop: calendar left, dashboard right */}
+              <div className="hidden md:grid md:grid-cols-[1fr_380px] gap-6 items-start">
+                <CalendarTab shifts={shifts} stations={stations} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
+                <DashboardTab
+                  isAdmin={isAdmin} myShifts={myShifts} stations={stations}
+                  myTimeOffRequests={myTimeOffRequests} mySwaps={mySwaps}
+                  leaveBalance={leaveBalance} currentUser={currentUser}
+                  onOpenStaffing={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
+                  onOpenTimeOff={() => setShowTimeOffModal(true)}
+                  onOpenSwap={() => setShowSwapModal(true)}
+                />
+              </div>
+            </>
           )}
           {activeSection === 'calendar' && (
             <CalendarTab shifts={shifts} stations={stations} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />

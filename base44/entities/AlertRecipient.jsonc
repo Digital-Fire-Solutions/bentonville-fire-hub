@@ -1,0 +1,23 @@
+{
+  "name": "AlertRecipient",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user who receives critical alerts"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Display name of the user"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this user is actively receiving alerts"
+    }
+  },
+  "required": [
+    "user_email",
+    "user_name"
+  ]
+}

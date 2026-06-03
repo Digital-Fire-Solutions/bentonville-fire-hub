@@ -1,0 +1,90 @@
+{
+  "name": "ChecklistRun",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "Station",
+        "Apparatus",
+        "Equipment"
+      ],
+      "description": "Category of this inspection run"
+    },
+    "shift": {
+      "type": "string",
+      "description": "Shift during which inspection was performed"
+    },
+    "started_by_email": {
+      "type": "string",
+      "description": "Email of person who started the run"
+    },
+    "started_by_name": {
+      "type": "string",
+      "description": "Name of person who started the run"
+    },
+    "started_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the inspection run started"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the inspection run was completed"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "completed",
+        "approved"
+      ],
+      "default": "in_progress",
+      "description": "Current status of the run"
+    },
+    "approved_by_email": {
+      "type": "string",
+      "description": "Email of supervisor who approved"
+    },
+    "approved_by_name": {
+      "type": "string",
+      "description": "Name of supervisor who approved"
+    },
+    "approved_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the run was approved"
+    },
+    "signature_data": {
+      "type": "string",
+      "description": "Digital signature data URL"
+    },
+    "total_items": {
+      "type": "number",
+      "description": "Total number of items in this run"
+    },
+    "passed_items": {
+      "type": "number",
+      "description": "Number of items that passed"
+    },
+    "failed_items": {
+      "type": "number",
+      "description": "Number of items that failed"
+    },
+    "needs_attention_items": {
+      "type": "number",
+      "description": "Number of items needing attention"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Overall notes for this run"
+    }
+  },
+  "required": [
+    "category",
+    "started_by_email",
+    "started_by_name",
+    "started_date"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Hospital",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Hospital name"
+    },
+    "abbreviation": {
+      "type": "string",
+      "description": "Short abbreviation (e.g., NMC, WRMC)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "delay",
+        "divert"
+      ],
+      "default": "normal",
+      "description": "Current ER status"
+    },
+    "status_note": {
+      "type": "string",
+      "description": "Current status note"
+    },
+    "status_updated_by": {
+      "type": "string",
+      "description": "Name of person who last updated status"
+    },
+    "status_updated_by_email": {
+      "type": "string",
+      "description": "Email of person who last updated status"
+    },
+    "status_updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When status was last updated"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this hospital is shown on the board"
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "Display order"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

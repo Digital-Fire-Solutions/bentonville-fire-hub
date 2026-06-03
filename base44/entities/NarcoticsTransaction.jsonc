@@ -1,0 +1,100 @@
+{
+  "name": "NarcoticsTransaction",
+  "type": "object",
+  "properties": {
+    "inventory_id": {
+      "type": "string",
+      "description": "Related inventory item ID"
+    },
+    "location_id": {
+      "type": "string",
+      "description": "Location ID"
+    },
+    "station_id": {
+      "type": "string",
+      "description": "Station ID"
+    },
+    "medication_name": {
+      "type": "string",
+      "description": "Medication name"
+    },
+    "transaction_type": {
+      "type": "string",
+      "enum": [
+        "restock",
+        "used_removed",
+        "waste",
+        "transfer_in",
+        "transfer_out",
+        "expiration",
+        "theft",
+        "loss",
+        "destruction"
+      ],
+      "description": "Type of transaction"
+    },
+    "quantity_change": {
+      "type": "number",
+      "description": "Change in quantity (+ or -)"
+    },
+    "quantity_before": {
+      "type": "number",
+      "description": "Quantity before transaction"
+    },
+    "quantity_after": {
+      "type": "number",
+      "description": "Quantity after transaction"
+    },
+    "performed_by": {
+      "type": "string",
+      "description": "Name of person performing transaction"
+    },
+    "performed_by_email": {
+      "type": "string",
+      "description": "Email of person performing transaction"
+    },
+    "witness_name": {
+      "type": "string",
+      "description": "Witness name"
+    },
+    "witness_email": {
+      "type": "string",
+      "description": "Witness email"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Reason for transaction"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "patient_identifier": {
+      "type": "string",
+      "description": "Patient identifier if applicable"
+    },
+    "transaction_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date and time of transaction"
+    },
+    "user_ip_address": {
+      "type": "string",
+      "description": "IP address of user performing transaction"
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Session identifier for audit trail"
+    }
+  },
+  "required": [
+    "inventory_id",
+    "location_id",
+    "medication_name",
+    "transaction_type",
+    "quantity_change",
+    "performed_by",
+    "performed_by_email",
+    "transaction_date"
+  ]
+}

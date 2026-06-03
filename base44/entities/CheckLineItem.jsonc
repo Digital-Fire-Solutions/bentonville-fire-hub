@@ -1,0 +1,36 @@
+{
+  "name": "CheckLineItem",
+  "type": "object",
+  "properties": {
+    "check_log_id": {
+      "type": "string",
+      "description": "ID of the parent check log"
+    },
+    "item_id": {
+      "type": "string",
+      "description": "ID of the check item"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "recorded"
+      ],
+      "description": "Status of this specific item check"
+    },
+    "value": {
+      "type": "string",
+      "description": "Numeric or text value recorded for this item (e.g., odometer reading, PSI)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes specific to this item"
+    }
+  },
+  "required": [
+    "check_log_id",
+    "item_id",
+    "status"
+  ]
+}

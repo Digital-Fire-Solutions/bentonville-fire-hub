@@ -1,0 +1,55 @@
+{
+  "name": "ScenarioRecord",
+  "type": "object",
+  "properties": {
+    "scenario_type": {
+      "type": "string",
+      "enum": [
+        "ems",
+        "fire",
+        "rescue"
+      ],
+      "description": "Type of scenario"
+    },
+    "scenario_data": {
+      "type": "object",
+      "description": "Full scenario data"
+    },
+    "title": {
+      "type": "string",
+      "description": "Scenario title for display"
+    },
+    "shared_type": {
+      "type": "string",
+      "enum": [
+        "assigned",
+        "shared",
+        "personal"
+      ],
+      "description": "How this scenario was shared"
+    },
+    "shared_with": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "List of user emails this scenario is shared with"
+    },
+    "owner_email": {
+      "type": "string",
+      "description": "Email of the scenario creator"
+    },
+    "owner_name": {
+      "type": "string",
+      "description": "Name of the scenario creator"
+    }
+  },
+  "required": [
+    "scenario_type",
+    "scenario_data",
+    "title",
+    "owner_email",
+    "owner_name"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "PediatricChart",
+  "type": "object",
+  "properties": {
+    "weight_category": {
+      "type": "string",
+      "description": "The weight category (e.g., Preemie-2KG, NB-4KG)"
+    },
+    "chart_type": {
+      "type": "string",
+      "enum": [
+        "medications",
+        "equipment",
+        "cardiac",
+        "vitals"
+      ],
+      "description": "Type of chart"
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Column headers for the chart"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "Row data - each row is an array of cell values"
+    }
+  },
+  "required": [
+    "weight_category",
+    "chart_type",
+    "columns",
+    "rows"
+  ]
+}

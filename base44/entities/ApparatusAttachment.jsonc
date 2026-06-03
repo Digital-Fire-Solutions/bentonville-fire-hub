@@ -1,0 +1,53 @@
+{
+  "name": "ApparatusAttachment",
+  "type": "object",
+  "properties": {
+    "apparatus_id": {
+      "type": "string",
+      "description": "ID of the equipment item (apparatus)"
+    },
+    "apparatus_name": {
+      "type": "string",
+      "description": "Name of the apparatus for reference"
+    },
+    "file_name": {
+      "type": "string",
+      "description": "Original file name"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL to the uploaded file"
+    },
+    "file_type": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "inspection_report",
+        "maintenance_log",
+        "parts_list",
+        "schematic",
+        "other"
+      ],
+      "description": "Type of attachment"
+    },
+    "description": {
+      "type": "string",
+      "description": "Description of what this attachment is"
+    },
+    "uploaded_by": {
+      "type": "string",
+      "description": "Email of user who uploaded"
+    },
+    "uploaded_by_name": {
+      "type": "string",
+      "description": "Name of user who uploaded"
+    }
+  },
+  "required": [
+    "apparatus_id",
+    "apparatus_name",
+    "file_name",
+    "file_url",
+    "file_type"
+  ]
+}

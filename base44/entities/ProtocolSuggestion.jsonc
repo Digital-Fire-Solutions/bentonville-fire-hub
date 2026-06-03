@@ -1,0 +1,60 @@
+{
+  "name": "ProtocolSuggestion",
+  "type": "object",
+  "properties": {
+    "protocol_id": {
+      "type": "string",
+      "description": "ID of the protocol this suggestion is for"
+    },
+    "title": {
+      "type": "string",
+      "description": "Brief title of the suggestion"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the proposed change"
+    },
+    "section_reference": {
+      "type": "string",
+      "description": "Which section the suggestion applies to"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Display name of the suggestion author"
+    },
+    "author_email": {
+      "type": "string",
+      "description": "Email of the suggestion author"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Current status of the suggestion"
+    },
+    "admin_response": {
+      "type": "string",
+      "description": "Admin's response to the suggestion"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "description": "Admin who reviewed the suggestion"
+    },
+    "reviewed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the suggestion was reviewed"
+    }
+  },
+  "required": [
+    "protocol_id",
+    "title",
+    "description",
+    "author_name",
+    "author_email"
+  ]
+}

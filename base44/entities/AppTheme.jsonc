@@ -1,0 +1,29 @@
+{
+  "name": "AppTheme",
+  "type": "object",
+  "properties": {
+    "active_theme": {
+      "type": "string",
+      "enum": [
+        "original",
+        "christmas",
+        "newyear",
+        "valentines",
+        "stpatricks",
+        "easter",
+        "independence",
+        "halloween",
+        "thanksgiving"
+      ],
+      "default": "original",
+      "description": "Currently active theme"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "active_theme"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "name": "ScheduleAuditLog",
+  "type": "object",
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "create",
+        "update",
+        "delete"
+      ],
+      "description": "The type of action performed"
+    },
+    "entity_type": {
+      "type": "string",
+      "enum": [
+        "shift",
+        "time_off",
+        "swap"
+      ],
+      "description": "What entity was modified"
+    },
+    "entity_id": {
+      "type": "string",
+      "description": "ID of the modified entity"
+    },
+    "changed_by": {
+      "type": "string",
+      "description": "Email of user who made the change"
+    },
+    "changed_by_name": {
+      "type": "string",
+      "description": "Display name of user who made the change"
+    },
+    "affected_employee": {
+      "type": "string",
+      "description": "Email of employee affected by the change"
+    },
+    "affected_employee_name": {
+      "type": "string",
+      "description": "Display name of affected employee"
+    },
+    "old_data": {
+      "type": "object",
+      "description": "Previous data (for updates/deletes)"
+    },
+    "new_data": {
+      "type": "object",
+      "description": "New data (for creates/updates)"
+    },
+    "change_summary": {
+      "type": "string",
+      "description": "Human-readable summary of the change"
+    }
+  },
+  "required": [
+    "action",
+    "entity_type",
+    "entity_id",
+    "changed_by",
+    "changed_by_name",
+    "affected_employee",
+    "change_summary"
+  ]
+}

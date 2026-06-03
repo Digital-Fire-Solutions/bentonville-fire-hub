@@ -1,0 +1,105 @@
+{
+  "name": "ProtocolFeedback",
+  "type": "object",
+  "properties": {
+    "protocol_id": {
+      "type": "string",
+      "description": "ID of the protocol this feedback is for"
+    },
+    "protocol_title": {
+      "type": "string",
+      "description": "Title of the protocol for display"
+    },
+    "protocol_type": {
+      "type": "string",
+      "enum": [
+        "EMS",
+        "Fire"
+      ],
+      "description": "Type of protocol"
+    },
+    "feedback_type": {
+      "type": "string",
+      "enum": [
+        "improvement",
+        "error",
+        "clarification",
+        "outdated"
+      ],
+      "description": "Type of feedback"
+    },
+    "title": {
+      "type": "string",
+      "description": "Brief title of the feedback"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the feedback"
+    },
+    "section_reference": {
+      "type": "string",
+      "description": "Specific section or page reference"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "default": "medium",
+      "description": "Severity/priority of the feedback"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Display name of the feedback author"
+    },
+    "author_email": {
+      "type": "string",
+      "description": "Email of the feedback author"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "under_review",
+        "approved",
+        "rejected",
+        "implemented"
+      ],
+      "default": "pending",
+      "description": "Current status of the feedback"
+    },
+    "category": {
+      "type": "string",
+      "description": "AI-suggested category for the feedback"
+    },
+    "ai_analysis": {
+      "type": "string",
+      "description": "AI analysis and suggested response"
+    },
+    "admin_response": {
+      "type": "string",
+      "description": "Admin's response to the feedback"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "description": "Admin who reviewed the feedback"
+    },
+    "reviewed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the feedback was reviewed"
+    }
+  },
+  "required": [
+    "protocol_id",
+    "protocol_title",
+    "feedback_type",
+    "title",
+    "description",
+    "author_name",
+    "author_email"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "ResourceStatus",
+  "type": "object",
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "description": "ID of the check item (apparatus)"
+    },
+    "item_name": {
+      "type": "string",
+      "description": "Name of the apparatus"
+    },
+    "station_id": {
+      "type": "string",
+      "description": "ID of the station"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_service",
+        "in_progress",
+        "out_of_service"
+      ],
+      "default": "in_service",
+      "description": "Current status"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Status notes"
+    },
+    "changed_by": {
+      "type": "string",
+      "description": "Name of person who changed status"
+    },
+    "changed_by_email": {
+      "type": "string",
+      "description": "Email of person who changed status"
+    },
+    "changed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When status was changed"
+    }
+  },
+  "required": [
+    "item_id",
+    "item_name",
+    "station_id",
+    "status"
+  ]
+}

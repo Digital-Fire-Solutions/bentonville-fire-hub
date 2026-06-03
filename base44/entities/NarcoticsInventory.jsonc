@@ -1,0 +1,145 @@
+{
+  "name": "NarcoticsInventory",
+  "type": "object",
+  "properties": {
+    "location_id": {
+      "type": "string",
+      "description": "ID of the location (Pyxis, Medic, etc)"
+    },
+    "station_id": {
+      "type": "string",
+      "description": "Station ID"
+    },
+    "medication_id": {
+      "type": "string",
+      "description": "ID of the medication from NarcoticsMedication"
+    },
+    "medication_name": {
+      "type": "string",
+      "description": "Name of the controlled substance"
+    },
+    "dea_schedule": {
+      "type": "string",
+      "enum": [
+        "I",
+        "II",
+        "III",
+        "IV",
+        "V"
+      ],
+      "description": "DEA schedule classification"
+    },
+    "ndc_number": {
+      "type": "string",
+      "description": "National Drug Code"
+    },
+    "lot_number": {
+      "type": "string",
+      "description": "Manufacturer lot number"
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Medication expiration date"
+    },
+    "quantity": {
+      "type": "number",
+      "description": "Current quantity on hand"
+    },
+    "unit_of_measure": {
+      "type": "string",
+      "enum": [
+        "vials",
+        "ampules",
+        "tablets",
+        "patches",
+        "ml",
+        "mg"
+      ],
+      "default": "vials",
+      "description": "Unit of measurement"
+    },
+    "min_quantity": {
+      "type": "number",
+      "default": 0,
+      "description": "Minimum quantity alert threshold"
+    },
+    "max_quantity": {
+      "type": "number",
+      "default": 100,
+      "description": "Maximum quantity alert threshold"
+    },
+    "supplier_name": {
+      "type": "string",
+      "description": "Name of supplier/vendor"
+    },
+    "purchase_order_number": {
+      "type": "string",
+      "description": "PO number for acquisition tracking"
+    },
+    "invoice_number": {
+      "type": "string",
+      "description": "Invoice number from supplier"
+    },
+    "acquisition_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date received from supplier"
+    },
+    "received_by": {
+      "type": "string",
+      "description": "Name of person who received the medication"
+    },
+    "received_by_email": {
+      "type": "string",
+      "description": "Email of person who received"
+    },
+    "receiving_signature": {
+      "type": "string",
+      "description": "Signature of receiving person"
+    },
+    "witness_signature": {
+      "type": "string",
+      "description": "Witness signature for acquisition"
+    },
+    "witness_name": {
+      "type": "string",
+      "description": "Witness name for acquisition"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this inventory item is currently active"
+    },
+    "disposal_method": {
+      "type": "string",
+      "enum": [
+        "incineration",
+        "reverse_distributor",
+        "waste_management",
+        "other"
+      ],
+      "description": "Method used for disposal if destroyed"
+    },
+    "disposal_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date of disposal"
+    },
+    "disposal_witness": {
+      "type": "string",
+      "description": "Witness to disposal"
+    },
+    "disposal_signature": {
+      "type": "string",
+      "description": "Disposal witness signature"
+    }
+  },
+  "required": [
+    "location_id",
+    "station_id",
+    "medication_name",
+    "dea_schedule",
+    "quantity"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "name": "CheckCategoryHistory",
+  "type": "object",
+  "properties": {
+    "category_id": {
+      "type": "string",
+      "description": "ID of the check category (apparatus)"
+    },
+    "category_name": {
+      "type": "string",
+      "description": "Name of the apparatus"
+    },
+    "old_status": {
+      "type": "string",
+      "description": "Previous status"
+    },
+    "new_status": {
+      "type": "string",
+      "description": "New status after move"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Reason for the status change"
+    },
+    "changed_by": {
+      "type": "string",
+      "description": "Email of user who made the change"
+    },
+    "changed_by_name": {
+      "type": "string",
+      "description": "Name of user who made the change"
+    },
+    "change_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the change was made"
+    }
+  },
+  "required": [
+    "category_id",
+    "category_name",
+    "old_status",
+    "new_status",
+    "changed_by"
+  ]
+}

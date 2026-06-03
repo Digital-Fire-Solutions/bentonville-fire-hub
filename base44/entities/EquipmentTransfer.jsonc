@@ -1,0 +1,65 @@
+{
+  "name": "EquipmentTransfer",
+  "type": "object",
+  "properties": {
+    "equipment_id": {
+      "type": "string",
+      "description": "Equipment item ID"
+    },
+    "from_location_type": {
+      "type": "string",
+      "enum": [
+        "apparatus",
+        "station",
+        "maintenance",
+        "training",
+        "lost"
+      ],
+      "description": "Previous location type"
+    },
+    "from_location_id": {
+      "type": "string",
+      "description": "Previous location ID"
+    },
+    "to_location_type": {
+      "type": "string",
+      "enum": [
+        "apparatus",
+        "station",
+        "maintenance",
+        "training",
+        "lost"
+      ],
+      "description": "New location type"
+    },
+    "to_location_id": {
+      "type": "string",
+      "description": "New location ID"
+    },
+    "transferred_by": {
+      "type": "string",
+      "description": "Person who performed transfer"
+    },
+    "transferred_by_email": {
+      "type": "string",
+      "description": "Email of person who transferred"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Reason for transfer"
+    },
+    "transfer_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Transfer timestamp"
+    }
+  },
+  "required": [
+    "equipment_id",
+    "from_location_type",
+    "to_location_type",
+    "transferred_by",
+    "transferred_by_email",
+    "transfer_date"
+  ]
+}

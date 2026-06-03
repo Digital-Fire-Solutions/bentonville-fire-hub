@@ -1,0 +1,18 @@
+{
+  "name": "CEUSettings",
+  "type": "object",
+  "properties": {
+    "setting_key": {
+      "type": "string",
+      "description": "Unique key for this setting (e.g., 'hour_requirements', 'categories')"
+    },
+    "setting_value": {
+      "type": "object",
+      "description": "JSON value for the setting"
+    }
+  },
+  "required": [
+    "setting_key",
+    "setting_value"
+  ]
+}

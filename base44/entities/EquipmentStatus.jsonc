@@ -1,0 +1,74 @@
+{
+  "name": "EquipmentStatus",
+  "type": "object",
+  "properties": {
+    "equipment_name": {
+      "type": "string",
+      "description": "Equipment or apparatus name"
+    },
+    "equipment_type": {
+      "type": "string",
+      "enum": [
+        "apparatus",
+        "tool",
+        "scba",
+        "medical_equipment",
+        "vehicle",
+        "other"
+      ],
+      "description": "Type of equipment"
+    },
+    "station": {
+      "type": "string",
+      "description": "Station assignment"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_service",
+        "out_of_service",
+        "maintenance",
+        "reserve"
+      ],
+      "default": "in_service",
+      "description": "Current operational status"
+    },
+    "last_check_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last inspection date"
+    },
+    "next_check_due": {
+      "type": "string",
+      "format": "date",
+      "description": "Next inspection due date"
+    },
+    "check_interval_days": {
+      "type": "number",
+      "description": "Days between required checks"
+    },
+    "items_due": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of inspection items due"
+    },
+    "issues_reported": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of open issues"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Status notes"
+    },
+    "updated_by": {
+      "type": "string",
+      "description": "Last person to update status"
+    }
+  },
+  "required": [
+    "equipment_name",
+    "equipment_type",
+    "station"
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "name": "ShiftSwap",
+  "type": "object",
+  "properties": {
+    "requesting_employee_email": {
+      "type": "string",
+      "description": "Employee requesting the swap"
+    },
+    "requesting_employee_name": {
+      "type": "string",
+      "description": "Name of requesting employee"
+    },
+    "target_employee_email": {
+      "type": "string",
+      "description": "Employee being asked to swap"
+    },
+    "target_employee_name": {
+      "type": "string",
+      "description": "Name of target employee"
+    },
+    "my_shift_start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Start date of requester's shift (giving away)"
+    },
+    "my_shift_end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "End date of requester's shift (giving away)"
+    },
+    "my_shift_start_time": {
+      "type": "string",
+      "description": "Start time of requester's shift (HH:MM)"
+    },
+    "my_shift_end_time": {
+      "type": "string",
+      "description": "End time of requester's shift (HH:MM)"
+    },
+    "their_shift_start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Start date of target's shift (working for them)"
+    },
+    "their_shift_end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "End date of target's shift (working for them)"
+    },
+    "their_shift_start_time": {
+      "type": "string",
+      "description": "Start time of target's shift (HH:MM)"
+    },
+    "their_shift_end_time": {
+      "type": "string",
+      "description": "End time of target's shift (HH:MM)"
+    },
+    "hours_requested": {
+      "type": "number",
+      "description": "Number of hours for the swap"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Reason for swap request"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending_employee",
+        "pending_admin",
+        "approved",
+        "declined_employee",
+        "denied_admin"
+      ],
+      "default": "pending_employee",
+      "description": "Overall status of the swap request"
+    },
+    "employee_approved": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether target employee approved"
+    },
+    "admin_approved": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether admin approved"
+    },
+    "target_response": {
+      "type": "string",
+      "description": "Response from target employee"
+    },
+    "target_response_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When target responded"
+    },
+    "admin_notes": {
+      "type": "string",
+      "description": "Administrative notes"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "description": "Admin who reviewed"
+    },
+    "reviewed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When admin reviewed"
+    }
+  },
+  "required": [
+    "requesting_employee_email",
+    "requesting_employee_name",
+    "target_employee_email",
+    "target_employee_name",
+    "my_shift_start_date",
+    "their_shift_start_date"
+  ]
+}

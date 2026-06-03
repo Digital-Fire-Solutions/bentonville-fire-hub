@@ -1,0 +1,66 @@
+{
+  "name": "CheckCategory",
+  "type": "object",
+  "properties": {
+    "station_id": {
+      "type": "string",
+      "description": "ID of the station this category belongs to"
+    },
+    "name": {
+      "type": "string",
+      "description": "Category name (Apparatus, Equipment, Station)"
+    },
+    "check_frequency": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly"
+      ],
+      "default": "daily",
+      "description": "How often this category is checked (daily or weekly on Mondays)"
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "Display order"
+    },
+    "current_status": {
+      "type": "string",
+      "enum": [
+        "In Service",
+        "Repairing",
+        "Out of Service"
+      ],
+      "default": "In Service",
+      "description": "Current operational status"
+    },
+    "last_check_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this apparatus was last checked"
+    },
+    "last_check_status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "pending"
+      ],
+      "default": "pending",
+      "description": "Status of the last check"
+    },
+    "next_check_due": {
+      "type": "string",
+      "format": "date",
+      "description": "When the next check is due"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "station_id",
+    "name"
+  ]
+}

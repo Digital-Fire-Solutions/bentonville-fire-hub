@@ -1,0 +1,78 @@
+{
+  "name": "ScheduleConflict",
+  "type": "object",
+  "properties": {
+    "employee_email": {
+      "type": "string",
+      "description": "Employee with conflict"
+    },
+    "employee_name": {
+      "type": "string",
+      "description": "Employee name"
+    },
+    "conflict_type": {
+      "type": "string",
+      "enum": [
+        "double_booking",
+        "rest_period_violation",
+        "max_hours_exceeded",
+        "missing_qualification",
+        "time_off_approved"
+      ],
+      "description": "Type of scheduling conflict"
+    },
+    "shift_id": {
+      "type": "string",
+      "description": "Conflicting shift ID"
+    },
+    "shift_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of conflict"
+    },
+    "description": {
+      "type": "string",
+      "description": "Conflict description"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "warning",
+        "error",
+        "critical"
+      ],
+      "default": "warning",
+      "description": "Conflict severity"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "resolved",
+        "acknowledged"
+      ],
+      "default": "active",
+      "description": "Conflict status"
+    },
+    "resolution_notes": {
+      "type": "string",
+      "description": "How conflict was resolved"
+    },
+    "resolved_by": {
+      "type": "string",
+      "description": "Who resolved the conflict"
+    },
+    "resolved_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When resolved"
+    }
+  },
+  "required": [
+    "employee_email",
+    "employee_name",
+    "conflict_type",
+    "shift_date",
+    "description"
+  ]
+}

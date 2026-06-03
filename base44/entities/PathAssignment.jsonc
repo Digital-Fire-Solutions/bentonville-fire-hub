@@ -1,0 +1,38 @@
+{
+  "name": "PathAssignment",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user assigned to the path"
+    },
+    "path_id": {
+      "type": "string",
+      "description": "ID of the career development path"
+    },
+    "path_name": {
+      "type": "string",
+      "description": "Name of the path for quick reference"
+    },
+    "assigned_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the path was assigned to the user"
+    },
+    "target_completion_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Target date for completing the path (optional)"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this path assignment is active"
+    }
+  },
+  "required": [
+    "user_email",
+    "path_id",
+    "path_name"
+  ]
+}

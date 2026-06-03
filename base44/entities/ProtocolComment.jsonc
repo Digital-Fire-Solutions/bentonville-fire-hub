@@ -1,0 +1,36 @@
+{
+  "name": "ProtocolComment",
+  "type": "object",
+  "properties": {
+    "protocol_id": {
+      "type": "string",
+      "description": "ID of the protocol this comment belongs to"
+    },
+    "content": {
+      "type": "string",
+      "description": "Comment text content"
+    },
+    "author_name": {
+      "type": "string",
+      "description": "Display name of the comment author"
+    },
+    "author_email": {
+      "type": "string",
+      "description": "Email of the comment author"
+    },
+    "parent_id": {
+      "type": "string",
+      "description": "Parent comment ID for replies"
+    },
+    "section_reference": {
+      "type": "string",
+      "description": "Optional reference to a specific section of the protocol"
+    }
+  },
+  "required": [
+    "protocol_id",
+    "content",
+    "author_name",
+    "author_email"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "ProtocolPageIndex",
+  "type": "object",
+  "properties": {
+    "protocol_id": {
+      "type": "string",
+      "description": "ID of the protocol this index belongs to"
+    },
+    "page_number": {
+      "type": "number",
+      "description": "Page number in the PDF"
+    },
+    "content": {
+      "type": "string",
+      "description": "Text content from this page"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Key terms found on this page"
+    }
+  },
+  "required": [
+    "protocol_id",
+    "page_number",
+    "content"
+  ]
+}

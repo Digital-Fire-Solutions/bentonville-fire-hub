@@ -1,0 +1,51 @@
+{
+  "name": "HospitalStatusLog",
+  "type": "object",
+  "properties": {
+    "hospital_id": {
+      "type": "string",
+      "description": "ID of the hospital"
+    },
+    "hospital_name": {
+      "type": "string",
+      "description": "Hospital name at time of change"
+    },
+    "old_status": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "delay",
+        "divert"
+      ],
+      "description": "Previous status"
+    },
+    "new_status": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "delay",
+        "divert"
+      ],
+      "description": "New status"
+    },
+    "note": {
+      "type": "string",
+      "description": "Reason or note for the change"
+    },
+    "changed_by_name": {
+      "type": "string",
+      "description": "Display name of person who changed status"
+    },
+    "changed_by_email": {
+      "type": "string",
+      "description": "Email of person who changed status"
+    }
+  },
+  "required": [
+    "hospital_id",
+    "hospital_name",
+    "new_status",
+    "changed_by_name",
+    "changed_by_email"
+  ]
+}

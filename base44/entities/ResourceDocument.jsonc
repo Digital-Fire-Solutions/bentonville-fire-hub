@@ -1,0 +1,45 @@
+{
+  "name": "ResourceDocument",
+  "type": "object",
+  "properties": {
+    "resource_status_id": {
+      "type": "string",
+      "description": "ID of the resource status this document belongs to"
+    },
+    "item_id": {
+      "type": "string",
+      "description": "ID of the apparatus"
+    },
+    "station_id": {
+      "type": "string",
+      "description": "ID of the station"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL of the uploaded document"
+    },
+    "file_name": {
+      "type": "string",
+      "description": "Original filename"
+    },
+    "label": {
+      "type": "string",
+      "description": "Document label"
+    },
+    "uploaded_by": {
+      "type": "string",
+      "description": "Name of person who uploaded"
+    },
+    "uploaded_by_email": {
+      "type": "string",
+      "description": "Email of uploader"
+    }
+  },
+  "required": [
+    "item_id",
+    "station_id",
+    "file_url",
+    "file_name",
+    "label"
+  ]
+}

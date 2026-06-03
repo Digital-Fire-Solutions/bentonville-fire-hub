@@ -1,0 +1,59 @@
+{
+  "name": "ProtocolSearchIndex",
+  "type": "object",
+  "properties": {
+    "protocol_id": {
+      "type": "string",
+      "description": "ID of the indexed protocol"
+    },
+    "protocol_title": {
+      "type": "string",
+      "description": "Title of the protocol"
+    },
+    "protocol_type": {
+      "type": "string",
+      "enum": [
+        "EMS",
+        "Fire"
+      ],
+      "description": "Type of protocol"
+    },
+    "section": {
+      "type": "string",
+      "description": "Section the protocol belongs to"
+    },
+    "subcategory": {
+      "type": "string",
+      "description": "Subcategory of the protocol"
+    },
+    "content_text": {
+      "type": "string",
+      "description": "Extracted text content from the PDF"
+    },
+    "content_chunks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Content broken into searchable chunks"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Extracted keywords for quick searching"
+    },
+    "last_indexed": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the protocol was last indexed"
+    }
+  },
+  "required": [
+    "protocol_id",
+    "protocol_title",
+    "protocol_type",
+    "section"
+  ]
+}
