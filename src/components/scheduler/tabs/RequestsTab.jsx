@@ -1,58 +1,217 @@
-import React, { useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { format } from 'date-fns';
-import { Check, X } from 'lucide-react';
+import { Check, X, ChevronDown, ChevronUp, Filter, Clock, CheckCircle, XCircle, ArrowLeftRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
 import ShiftSwapCard from '../ShiftSwapCard';
 import ShiftBiddingSystem from '../ShiftBiddingSystem';
 
-export default function RequestsTab({ pendingRequests, pendingSwaps, manualShifts, stations, currentUser, isAdmin, shifts, onApprove, onDeny }) {
-  const formatDate = d => format(new Date(d + 'T12:00:00'), 'MMM d');
-  const openShifts = useMemo(() => manualShifts.filter(s => s.status === 'open' || !s.employee_email || s.employee_email === '').map(s => ({ ...s, date: s.start_date, type: s.shift_type, hours: 12 })), [manualShifts]);
+const STATUS_STYLES = {
+  pending:  { bg: 'bg-yellow-500/15 border-yellow-500/30', text: 'text-yellow-400', label: 'Pending',  icon: Clock },
+  approved: { bg: 'bg-green-500/15 border-green-500/30',  text: 'text-green-400',  label: 'Approved', icon: CheckCircle },
+  denied:   { bg: 'bg-red-500/15 border-red-500/30',      text: 'text-red-400',    label: 'Denied',   icon: XCircle },
+};
+
+function StatusBadge({ status }) {
+  const s = STATUS_STYLES[status] || STATUS_STYLES.pending;
+  const Icon = s.icon;
+  return (
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${s.bg} ${s.text}`}>
+      <Icon className="w-2.5 h-2.5" />{s.label}
+    </span>
+  );
+}
+
+function TimeOffCard({ req, isAdmin, onApprove, onDeny }) {
+  const formatDate = d => format(new Date(d + 'T12:00:00'), 'MMM d, yyyy');
+  return (
+    <div className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-1">
+        <div>
+          {isAdmin && <p className="font-semibold text-white text-sm">{req.employee_name}</p>}
+          <p className="text-xs text-slate-300">{formatDate(req.start_date)} — {formatDate(req.end_date)}</p>
+          <p className="text-xs text-slate-500 capitalize mt-0.5">{req.leave_type?.replace('_', ' ')}</p>
+        </div>
+        <StatusBadge status={req.status} />
+      </div>
+      {req.reason && <p className="text-xs text-slate-400 mt-1 mb-2 italic">"{req.reason}"</p>}
+      {isAdmin && req.status === 'pending' && (
+        <div className="flex gap-2 mt-2">
+          <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => onApprove(req)}>
+            <Check className="w-3 h-3 mr-1" />Approve
+          </Button>
+          <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => onDeny(req)}>
+            <X className="w-3 h-3 mr-1" />Deny
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts, stations, currentUser, isAdmin, shifts, onApprove, onDeny }) {
+  const [statusFilter, setStatusFilter] = useState('pending');
+  const [userFilter, setUserFilter] = useState('all');
+  const [showFilters, setShowFilters] = useState(false);
+
+  const openShifts = useMemo(() =>
+    manualShifts
+      .filter(s => s.status === 'open' || !s.employee_email || s.employee_email === '')
+      .map(s => ({ ...s, date: s.start_date, type: s.shift_type, hours: 12 })),
+    [manualShifts]
+  );
+
+  // For non-admins: only their own requests
+  const myEmail = currentUser?.email;
+
+  const filteredTimeOff = useMemo(() => {
+    let list = isAdmin ? allTimeOffRequests : allTimeOffRequests.filter(r => r.employee_email === myEmail);
+    if (statusFilter !== 'all') list = list.filter(r => r.status === statusFilter);
+    if (isAdmin && userFilter !== 'all') list = list.filter(r => r.employee_email === userFilter);
+    return list;
+  }, [allTimeOffRequests, statusFilter, userFilter, isAdmin, myEmail]);
+
+  const filteredSwaps = useMemo(() => {
+    let list = isAdmin
+      ? allSwaps
+      : allSwaps.filter(s => s.requesting_employee_email === myEmail || s.target_employee_email === myEmail);
+    if (statusFilter !== 'all') {
+      if (statusFilter === 'pending') list = list.filter(s => s.status === 'pending_employee' || s.status === 'pending_admin');
+      else if (statusFilter === 'approved') list = list.filter(s => s.status === 'approved');
+      else if (statusFilter === 'denied') list = list.filter(s => s.status === 'denied');
+    }
+    if (isAdmin && userFilter !== 'all') {
+      list = list.filter(s => s.requesting_employee_email === userFilter || s.target_employee_email === userFilter);
+    }
+    return list;
+  }, [allSwaps, statusFilter, userFilter, isAdmin, myEmail]);
+
+  // Build unique user list for filter dropdown (admin only)
+  const userOptions = useMemo(() => {
+    const emails = new Set();
+    allTimeOffRequests.forEach(r => { if (r.employee_email) emails.add(r.employee_email); });
+    allSwaps.forEach(s => {
+      if (s.requesting_employee_email) emails.add(s.requesting_employee_email);
+      if (s.target_employee_email) emails.add(s.target_employee_email);
+    });
+    const options = [];
+    emails.forEach(email => {
+      const match = allTimeOffRequests.find(r => r.employee_email === email) || allSwaps.find(s => s.requesting_employee_email === email);
+      options.push({ email, name: match?.employee_name || match?.requesting_employee_name || email });
+    });
+    return options.sort((a, b) => a.name.localeCompare(b.name));
+  }, [allTimeOffRequests, allSwaps]);
+
+  const statusOptions = [
+    { value: 'pending',  label: 'Pending' },
+    { value: 'approved', label: 'Approved' },
+    { value: 'denied',   label: 'Denied' },
+    { value: 'all',      label: 'All' },
+  ];
+
+  const pendingCount = allTimeOffRequests.filter(r => r.status === 'pending').length +
+    allSwaps.filter(s => s.status === 'pending_employee' || s.status === 'pending_admin').length;
 
   return (
     <div className="space-y-4">
+      {/* Filter bar */}
+      <GlassCard className="p-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Status quick-filters */}
+            <div className="flex gap-1">
+              {statusOptions.map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => setStatusFilter(opt.value)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    statusFilter === opt.value
+                      ? 'bg-red-500/25 text-red-300 border border-red-500/40'
+                      : 'bg-slate-700/40 text-slate-400 hover:text-slate-200 border border-transparent'
+                  }`}
+                >
+                  {opt.label}
+                  {opt.value === 'pending' && pendingCount > 0 && isAdmin && (
+                    <span className="ml-1.5 px-1.5 py-0.5 bg-red-500 text-white rounded-full text-[9px] font-bold">{pendingCount}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Admin: user filter toggle */}
+          {isAdmin && (
+            <button
+              onClick={() => setShowFilters(f => !f)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-200 bg-slate-700/40 border border-transparent hover:border-slate-600 transition-all"
+            >
+              <Filter className="w-3 h-3" />
+              {showFilters ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              Filter
+            </button>
+          )}
+        </div>
+
+        {/* Admin extended filters */}
+        {isAdmin && showFilters && (
+          <div className="mt-3 pt-3 border-t border-slate-700/50">
+            <div className="flex items-center gap-2">
+              <label className="text-xs text-slate-400 whitespace-nowrap">Filter by employee:</label>
+              <select
+                value={userFilter}
+                onChange={e => setUserFilter(e.target.value)}
+                className="flex-1 bg-slate-800 border border-slate-600 text-white text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:border-red-500"
+              >
+                <option value="all">All employees</option>
+                {userOptions.map(u => (
+                  <option key={u.email} value={u.email}>{u.name}</option>
+                ))}
+              </select>
+              {userFilter !== 'all' && (
+                <button onClick={() => setUserFilter('all')} className="text-xs text-slate-400 hover:text-white underline whitespace-nowrap">Clear</button>
+              )}
+            </div>
+          </div>
+        )}
+      </GlassCard>
+
+      {/* Time Off Requests */}
       <GlassCard className="p-4">
-        <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Time Off Requests</h3>
-        {pendingRequests.length === 0 ? (
-          <p className="text-slate-400 text-center py-8 text-sm">No pending requests</p>
+        <h3 className="text-base font-semibold text-white mb-3 flex items-center gap-2">
+          <Clock className="w-4 h-4 text-orange-400" />
+          Time Off Requests
+          <span className="text-xs text-slate-500 font-normal">({filteredTimeOff.length})</span>
+        </h3>
+        {filteredTimeOff.length === 0 ? (
+          <p className="text-slate-500 text-center py-6 text-sm">No requests found</p>
         ) : (
           <div className="space-y-2">
-            {pendingRequests.map(req => (
-              <div key={req.id} className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                  <div>
-                    <span className="font-semibold text-white text-sm">{req.employee_name}</span>
-                    <span className="text-xs text-slate-400 ml-2">{formatDate(req.start_date)} - {formatDate(req.end_date)}</span>
-                  </div>
-                  <span className="text-xs text-slate-500 capitalize">{req.leave_type}</span>
-                </div>
-                <p className="text-xs text-slate-300 mb-2">{req.reason}</p>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => onApprove(req)}><Check className="w-3 h-3 mr-1" />Approve</Button>
-                  <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => onDeny(req)}><X className="w-3 h-3 mr-1" />Deny</Button>
-                </div>
-              </div>
+            {filteredTimeOff.map(req => (
+              <TimeOffCard key={req.id} req={req} isAdmin={isAdmin} onApprove={onApprove} onDeny={onDeny} />
             ))}
           </div>
         )}
       </GlassCard>
 
-      {pendingSwaps.length > 0 && (
+      {/* Shift Swaps */}
+      {filteredSwaps.length > 0 && (
         <GlassCard className="p-4">
-          <h3 className="text-base sm:text-lg font-semibold text-white mb-3">Pending Shift Swaps</h3>
+          <h3 className="text-base font-semibold text-white mb-3 flex items-center gap-2">
+            <ArrowLeftRight className="w-4 h-4 text-blue-400" />
+            Shift Swaps
+            <span className="text-xs text-slate-500 font-normal">({filteredSwaps.length})</span>
+          </h3>
           <div className="space-y-3">
-            {pendingSwaps.map(swap => <ShiftSwapCard key={swap.id} swap={swap} shifts={shifts} isAdmin={isAdmin} currentUser={currentUser} />)}
+            {filteredSwaps.map(swap => (
+              <ShiftSwapCard key={swap.id} swap={swap} shifts={shifts} isAdmin={isAdmin} currentUser={currentUser} />
+            ))}
           </div>
         </GlassCard>
       )}
 
+      {/* Open Shifts / Bidding */}
       <GlassCard className="p-4">
-        <ShiftBiddingSystem
-          openShifts={openShifts}
-          stations={stations}
-          currentUser={currentUser}
-        />
+        <ShiftBiddingSystem openShifts={openShifts} stations={stations} currentUser={currentUser} />
       </GlassCard>
     </div>
   );

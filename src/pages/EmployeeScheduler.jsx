@@ -103,8 +103,8 @@ export default function EmployeeScheduler() {
   const navTabs = [
     { id: 'dashboard', label: 'My Dashboard', icon: Users },
     { id: 'calendar', label: 'Calendar', icon: Calendar },
+    { id: 'requests', label: 'Requests', icon: TrendingUp, badge: isAdmin && pendingRequests.length ? pendingRequests.length : null },
     ...(isAdmin ? [
-      { id: 'requests', label: 'Requests', icon: TrendingUp, badge: pendingRequests.length || null },
       { id: 'staffing', label: 'Staffing Matrix', icon: BarChart3, divider: true },
       { id: 'payroll', label: 'Payroll Export', icon: FileText },
     ] : []),
@@ -208,8 +208,8 @@ export default function EmployeeScheduler() {
           {activeSection === 'calendar' && (
             <CalendarTab shifts={shifts} stations={stations} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
           )}
-          {isAdmin && activeSection === 'requests' && (
-            <RequestsTab pendingRequests={pendingRequests} pendingSwaps={pendingSwaps} manualShifts={manualShifts} stations={stations} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} />
+          {activeSection === 'requests' && (
+            <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} />
           )}
           {isAdmin && activeSection === 'staffing' && (
             <StaffingMatrix date={new Date()} shifts={shifts} stations={stations} roles={employeeRoles} />
