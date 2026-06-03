@@ -189,7 +189,7 @@ export default function EmployeeScheduler() {
 
           {/* Tab Content */}
           {activeSection === 'dashboard' && (
-            <div className="flex flex-col md:grid md:grid-cols-[1fr_380px] gap-6 items-start">
+            <div className="flex flex-col md:grid md:grid-cols-[1fr_480px] gap-6 items-start">
               {/* Calendar — hidden on mobile */}
               <div className="hidden md:block">
                 <CalendarTab shifts={shifts} stations={stations} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
