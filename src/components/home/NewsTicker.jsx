@@ -299,7 +299,7 @@ export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
         <div className="flex-shrink-0 flex items-center gap-1 pr-2 pl-1 border-l border-white/10">
           <ERStatusInline />
 
-          <QuickLinksMenu compact />
+          <div className="hidden sm:block"><QuickLinksMenu compact /></div>
         </div>
 
         <style>{`

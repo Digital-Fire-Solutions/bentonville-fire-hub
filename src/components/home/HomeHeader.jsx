@@ -29,35 +29,35 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative flex-shrink-0">
               <div className="absolute inset-0 bg-gradient-to-br from-amber-500/30 to-orange-500/30 rounded-lg blur-md" />
-              <img src={logoUrl} alt="Logo" loading="eager" className="relative w-10 h-10 rounded-lg object-contain border border-white/10" />
+              <img src={logoUrl} alt="Logo" loading="eager" className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-lg object-contain border border-white/10" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight truncate">{headerText}</h1>
+              <h1 className="text-base sm:text-xl font-bold text-white tracking-tight truncate">{headerText}</h1>
               <p className="text-slate-400 text-xs font-medium truncate hidden sm:block">{headerSubtitle}</p>
             </div>
           </div>
 
           {/* Status + Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             {/* Burn status */}
             <a
               href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28"
               target="_blank" rel="noopener noreferrer"
-              className={`${btnBase} px-2.5 py-1.5 ${burnTone}`}
+              className={`${btnBase} px-2 py-1.5 sm:px-2.5 ${burnTone}`}
               title="Open burn map"
             >
               <Flame className="w-4 h-4 flex-shrink-0" />
               {burnStatus.loading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin hidden sm:inline" />
               ) : burnStatus.canBurn === null ? (
-                <span className="text-xs font-bold">--</span>
+                <span className="text-xs font-bold hidden sm:inline">--</span>
               ) : (
-                <span className="text-xs font-bold">{burnStatus.canBurn ? 'Yes' : 'No'}</span>
+                <span className="text-xs font-bold hidden sm:inline">{burnStatus.canBurn ? 'Yes' : 'No'}</span>
               )}
             </a>
 
             {/* Weather */}
-            <Link to={createPageUrl('Weather')} className={`${btnBase} px-2.5 py-1.5 relative`} title={weatherPhrase || 'Weather'}>
+            <Link to={createPageUrl('Weather')} className={`${btnBase} px-2 py-1.5 sm:px-2.5 relative`} title={weatherPhrase || 'Weather'}>
               <Cloud className="w-4 h-4 text-sky-400 flex-shrink-0" />
               {currentTemp != null && <span className="text-xs font-semibold text-slate-200">{currentTemp}°</span>}
               {hasActiveAlert && (

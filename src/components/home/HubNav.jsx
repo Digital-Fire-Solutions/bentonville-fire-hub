@@ -25,7 +25,7 @@ const HUB_ITEMS = [
 export default function HubNav({ items = ['ems', 'fire', 'training'] }) {
   const active = HUB_ITEMS.filter(i => items.includes(i.id));
   if (active.length === 0) return null;
-  const cols = active.length === 3 ? 'grid-cols-3' : active.length === 2 ? 'grid-cols-2' : 'grid-cols-1';
+  const cols = active.length === 3 ? 'sm:grid-cols-3' : active.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-1';
 
   return (
     <motion.div
@@ -37,7 +37,7 @@ export default function HubNav({ items = ['ems', 'fire', 'training'] }) {
         {/* Ambient tri-color glow */}
         <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500/20 via-orange-500/20 to-emerald-500/20 blur-xl rounded-2xl" />
         <div className="relative rounded-2xl border border-white/10 bg-slate-900/80 backdrop-blur-xl p-2.5 sm:p-3 shadow-xl shadow-black/30">
-          <div className={`grid ${cols} gap-2 sm:gap-3`}>
+          <div className={`grid grid-cols-1 ${cols} gap-2 sm:gap-3`}>
             {active.map(item => {
               const Icon = item.icon;
               return (
@@ -53,15 +53,17 @@ export default function HubNav({ items = ['ems', 'fire', 'training'] }) {
                     {/* Outer glow on hover */}
                     <div className={`absolute -inset-0.5 bg-gradient-to-br ${item.tileGradient} opacity-0 group-hover:opacity-40 blur-md transition-opacity duration-500 rounded-xl`} />
                     {/* Content */}
-                    <div className="relative flex flex-col items-center justify-center text-center py-5 sm:py-6 px-2">
-                      <div className="relative mb-2.5">
+                    <div className="relative flex flex-row sm:flex-col items-center justify-center text-left sm:text-center py-4 sm:py-6 px-3 sm:px-2">
+                      <div className="relative mb-0 sm:mb-2.5 mr-3 sm:mr-0">
                         <div className={`absolute inset-0 ${item.glow} rounded-xl blur-lg group-hover:blur-xl transition-all duration-500`} />
-                        <div className={`relative w-12 h-12 rounded-xl bg-gradient-to-br ${item.tileGradient} border border-white/25 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg`}>
+                        <div className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br ${item.tileGradient} border border-white/25 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-lg`}>
                           <Icon className="w-6 h-6 text-white" />
                         </div>
                       </div>
-                      <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">{item.label}</h3>
-                      <p className={`text-xs font-medium ${item.accent}`}>{item.subtitle}</p>
+                      <div className="flex flex-col sm:items-center">
+                        <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">{item.label}</h3>
+                        <p className={`text-xs font-medium ${item.accent}`}>{item.subtitle}</p>
+                      </div>
                     </div>
                   </motion.div>
                 </Link>

@@ -185,10 +185,10 @@ export default function CADBoardWidget() {
             </div>
             <div>
               <h3 className="text-white font-semibold text-xs sm:text-sm leading-tight">CAD Board</h3>
-              <p className="text-[9px] text-slate-400 leading-tight">Live unit status</p>
+              <p className="text-[9px] text-slate-400 leading-tight hidden sm:block">Live unit status</p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             <button
               onClick={() => setShowMap(true)}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
@@ -197,7 +197,7 @@ export default function CADBoardWidget() {
               <MapIcon className="w-3.5 h-3.5" />
             </button>
             <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="h-7 w-[96px] text-[10px] bg-slate-800/60 border-slate-700 text-slate-200 px-2">
+              <SelectTrigger className="h-7 w-[80px] sm:w-[96px] text-[10px] bg-slate-800/60 border-slate-700 text-slate-200 px-2">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-700 text-white text-xs">
