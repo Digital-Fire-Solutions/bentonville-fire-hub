@@ -27,7 +27,7 @@ export default function CADPortal() {
         headerBg="linear-gradient(135deg, rgba(40,5,5,0.98) 0%, rgba(80,20,10,0.95) 40%, rgba(15,10,10,0.97) 100%)"
         accentColor="#ef4444"
       >
-        <div className="flex items-center gap-1 mt-3">
+        <div className="flex items-center gap-1 mt-3 md:hidden">
           {tabs.map(t => {
             const Icon = t.icon;
             const active = tab === t.id;
