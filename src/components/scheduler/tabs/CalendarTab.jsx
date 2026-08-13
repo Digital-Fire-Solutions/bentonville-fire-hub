@@ -3,10 +3,11 @@ import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterv
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
-import { SHIFT_COLORS, getShiftForDate, filterActiveShifts } from '../../../utils/shiftUtils';
-import { eachDateStr } from '../../../utils/dateUtils';
+import { SHIFT_COLORS, getShiftForDate } from '../../../utils/shiftUtils';
+import { toDateStr } from '../../../utils/dateUtils';
+import { computeOpenShiftsForDates } from '../../../utils/openShifts';
 
-export default function CalendarTab({ shifts, stations, onDayClick }) {
+export default function CalendarTab({ shifts, stations, timeOffRequests = [], onDayClick }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const days = useMemo(() => {
@@ -19,20 +20,13 @@ export default function CalendarTab({ shifts, stations, onDayClick }) {
     return eachDayOfInterval({ start: calStart, end: calEnd });
   }, [currentMonth]);
 
-  const totalMinStaffing = useMemo(() => stations.reduce((sum, s) => sum + (s.min_staffing ? Object.values(s.min_staffing).reduce((a, v) => a + (v || 0), 0) : 0), 0), [stations]);
-
-  // Walk each shift's own date range once (cheap) instead of testing every shift
-  // against every visible day. Traded-away / cancelled shifts are excluded.
-  const shiftsByDate = useMemo(() => {
-    const map = {};
-    filterActiveShifts(shifts).forEach(s => {
-      eachDateStr(s.start_date, s.end_date).forEach(key => {
-        if (!map[key]) map[key] = [];
-        map[key].push(s);
-      });
-    });
-    return map;
-  }, [shifts]);
+  // A day is only "open" when a station actually misses its minimum for a role —
+  // comparing a total head count against a department-wide total flagged nearly every day.
+  const openDates = useMemo(() => {
+    const dates = days.filter(d => d.getMonth() === currentMonth.getMonth()).map(toDateStr);
+    const gaps = computeOpenShiftsForDates({ shifts, stations, timeOffRequests, dates });
+    return new Set(gaps.map(g => g.date));
+  }, [days, currentMonth, shifts, stations, timeOffRequests]);
 
   return (
     <div className="space-y-4">
@@ -52,17 +46,16 @@ export default function CalendarTab({ shifts, stations, onDayClick }) {
             </div>
           ))}
           {days.map((day, i) => {
-            const dayShifts = shiftsByDate[format(day, 'yyyy-MM-dd')] || [];
             const isCurrentMonth = day.getMonth() === currentMonth.getMonth();
             const expectedShift = getShiftForDate(day);
-            const hasOpen = dayShifts.length < totalMinStaffing && isCurrentMonth;
+            const hasOpen = isCurrentMonth && openDates.has(toDateStr(day));
             return (
               <div key={i} onClick={() => onDayClick(day)} className={`relative min-h-16 sm:min-h-20 p-1 sm:p-2 border border-slate-700/50 rounded cursor-pointer hover:bg-slate-700/30 transition-colors ${isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'} ${isSameDay(day, new Date()) ? 'ring-2 ring-orange-500/60' : ''}`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className={`text-xs sm:text-sm font-medium ${isCurrentMonth ? 'text-white' : 'text-slate-600'}`}>{format(day, 'd')}</span>
                   <span className={`text-[8px] sm:text-[10px] px-1.5 py-0.5 rounded ${SHIFT_COLORS[expectedShift]}`}>{expectedShift}</span>
                 </div>
-                {hasOpen && <div className="absolute bottom-1 right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse" title="Open Shift Available" />}
+                {hasOpen && <div className="absolute bottom-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" title="Coverage gap — station below minimum staffing" />}
               </div>
             );
           })}

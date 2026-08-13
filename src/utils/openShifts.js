@@ -1,14 +1,15 @@
 import { STAFFING_ROLES } from '../constants/scheduler';
 import { getShiftForDate, filterActiveShifts } from './shiftUtils';
-import { eachDateStr, toDateStr } from './dateUtils';
+import { eachDateStr, toDateStr, parseDateOnly } from './dateUtils';
 
 /**
- * Derives genuinely open shift slots by comparing each station's minimum staffing
- * requirement per role against who is actually scheduled (minus approved leave).
+ * Derives genuinely open shift slots for a specific list of date strings by comparing
+ * each station's minimum staffing requirement per role against who is actually
+ * scheduled (minus approved leave).
  *
  * There is no "open shift" record type — coverage gaps are what an open shift is.
  */
-export function computeOpenShifts({ shifts = [], stations = [], timeOffRequests = [], days = 14, from = new Date() }) {
+export function computeOpenShiftsForDates({ shifts = [], stations = [], timeOffRequests = [], dates = [] }) {
   const active = filterActiveShifts(shifts);
 
   const offKeys = new Set();
@@ -17,11 +18,8 @@ export function computeOpenShifts({ shifts = [], stations = [], timeOffRequests 
     .forEach((r) => eachDateStr(r.start_date, r.end_date).forEach((d) => offKeys.add(`${r.employee_email}|${d}`)));
 
   const out = [];
-  for (let i = 1; i <= days; i++) {
-    const day = new Date(from);
-    day.setDate(day.getDate() + i);
-    const dateStr = toDateStr(day);
-    const shiftType = getShiftForDate(day);
+  dates.forEach((dateStr) => {
+    const shiftType = getShiftForDate(parseDateOnly(dateStr));
 
     stations.forEach((station) => {
       const onDuty = active.filter(
@@ -48,6 +46,17 @@ export function computeOpenShifts({ shifts = [], stations = [], timeOffRequests 
         }
       });
     });
-  }
+  });
   return out;
+}
+
+/** Coverage gaps for the next `days` days, starting tomorrow. */
+export function computeOpenShifts({ shifts = [], stations = [], timeOffRequests = [], days = 14, from = new Date() }) {
+  const dates = [];
+  for (let i = 1; i <= days; i++) {
+    const day = new Date(from);
+    day.setDate(day.getDate() + i);
+    dates.push(toDateStr(day));
+  }
+  return computeOpenShiftsForDates({ shifts, stations, timeOffRequests, dates });
 }

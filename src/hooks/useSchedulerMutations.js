@@ -2,11 +2,15 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { getUserDisplayName } from '../components/utils/userUtils';
+import { adjustLeaveBalance } from '../utils/leaveBalance';
 
 export function useSchedulerMutations({ currentUser, users, shifts }) {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
-  const invalidateTimeOff = () => queryClient.invalidateQueries({ queryKey: ['time-off-requests'] });
+  const invalidateTimeOff = () => {
+    queryClient.invalidateQueries({ queryKey: ['time-off-requests'] });
+    queryClient.invalidateQueries({ queryKey: ['leave-balance'] });
+  };
 
   const createShiftMutation = useMutation({
     mutationFn: async ({ affectedUser, ...data }) => {
@@ -63,12 +67,31 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
   });
 
   const approveTimeOffMutation = useMutation({
-    mutationFn: (req) => base44.entities.TimeOffRequest.update(req.id, {
-      status: 'approved',
-      reviewed_by: getUserDisplayName(currentUser),
-      reviewed_date: new Date().toISOString(),
-    }),
-    onSuccess: () => { invalidateTimeOff(); toast.success('Request approved'); },
+    mutationFn: async (req) => {
+      await base44.entities.TimeOffRequest.update(req.id, {
+        status: 'approved',
+        reviewed_by: getUserDisplayName(currentUser),
+        reviewed_date: new Date().toISOString(),
+      });
+      // Approving leave draws the hours out of the employee's bank.
+      const balance = await adjustLeaveBalance({
+        employee_email: req.employee_email,
+        leave_type: req.leave_type,
+        hours: req.hours_requested,
+        direction: -1,
+      });
+      return { req, balance };
+    },
+    onSuccess: ({ req, balance }) => {
+      invalidateTimeOff();
+      if (balance?.insufficient) {
+        toast.warning(`Approved — ${req.employee_name} only had ${balance.before}h of ${req.leave_type} time. Balance is now 0.`);
+      } else if (balance) {
+        toast.success(`Request approved — ${balance.after}h of ${req.leave_type} time remaining`);
+      } else {
+        toast.success('Request approved');
+      }
+    },
     onError: () => toast.error('Could not approve the request. Please try again.'),
   });
 
@@ -80,6 +103,23 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
     }),
     onSuccess: () => { invalidateTimeOff(); toast.success('Request denied'); },
     onError: () => toast.error('Could not deny the request. Please try again.'),
+  });
+
+  const cancelTimeOffMutation = useMutation({
+    mutationFn: async (req) => {
+      await base44.entities.TimeOffRequest.update(req.id, { status: 'cancelled' });
+      // Cancelling an already-approved request puts the hours back.
+      if (req.status === 'approved') {
+        await adjustLeaveBalance({
+          employee_email: req.employee_email,
+          leave_type: req.leave_type,
+          hours: req.hours_requested,
+          direction: 1,
+        });
+      }
+    },
+    onSuccess: () => { invalidateTimeOff(); toast.success('Request cancelled'); },
+    onError: () => toast.error('Could not cancel the request. Please try again.'),
   });
 
   const createSwapMutation = useMutation({
@@ -115,5 +155,5 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
     onError: () => toast.error('Could not send the trade request. Please try again.'),
   });
 
-  return { createShiftMutation, updateShiftMutation, deleteShiftMutation, createTimeOffMutation, approveTimeOffMutation, denyTimeOffMutation, createSwapMutation };
+  return { createShiftMutation, updateShiftMutation, deleteShiftMutation, createTimeOffMutation, approveTimeOffMutation, denyTimeOffMutation, cancelTimeOffMutation, createSwapMutation };
 }

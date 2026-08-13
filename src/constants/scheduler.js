@@ -1,5 +1,5 @@
 export const ROLE_ORDER = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
-export const STAFFING_ROLES = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic'];
+export const STAFFING_ROLES = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
 export const ROLE_COLORS = {
   battalion_chief: 'text-purple-300 bg-purple-500/10 border-purple-500/30',

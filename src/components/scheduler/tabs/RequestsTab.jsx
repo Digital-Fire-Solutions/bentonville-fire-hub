@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { format } from 'date-fns';
-import { Check, X, ChevronDown, ChevronUp, Filter, Clock, CheckCircle, XCircle, ArrowLeftRight } from 'lucide-react';
+import { Check, X, Ban, ChevronDown, ChevronUp, Filter, Clock, CheckCircle, XCircle, ArrowLeftRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
 import ShiftSwapCard from '../ShiftSwapCard';
@@ -13,6 +13,7 @@ const STATUS_STYLES = {
   pending:  { bg: 'bg-yellow-500/15 border-yellow-500/30', text: 'text-yellow-400', label: 'Pending',  icon: Clock },
   approved: { bg: 'bg-green-500/15 border-green-500/30',  text: 'text-green-400',  label: 'Approved', icon: CheckCircle },
   denied:   { bg: 'bg-red-500/15 border-red-500/30',      text: 'text-red-400',    label: 'Denied',   icon: XCircle },
+  cancelled:{ bg: 'bg-slate-500/15 border-slate-500/30',  text: 'text-slate-400',  label: 'Cancelled', icon: XCircle },
 };
 
 function StatusBadge({ status }) {
@@ -25,8 +26,13 @@ function StatusBadge({ status }) {
   );
 }
 
-function TimeOffCard({ req, isAdmin, onApprove, onDeny }) {
+function TimeOffCard({ req, isAdmin, myEmail, onApprove, onDeny, onCancel }) {
   const formatDate = d => { const p = parseDateOnly(d); return p ? format(p, 'MMM d, yyyy') : ''; };
+  // Employees can pull back their own pending request; admins can also cancel an
+  // approved one, which puts the hours back in the employee's bank.
+  const canCancel = req.status === 'pending'
+    ? (isAdmin || req.employee_email === myEmail)
+    : (req.status === 'approved' && isAdmin);
   return (
     <div className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-1">
@@ -38,21 +44,28 @@ function TimeOffCard({ req, isAdmin, onApprove, onDeny }) {
         <StatusBadge status={req.status} />
       </div>
       {req.reason && <p className="text-xs text-slate-400 mt-1 mb-2 italic">"{req.reason}"</p>}
-      {isAdmin && req.status === 'pending' && (
-        <div className="flex gap-2 mt-2">
-          <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => onApprove(req)}>
-            <Check className="w-3 h-3 mr-1" />Approve
+      <div className="flex gap-2 mt-2">
+        {isAdmin && req.status === 'pending' && (
+          <>
+            <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => onApprove(req)}>
+              <Check className="w-3 h-3 mr-1" />Approve
+            </Button>
+            <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => onDeny(req)}>
+              <X className="w-3 h-3 mr-1" />Deny
+            </Button>
+          </>
+        )}
+        {canCancel && (
+          <Button size="sm" variant="outline" className="flex-1 border-slate-500/50 text-slate-300 hover:bg-slate-500/10 text-xs" onClick={() => onCancel(req)}>
+            <Ban className="w-3 h-3 mr-1" />Cancel Request
           </Button>
-          <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => onDeny(req)}>
-            <X className="w-3 h-3 mr-1" />Deny
-          </Button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
 
-export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts, stations, users = [], currentUser, isAdmin, shifts, onApprove, onDeny }) {
+export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts, stations, users = [], currentUser, isAdmin, shifts, onApprove, onDeny, onCancel }) {
   const [statusFilter, setStatusFilter] = useState('pending');
   const [userFilter, setUserFilter] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
@@ -81,6 +94,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts
       if (statusFilter === 'pending') list = list.filter(s => isSwapPending(s.status));
       else if (statusFilter === 'approved') list = list.filter(s => s.status === 'approved');
       else if (statusFilter === 'denied') list = list.filter(s => isSwapDeclined(s.status));
+      else if (statusFilter === 'cancelled') list = list.filter(s => s.status === 'cancelled');
     }
     if (isAdmin && userFilter !== 'all') {
       list = list.filter(s => s.requesting_employee_email === userFilter || s.target_employee_email === userFilter);
@@ -108,6 +122,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts
     { value: 'pending',  label: 'Pending' },
     { value: 'approved', label: 'Approved' },
     { value: 'denied',   label: 'Denied' },
+    { value: 'cancelled', label: 'Cancelled' },
     { value: 'all',      label: 'All' },
   ];
 
@@ -189,7 +204,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts
         ) : (
           <div className="space-y-2">
             {filteredTimeOff.map(req => (
-              <TimeOffCard key={req.id} req={req} isAdmin={isAdmin} onApprove={onApprove} onDeny={onDeny} />
+              <TimeOffCard key={req.id} req={req} isAdmin={isAdmin} myEmail={myEmail} onApprove={onApprove} onDeny={onDeny} onCancel={onCancel} />
             ))}
           </div>
         )}

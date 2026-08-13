@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { STAFFING_ROLES } from '../../constants/scheduler';
+import { STAFFING_ROLES, ROLE_ABBR, ROLE_LABELS } from '../../constants/scheduler';
 import { AlertTriangle, CheckCircle, Users, Settings } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -54,20 +54,17 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
     updateStationMutation.mutate({ stationId: editingStation.id, data: { min_staffing, max_staffing } });
   };
 
+  // Cover every staffed rank — battalion chiefs and EMTs were previously invisible here,
+  // so a station short a BC or EMT still showed as fully staffed.
   const staffingByStation = useMemo(() => [...stations].sort((a, b) => parseInt(a.number) - parseInt(b.number)).map(station => {
     const stationShifts = dateShifts.filter(s => s.station === station.id);
-    const roleCount = {
-      captain: stationShifts.filter(s => s.role === 'captain').length,
-      engineer: stationShifts.filter(s => s.role === 'engineer').length,
-      firefighter: stationShifts.filter(s => s.role === 'firefighter').length,
-      paramedic: stationShifts.filter(s => s.role === 'paramedic').length
-    };
-    const isFullyStaffed =
-      roleCount.captain >= (station.min_staffing?.captain || 0) &&
-      roleCount.engineer >= (station.min_staffing?.engineer || 0) &&
-      roleCount.firefighter >= (station.min_staffing?.firefighter || 0) &&
-      roleCount.paramedic >= (station.min_staffing?.paramedic || 0);
-    return { station, roleCount, isFullyStaffed };
+    const rows = STAFFING_ROLES.map(role => ({
+      role,
+      count: stationShifts.filter(s => s.role === role).length,
+      min: station.min_staffing?.[role] || 0,
+    })).filter(r => r.min > 0 || r.count > 0);
+    const isFullyStaffed = rows.every(r => r.count >= r.min);
+    return { station, rows, isFullyStaffed };
   }), [dateShifts, stations]);
 
   return (
@@ -77,7 +74,7 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
         <h3 className="text-white font-semibold">Staffing Matrix - {format(date, 'MMM d')}</h3>
       </div>
       <div className="space-y-3">
-        {staffingByStation.map(({ station, roleCount, isFullyStaffed }) => (
+        {staffingByStation.map(({ station, rows, isFullyStaffed }) => (
           <div key={station.id} className="bg-slate-800/50 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
               <span className="text-white font-medium text-sm">
@@ -97,20 +94,17 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
                 </button>
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <div className={roleCount.captain >= (station.min_staffing?.captain || 0) ? 'text-green-400' : 'text-red-400'}>
-                Capt: {roleCount.captain}/{station.min_staffing?.captain || 0}
+            {rows.length === 0 ? (
+              <p className="text-xs text-slate-500">No staffing minimums set</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                {rows.map(r => (
+                  <div key={r.role} className={r.count >= r.min ? 'text-green-400' : 'text-red-400'} title={ROLE_LABELS[r.role]}>
+                    {ROLE_ABBR[r.role]}: {r.count}/{r.min}
+                  </div>
+                ))}
               </div>
-              <div className={roleCount.engineer >= (station.min_staffing?.engineer || 0) ? 'text-green-400' : 'text-red-400'}>
-                Eng: {roleCount.engineer}/{station.min_staffing?.engineer || 0}
-              </div>
-              <div className={roleCount.firefighter >= (station.min_staffing?.firefighter || 0) ? 'text-green-400' : 'text-red-400'}>
-                FF: {roleCount.firefighter}/{station.min_staffing?.firefighter || 0}
-              </div>
-              <div className={roleCount.paramedic >= (station.min_staffing?.paramedic || 0) ? 'text-green-400' : 'text-red-400'}>
-                PM: {roleCount.paramedic}/{station.min_staffing?.paramedic || 0}
-              </div>
-            </div>
+            )}
           </div>
         ))}
       </div>
@@ -121,17 +115,17 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
             <DialogTitle>Edit Staffing Requirements - Station {editingStation?.number}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
-              {['captain', 'engineer', 'firefighter', 'paramedic'].map(role => (
+            <div className="grid grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto pr-1">
+              {STAFFING_ROLES.map(role => (
                 <React.Fragment key={role}>
                   <div>
-                    <Label className="text-xs text-slate-400 capitalize">{role} Min</Label>
+                    <Label className="text-xs text-slate-400">{ROLE_LABELS[role]} Min</Label>
                     <Input type="number" min="0" value={staffingForm[`min_${role}`] || 0}
                       onChange={e => setStaffingForm({ ...staffingForm, [`min_${role}`]: parseInt(e.target.value) })}
                       className="bg-slate-800 border-slate-700 text-white h-9" />
                   </div>
                   <div>
-                    <Label className="text-xs text-slate-400 capitalize">{role} Max</Label>
+                    <Label className="text-xs text-slate-400">{ROLE_LABELS[role]} Max</Label>
                     <Input type="number" min="0" value={staffingForm[`max_${role}`] || 0}
                       onChange={e => setStaffingForm({ ...staffingForm, [`max_${role}`]: parseInt(e.target.value) })}
                       className="bg-slate-800 border-slate-700 text-white h-9" />
