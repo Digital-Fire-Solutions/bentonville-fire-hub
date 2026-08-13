@@ -27,6 +27,9 @@ export default async function(req) {
       const status = STATUSES[(i * 5) % STATUSES.length];
       const onCall = ON_CALL_STATUSES.includes(status);
       const durationMin = 5 + ((i * 7) % 95);
+      // Mock coordinates near Bentonville, AR — replaced by real lat/lng from the CAD API
+      const lat = 36.3729 + (onCall ? (i * 0.018) : (i * 0.006));
+      const lng = -94.2088 - (onCall ? (i * 0.018) : (i * 0.006));
       return {
         unit_id: a.unit_id,
         unit_name: a.unit_id,
@@ -36,6 +39,8 @@ export default async function(req) {
         status_since: new Date(now - durationMin * 60000).toISOString(),
         duration_minutes: durationMin,
         address: onCall ? SAMPLE_ADDRESSES[i % SAMPLE_ADDRESSES.length] : null,
+        lat,
+        lng,
       };
     });
 

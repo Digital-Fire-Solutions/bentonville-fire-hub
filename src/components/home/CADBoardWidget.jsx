@@ -1,42 +1,28 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Settings, Truck, MapPin, Clock, RefreshCw, X, Users } from 'lucide-react';
+import { Settings, Truck, MapPin, Clock, RefreshCw, X, Users, Map as MapIcon, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../ui/GlassCard';
 import { ROLE_ABBR, ROLE_ORDER } from '../../constants/scheduler';
 import { useDailyData } from '../../hooks/useDailyData';
-
-const STATUS_STYLES = {
-  'In quarters':    { dot: 'bg-cyan-400',    ring: 'ring-cyan-500/30',    text: 'text-cyan-300',    card: 'border-cyan-500/25' },
-  'Available':      { dot: 'bg-green-400',   ring: 'ring-green-500/30',   text: 'text-green-300',   card: 'border-green-500/25' },
-  'Dispatched':     { dot: 'bg-amber-400',   ring: 'ring-amber-500/40',   text: 'text-amber-300',   card: 'border-amber-500/40' },
-  'Enroute':        { dot: 'bg-orange-400',  ring: 'ring-orange-500/40',  text: 'text-orange-300',  card: 'border-orange-500/40' },
-  'On Scene':       { dot: 'bg-red-500',     ring: 'ring-red-500/50',     text: 'text-red-300',     card: 'border-red-500/40' },
-  'Transporting':   { dot: 'bg-orange-400',  ring: 'ring-orange-500/40',  text: 'text-orange-300',  card: 'border-orange-500/40' },
-  'At Destination': { dot: 'bg-amber-400',   ring: 'ring-amber-500/40',   text: 'text-amber-300',   card: 'border-amber-500/40' },
-  'Unavailable':    { dot: 'bg-slate-500',   ring: 'ring-slate-500/30',   text: 'text-slate-400',   card: 'border-slate-600/40' },
-  'Out of Service': { dot: 'bg-slate-600',   ring: 'ring-slate-600/40',   text: 'text-slate-500',   card: 'border-slate-700/50' },
-};
-
-const STATUS_ORDER = ['In quarters', 'Available', 'Dispatched', 'Enroute', 'On Scene', 'Transporting', 'At Destination', 'Unavailable', 'Out of Service'];
-
-function styleFor(status) { return STATUS_STYLES[status] || STATUS_STYLES['Unavailable']; }
-
-function formatDuration(min) {
-  if (min == null) return '--';
-  if (min < 60) return `${min}m`;
-  const h = Math.floor(min / 60); const m = min % 60;
-  return m ? `${h}h ${m}m` : `${h}h`;
-}
+import { STATUS_STYLES, STATUS_ORDER, ON_CALL_STATUSES, LONG_CALL_MINUTES, styleFor, formatDuration } from './cadConstants';
+import CADMapDialog from './CADMapDialog';
 
 export default function CADBoardWidget() {
   const queryClient = useQueryClient();
   const [showSettings, setShowSettings] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const [sortBy, setSortBy] = useState('station');
   const [selectedUnit, setSelectedUnit] = useState(null);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 10000);
+    return () => clearInterval(t);
+  }, []);
 
   const { data: currentUser } = useQuery({
     queryKey: ['current-user'],
@@ -101,6 +87,18 @@ export default function CADBoardWidget() {
     return st ? `Station ${st.number}` : 'Unassigned';
   };
 
+  const counts = useMemo(() => {
+    const c = { onCall: 0, available: 0, oos: 0 };
+    visibleUnits.forEach(u => {
+      if (ON_CALL_STATUSES.includes(u.status)) c.onCall++;
+      else if (u.status === 'Available' || u.status === 'In quarters') c.available++;
+      else if (u.status === 'Out of Service' || u.status === 'Unavailable') c.oos++;
+    });
+    return c;
+  }, [visibleUnits]);
+
+  const updatedAgo = cadData?.updated_at ? Math.max(0, Math.floor((now - new Date(cadData.updated_at).getTime()) / 1000)) : null;
+
   const selectedApparatus = selectedUnit ? apparatus.find(a => a.unit_id === selectedUnit.unit_id) : null;
   const personnel = useMemo(() => {
     if (!selectedApparatus) return [];
@@ -108,6 +106,14 @@ export default function CADBoardWidget() {
       .filter(s => s.apparatus_id === selectedApparatus.id)
       .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
   }, [selectedApparatus, dayShifts]);
+
+  const reqRows = useMemo(() => {
+    if (!selectedApparatus) return [];
+    const reqs = selectedApparatus.staffing_requirements || [];
+    const filled = {};
+    personnel.forEach(p => { filled[p.role] = (filled[p.role] || 0) + 1; });
+    return reqs.map(r => ({ role: r.role, needed: r.count || 1, filled: filled[r.role] || 0 }));
+  }, [selectedApparatus, personnel]);
 
   const sortedGroups = useMemo(() => {
     const arr = [...visibleUnits];
@@ -153,11 +159,12 @@ export default function CADBoardWidget() {
   const renderUnit = (unit) => {
     const s = styleFor(unit.status);
     const onCall = !!unit.address;
+    const longCall = ON_CALL_STATUSES.includes(unit.status) && (unit.duration_minutes || 0) >= LONG_CALL_MINUTES;
     return (
       <button
         key={unit.unit_id}
         onClick={() => setSelectedUnit(unit)}
-        className={`relative w-full text-left rounded-md border ${s.card} bg-slate-900/50 p-1.5 ring-1 ${s.ring} overflow-hidden hover:bg-slate-800/60 transition-colors`}
+        className={`relative w-full text-left rounded-md border ${s.card} bg-slate-900/50 p-1.5 ring-1 ${longCall ? 'ring-2 ring-amber-400/70' : s.ring} overflow-hidden hover:bg-slate-800/60 transition-colors`}
       >
         {onCall && <div className="absolute top-0 left-0 right-0 h-0.5 bg-red-500/60 animate-pulse" />}
         <div className="flex items-center justify-between gap-1">
@@ -166,8 +173,8 @@ export default function CADBoardWidget() {
         </div>
         <div className="flex items-center justify-between mt-1 gap-1">
           <span className={`text-[10px] font-medium ${s.text} truncate`}>{unit.status}</span>
-          <span className="text-[9px] text-slate-500 flex items-center gap-0.5 flex-shrink-0">
-            <Clock className="w-2 h-2" />{formatDuration(unit.duration_minutes)}
+          <span className={`text-[9px] flex items-center gap-0.5 flex-shrink-0 ${longCall ? 'text-amber-400' : 'text-slate-500'}`}>
+            {longCall && <AlertTriangle className="w-2 h-2" />}<Clock className="w-2 h-2" />{formatDuration(unit.duration_minutes)}
           </span>
         </div>
       </button>
@@ -188,6 +195,13 @@ export default function CADBoardWidget() {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setShowMap(true)}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+              title="Live map"
+            >
+              <MapIcon className="w-3.5 h-3.5" />
+            </button>
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger className="h-7 w-[96px] text-[10px] bg-slate-800/60 border-slate-700 text-slate-200 px-2">
                 <SelectValue />
@@ -213,6 +227,25 @@ export default function CADBoardWidget() {
               <Settings className="w-3.5 h-3.5" />
             </button>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2 mb-2 text-[10px] flex-wrap">
+          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-500" /> {counts.onCall} On Call
+          </span>
+          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-green-500/15 text-green-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-400" /> {counts.available} Available
+          </span>
+          {counts.oos > 0 && (
+            <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-500/15 text-slate-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-500" /> {counts.oos} OOS
+            </span>
+          )}
+          {updatedAgo != null && (
+            <span className="ml-auto text-slate-500 flex items-center gap-0.5">
+              <Clock className="w-2.5 h-2.5" /> {updatedAgo}s ago
+            </span>
+          )}
         </div>
 
         {isLoading && units.length === 0 ? (
@@ -306,6 +339,31 @@ export default function CADBoardWidget() {
                       )}
                     </div>
                   </div>
+                  {reqRows.length > 0 && (() => {
+                    const allFilled = reqRows.every(r => r.filled >= r.needed);
+                    return (
+                      <div className="flex items-start gap-2 pt-2 border-t border-white/5">
+                        <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${allFilled ? 'text-green-400' : 'text-amber-400'}`} />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-slate-500 text-[10px] uppercase tracking-wider">Crew Requirements</p>
+                          <ul className="space-y-0.5">
+                            {reqRows.map(r => (
+                              <li key={r.role} className="flex items-center gap-2 text-xs">
+                                <span className={r.filled >= r.needed ? 'text-green-400' : 'text-amber-400'}>
+                                  {r.filled >= r.needed ? '✓' : '✗'}
+                                </span>
+                                <span className="text-slate-200">{ROLE_ABBR[r.role] || r.role}</span>
+                                <span className={`ml-auto ${r.filled >= r.needed ? 'text-green-400' : 'text-amber-400'}`}>{r.filled}/{r.needed}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className={`text-[10px] mt-1 ${allFilled ? 'text-green-400' : 'text-amber-400'}`}>
+                            {allFilled ? 'Crew complete' : 'Understaffed'}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             );
@@ -362,6 +420,12 @@ export default function CADBoardWidget() {
           )}
         </DialogContent>
       </Dialog>
+      <CADMapDialog
+        open={showMap}
+        onClose={() => setShowMap(false)}
+        units={visibleUnits}
+        stationName={stationName}
+      />
     </>
   );
 }
