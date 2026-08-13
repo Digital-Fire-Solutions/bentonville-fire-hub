@@ -89,15 +89,15 @@ export default function CADBoardWidget() {
 
   return (
     <>
-      <GlassCard className="p-4 sm:p-5">
-        <div className="flex items-center justify-between mb-3">
+      <GlassCard className="p-3 sm:p-4">
+        <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-red-500/20 border border-red-500/30 flex items-center justify-center">
-              <Truck className="w-4 h-4 text-red-400" />
+            <div className="w-7 h-7 rounded-lg bg-red-500/20 border border-red-500/30 flex items-center justify-center">
+              <Truck className="w-3.5 h-3.5 text-red-400" />
             </div>
             <div>
-              <h3 className="text-white font-semibold text-sm sm:text-base leading-tight">CAD Board</h3>
-              <p className="text-[10px] text-slate-400 leading-tight">Live unit status</p>
+              <h3 className="text-white font-semibold text-xs sm:text-sm leading-tight">CAD Board</h3>
+              <p className="text-[9px] text-slate-400 leading-tight">Live unit status</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -132,14 +132,14 @@ export default function CADBoardWidget() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-[260px] overflow-y-auto pr-1">
             {visibleUnits.map(unit => {
               const s = styleFor(unit.status);
               const onCall = !!unit.address;
               return (
                 <div
                   key={unit.unit_id}
-                  className={`relative rounded-xl border ${s.card} bg-slate-900/50 p-2.5 ring-1 ${s.ring} overflow-hidden`}
+                  className={`relative rounded-lg border ${s.card} bg-slate-900/50 p-2 ring-1 ${s.ring} overflow-hidden`}
                 >
                   {onCall && <div className="absolute top-0 left-0 right-0 h-0.5 bg-red-500/60 animate-pulse" />}
                   <div className="flex items-start justify-between mb-1.5">

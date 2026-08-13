@@ -121,6 +121,9 @@ export default function Home() {
       >
         <div className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full">
 
+          {/* CAD Board — always shown */}
+          <CADBoardWidget />
+
           {/* EMS + Fire row (or standalone) */}
           {showRowLayout ? (
             <div key="ems-fire-row" className="grid grid-cols-2 gap-4 md:gap-6">
@@ -138,9 +141,6 @@ export default function Home() {
           {getWidget('training')?.enabled && (
             <NavCard to="Training" gradient="from-emerald-400 via-emerald-500 to-teal-600" icon={BookOpen} title="Training" subtitle="Resources & Schedule" size={getWidget('training').size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.accentColor} particle={decorations.particles?.[2]} />
           )}
-
-          {/* CAD Board — always shown */}
-          <CADBoardWidget />
         </div>
       </div>
 
