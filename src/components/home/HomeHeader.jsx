@@ -23,7 +23,7 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
       id="home-header"
       className={`sticky top-0 z-[10000] backdrop-blur-xl border-b border-white/10 shadow-lg shadow-black/20 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/70 to-slate-900/70'}`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 sm:py-3">
         <div className="flex items-center justify-between gap-3">
           {/* Brand */}
           <div className="flex items-center gap-3 min-w-0">
@@ -74,6 +74,23 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
 
             {currentUser && <NotificationBell userEmail={currentUser.email} />}
 
+            {/* Mobile burn button — visible in the header, not buried in the menu */}
+            <a
+              href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28"
+              target="_blank" rel="noopener noreferrer"
+              className={`sm:hidden ${btnBase} px-2.5 py-1.5 ${burnTone}`}
+              title="Open burn map"
+            >
+              <Flame className="w-4 h-4 flex-shrink-0" />
+              {burnStatus.loading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : burnStatus.canBurn === null ? (
+                <span className="text-xs font-bold">--</span>
+              ) : (
+                <span className="text-xs font-bold">{burnStatus.canBurn ? 'Yes' : 'No'}</span>
+              )}
+            </a>
+
             {/* Desktop settings / profile */}
             <div className="hidden sm:block">
               {isAdmin ? (
@@ -116,11 +133,6 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
                     <Link to={createPageUrl('Weather')} className="flex items-center gap-2 cursor-pointer">
                       <Cloud className="w-4 h-4 text-sky-400" /> Weather{currentTemp != null ? ` · ${currentTemp}°` : ''}
                     </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <a href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 cursor-pointer">
-                      <Flame className="w-4 h-4 text-orange-400" /> Burn: {burnStatus.loading ? '…' : burnStatus.canBurn === null ? '--' : burnStatus.canBurn ? 'Yes' : 'No'}
-                    </a>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to={createPageUrl('Events')} className="flex items-center gap-2 cursor-pointer">
