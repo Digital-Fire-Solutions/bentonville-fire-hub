@@ -60,6 +60,8 @@ export default function HubNav({ items = ['ems', 'fire', 'training'] }) {
                     <div className={`absolute inset-0 bg-gradient-to-br ${item.tileGradient} opacity-90 group-hover:opacity-100 transition-opacity duration-500`} />
                     {/* Solid card body */}
                     <div className="absolute inset-[2px] rounded-2xl bg-slate-900/95" />
+                    {/* Dim persistent glow border */}
+                    <div className={`absolute inset-0 rounded-2xl ring-1 ring-inset ${item.glow} opacity-40 group-hover:opacity-80 transition-opacity duration-500`} />
                     {/* Glow on hover */}
                     <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                       <div className={`absolute inset-0 ${item.glow} blur-xl`} />
