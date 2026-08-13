@@ -10,9 +10,9 @@ export const ROLE_COLORS = {
   emt: 'text-teal-300 bg-teal-500/10 border-teal-500/30',
 };
 
-export const ROLE_ABBR = { battalion_chief: 'BC', captain: 'C', engineer: 'E', firefighter: 'FF', paramedic: 'PM', emt: 'EMT' };
+export const ROLE_ABBR = { battalion_chief: 'BC', captain: 'C', engineer: 'E', firefighter: 'FF', paramedic: 'PM', emt: 'EMT', any: 'ANY' };
 
-export const ROLE_LABELS = { battalion_chief: 'Battalion Chief', captain: 'Captain', engineer: 'Engineer', firefighter: 'Firefighter', paramedic: 'Paramedic', emt: 'EMT' };
+export const ROLE_LABELS = { battalion_chief: 'Battalion Chief', captain: 'Captain', engineer: 'Engineer', firefighter: 'Firefighter', paramedic: 'Paramedic', emt: 'EMT', any: 'Any Role' };
 
 export const getRoleLabel = (role) => ROLE_LABELS[role] || role;
 

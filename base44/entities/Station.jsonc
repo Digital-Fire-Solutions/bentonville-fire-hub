@@ -24,14 +24,64 @@
       "description": "Tailwind color class"
     },
     "min_staffing": {
-      "type": "number",
-      "default": 3,
-      "description": "Minimum total personnel required"
+      "type": "object",
+      "description": "Minimum personnel required per role. Legacy records may hold a single total number instead.",
+      "properties": {
+        "battalion_chief": {
+          "type": "number",
+          "default": 0
+        },
+        "captain": {
+          "type": "number",
+          "default": 0
+        },
+        "engineer": {
+          "type": "number",
+          "default": 0
+        },
+        "firefighter": {
+          "type": "number",
+          "default": 0
+        },
+        "paramedic": {
+          "type": "number",
+          "default": 0
+        },
+        "emt": {
+          "type": "number",
+          "default": 0
+        }
+      }
     },
     "max_staffing": {
-      "type": "number",
-      "default": 6,
-      "description": "Maximum total personnel capacity"
+      "type": "object",
+      "description": "Maximum personnel capacity per role. Legacy records may hold a single total number instead.",
+      "properties": {
+        "battalion_chief": {
+          "type": "number",
+          "default": 0
+        },
+        "captain": {
+          "type": "number",
+          "default": 0
+        },
+        "engineer": {
+          "type": "number",
+          "default": 0
+        },
+        "firefighter": {
+          "type": "number",
+          "default": 0
+        },
+        "paramedic": {
+          "type": "number",
+          "default": 0
+        },
+        "emt": {
+          "type": "number",
+          "default": 0
+        }
+      }
     },
     "is_active": {
       "type": "boolean",

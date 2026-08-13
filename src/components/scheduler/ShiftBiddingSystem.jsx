@@ -64,7 +64,8 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
         employee_name: bid.bidder_name,
         shift_type: bid.shift_type,
         station: bid.station,
-        role: bid.role,
+        // 'any' means the gap was a station head-count shortfall with no specific role.
+        role: bid.role === 'any' ? 'other' : bid.role,
         start_date: bid.shift_date,
         end_date: bid.shift_date,
         start_time: '07:00',

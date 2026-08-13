@@ -83,6 +83,7 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
         leave_type: req.leave_type,
         hours: req.hours_requested,
         direction: -1,
+        on_date: req.start_date,
       });
       return { req, balance };
     },
@@ -119,6 +120,7 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
           leave_type: req.leave_type,
           hours: req.hours_requested,
           direction: 1,
+          on_date: req.start_date,
         });
       }
     },

@@ -33,6 +33,7 @@
     "role": {
       "type": "string",
       "enum": [
+        "battalion_chief",
         "captain",
         "engineer",
         "firefighter",

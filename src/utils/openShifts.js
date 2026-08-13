@@ -1,6 +1,6 @@
-import { STAFFING_ROLES } from '../constants/scheduler';
 import { getShiftForDate, filterActiveShifts } from './shiftUtils';
 import { eachDateStr, toDateStr, parseDateOnly } from './dateUtils';
+import { getRoleMinimums, getTotalMinimum, hasOnlyTotal } from './stationStaffing';
 
 /**
  * Derives genuinely open shift slots for a specific list of date strings by comparing
@@ -30,9 +30,24 @@ export function computeOpenShiftsForDates({ shifts = [], stations = [], timeOffR
           !offKeys.has(`${s.employee_email}|${dateStr}`)
       );
 
-      STAFFING_ROLES.forEach((role) => {
-        const need = station.min_staffing?.[role] || 0;
-        if (!need) return;
+      // Stations that only carry a legacy total minimum are still checked — on head count.
+      if (hasOnlyTotal(station)) {
+        const need = getTotalMinimum(station);
+        for (let n = 0; n < need - onDuty.length; n++) {
+          out.push({
+            id: `open-${dateStr}-${station.id}-any-${n}`,
+            date: dateStr,
+            type: shiftType,
+            station: station.id,
+            role: 'any',
+            hours: 24,
+          });
+        }
+        return;
+      }
+
+      const minimums = getRoleMinimums(station);
+      Object.entries(minimums).forEach(([role, need]) => {
         const have = onDuty.filter((s) => s.role === role).length;
         for (let n = 0; n < need - have; n++) {
           out.push({

@@ -12,6 +12,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { filterActiveShifts } from '../../utils/shiftUtils';
 import { toDateStr, dateInRange } from '../../utils/dateUtils';
+import { getRoleMinimums, getTotalMinimum, hasOnlyTotal } from '../../utils/stationStaffing';
 
 export default function StaffingMatrix({ date, shifts, stations, roles }) {
   const [editingStation, setEditingStation] = useState(null);
@@ -37,9 +38,11 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
   const handleEditStation = (station) => {
     setEditingStation(station);
     const form = {};
+    const mins = getRoleMinimums(station);
+    const maxes = hasOnlyTotal(station) ? {} : (station.max_staffing || {});
     STAFFING_ROLES.forEach(r => {
-      form[`min_${r}`] = station.min_staffing?.[r] || 0;
-      form[`max_${r}`] = station.max_staffing?.[r] || (r === 'firefighter' ? 4 : 2);
+      form[`min_${r}`] = mins[r] || 0;
+      form[`max_${r}`] = maxes[r] || (r === 'firefighter' ? 4 : 2);
     });
     setStaffingForm(form);
   };
@@ -58,13 +61,21 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
   // so a station short a BC or EMT still showed as fully staffed.
   const staffingByStation = useMemo(() => [...stations].sort((a, b) => parseInt(a.number) - parseInt(b.number)).map(station => {
     const stationShifts = dateShifts.filter(s => s.station === station.id);
+    // A station with only a legacy total minimum is checked on head count rather than
+    // being shown as having no requirements at all.
+    if (hasOnlyTotal(station)) {
+      const min = getTotalMinimum(station);
+      const rows = [{ role: 'any', count: stationShifts.length, min }];
+      return { station, rows, isFullyStaffed: stationShifts.length >= min, totalOnly: true };
+    }
+    const mins = getRoleMinimums(station);
     const rows = STAFFING_ROLES.map(role => ({
       role,
       count: stationShifts.filter(s => s.role === role).length,
-      min: station.min_staffing?.[role] || 0,
+      min: mins[role] || 0,
     })).filter(r => r.min > 0 || r.count > 0);
     const isFullyStaffed = rows.every(r => r.count >= r.min);
-    return { station, rows, isFullyStaffed };
+    return { station, rows, isFullyStaffed, totalOnly: false };
   }), [dateShifts, stations]);
 
   return (
@@ -74,11 +85,12 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
         <h3 className="text-white font-semibold">Staffing Matrix - {format(date, 'MMM d')}</h3>
       </div>
       <div className="space-y-3">
-        {staffingByStation.map(({ station, rows, isFullyStaffed }) => (
+        {staffingByStation.map(({ station, rows, isFullyStaffed, totalOnly }) => (
           <div key={station.id} className="bg-slate-800/50 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
               <span className="text-white font-medium text-sm">
                 Station {station.number}
+                {totalOnly && <span className="ml-2 text-[10px] text-amber-400/80">total only — set per-role minimums</span>}
               </span>
               <div className="flex items-center gap-2">
                 {isFullyStaffed ? (
@@ -99,8 +111,8 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 {rows.map(r => (
-                  <div key={r.role} className={r.count >= r.min ? 'text-green-400' : 'text-red-400'} title={ROLE_LABELS[r.role]}>
-                    {ROLE_ABBR[r.role]}: {r.count}/{r.min}
+                  <div key={r.role} className={r.count >= r.min ? 'text-green-400' : 'text-red-400'} title={ROLE_LABELS[r.role] || r.role}>
+                    {ROLE_ABBR[r.role] || r.role}: {r.count}/{r.min}
                   </div>
                 ))}
               </div>
