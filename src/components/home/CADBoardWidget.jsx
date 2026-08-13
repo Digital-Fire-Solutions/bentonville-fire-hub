@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Settings, Truck, MapPin, Clock, RefreshCw, X, Users, Map as MapIcon, AlertTriangle } from 'lucide-react';
+import { Settings, Truck, MapPin, Clock, RefreshCw, X, Users, Map as MapIcon, AlertTriangle, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -20,6 +20,8 @@ export default function CADBoardWidget({ full = false }) {
   const [sortBy, setSortBy] = useState('station');
   const [selectedUnit, setSelectedUnit] = useState(null);
   const [now, setNow] = useState(Date.now());
+  // On mobile the board starts collapsed to keep the home screen compact.
+  const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 10000);
@@ -191,6 +193,14 @@ export default function CADBoardWidget({ full = false }) {
             </div>
           </Link>
           <div className="flex items-center gap-1 sm:gap-1.5">
+            {/* Mobile collapse toggle */}
+            <button
+              onClick={() => setCollapsed(c => !c)}
+              className="sm:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+              title={collapsed ? 'Expand' : 'Collapse'}
+            >
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${collapsed ? '' : 'rotate-180'}`} />
+            </button>
             <button
               onClick={() => setShowMap(true)}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
@@ -225,7 +235,8 @@ export default function CADBoardWidget({ full = false }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 mb-2 text-[10px] flex-wrap">
+        {/* Counts + board are hidden on mobile when collapsed; desktop always shows them. */}
+        <div className={`${collapsed ? 'hidden sm:flex' : 'flex'} items-center gap-2 mb-2 text-[10px] flex-wrap`}>
           <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300">
             <span className="w-1.5 h-1.5 rounded-full bg-red-500" /> {counts.onCall} On Call
           </span>
@@ -266,7 +277,7 @@ export default function CADBoardWidget({ full = false }) {
             </Button>
           </div>
         ) : (
-          <div className={`${full ? 'max-h-[70vh]' : 'max-h-[180px] sm:max-h-[260px]'} overflow-y-auto pr-1 space-y-2`}>
+          <div className={`${full ? 'max-h-[70vh]' : 'max-h-[180px] sm:max-h-[260px]'} ${collapsed ? 'hidden sm:block' : 'block'} overflow-y-auto pr-1 space-y-2`}>
             {sortedGroups.map(group => (
               <div key={group.key}>
                 {group.label && (
