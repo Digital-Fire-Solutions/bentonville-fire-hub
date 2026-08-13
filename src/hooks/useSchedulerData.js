@@ -15,6 +15,16 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
     refetchOnMount: false,
   });
 
+  // Staffing minimums live on apparatus, so the scheduler needs them wherever it
+  // checks coverage (calendar dots, open shifts, staffing matrix).
+  const { data: apparatus = [] } = useQuery({
+    queryKey: ['apparatus-active'],
+    queryFn: () => base44.entities.Apparatus.filter({ is_active: true }),
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+  });
+
   const { data: users = [], isLoading: isLoadingUsers } = useQuery({
     queryKey: ['users-list'],
     queryFn: () => base44.entities.User.list(),
@@ -85,5 +95,5 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
 
   const isLoading = isLoadingShifts || isLoadingTimeOff || isLoadingSwaps || isLoadingUsers;
 
-  return { stations, users, manualShifts, shifts, timeOffRequests, shiftSwaps, leaveBalance, employeeRoles, isLoading };
+  return { stations, apparatus, users, manualShifts, shifts, timeOffRequests, shiftSwaps, leaveBalance, employeeRoles, isLoading };
 }

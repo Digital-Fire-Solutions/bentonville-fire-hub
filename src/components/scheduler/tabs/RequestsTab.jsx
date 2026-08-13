@@ -65,15 +65,15 @@ function TimeOffCard({ req, isAdmin, myEmail, onApprove, onDeny, onCancel }) {
   );
 }
 
-export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts, stations, users = [], currentUser, isAdmin, shifts, onApprove, onDeny, onCancel }) {
+export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts, stations, apparatus = [], users = [], currentUser, isAdmin, shifts, onApprove, onDeny, onCancel }) {
   const [statusFilter, setStatusFilter] = useState('pending');
   const [userFilter, setUserFilter] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
 
-  // An open shift is a real coverage gap: station minimum staffing not met for a role.
+  // An open shift is a real coverage gap: an apparatus staffing requirement not met.
   const openShifts = useMemo(
-    () => computeOpenShifts({ shifts, stations, timeOffRequests: allTimeOffRequests, days: 14 }),
-    [shifts, stations, allTimeOffRequests]
+    () => computeOpenShifts({ shifts, stations, apparatus, timeOffRequests: allTimeOffRequests, days: 14 }),
+    [shifts, stations, apparatus, allTimeOffRequests]
   );
 
   // For non-admins: only their own requests

@@ -55,7 +55,7 @@ export default function EmployeeScheduler() {
 
   const isAdmin = useIsAdmin(currentUser);
 
-  const { stations, users, manualShifts, shifts, timeOffRequests, shiftSwaps, leaveBalance, employeeRoles, isLoading } =
+  const { stations, apparatus, users, manualShifts, shifts, timeOffRequests, shiftSwaps, leaveBalance, employeeRoles, isLoading } =
     useSchedulerData({ currentUser, isAdmin, currentMonth });
 
   const { createShiftMutation, updateShiftMutation, deleteShiftMutation, createTimeOffMutation, approveTimeOffMutation, denyTimeOffMutation, cancelTimeOffMutation, createSwapMutation } =
@@ -214,7 +214,7 @@ export default function EmployeeScheduler() {
             <div className="flex flex-col md:grid md:grid-cols-[1fr_480px] gap-6 items-start">
               {/* Calendar — hidden on mobile */}
               <div className="hidden md:block">
-                <CalendarTab shifts={shifts} stations={stations} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
+                <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
               </div>
               {/* Dashboard — always visible */}
               <DashboardTab
@@ -228,13 +228,13 @@ export default function EmployeeScheduler() {
             </div>
           )}
           {activeSection === 'calendar' && (
-            <CalendarTab shifts={shifts} stations={stations} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
+            <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
           )}
           {activeSection === 'requests' && (
-            <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} users={users} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} onCancel={cancelTimeOffMutation.mutate} />
+            <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} apparatus={apparatus} users={users} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} onCancel={cancelTimeOffMutation.mutate} />
           )}
           {isAdmin && activeSection === 'staffing' && (
-            <StaffingMatrix date={new Date()} shifts={shifts} stations={stations} roles={employeeRoles} />
+            <StaffingMatrix date={new Date()} shifts={shifts} stations={stations} apparatus={apparatus} />
           )}
           {isAdmin && activeSection === 'payroll' && (
             <PayrollExport users={users} stations={stations} />

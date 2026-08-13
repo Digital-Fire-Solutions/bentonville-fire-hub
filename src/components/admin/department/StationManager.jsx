@@ -27,16 +27,12 @@ const COLOR_OPTIONS = [
 
 const BLANK = { name: '', number: '', address: '', color: 'bg-blue-600', is_active: true };
 
-const staffingTotal = (val) => typeof val === 'object' && val !== null
-  ? Object.values(val).reduce((s, v) => s + (Number(v) || 0), 0)
-  : (Number(val) || 0);
-
 function StationRow({ station, onSave, onDelete }) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ ...station });
 
-  // Staffing minimums are per role and are edited in the Staffing Matrix. Saving a
-  // single number here used to flatten (and destroy) the per-role breakdown.
+  // Stations do not control staffing — minimums come from apparatus staffing
+  // requirements, so any legacy min/max values are stripped rather than saved.
   const save = () => {
     const { min_staffing, max_staffing, ...rest } = form;
     onSave(station.id, rest);
@@ -62,7 +58,7 @@ function StationRow({ station, onSave, onDelete }) {
             <label className="text-xs text-slate-400 mb-1 block">Address (optional)</label>
             <Input value={form.address || ''} onChange={e => setForm({ ...form, address: e.target.value })} className="bg-slate-700 border-slate-600 text-white h-8 text-sm" placeholder="123 Main St..." />
           </div>
-          <p className="text-[11px] text-slate-500">Staffing minimums are set per role in the Staffing Matrix.</p>
+          <p className="text-[11px] text-slate-500">Staffing minimums come from the staffing requirements on each apparatus.</p>
           <div>
             <label className="text-xs text-slate-400 mb-2 block">Color</label>
             <div className="flex flex-wrap gap-2">
@@ -87,7 +83,7 @@ function StationRow({ station, onSave, onDelete }) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-white font-semibold">{station.name}</p>
-            <p className="text-slate-400 text-xs">Min: {staffingTotal(station.min_staffing)} · Max: {staffingTotal(station.max_staffing)}{station.address ? ` · ${station.address}` : ''}</p>
+            <p className="text-slate-400 text-xs">{station.address || 'No address set'}</p>
           </div>
           <div className="flex items-center gap-1">
             <button onClick={() => setEditing(true)} className="p-1.5 hover:bg-white/10 rounded-lg text-slate-400 hover:text-white transition-colors"><Edit2 className="w-4 h-4" /></button>
@@ -165,7 +161,7 @@ export default function StationManager() {
             <label className="text-xs text-slate-400 mb-1 block">Address (optional)</label>
             <Input value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} className="bg-slate-700 border-slate-600 text-white h-8 text-sm" placeholder="123 Main St..." />
           </div>
-          <p className="text-[11px] text-slate-500">Set staffing minimums per role in the Staffing Matrix after adding.</p>
+          <p className="text-[11px] text-slate-500">Staffing minimums are set on each apparatus, not here.</p>
           <div>
             <label className="text-xs text-slate-400 mb-2 block">Color</label>
             <div className="flex flex-wrap gap-2">

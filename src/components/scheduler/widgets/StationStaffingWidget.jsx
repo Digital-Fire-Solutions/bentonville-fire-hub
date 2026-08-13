@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ChevronDown, ChevronUp, Truck } from 'lucide-react';
 import UserSearchSelect from '../../ui/UserSearchSelect';
 import { ROLE_ORDER, getStationName, ROLE_ABBR } from '../../../constants/scheduler';
-import { getTotalMinimum } from '../../../utils/stationStaffing';
+import { getStationTotalMinimum } from '../../../utils/apparatusStaffing';
 import StaffChip from './StaffChip';
 
 export default function StationStaffingWidget({
@@ -182,7 +182,8 @@ export default function StationStaffingWidget({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {[...stations].sort((a, b) => (a.number || 0) - (b.number || 0)).map(station => {
             const stationShifts = shifts.filter(s => s.station === station.id);
-            const minStaffing = getTotalMinimum(station);
+            // Minimum is the sum of the staffing requirements of the apparatus housed here.
+            const minStaffing = getStationTotalMinimum(apparatus, station.id);
             const currentStaffing = stationShifts.length;
             const meetsMin = currentStaffing >= minStaffing;
             const stationColor = station.color || 'bg-blue-600';

@@ -7,7 +7,7 @@ import { SHIFT_COLORS, getShiftForDate } from '../../../utils/shiftUtils';
 import { toDateStr } from '../../../utils/dateUtils';
 import { computeOpenShiftsForDates } from '../../../utils/openShifts';
 
-export default function CalendarTab({ shifts, stations, timeOffRequests = [], onDayClick }) {
+export default function CalendarTab({ shifts, stations, apparatus = [], timeOffRequests = [], onDayClick }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const days = useMemo(() => {
@@ -20,13 +20,13 @@ export default function CalendarTab({ shifts, stations, timeOffRequests = [], on
     return eachDayOfInterval({ start: calStart, end: calEnd });
   }, [currentMonth]);
 
-  // A day is only "open" when a station actually misses its minimum for a role —
-  // comparing a total head count against a department-wide total flagged nearly every day.
+  // A day is only "open" when a station misses a role required by the apparatus
+  // housed there — comparing raw head counts flagged nearly every day.
   const openDates = useMemo(() => {
     const dates = days.filter(d => d.getMonth() === currentMonth.getMonth()).map(toDateStr);
-    const gaps = computeOpenShiftsForDates({ shifts, stations, timeOffRequests, dates });
+    const gaps = computeOpenShiftsForDates({ shifts, stations, apparatus, timeOffRequests, dates });
     return new Set(gaps.map(g => g.date));
-  }, [days, currentMonth, shifts, stations, timeOffRequests]);
+  }, [days, currentMonth, shifts, stations, apparatus, timeOffRequests]);
 
   return (
     <div className="space-y-4">

@@ -3,11 +3,12 @@ import { format } from 'date-fns';
 import { AlertTriangle, Clock, RotateCcw, Save } from 'lucide-react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { base44 } from '@/api/base44Client';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import GlassCard from '../ui/GlassCard';
 import { getShiftForDate } from '../../utils/shiftUtils';
 import { ROLE_ORDER, ROLE_COLORS, ROLE_ABBR } from '../../constants/scheduler';
+import { getStationRoleMinimums } from '../../utils/apparatusStaffing';
 
 
 
@@ -45,6 +46,14 @@ export default function MorningBriefing({ stations, shifts, users, timeOffReques
   const currentShift = getShiftForDate(today);
   const queryClient = useQueryClient();
 
+  // Staffing requirements come from the apparatus housed at each station.
+  const { data: apparatus = [] } = useQuery({
+    queryKey: ['apparatus-active'],
+    queryFn: () => base44.entities.Apparatus.filter({ is_active: true }),
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
   // pendingMoves: { shiftId -> { fromStationId, toStationId, originalStation } }
   const [pendingMoves, setPendingMoves] = useState({});
   const [saving, setSaving] = useState(false);
@@ -78,10 +87,10 @@ export default function MorningBriefing({ stations, shifts, users, timeOffReques
       const stationShifts = workingShifts
         .filter(s => s.station === station.id)
         .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
-      const openPositions = calcOpenPositions(stationShifts, station.min_staffing);
+      const openPositions = calcOpenPositions(stationShifts, getStationRoleMinimums(apparatus, station.id));
       return { station, shifts: stationShifts, openPositions };
     });
-  }, [sortedStations, workingShifts]);
+  }, [sortedStations, workingShifts, apparatus]);
 
   const totalOpen = stationData.reduce((sum, s) => sum + s.openPositions.length, 0);
   const hasPendingMoves = Object.keys(pendingMoves).length > 0;

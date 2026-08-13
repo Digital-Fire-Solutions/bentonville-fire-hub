@@ -1,15 +1,16 @@
 import { getShiftForDate, filterActiveShifts } from './shiftUtils';
 import { eachDateStr, toDateStr, parseDateOnly } from './dateUtils';
-import { getRoleMinimums, getTotalMinimum, hasOnlyTotal } from './stationStaffing';
+import { getStationRoleMinimums } from './apparatusStaffing';
 
 /**
  * Derives genuinely open shift slots for a specific list of date strings by comparing
- * each station's minimum staffing requirement per role against who is actually
+ * each station's apparatus staffing requirements per role against who is actually
  * scheduled (minus approved leave).
  *
+ * Minimums come from apparatus, not station records — see utils/apparatusStaffing.
  * There is no "open shift" record type — coverage gaps are what an open shift is.
  */
-export function computeOpenShiftsForDates({ shifts = [], stations = [], timeOffRequests = [], dates = [] }) {
+export function computeOpenShiftsForDates({ shifts = [], stations = [], apparatus = [], timeOffRequests = [], dates = [] }) {
   const active = filterActiveShifts(shifts);
 
   const offKeys = new Set();
@@ -22,6 +23,9 @@ export function computeOpenShiftsForDates({ shifts = [], stations = [], timeOffR
     const shiftType = getShiftForDate(parseDateOnly(dateStr));
 
     stations.forEach((station) => {
+      const minimums = getStationRoleMinimums(apparatus, station.id);
+      if (Object.keys(minimums).length === 0) return;
+
       const onDuty = active.filter(
         (s) =>
           s.station === station.id &&
@@ -30,23 +34,6 @@ export function computeOpenShiftsForDates({ shifts = [], stations = [], timeOffR
           !offKeys.has(`${s.employee_email}|${dateStr}`)
       );
 
-      // Stations that only carry a legacy total minimum are still checked — on head count.
-      if (hasOnlyTotal(station)) {
-        const need = getTotalMinimum(station);
-        for (let n = 0; n < need - onDuty.length; n++) {
-          out.push({
-            id: `open-${dateStr}-${station.id}-any-${n}`,
-            date: dateStr,
-            type: shiftType,
-            station: station.id,
-            role: 'any',
-            hours: 24,
-          });
-        }
-        return;
-      }
-
-      const minimums = getRoleMinimums(station);
       Object.entries(minimums).forEach(([role, need]) => {
         const have = onDuty.filter((s) => s.role === role).length;
         for (let n = 0; n < need - have; n++) {
@@ -66,12 +53,12 @@ export function computeOpenShiftsForDates({ shifts = [], stations = [], timeOffR
 }
 
 /** Coverage gaps for the next `days` days, starting tomorrow. */
-export function computeOpenShifts({ shifts = [], stations = [], timeOffRequests = [], days = 14, from = new Date() }) {
+export function computeOpenShifts({ shifts = [], stations = [], apparatus = [], timeOffRequests = [], days = 14, from = new Date() }) {
   const dates = [];
   for (let i = 1; i <= days; i++) {
     const day = new Date(from);
     day.setDate(day.getDate() + i);
     dates.push(toDateStr(day));
   }
-  return computeOpenShiftsForDates({ shifts, stations, timeOffRequests, dates });
+  return computeOpenShiftsForDates({ shifts, stations, apparatus, timeOffRequests, dates });
 }
