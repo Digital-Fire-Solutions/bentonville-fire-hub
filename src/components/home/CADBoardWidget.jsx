@@ -247,7 +247,7 @@ export default function CADBoardWidget() {
       </GlassCard>
 
       <Dialog open={!!selectedUnit} onOpenChange={(o) => !o && setSelectedUnit(null)}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-sm shadow-2xl">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-sm shadow-2xl" style={{ transform: 'translate(-50%, -50%)' }}>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base">
               <Truck className="w-4 h-4 text-red-400" />

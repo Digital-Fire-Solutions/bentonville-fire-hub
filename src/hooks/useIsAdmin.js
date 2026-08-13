@@ -14,6 +14,7 @@ export function useIsAdmin(currentUser) {
     refetchOnWindowFocus: false,
   });
 
+  if (currentUser?.role === 'admin') return true;
   if (!currentUser?.department_rank_id) return false;
   const rank = ranks.find(r => r.id === currentUser.department_rank_id);
   return rank?.is_admin === true;
