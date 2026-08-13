@@ -364,7 +364,7 @@ export default function CADBoardWidget() {
       </Dialog>
 
       <Dialog open={showSettings} onOpenChange={(o) => !o && setShowSettings(false)}>
-        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md shadow-2xl max-h-[70vh] overflow-y-auto">
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md shadow-2xl max-h-[70vh] overflow-y-auto" style={{ transform: 'translate(-50%, -50%)' }}>
           <DialogHeader>
             <DialogTitle>Choose Units to Display</DialogTitle>
           </DialogHeader>
