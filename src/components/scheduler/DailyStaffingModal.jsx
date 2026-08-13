@@ -139,7 +139,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
                 onOpenShift={stationId => setOpenShiftDialog({ open: true, stationId })}
                 draggedShift={draggedShift} setDraggedShift={setDraggedShift}
                 dragOverStation={dragOverStation} setDragOverStation={setDragOverStation}
-                handleDragStart={(e, shift) => { setDraggedShift(shift); e.dataTransfer.effectAllowed = 'move'; }}
+                handleDragStart={(e, shift) => { setDraggedShift(shift); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', shift.id); }}
                 handleDragOver={(e, id) => { e.preventDefault(); if (draggedShift?.station !== id) setDragOverStation(id); }}
                 handleDragLeave={e => { e.preventDefault(); setDragOverStation(null); }}
                 handleDrop={handleDrop}

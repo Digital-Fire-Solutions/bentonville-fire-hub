@@ -22,7 +22,10 @@ export default function StationStaffingWidget({
   onManualMove,
   onOpenShift,
   getDisplayName,
-  currentShiftType
+  currentShiftType,
+  draggedShift,
+  setDraggedShift,
+  handleDragStart
 }) {
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState('');
@@ -30,7 +33,6 @@ export default function StationStaffingWidget({
   const [selectedRole, setSelectedRole] = useState('');
   const [startTime, setStartTime] = useState('07:00');
   const [endTime, setEndTime] = useState('19:00');
-  const [draggedShift, setDraggedShift] = useState(null);
   const [dragOver, setDragOver] = useState(null);
 
   const { data: apparatus = [] } = useQuery({
@@ -72,12 +74,30 @@ export default function StationStaffingWidget({
     setSelectedRole('');
   };
 
+  const persistShift = (shift, overrides) => {
+    const isAuto = shift.is_auto_generated || String(shift.id || '').startsWith('auto-');
+    const payload = {
+      employee_email: shift.employee_email,
+      employee_name: shift.employee_name,
+      shift_type: shift.shift_type,
+      role: shift.role,
+      start_date: dateStr,
+      end_date: dateStr,
+      start_time: shift.start_time || '07:00',
+      end_time: shift.end_time || '07:00',
+      status: 'scheduled',
+      ...overrides,
+    };
+    if (isAuto) onCreateShift(payload);
+    else onUpdateShift(shift.id, overrides);
+  };
+
   const onDropApparatus = (e, app) => {
     e.preventDefault();
     setDragOver(null);
     if (!draggedShift) return;
     if (draggedShift.apparatus_id === app.id && draggedShift.station === app.station_id) { setDraggedShift(null); return; }
-    onUpdateShift(draggedShift.id, { apparatus_id: app.id, station: app.station_id });
+    persistShift(draggedShift, { apparatus_id: app.id, station: app.station_id });
     setDraggedShift(null);
   };
 
@@ -86,7 +106,7 @@ export default function StationStaffingWidget({
     setDragOver(null);
     if (!draggedShift) return;
     if (!draggedShift.apparatus_id && draggedShift.station === stationId) { setDraggedShift(null); return; }
-    onUpdateShift(draggedShift.id, { apparatus_id: '', station: stationId });
+    persistShift(draggedShift, { apparatus_id: '', station: stationId });
     setDraggedShift(null);
   };
 
@@ -100,7 +120,7 @@ export default function StationStaffingWidget({
     onCreateShift,
     onDeleteShift,
     onManualMove,
-    onDragStart: isAdmin ? (e) => { setDraggedShift(shift); e.dataTransfer.effectAllowed = 'move'; } : undefined,
+    onDragStart: isAdmin ? (e) => handleDragStart(e, shift) : undefined,
     onDragEnd: () => setDraggedShift(null),
   });
 
