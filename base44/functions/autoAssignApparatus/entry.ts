@@ -9,7 +9,15 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+    let isAdmin = user.role === 'admin';
+    if (!isAdmin && user.department_rank_id) {
+      try {
+        const ranks = await base44.asServiceRole.entities.DepartmentRank.list('order');
+        const rank = ranks.find(r => r.id === user.department_rank_id);
+        isAdmin = rank?.is_admin === true;
+      } catch (e) { /* ignore */ }
+    }
+    if (!isAdmin) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const body = await req.json().catch(() => ({}));
     const rawDate = body?.date;

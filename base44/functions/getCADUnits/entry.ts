@@ -12,8 +12,8 @@ export default async function(req) {
     // ===== SAMPLE DATA =====
     // Replace this block with the real CAD API call once the API is acquired.
     // Expected real output shape per unit: { unit_id, unit_name, type, station_id, status, status_since, duration_minutes, address }
-    const STATUSES = ['Available', 'Available', 'Available', 'On Call', 'En Route', 'On Scene', 'Returning', 'Out of Service'];
-    const ON_CALL_STATUSES = ['On Call', 'En Route', 'On Scene', 'Transporting'];
+    const STATUSES = ['In quarters', 'Available', 'Available', 'Dispatched', 'Enroute', 'On Scene', 'Transporting', 'At Destination', 'Unavailable', 'Out of Service'];
+    const ON_CALL_STATUSES = ['Dispatched', 'Enroute', 'On Scene', 'Transporting', 'At Destination'];
     const SAMPLE_ADDRESSES = [
       '1200 SE Moberly Ln, Bentonville, AR',
       '501 S Main St, Bentonville, AR',
