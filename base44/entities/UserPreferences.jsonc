@@ -118,6 +118,14 @@
       "default": [],
       "description": "IDs of favorite subcategories (e.g., 'EMS-General Guidelines-Pain Management')"
     },
+    "cad_widget_unit_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Unit IDs selected to display on the CAD board widget (empty = show all)"
+    },
     "display_density": {
       "type": "string",
       "enum": [

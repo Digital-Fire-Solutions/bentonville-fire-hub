@@ -11,6 +11,7 @@ import NewsTicker from '../components/home/NewsTicker';
 import WidgetCatalog from '../components/dashboard/WidgetCatalog';
 import HomeHeader from '../components/home/HomeHeader';
 import NavCard from '../components/home/NavCard';
+import CADBoardWidget from '../components/home/CADBoardWidget';
 
 const DEFAULT_WIDGETS = [
   { id: 'bulletin', name: 'Bulletin Board', enabled: true, size: 'full', order: 0, design: 'default' },
@@ -136,6 +137,11 @@ export default function Home() {
           {/* Training */}
           {getWidget('training')?.enabled && (
             <NavCard to="Training" gradient="from-emerald-400 via-emerald-500 to-teal-600" icon={BookOpen} title="Training" subtitle="Resources & Schedule" size={getWidget('training').size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.accentColor} particle={decorations.particles?.[2]} />
+          )}
+
+          {/* CAD Board */}
+          {getWidget('cad-board')?.enabled && (
+            <CADBoardWidget />
           )}
         </div>
       </div>

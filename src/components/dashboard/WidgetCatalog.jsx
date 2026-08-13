@@ -49,6 +49,13 @@ const AVAILABLE_WIDGETS = [
     icon: '🚒'
   },
   {
+    id: 'cad-board',
+    name: 'CAD Board',
+    description: 'Live unit status board (CAD)',
+    category: 'Operations',
+    icon: '🚑'
+  },
+  {
     id: 'weather-alerts',
     name: 'Weather Alerts',
     description: 'Active weather warnings',

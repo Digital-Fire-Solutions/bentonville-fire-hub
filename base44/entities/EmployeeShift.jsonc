@@ -26,6 +26,10 @@
       "type": "string",
       "description": "Station assignment"
     },
+    "apparatus_id": {
+      "type": "string",
+      "description": "ID of the apparatus this person is assigned to for the shift"
+    },
     "role": {
       "type": "string",
       "enum": [
