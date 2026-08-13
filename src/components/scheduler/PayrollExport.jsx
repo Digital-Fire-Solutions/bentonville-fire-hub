@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 import { getShiftForDate, calcHours, buildCancelledKeys } from '../../utils/shiftUtils';
 import { eachDateStr, parseDateOnly } from '../../utils/dateUtils';
-import { Download, FileText } from 'lucide-react';
+import { Download, FileText, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,9 +11,33 @@ import GlassCard from '@/components/ui/GlassCard';
 
 const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
-export default function PayrollExport({ users, stations, manualShifts, timeOffRequests = [] }) {
+export default function PayrollExport({ users, stations }) {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+
+  const rangeValid = !!(startDate && endDate && startDate <= endDate);
+
+  // Fetch exactly the pay period from the database. The page-wide shift list is capped
+  // at the 500 most recent records, so any older period exported as blank/incomplete.
+  const { data: manualShifts = [], isFetching: loadingShifts } = useQuery({
+    queryKey: ['payroll-shifts', startDate, endDate],
+    queryFn: () => base44.entities.EmployeeShift.filter(
+      { start_date: { $lte: endDate }, end_date: { $gte: startDate } }, 'start_date', 2000
+    ),
+    enabled: rangeValid,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const { data: timeOffRequests = [], isFetching: loadingTimeOff } = useQuery({
+    queryKey: ['payroll-timeoff', startDate, endDate],
+    queryFn: () => base44.entities.TimeOffRequest.filter(
+      { status: 'approved', start_date: { $lte: endDate }, end_date: { $gte: startDate } }, 'start_date', 2000
+    ),
+    enabled: rangeValid,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const isLoading = rangeValid && (loadingShifts || loadingTimeOff);
 
   const stationMap = useMemo(() => {
     const map = {};
@@ -20,7 +46,7 @@ export default function PayrollExport({ users, stations, manualShifts, timeOffRe
   }, [stations]);
 
   const exportData = useMemo(() => {
-    if (!startDate || !endDate || startDate > endDate) return [];
+    if (!rangeValid) return [];
 
     const rangeDays = eachDateStr(startDate, endDate);
     const rangeSet = new Set(rangeDays);
@@ -101,7 +127,7 @@ export default function PayrollExport({ users, stations, manualShifts, timeOffRe
     return rows.sort((a, b) =>
       a.date !== b.date ? a.date.localeCompare(b.date) : a.employee_name.localeCompare(b.employee_name)
     );
-  }, [startDate, endDate, users, manualShifts, timeOffRequests, stationMap]);
+  }, [rangeValid, startDate, endDate, users, manualShifts, timeOffRequests, stationMap]);
 
   const employeeSummary = useMemo(() => {
     const map = {};
@@ -182,7 +208,13 @@ export default function PayrollExport({ users, stations, manualShifts, timeOffRe
           <p className="text-amber-400 text-xs mb-3">End date must be on or after the start date.</p>
         )}
 
-        {exportData.length > 0 && (
+        {isLoading && (
+          <p className="text-slate-400 text-xs flex items-center gap-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />Loading shifts for this period…
+          </p>
+        )}
+
+        {!isLoading && exportData.length > 0 && (
           <div className="flex gap-2">
             <Button onClick={() => downloadCSV('summary')} className="flex-1 bg-indigo-600 hover:bg-indigo-700 h-9 text-xs">
               <Download className="w-3.5 h-3.5 mr-1.5" />
@@ -196,7 +228,7 @@ export default function PayrollExport({ users, stations, manualShifts, timeOffRe
         )}
       </GlassCard>
 
-      {startDate && endDate && startDate <= endDate && exportData.length === 0 && (
+      {rangeValid && !isLoading && exportData.length === 0 && (
         <GlassCard className="p-4">
           <p className="text-slate-400 text-sm text-center py-4">No shift data found for selected range.</p>
         </GlassCard>

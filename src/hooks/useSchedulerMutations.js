@@ -6,10 +6,14 @@ import { adjustLeaveBalance } from '../utils/leaveBalance';
 
 export function useSchedulerMutations({ currentUser, users, shifts }) {
   const queryClient = useQueryClient();
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
+    queryClient.invalidateQueries({ queryKey: ['payroll-shifts'] });
+  };
   const invalidateTimeOff = () => {
     queryClient.invalidateQueries({ queryKey: ['time-off-requests'] });
     queryClient.invalidateQueries({ queryKey: ['leave-balance'] });
+    queryClient.invalidateQueries({ queryKey: ['payroll-timeoff'] });
   };
 
   const createShiftMutation = useMutation({

@@ -47,7 +47,7 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
       try {
         const res = await base44.functions.invoke('autoAssignApparatus', { date: dateStr });
         if (!cancelled && res?.data?.assigned > 0) {
-          queryClient.invalidateQueries(['employee-shifts']);
+          queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
         }
       } catch (e) { /* ignore — manual assignment still available */ }
     })();

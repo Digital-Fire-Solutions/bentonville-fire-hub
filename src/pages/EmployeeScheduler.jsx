@@ -237,7 +237,7 @@ export default function EmployeeScheduler() {
             <StaffingMatrix date={new Date()} shifts={shifts} stations={stations} roles={employeeRoles} />
           )}
           {isAdmin && activeSection === 'payroll' && (
-            <PayrollExport users={users} stations={stations} manualShifts={manualShifts} timeOffRequests={timeOffRequests} />
+            <PayrollExport users={users} stations={stations} />
           )}
         </div>
       </ContentContainer>

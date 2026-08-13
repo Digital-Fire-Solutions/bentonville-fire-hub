@@ -37,7 +37,7 @@ export function useMoveStaff(shifts, stations) {
       } else {
         toast.success(`${shift.employee_name} moved to ${getStationName(stations, targetStation)}`);
       }
-      queryClient.invalidateQueries(['employee-shifts']);
+      queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
     } catch { toast.error('Failed to move staff'); }
     finally { setIsSaving(false); }
   };

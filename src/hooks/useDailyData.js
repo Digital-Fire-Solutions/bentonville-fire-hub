@@ -76,8 +76,7 @@ export function useDailyData({ date, shifts, users: propUsers }) {
       const name = r.employee_name?.toLowerCase() || '';
       const email = r.employee_email?.toLowerCase() || '';
       if (name.includes('test') || email.includes('test')) return false;
-      const check = new Date(dateStr);
-      return check >= new Date(r.start_date) && check <= new Date(r.end_date) && r.status === 'approved';
+      return r.status === 'approved' && dateInRange(dateStr, r.start_date, r.end_date);
     });
   }, [timeOffRequests, dateStr]);
 
