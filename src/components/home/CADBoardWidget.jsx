@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Settings, Truck, MapPin, Clock, RefreshCw, X, Users, Map as MapIcon, AlertTriangle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -10,8 +11,9 @@ import { ROLE_ORDER, getRoleLabel } from '../../constants/scheduler';
 import { useDailyData } from '../../hooks/useDailyData';
 import { STATUS_STYLES, STATUS_ORDER, ON_CALL_STATUSES, LONG_CALL_MINUTES, styleFor, formatDuration } from './cadConstants';
 import CADMapDialog from './CADMapDialog';
+import { createPageUrl } from '@/utils';
 
-export default function CADBoardWidget() {
+export default function CADBoardWidget({ full = false }) {
   const queryClient = useQueryClient();
   const [showSettings, setShowSettings] = useState(false);
   const [showMap, setShowMap] = useState(false);
@@ -177,17 +179,17 @@ export default function CADBoardWidget() {
 
   return (
     <>
-      <GlassCard className="p-2.5 sm:p-4">
+      <GlassCard className={full ? 'p-4 sm:p-5' : 'p-2.5 sm:p-4'}>
         <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-red-500/20 border border-red-500/30 flex items-center justify-center">
+          <Link to={createPageUrl('CADPortal')} className="flex items-center gap-2 group" title="Open CAD Portal">
+            <div className="w-7 h-7 rounded-lg bg-red-500/20 border border-red-500/30 flex items-center justify-center group-hover:bg-red-500/30 transition-colors">
               <Truck className="w-3.5 h-3.5 text-red-400" />
             </div>
             <div>
-              <h3 className="text-white font-semibold text-xs sm:text-sm leading-tight">CAD Board</h3>
+              <h3 className="text-white font-semibold text-xs sm:text-sm leading-tight group-hover:text-red-300 transition-colors">CAD Board</h3>
               <p className="text-[9px] text-slate-400 leading-tight hidden sm:block">Live unit status</p>
             </div>
-          </div>
+          </Link>
           <div className="flex items-center gap-1 sm:gap-1.5">
             <button
               onClick={() => setShowMap(true)}
@@ -264,13 +266,13 @@ export default function CADBoardWidget() {
             </Button>
           </div>
         ) : (
-          <div className="max-h-[180px] sm:max-h-[260px] overflow-y-auto pr-1 space-y-2">
+          <div className={`${full ? 'max-h-[70vh]' : 'max-h-[180px] sm:max-h-[260px]'} overflow-y-auto pr-1 space-y-2`}>
             {sortedGroups.map(group => (
               <div key={group.key}>
                 {group.label && (
                   <p className="text-[10px] uppercase tracking-wider text-slate-500 mb-1">{group.label}</p>
                 )}
-                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-1 sm:gap-1.5">
+                <div className={`grid ${full ? 'grid-cols-3 sm:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-1.5' : 'grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-1 sm:gap-1.5'}`}>
                   {group.units.map(renderUnit)}
                 </div>
               </div>
