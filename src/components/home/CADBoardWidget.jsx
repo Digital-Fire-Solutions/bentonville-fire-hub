@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Settings, Truck, MapPin, Clock, RefreshCw, X } from 'lucide-react';
+import { Settings, Truck, MapPin, Clock, RefreshCw, X, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../ui/GlassCard';
+import { ROLE_ABBR, ROLE_ORDER } from '../../constants/scheduler';
 
 const STATUS_STYLES = {
   'In quarters':    { dot: 'bg-cyan-400',    ring: 'ring-cyan-500/30',    text: 'text-cyan-300',    card: 'border-cyan-500/25' },
@@ -34,6 +35,7 @@ export default function CADBoardWidget() {
   const queryClient = useQueryClient();
   const [showSettings, setShowSettings] = useState(false);
   const [sortBy, setSortBy] = useState('station');
+  const [selectedUnit, setSelectedUnit] = useState(null);
 
   const { data: currentUser } = useQuery({
     queryKey: ['current-user'],
@@ -63,6 +65,14 @@ export default function CADBoardWidget() {
     refetchOnWindowFocus: false,
   });
 
+  const todayStr = new Date().toLocaleDateString('en-CA');
+  const { data: todayShifts = [] } = useQuery({
+    queryKey: ['cad-staffing', todayStr],
+    queryFn: () => base44.entities.EmployeeShift.filter({ start_date: todayStr }),
+    staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
   const { data: preferences } = useQuery({
     queryKey: ['user-preferences', currentUser?.email],
     queryFn: async () => {
@@ -88,6 +98,14 @@ export default function CADBoardWidget() {
     const st = stations.find(s => s.id === sid);
     return st ? `Station ${st.number}` : 'Unassigned';
   };
+
+  const selectedApparatus = selectedUnit ? apparatus.find(a => a.unit_id === selectedUnit.unit_id) : null;
+  const personnel = useMemo(() => {
+    if (!selectedApparatus) return [];
+    return todayShifts
+      .filter(s => s.apparatus_id === selectedApparatus.id)
+      .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
+  }, [selectedApparatus, todayShifts]);
 
   const sortedGroups = useMemo(() => {
     const arr = [...visibleUnits];
@@ -134,30 +152,23 @@ export default function CADBoardWidget() {
     const s = styleFor(unit.status);
     const onCall = !!unit.address;
     return (
-      <div
+      <button
         key={unit.unit_id}
-        className={`relative rounded-lg border ${s.card} bg-slate-900/50 p-2 ring-1 ${s.ring} overflow-hidden`}
+        onClick={() => setSelectedUnit(unit)}
+        className={`relative w-full text-left rounded-md border ${s.card} bg-slate-900/50 p-1.5 ring-1 ${s.ring} overflow-hidden hover:bg-slate-800/60 transition-colors`}
       >
         {onCall && <div className="absolute top-0 left-0 right-0 h-0.5 bg-red-500/60 animate-pulse" />}
-        <div className="flex items-start justify-between mb-1.5">
-          <div>
-            <p className="text-white font-bold text-sm leading-tight">{unit.unit_name}</p>
-            <p className="text-[10px] text-slate-400 leading-tight">{unit.type || ''}</p>
-          </div>
-          <span className={`w-2 h-2 rounded-full ${s.dot} ${onCall ? 'animate-pulse' : ''}`} />
+        <div className="flex items-center justify-between gap-1">
+          <span className="text-white font-bold text-xs leading-none truncate">{unit.unit_name}</span>
+          <span className={`w-1.5 h-1.5 rounded-full ${s.dot} ${onCall ? 'animate-pulse' : ''} flex-shrink-0`} />
         </div>
-        <p className={`text-xs font-semibold ${s.text} mb-1.5`}>{unit.status}</p>
-        <div className="flex items-center gap-1 text-[10px] text-slate-400 mb-1">
-          <Clock className="w-2.5 h-2.5" />
-          {formatDuration(unit.duration_minutes)}
+        <div className="flex items-center justify-between mt-1 gap-1">
+          <span className={`text-[10px] font-medium ${s.text} truncate`}>{unit.status}</span>
+          <span className="text-[9px] text-slate-500 flex items-center gap-0.5 flex-shrink-0">
+            <Clock className="w-2 h-2" />{formatDuration(unit.duration_minutes)}
+          </span>
         </div>
-        {onCall && (
-          <div className="flex items-start gap-1 text-[10px] text-slate-300 pt-1 border-t border-white/5">
-            <MapPin className="w-2.5 h-2.5 mt-0.5 flex-shrink-0 text-red-400" />
-            <span className="line-clamp-2 leading-tight">{unit.address}</span>
-          </div>
-        )}
-      </div>
+      </button>
     );
   };
 
@@ -222,7 +233,7 @@ export default function CADBoardWidget() {
                 {group.label && (
                   <p className="text-[10px] uppercase tracking-wider text-slate-500 mb-1">{group.label}</p>
                 )}
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-1.5">
                   {group.units.map(renderUnit)}
                 </div>
               </div>
@@ -234,6 +245,71 @@ export default function CADBoardWidget() {
           <p className="text-[9px] text-slate-600 mt-2 text-center">Sample data — awaiting CAD API connection</p>
         )}
       </GlassCard>
+
+      <Dialog open={!!selectedUnit} onOpenChange={(o) => !o && setSelectedUnit(null)}>
+        <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-sm shadow-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Truck className="w-4 h-4 text-red-400" />
+              {selectedUnit?.unit_name}
+              <span className="text-slate-400 font-normal text-sm">· {selectedUnit?.type}</span>
+            </DialogTitle>
+          </DialogHeader>
+          {selectedUnit && (() => {
+            const s = styleFor(selectedUnit.status);
+            const onCall = !!selectedUnit.address;
+            return (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className={`w-2.5 h-2.5 rounded-full ${s.dot} ${onCall ? 'animate-pulse' : ''}`} />
+                  <span className={`text-sm font-semibold ${s.text}`}>{selectedUnit.status}</span>
+                </div>
+                <div className="space-y-2.5 text-xs">
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-3.5 h-3.5 mt-0.5 text-slate-400 flex-shrink-0" />
+                    <div>
+                      <p className="text-slate-500 text-[10px] uppercase tracking-wider">Location</p>
+                      <p className="text-white">{onCall ? selectedUnit.address : `In quarters — ${stationName(selectedUnit.station_id)}`}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Clock className="w-3.5 h-3.5 mt-0.5 text-slate-400 flex-shrink-0" />
+                    <div>
+                      <p className="text-slate-500 text-[10px] uppercase tracking-wider">Time at status</p>
+                      <p className="text-white">
+                        {formatDuration(selectedUnit.duration_minutes)}
+                        {selectedUnit.status_since
+                          ? ` (since ${new Date(selectedUnit.status_since).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`
+                          : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <Users className="w-3.5 h-3.5 mt-0.5 text-slate-400 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-slate-500 text-[10px] uppercase tracking-wider">Personnel</p>
+                      {personnel.length === 0 ? (
+                        <p className="text-slate-500 italic">No personnel assigned</p>
+                      ) : (
+                        <ul className="space-y-1">
+                          {personnel.map(p => (
+                            <li key={p.id} className="text-white flex items-center gap-2">
+                              <span className="truncate">{p.employee_name}</span>
+                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 flex-shrink-0">
+                                {ROLE_ABBR[p.role] || p.role}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={showSettings} onOpenChange={(o) => !o && setShowSettings(false)}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-md shadow-2xl max-h-[70vh] overflow-y-auto">
