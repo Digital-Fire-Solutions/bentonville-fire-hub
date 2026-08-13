@@ -5,25 +5,35 @@ import { getUserDisplayName } from '../components/utils/userUtils';
 
 export function useSchedulerMutations({ currentUser, users, shifts }) {
   const queryClient = useQueryClient();
-  const invalidate = () => queryClient.invalidateQueries(['employee-shifts']);
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
+  const invalidateTimeOff = () => queryClient.invalidateQueries({ queryKey: ['time-off-requests'] });
 
   const createShiftMutation = useMutation({
     mutationFn: async ({ affectedUser, ...data }) => {
       const shift = await base44.entities.EmployeeShift.create(data);
-      await base44.functions.invoke('scheduleNotifications', { action: 'create', shift, affectedEmployee: affectedUser });
+      // A notification failure must never make a saved shift look like it failed.
+      try {
+        await base44.functions.invoke('scheduleNotifications', { action: 'create', shift, affectedEmployee: affectedUser });
+      } catch { /* shift is saved; notification is best-effort */ }
       return shift;
     },
     onSuccess: () => { invalidate(); toast.success('Shift created'); },
+    onError: () => toast.error('Could not create the shift. Please try again.'),
   });
 
   const updateShiftMutation = useMutation({
     mutationFn: async ({ id, data, affectedUser }) => {
       const oldShift = shifts.find(s => s.id === id);
       const updated = await base44.entities.EmployeeShift.update(id, data);
-      if (affectedUser) await base44.functions.invoke('scheduleNotifications', { action: 'update', shift: updated, oldShift, affectedEmployee: affectedUser });
+      if (affectedUser) {
+        try {
+          await base44.functions.invoke('scheduleNotifications', { action: 'update', shift: updated, oldShift, affectedEmployee: affectedUser });
+        } catch { /* best-effort */ }
+      }
       return updated;
     },
     onSuccess: () => { invalidate(); toast.success('Shift updated'); },
+    onError: () => toast.error('Could not update the shift. Please try again.'),
   });
 
   const deleteShiftMutation = useMutation({
@@ -32,10 +42,13 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
       await base44.entities.EmployeeShift.delete(id);
       if (shift) {
         const affected = users.find(u => u.email === shift.employee_email) || { email: shift.employee_email, full_name: shift.employee_name };
-        await base44.functions.invoke('scheduleNotifications', { action: 'delete', oldShift: shift, affectedEmployee: affected });
+        try {
+          await base44.functions.invoke('scheduleNotifications', { action: 'delete', oldShift: shift, affectedEmployee: affected });
+        } catch { /* best-effort */ }
       }
     },
     onSuccess: () => { invalidate(); toast.success('Shift deleted'); },
+    onError: () => toast.error('Could not delete the shift. Please try again.'),
   });
 
   const createTimeOffMutation = useMutation({
@@ -45,7 +58,8 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
       employee_name: getUserDisplayName(currentUser),
       status: 'pending',
     }),
-    onSuccess: () => { queryClient.invalidateQueries(['time-off-requests']); toast.success('Time off request submitted'); },
+    onSuccess: () => { invalidateTimeOff(); toast.success('Time off request submitted'); },
+    onError: () => toast.error('Could not submit your request. Please try again.'),
   });
 
   const approveTimeOffMutation = useMutation({
@@ -54,7 +68,8 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
       reviewed_by: getUserDisplayName(currentUser),
       reviewed_date: new Date().toISOString(),
     }),
-    onSuccess: () => { queryClient.invalidateQueries(['time-off-requests']); toast.success('Request approved'); },
+    onSuccess: () => { invalidateTimeOff(); toast.success('Request approved'); },
+    onError: () => toast.error('Could not approve the request. Please try again.'),
   });
 
   const denyTimeOffMutation = useMutation({
@@ -63,7 +78,8 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
       reviewed_by: getUserDisplayName(currentUser),
       reviewed_date: new Date().toISOString(),
     }),
-    onSuccess: () => { queryClient.invalidateQueries(['time-off-requests']); toast.success('Request denied'); },
+    onSuccess: () => { invalidateTimeOff(); toast.success('Request denied'); },
+    onError: () => toast.error('Could not deny the request. Please try again.'),
   });
 
   const createSwapMutation = useMutation({
@@ -93,9 +109,10 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
       }));
     },
     onSuccess: (_, vars) => {
-      queryClient.invalidateQueries(['shift-swaps']);
+      queryClient.invalidateQueries({ queryKey: ['shift-swaps'] });
       toast.success(`Swap request sent to ${vars.target_employee_emails.length} employee(s)`);
     },
+    onError: () => toast.error('Could not send the trade request. Please try again.'),
   });
 
   return { createShiftMutation, updateShiftMutation, deleteShiftMutation, createTimeOffMutation, approveTimeOffMutation, denyTimeOffMutation, createSwapMutation };

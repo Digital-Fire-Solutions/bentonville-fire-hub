@@ -18,6 +18,7 @@
         "personal",
         "fmla",
         "training",
+        "military",
         "other"
       ],
       "default": "vacation",

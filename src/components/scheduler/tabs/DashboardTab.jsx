@@ -4,15 +4,17 @@ import { Calendar, FileText, ArrowRightLeft, Clock, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SHIFT_COLORS } from '../../../utils/shiftUtils';
+import { parseDateOnly } from '../../../utils/dateUtils';
+import { SWAP_STATUS_LABELS, isSwapPending, isSwapDeclined } from '../../../utils/swapUtils';
 import LeaveBalanceCard from '../LeaveBalanceCard';
 import QuickOTWidget from '../widgets/QuickOTWidget';
 
-function formatDate(d) { return format(new Date(d + 'T12:00:00'), 'MMM d, yyyy'); }
+function formatDate(d) { const p = parseDateOnly(d); return p ? format(p, 'MMM d, yyyy') : ''; }
 
 export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffRequests, mySwaps, leaveBalance, currentUser, onOpenStaffing, onOpenTimeOff, onOpenSwap }) {
   const pendingTimeOff = useMemo(() => myTimeOffRequests.filter(r => r.status === 'pending'), [myTimeOffRequests]);
-  const nextApproved = useMemo(() => myTimeOffRequests.find(r => r.status === 'approved' && new Date(r.end_date) >= new Date()), [myTimeOffRequests]);
-  const activeSwap = useMemo(() => mySwaps.find(s => s.status === 'pending_employee' || s.status === 'pending_admin'), [mySwaps]);
+  const nextApproved = useMemo(() => myTimeOffRequests.find(r => r.status === 'approved' && parseDateOnly(r.end_date) >= new Date(new Date().setHours(0, 0, 0, 0))), [myTimeOffRequests]);
+  const activeSwap = useMemo(() => mySwaps.find(s => isSwapPending(s.status)), [mySwaps]);
   const recentRequests = useMemo(() => {
     const cutoff = new Date();
     cutoff.setMonth(cutoff.getMonth() - 12);
@@ -55,7 +57,7 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
                   {myShifts[0].station && <span className="text-sm opacity-90">{stations.find(s => s.id === myShifts[0].station)?.name || myShifts[0].station}</span>}
                   {myShifts[0].role && <span className="text-xs px-2 py-1 bg-white/10 rounded capitalize">{myShifts[0].role}</span>}
                 </div>
-                <p className="text-sm">📅 {format(new Date(myShifts[0].start_date), 'EEEE, MMM d, yyyy')}{myShifts[0].start_time && ` 🕐 ${myShifts[0].start_time} - ${myShifts[0].end_time}`}</p>
+                <p className="text-sm">📅 {format(parseDateOnly(myShifts[0].start_date), 'EEEE, MMM d, yyyy')}{myShifts[0].start_time && ` 🕐 ${myShifts[0].start_time} - ${myShifts[0].end_time}`}</p>
                 {myShifts[0].notes && <p className="text-xs mt-1 opacity-80 italic">{myShifts[0].notes}</p>}
               </div>
             )}
@@ -105,7 +107,7 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
           </div>
           {activeSwap ? (
             <div className="bg-orange-500/10 border border-orange-500/30 rounded-lg p-3 mb-3">
-              <span className="text-xs px-2 py-1 bg-orange-500/20 rounded text-orange-300 capitalize block mb-2">{activeSwap.status.replace('_', ' ')}</span>
+              <span className="text-xs px-2 py-1 bg-orange-500/20 rounded text-orange-300 block mb-2">{SWAP_STATUS_LABELS[activeSwap.status] || activeSwap.status}</span>
               <p className="text-sm text-white">
                 Giving: {formatDate(activeSwap.my_shift_start_date)} - {formatDate(activeSwap.my_shift_end_date)}<br />
                 Working: {formatDate(activeSwap.their_shift_start_date)} - {formatDate(activeSwap.their_shift_end_date)}
@@ -115,13 +117,13 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
             <p className="text-slate-500 text-center py-4 text-sm mb-3">No active trades</p>
           )}
           {recentSwaps.length > 0 && (
-            <Select onValueChange={id => { const s = recentSwaps.find(x => x.id === id); if (s) alert(`Status: ${s.status.replace('_', ' ')}\n\nGiving: ${formatDate(s.my_shift_start_date)} - ${formatDate(s.my_shift_end_date)}\nWorking: ${formatDate(s.their_shift_start_date)} - ${formatDate(s.their_shift_end_date)}\n\n${s.reason || ''}`); }}>
+            <Select onValueChange={id => { const s = recentSwaps.find(x => x.id === id); if (s) alert(`Status: ${SWAP_STATUS_LABELS[s.status] || s.status}\n\nGiving: ${formatDate(s.my_shift_start_date)} - ${formatDate(s.my_shift_end_date)}\nWorking: ${formatDate(s.their_shift_start_date)} - ${formatDate(s.their_shift_end_date)}\n\n${s.reason || ''}`); }}>
               <SelectTrigger className="w-full bg-zinc-900 border-zinc-700 text-sm h-9"><SelectValue placeholder="View all trades (12 months)" /></SelectTrigger>
               <SelectContent className="bg-zinc-900 border-zinc-700 max-h-64">
                 {recentSwaps.map(s => (
                   <SelectItem key={s.id} value={s.id} className="text-white">
                     <div className="flex items-center gap-2">
-                      <span className={`w-2 h-2 rounded-full ${s.status === 'approved' ? 'bg-green-400' : s.status.includes('denied') ? 'bg-red-400' : 'bg-orange-400'}`} />
+                      <span className={`w-2 h-2 rounded-full ${s.status === 'approved' ? 'bg-green-400' : isSwapDeclined(s.status) ? 'bg-red-400' : 'bg-orange-400'}`} />
                       <span className="text-xs">{formatDate(s.my_shift_start_date)} ↔ {formatDate(s.their_shift_start_date)}</span>
                     </div>
                   </SelectItem>

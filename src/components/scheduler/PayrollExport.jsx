@@ -1,17 +1,15 @@
 import React, { useState, useMemo } from 'react';
-import { format, eachDayOfInterval } from 'date-fns';
-import { getShiftForDate, calcHours } from '../../utils/shiftUtils';
+import { getShiftForDate, calcHours, buildCancelledKeys } from '../../utils/shiftUtils';
+import { eachDateStr, parseDateOnly } from '../../utils/dateUtils';
 import { Download, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import GlassCard from '@/components/ui/GlassCard';
 
+const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
-
-
-
-export default function PayrollExport({ users, stations, manualShifts }) {
+export default function PayrollExport({ users, stations, manualShifts, timeOffRequests = [] }) {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
@@ -22,18 +20,25 @@ export default function PayrollExport({ users, stations, manualShifts }) {
   }, [stations]);
 
   const exportData = useMemo(() => {
-    if (!startDate || !endDate) return [];
-    const start = new Date(startDate + 'T00:00:00');
-    const end = new Date(endDate + 'T00:00:00');
-    if (start > end) return [];
+    if (!startDate || !endDate || startDate > endDate) return [];
 
-    const days = eachDayOfInterval({ start, end });
+    const rangeDays = eachDateStr(startDate, endDate);
+    const rangeSet = new Set(rangeDays);
 
-    const manualMap = new Map();
+    // Every day a manual override covers — the rotation shift must not double-count it.
+    const manualDays = new Set();
     manualShifts.forEach(s => {
-      const key = `${s.employee_email}-${s.start_date}`;
-      manualMap.set(key, s);
+      eachDateStr(s.start_date, s.end_date).forEach(d => manualDays.add(`${s.employee_email}|${d}`));
     });
+
+    // Days a person was taken off the schedule (traded away / removed).
+    const cancelledDays = buildCancelledKeys(manualShifts);
+
+    // Approved leave is never paid as a worked 24-hour shift.
+    const leaveByDay = new Map();
+    timeOffRequests
+      .filter(r => r.status === 'approved')
+      .forEach(r => eachDateStr(r.start_date, r.end_date).forEach(d => leaveByDay.set(`${r.employee_email}|${d}`, r)));
 
     const activeUsers = users.filter(u =>
       u.assigned_shift && u.assigned_station && u.assigned_role &&
@@ -44,13 +49,15 @@ export default function PayrollExport({ users, stations, manualShifts }) {
 
     const rows = [];
 
-    // Auto-generated shifts
-    days.forEach(day => {
-      const dateStr = format(day, 'yyyy-MM-dd');
-      const shiftType = getShiftForDate(day);
+    // Auto-generated rotation shifts
+    rangeDays.forEach(dateStr => {
+      const shiftType = getShiftForDate(parseDateOnly(dateStr));
       activeUsers.forEach(user => {
         if (user.assigned_shift !== shiftType) return;
-        if (manualMap.has(`${user.email}-${dateStr}`)) return;
+        const key = `${user.email}|${dateStr}`;
+        if (manualDays.has(key)) return;
+
+        const leave = leaveByDay.get(key);
         rows.push({
           employee_name: user.full_name || user.email,
           employee_email: user.email,
@@ -58,38 +65,35 @@ export default function PayrollExport({ users, stations, manualShifts }) {
           shift_type: shiftType,
           station: stationMap[user.assigned_station] || user.assigned_station || '',
           role: user.assigned_role,
-          hours: 24,
+          hours: leave ? 0 : 24,
           is_overtime: false,
-          source: 'scheduled',
-          notes: ''
+          source: leave ? 'approved_leave' : 'scheduled',
+          notes: leave ? `Approved ${leave.leave_type || 'leave'}` : ''
         });
       });
     });
 
-    // Manual shifts overlapping the range
+    // Manual shifts, expanded across every day they cover inside the range
     manualShifts.forEach(shift => {
-      const shiftStart = new Date(shift.start_date + 'T00:00:00');
-      const shiftEnd = new Date(shift.end_date + 'T00:00:00');
-      const rangeStart = new Date(startDate + 'T00:00:00');
-      const rangeEnd = new Date(endDate + 'T00:00:00');
-      const overlapStart = shiftStart < rangeStart ? rangeStart : shiftStart;
-      const overlapEnd = shiftEnd > rangeEnd ? rangeEnd : shiftEnd;
-      if (overlapStart > overlapEnd) return;
-
-      const overlapDays = eachDayOfInterval({ start: overlapStart, end: overlapEnd });
+      if (shift.status === 'cancelled') return;
       const hoursPerDay = calcHours(shift.start_time, shift.end_time);
-      overlapDays.forEach(day => {
+      eachDateStr(shift.start_date, shift.end_date).forEach(dateStr => {
+        if (!rangeSet.has(dateStr)) return;
+        const key = `${shift.employee_email}|${dateStr}`;
+        if (cancelledDays.has(key)) return;
+
+        const leave = leaveByDay.get(key);
         rows.push({
           employee_name: shift.employee_name,
           employee_email: shift.employee_email,
-          date: format(day, 'yyyy-MM-dd'),
+          date: dateStr,
           shift_type: shift.shift_type,
           station: stationMap[shift.station] || shift.station || '',
           role: shift.role || '',
-          hours: hoursPerDay,
-          is_overtime: shift.is_overtime || false,
-          source: 'manual',
-          notes: shift.notes || ''
+          hours: leave ? 0 : hoursPerDay,
+          is_overtime: leave ? false : (shift.is_overtime || false),
+          source: leave ? 'approved_leave' : 'manual',
+          notes: leave ? `Approved ${leave.leave_type || 'leave'}` : (shift.notes || '')
         });
       });
     });
@@ -97,7 +101,7 @@ export default function PayrollExport({ users, stations, manualShifts }) {
     return rows.sort((a, b) =>
       a.date !== b.date ? a.date.localeCompare(b.date) : a.employee_name.localeCompare(b.employee_name)
     );
-  }, [startDate, endDate, users, manualShifts, stationMap]);
+  }, [startDate, endDate, users, manualShifts, timeOffRequests, stationMap]);
 
   const employeeSummary = useMemo(() => {
     const map = {};
@@ -108,14 +112,18 @@ export default function PayrollExport({ users, stations, manualShifts }) {
           employee_email: row.employee_email,
           total_hours: 0,
           overtime_hours: 0,
+          leave_days: 0,
           counts: { A: 0, B: 0, C: 0, 'Kelly Day': 0, Training: 0, Other: 0 }
         };
       }
-      map[row.employee_email].total_hours += row.hours;
-      if (row.is_overtime) map[row.employee_email].overtime_hours += row.hours;
-      if (row.shift_type in map[row.employee_email].counts) {
-        map[row.employee_email].counts[row.shift_type]++;
+      const emp = map[row.employee_email];
+      if (row.source === 'approved_leave') {
+        emp.leave_days++;
+        return;
       }
+      emp.total_hours += row.hours;
+      if (row.is_overtime) emp.overtime_hours += row.hours;
+      if (row.shift_type in emp.counts) emp.counts[row.shift_type]++;
     });
     return Object.values(map).sort((a, b) => a.employee_name.localeCompare(b.employee_name));
   }, [exportData]);
@@ -125,13 +133,15 @@ export default function PayrollExport({ users, stations, manualShifts }) {
     if (type === 'detail') {
       csv = 'Employee Name,Employee Email,Date,Shift Type,Station,Role,Hours,Is Overtime,Source,Notes\n';
       exportData.forEach(r => {
-        csv += `"${r.employee_name}","${r.employee_email}","${r.date}","${r.shift_type}","${r.station}","${r.role}","${r.hours}","${r.is_overtime}","${r.source}","${r.notes}"\n`;
+        csv += [r.employee_name, r.employee_email, r.date, r.shift_type, r.station, r.role, r.hours, r.is_overtime, r.source, r.notes]
+          .map(csvCell).join(',') + '\n';
       });
     } else {
-      csv = 'Employee Name,Employee Email,Total Hours,Overtime Hours,A-Shift Days,B-Shift Days,C-Shift Days,Kelly Days,Training Days,Other Days\n';
+      csv = 'Employee Name,Employee Email,Total Hours,Overtime Hours,Approved Leave Days,A-Shift Days,B-Shift Days,C-Shift Days,Kelly Days,Training Days,Other Days\n';
       employeeSummary.forEach(emp => {
         const c = emp.counts;
-        csv += `"${emp.employee_name}","${emp.employee_email}","${emp.total_hours}","${emp.overtime_hours}","${c.A}","${c.B}","${c.C}","${c['Kelly Day']}","${c.Training}","${c.Other}"\n`;
+        csv += [emp.employee_name, emp.employee_email, emp.total_hours, emp.overtime_hours, emp.leave_days, c.A, c.B, c.C, c['Kelly Day'], c.Training, c.Other]
+          .map(csvCell).join(',') + '\n';
       });
     }
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -154,6 +164,7 @@ export default function PayrollExport({ users, stations, manualShifts }) {
         </h3>
         <p className="text-slate-400 text-xs mb-4">
           Combines scheduled rotation shifts and manual overrides. Each 24-hour shift day = 24 hrs.
+          Approved leave and traded-away shifts are excluded from paid hours.
         </p>
 
         <div className="grid grid-cols-2 gap-3 mb-4">
@@ -166,6 +177,10 @@ export default function PayrollExport({ users, stations, manualShifts }) {
             <Input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9" />
           </div>
         </div>
+
+        {startDate && endDate && startDate > endDate && (
+          <p className="text-amber-400 text-xs mb-3">End date must be on or after the start date.</p>
+        )}
 
         {exportData.length > 0 && (
           <div className="flex gap-2">
@@ -181,7 +196,7 @@ export default function PayrollExport({ users, stations, manualShifts }) {
         )}
       </GlassCard>
 
-      {startDate && endDate && exportData.length === 0 && (
+      {startDate && endDate && startDate <= endDate && exportData.length === 0 && (
         <GlassCard className="p-4">
           <p className="text-slate-400 text-sm text-center py-4">No shift data found for selected range.</p>
         </GlassCard>
@@ -199,6 +214,7 @@ export default function PayrollExport({ users, stations, manualShifts }) {
                   <th className="text-left py-2 pr-4 text-slate-400 font-medium">Employee</th>
                   <th className="text-right py-2 pr-3 text-slate-400 font-medium">Total Hrs</th>
                   <th className="text-right py-2 pr-3 text-slate-400 font-medium">OT Hrs</th>
+                  <th className="text-right py-2 pr-3 text-orange-400 font-medium">Leave</th>
                   <th className="text-right py-2 pr-3 text-blue-400 font-medium">A</th>
                   <th className="text-right py-2 pr-3 text-red-400 font-medium">B</th>
                   <th className="text-right py-2 pr-3 text-green-400 font-medium">C</th>
@@ -211,6 +227,7 @@ export default function PayrollExport({ users, stations, manualShifts }) {
                     <td className="py-2 pr-4 text-white">{emp.employee_name}</td>
                     <td className="text-right py-2 pr-3 text-emerald-400 font-semibold">{emp.total_hours}</td>
                     <td className="text-right py-2 pr-3 text-amber-400">{emp.overtime_hours > 0 ? emp.overtime_hours : '—'}</td>
+                    <td className="text-right py-2 pr-3 text-orange-400">{emp.leave_days > 0 ? emp.leave_days : '—'}</td>
                     <td className="text-right py-2 pr-3 text-blue-400">{emp.counts.A || '—'}</td>
                     <td className="text-right py-2 pr-3 text-red-400">{emp.counts.B || '—'}</td>
                     <td className="text-right py-2 pr-3 text-green-400">{emp.counts.C || '—'}</td>

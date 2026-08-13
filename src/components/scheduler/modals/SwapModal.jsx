@@ -9,6 +9,8 @@ import ShiftCalendarPicker from '../ShiftCalendarPicker';
 import { getUserDisplayName } from '../../utils/userUtils';
 
 const ROLES = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
+// Radix Select rejects a null/empty item value — use an explicit sentinel instead.
+const ALL_ROLES = '__all__';
 
 function DateTimeBlock({ label, dateKey, timeKey, form, setForm, userShift }) {
   return (
@@ -47,10 +49,10 @@ export default function SwapModal({ isOpen, onClose, form, setForm, users, curre
 
           <div className="space-y-1">
             <Label className="text-xs">Filter by Role (optional)</Label>
-            <Select value={form.role_filters[0] || ''} onValueChange={v => setForm({ ...form, role_filters: v ? [v] : [] })}>
+            <Select value={form.role_filters[0] || ALL_ROLES} onValueChange={v => setForm({ ...form, role_filters: v === ALL_ROLES ? [] : [v] })}>
               <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs h-9"><SelectValue placeholder="All roles" /></SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-600">
-                <SelectItem value={null} className="text-xs text-white">All roles</SelectItem>
+                <SelectItem value={ALL_ROLES} className="text-xs text-white">All roles</SelectItem>
                 {ROLES.map(r => <SelectItem key={r} value={r} className="text-xs text-white capitalize">{r}</SelectItem>)}
               </SelectContent>
             </Select>

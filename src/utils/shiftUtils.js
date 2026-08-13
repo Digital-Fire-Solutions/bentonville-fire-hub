@@ -1,3 +1,5 @@
+import { eachDateStr } from './dateUtils';
+
 // ANCHOR: Dec 10, 2025 = C shift day 0. Pattern: CCAABB (each pair = 48h shift)
 const BASE_DATE = new Date(2025, 11, 10);
 
@@ -51,7 +53,12 @@ export function calcHours(startTime, endTime) {
 export function generateAutoShifts(users, manualShifts, currentMonth, getDisplayName, getShift, formatDate, departmentRanks = []) {
   const start = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
   const end = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0);
-  const manualMap = new Map(manualShifts.map(s => [`${s.employee_email}-${s.start_date}`, true]));
+  // Suppress the auto rotation shift on EVERY day a manual shift covers, not just
+  // its first day — otherwise multi-day overrides get double-counted.
+  const manualMap = new Map();
+  manualShifts.forEach(s => {
+    eachDateStr(s.start_date, s.end_date).forEach(d => manualMap.set(`${s.employee_email}-${d}`, true));
+  });
   const result = [];
 
   // Build a rank lookup: rankId -> normalized role string
@@ -97,6 +104,33 @@ export function generateAutoShifts(users, manualShifts, currentMonth, getDisplay
       }));
   }
   return result;
+}
+
+/**
+ * Set of `${email}|${dateStr}` keys a person has been taken OFF the schedule for
+ * (traded away, removed, etc.) via a `cancelled` shift record.
+ */
+export function buildCancelledKeys(shifts = []) {
+  const keys = new Set();
+  shifts.forEach(s => {
+    if (s.status === 'cancelled') {
+      eachDateStr(s.start_date, s.end_date).forEach(d => keys.add(`${s.employee_email}|${d}`));
+    }
+  });
+  return keys;
+}
+
+/**
+ * Removes cancellation markers AND the shifts they cancel out.
+ * Use this at every point where shifts are displayed or counted.
+ */
+export function filterActiveShifts(shifts = []) {
+  const cancelled = buildCancelledKeys(shifts);
+  if (cancelled.size === 0) return shifts.filter(s => s.status !== 'cancelled');
+  return shifts.filter(s =>
+    s.status !== 'cancelled' &&
+    !(s.start_date === (s.end_date || s.start_date) && cancelled.has(`${s.employee_email}|${s.start_date}`))
+  );
 }
 
 export const INITIAL_SHIFT_FORM = { employee_email: '', employee_name: '', shift_type: 'A', station: '', role: 'firefighter', start_date: '', end_date: '', start_time: '07:00', end_time: '07:00', notes: '' };

@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
 import ShiftSwapCard from '../ShiftSwapCard';
 import ShiftBiddingSystem from '../ShiftBiddingSystem';
+import { computeOpenShifts } from '../../../utils/openShifts';
+import { isSwapPending, isSwapDeclined } from '../../../utils/swapUtils';
+import { parseDateOnly } from '../../../utils/dateUtils';
 
 const STATUS_STYLES = {
   pending:  { bg: 'bg-yellow-500/15 border-yellow-500/30', text: 'text-yellow-400', label: 'Pending',  icon: Clock },
@@ -23,7 +26,7 @@ function StatusBadge({ status }) {
 }
 
 function TimeOffCard({ req, isAdmin, onApprove, onDeny }) {
-  const formatDate = d => format(new Date(d + 'T12:00:00'), 'MMM d, yyyy');
+  const formatDate = d => { const p = parseDateOnly(d); return p ? format(p, 'MMM d, yyyy') : ''; };
   return (
     <div className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-1">
@@ -49,16 +52,15 @@ function TimeOffCard({ req, isAdmin, onApprove, onDeny }) {
   );
 }
 
-export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts, stations, currentUser, isAdmin, shifts, onApprove, onDeny }) {
+export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts, stations, users = [], currentUser, isAdmin, shifts, onApprove, onDeny }) {
   const [statusFilter, setStatusFilter] = useState('pending');
   const [userFilter, setUserFilter] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
 
-  const openShifts = useMemo(() =>
-    manualShifts
-      .filter(s => s.status === 'open' || !s.employee_email || s.employee_email === '')
-      .map(s => ({ ...s, date: s.start_date, type: s.shift_type, hours: 12 })),
-    [manualShifts]
+  // An open shift is a real coverage gap: station minimum staffing not met for a role.
+  const openShifts = useMemo(
+    () => computeOpenShifts({ shifts, stations, timeOffRequests: allTimeOffRequests, days: 14 }),
+    [shifts, stations, allTimeOffRequests]
   );
 
   // For non-admins: only their own requests
@@ -76,9 +78,9 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts
       ? allSwaps
       : allSwaps.filter(s => s.requesting_employee_email === myEmail || s.target_employee_email === myEmail);
     if (statusFilter !== 'all') {
-      if (statusFilter === 'pending') list = list.filter(s => s.status === 'pending_employee' || s.status === 'pending_admin');
+      if (statusFilter === 'pending') list = list.filter(s => isSwapPending(s.status));
       else if (statusFilter === 'approved') list = list.filter(s => s.status === 'approved');
-      else if (statusFilter === 'denied') list = list.filter(s => s.status === 'denied');
+      else if (statusFilter === 'denied') list = list.filter(s => isSwapDeclined(s.status));
     }
     if (isAdmin && userFilter !== 'all') {
       list = list.filter(s => s.requesting_employee_email === userFilter || s.target_employee_email === userFilter);
@@ -110,7 +112,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts
   ];
 
   const pendingCount = allTimeOffRequests.filter(r => r.status === 'pending').length +
-    allSwaps.filter(s => s.status === 'pending_employee' || s.status === 'pending_admin').length;
+    allSwaps.filter(s => isSwapPending(s.status)).length;
 
   return (
     <div className="space-y-4">
@@ -203,7 +205,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts
           </h3>
           <div className="space-y-3">
             {filteredSwaps.map(swap => (
-              <ShiftSwapCard key={swap.id} swap={swap} shifts={shifts} isAdmin={isAdmin} currentUser={currentUser} />
+              <ShiftSwapCard key={swap.id} swap={swap} shifts={shifts} users={users} allSwaps={allSwaps} isAdmin={isAdmin} currentUser={currentUser} />
             ))}
           </div>
         </GlassCard>
@@ -211,7 +213,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts
 
       {/* Open Shifts / Bidding */}
       <GlassCard className="p-4">
-        <ShiftBiddingSystem openShifts={openShifts} stations={stations} currentUser={currentUser} />
+        <ShiftBiddingSystem openShifts={openShifts} stations={stations} currentUser={currentUser} isAdmin={isAdmin} />
       </GlassCard>
     </div>
   );

@@ -5,7 +5,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Calendar, Users, TrendingUp, BarChart3, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { INITIAL_SHIFT_FORM, INITIAL_TIME_OFF_FORM, INITIAL_SWAP_FORM } from '../utils/shiftUtils';
+import { INITIAL_SHIFT_FORM, INITIAL_TIME_OFF_FORM, INITIAL_SWAP_FORM, filterActiveShifts } from '../utils/shiftUtils';
+import { todayStr } from '../utils/dateUtils';
+import { isSwapPending } from '../utils/swapUtils';
 import { useSchedulerData } from '../hooks/useSchedulerData';
 import { useSchedulerMutations } from '../hooks/useSchedulerMutations';
 import { getUserDisplayName } from '../components/utils/userUtils';
@@ -60,11 +62,18 @@ export default function EmployeeScheduler() {
     useSchedulerMutations({ currentUser, users, shifts });
 
   const myEmail = currentUser?.email;
-  const myShifts = useMemo(() => shifts.filter(s => s.employee_email === myEmail && new Date(s.end_date) >= new Date()).sort((a, b) => new Date(a.start_date) - new Date(b.start_date)), [shifts, myEmail]);
+  // Date-only strings compare correctly as strings — avoids the UTC-parsing day shift
+  // that was dropping today's shift out of "Next Shift".
+  const myShifts = useMemo(() => {
+    const today = todayStr();
+    return filterActiveShifts(shifts)
+      .filter(s => s.employee_email === myEmail && (s.end_date || s.start_date) >= today)
+      .sort((a, b) => a.start_date.localeCompare(b.start_date));
+  }, [shifts, myEmail]);
   const myTimeOffRequests = useMemo(() => timeOffRequests.filter(r => r.employee_email === myEmail).sort((a, b) => new Date(b.created_date) - new Date(a.created_date)), [timeOffRequests, myEmail]);
   const mySwaps = useMemo(() => shiftSwaps.filter(s => s.requesting_employee_email === myEmail || s.target_employee_email === myEmail), [shiftSwaps, myEmail]);
   const pendingRequests = useMemo(() => timeOffRequests.filter(r => r.status === 'pending').sort((a, b) => new Date(b.created_date) - new Date(a.created_date)), [timeOffRequests]);
-  const pendingSwaps = useMemo(() => shiftSwaps.filter(s => s.status === 'pending_employee' || s.status === 'pending_admin'), [shiftSwaps]);
+  const pendingSwaps = useMemo(() => shiftSwaps.filter(s => isSwapPending(s.status)), [shiftSwaps]);
 
   const openShiftModal = (shift = null) => {
     setEditingShift(shift);
@@ -73,13 +82,26 @@ export default function EmployeeScheduler() {
   };
 
   const handleSubmitShift = async () => {
+    if (!shiftForm.employee_email) { toast.error('Select an employee for this shift'); return; }
+    if (!shiftForm.station) { toast.error('Select a station for this shift'); return; }
+    if (!shiftForm.start_date || !shiftForm.end_date) { toast.error('Select both a start and end date'); return; }
+    if (shiftForm.end_date < shiftForm.start_date) { toast.error('End date must be on or after the start date'); return; }
+
     const conflicting = shifts.filter(s => s.employee_email === shiftForm.employee_email && s.id !== editingShift?.id && !s.id?.toString().startsWith('auto-') && s.start_date <= shiftForm.end_date && s.end_date >= shiftForm.start_date);
     if (conflicting.length > 0) {
       base44.entities.ScheduleConflict.create({ employee_email: shiftForm.employee_email, employee_name: shiftForm.employee_name, conflict_type: 'double_booking', shift_date: shiftForm.start_date, description: `Double booking on ${shiftForm.start_date}`, severity: 'warning', status: 'active' }).catch(() => {});
       toast.warning(`⚠️ ${shiftForm.employee_name} already has a shift on this date.`);
     }
-    const fatigue = await base44.functions.invoke('checkFatigueLimits', { employeeEmail: shiftForm.employee_email, proposedStartDate: shiftForm.start_date, proposedEndDate: shiftForm.end_date, proposedStartTime: shiftForm.start_time, proposedEndTime: shiftForm.end_time });
-    if (fatigue.data.hasFatigueViolations) { toast.error(`Fatigue violation: ${fatigue.data.violations.map(v => v.message).join(', ')}`); return; }
+    // A failed fatigue check must not silently block a legitimate assignment.
+    try {
+      const fatigue = await base44.functions.invoke('checkFatigueLimits', { employeeEmail: shiftForm.employee_email, proposedStartDate: shiftForm.start_date, proposedEndDate: shiftForm.end_date, proposedStartTime: shiftForm.start_time, proposedEndTime: shiftForm.end_time });
+      if (fatigue?.data?.hasFatigueViolations) {
+        toast.error(`Fatigue violation: ${(fatigue.data.violations || []).map(v => v.message).join(', ')}`);
+        return;
+      }
+    } catch {
+      toast.warning('Could not verify fatigue limits — please double-check hours manually.');
+    }
     const affectedUser = users.find(u => u.email === shiftForm.employee_email);
     if (editingShift) {
       updateShiftMutation.mutate({ id: editingShift.id, data: shiftForm, affectedUser }, { onSuccess: () => { setShowShiftModal(false); setShiftForm(INITIAL_SHIFT_FORM); setEditingShift(null); } });
@@ -209,13 +231,13 @@ export default function EmployeeScheduler() {
             <CalendarTab shifts={shifts} stations={stations} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
           )}
           {activeSection === 'requests' && (
-            <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} />
+            <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} users={users} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} />
           )}
           {isAdmin && activeSection === 'staffing' && (
             <StaffingMatrix date={new Date()} shifts={shifts} stations={stations} roles={employeeRoles} />
           )}
           {isAdmin && activeSection === 'payroll' && (
-            <PayrollExport users={users} stations={stations} manualShifts={manualShifts} />
+            <PayrollExport users={users} stations={stations} manualShifts={manualShifts} timeOffRequests={timeOffRequests} />
           )}
         </div>
       </ContentContainer>

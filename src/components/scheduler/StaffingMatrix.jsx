@@ -10,21 +10,28 @@ import { Button } from '@/components/ui/button';
 import GlassCard from '../ui/GlassCard';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { filterActiveShifts } from '../../utils/shiftUtils';
+import { toDateStr, dateInRange } from '../../utils/dateUtils';
 
 export default function StaffingMatrix({ date, shifts, stations, roles }) {
   const [editingStation, setEditingStation] = useState(null);
   const [staffingForm, setStaffingForm] = useState({});
   const queryClient = useQueryClient();
-  const dateStr = format(date, 'yyyy-MM-dd');
-  const dateShifts = useMemo(() => shifts.filter(s => format(new Date(s.start_date), 'yyyy-MM-dd') === dateStr), [shifts, dateStr]);
+  const dateStr = toDateStr(date);
+  // Match on the date string range so multi-day shifts count on every day they cover.
+  const dateShifts = useMemo(
+    () => filterActiveShifts(shifts).filter(s => dateInRange(dateStr, s.start_date, s.end_date)),
+    [shifts, dateStr]
+  );
 
   const updateStationMutation = useMutation({
     mutationFn: ({ stationId, data }) => base44.entities.Station.update(stationId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries(['stations']);
+      queryClient.invalidateQueries({ queryKey: ['stations'] });
       toast.success('Staffing requirements updated');
       setEditingStation(null);
-    }
+    },
+    onError: () => toast.error('Could not save staffing requirements. Please try again.')
   });
 
   const handleEditStation = (station) => {
@@ -39,7 +46,11 @@ export default function StaffingMatrix({ date, shifts, stations, roles }) {
 
   const handleSaveStaffing = () => {
     const min_staffing = {}, max_staffing = {};
-    STAFFING_ROLES.forEach(r => { min_staffing[r] = staffingForm[`min_${r}`]; max_staffing[r] = staffingForm[`max_${r}`]; });
+    // Guard against an empty/NaN input being written to the station record.
+    STAFFING_ROLES.forEach(r => {
+      min_staffing[r] = Number(staffingForm[`min_${r}`]) || 0;
+      max_staffing[r] = Number(staffingForm[`max_${r}`]) || 0;
+    });
     updateStationMutation.mutate({ stationId: editingStation.id, data: { min_staffing, max_staffing } });
   };
 

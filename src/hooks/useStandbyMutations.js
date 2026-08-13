@@ -6,8 +6,8 @@ import { sendSMSToUsers } from '../utils/notifications';
 export function useStandbyMutations({ users, preferences = [] }) {
   const queryClient = useQueryClient();
   const invalidate = () => {
-    queryClient.invalidateQueries(['standby-events']);
-    queryClient.invalidateQueries(['events']);
+    queryClient.invalidateQueries({ queryKey: ['standby-events'] });
+    queryClient.invalidateQueries({ queryKey: ['events'] });
   };
 
   const createStandbyMutation = useMutation({
@@ -34,16 +34,19 @@ export function useStandbyMutations({ users, preferences = [] }) {
       return standby;
     },
     onSuccess: () => { invalidate(); toast.success('Standby event created'); },
+    onError: () => toast.error('Could not create the standby event. Please try again.'),
   });
 
   const updateStandbyMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.StandbyEvent.update(id, data),
     onSuccess: () => invalidate(),
+    onError: () => toast.error('Could not save the standby event. Please try again.'),
   });
 
   const deleteStandbyMutation = useMutation({
     mutationFn: (event) => base44.entities.StandbyEvent.delete(event.id),
     onSuccess: () => { invalidate(); toast.success('Standby event deleted'); },
+    onError: () => toast.error('Could not delete the standby event. Please try again.'),
   });
 
   return { createStandbyMutation, updateStandbyMutation, deleteStandbyMutation };

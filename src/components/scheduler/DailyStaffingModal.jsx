@@ -55,18 +55,21 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, dateStr, isAdmin]);
 
-  const invalidateShifts = () => queryClient.invalidateQueries(['employee-shifts']);
-  const createShiftMutation = useMutation({ mutationFn: d => base44.entities.EmployeeShift.create(d), onSuccess: invalidateShifts });
-  const updateShiftMutation = useMutation({ mutationFn: ({ id, data }) => base44.entities.EmployeeShift.update(id, data), onSuccess: invalidateShifts });
-  const deleteShiftMutation = useMutation({ mutationFn: id => base44.entities.EmployeeShift.delete(id), onSuccess: invalidateShifts });
+  const invalidateShifts = () => queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
+  const invalidateNotes = () => queryClient.invalidateQueries({ queryKey: ['daily-notes'] });
+  const createShiftMutation = useMutation({ mutationFn: d => base44.entities.EmployeeShift.create(d), onSuccess: invalidateShifts, onError: () => toast.error('Could not assign that person. Please try again.') });
+  const updateShiftMutation = useMutation({ mutationFn: ({ id, data }) => base44.entities.EmployeeShift.update(id, data), onSuccess: invalidateShifts, onError: () => toast.error('Could not save that change. Please try again.') });
+  const deleteShiftMutation = useMutation({ mutationFn: id => base44.entities.EmployeeShift.delete(id), onSuccess: invalidateShifts, onError: () => toast.error('Could not remove that assignment. Please try again.') });
 
   const createNoteMutation = useMutation({
     mutationFn: content => base44.entities.DailyNote.create({ date: dateStr, content, author_name: getUserDisplayName(currentUser), author_email: currentUser.email }),
-    onSuccess: () => { queryClient.invalidateQueries(['daily-notes']); toast.success('Note added'); },
+    onSuccess: () => { invalidateNotes(); toast.success('Note added'); },
+    onError: () => toast.error('Could not add the note. Please try again.'),
   });
   const deleteNoteMutation = useMutation({
     mutationFn: id => base44.entities.DailyNote.delete(id),
-    onSuccess: () => { queryClient.invalidateQueries(['daily-notes']); toast.success('Note deleted'); },
+    onSuccess: () => { invalidateNotes(); toast.success('Note deleted'); },
+    onError: () => toast.error('Could not delete the note. Please try again.'),
   });
 
   const { createStandbyMutation, deleteStandbyMutation, updateStandbyMutation } = useStandbyMutations({ users: resolvedUsers, preferences: userPreferences });

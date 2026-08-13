@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { format } from 'date-fns';
-import { generateAutoShifts, getShiftForDate } from '../utils/shiftUtils';
+import { generateAutoShifts, getShiftForDate, filterActiveShifts } from '../utils/shiftUtils';
+import { dateInRange } from '../utils/dateUtils';
 import { getUserDisplayName } from '../components/utils/userUtils';
 
 /**
@@ -96,8 +97,12 @@ export function useDailyData({ date, shifts, users: propUsers }) {
     return [...shifts, ...extra];
   }, [shifts, localAutoShifts]);
 
+  // Cancelled (traded-away) shifts are removed, and multi-day shifts count on
+  // every day they actually cover.
   const dayShifts = useMemo(
-    () => allShifts.filter(s => s.start_date === dateStr && !timeOffEmails.includes(s.employee_email)),
+    () => filterActiveShifts(allShifts).filter(s =>
+      dateInRange(dateStr, s.start_date, s.end_date) && !timeOffEmails.includes(s.employee_email)
+    ),
     [allShifts, dateStr, timeOffEmails]
   );
 
@@ -140,7 +145,10 @@ export function useDailyData({ date, shifts, users: propUsers }) {
   }, [dayShifts, apparatus]);
 
   const daySwaps = useMemo(
-    () => shiftSwaps.filter(s => s.my_shift_date === dateStr || s.their_shift_date === dateStr),
+    () => shiftSwaps.filter(s =>
+      dateInRange(dateStr, s.my_shift_start_date, s.my_shift_end_date) ||
+      dateInRange(dateStr, s.their_shift_start_date, s.their_shift_end_date)
+    ),
     [shiftSwaps, dateStr]
   );
 

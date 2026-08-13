@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, isWithinInterval, parseISO } from 'date-fns';
+import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
-import { SHIFT_COLORS, getShiftForDate } from '../../../utils/shiftUtils';
+import { SHIFT_COLORS, getShiftForDate, filterActiveShifts } from '../../../utils/shiftUtils';
+import { eachDateStr } from '../../../utils/dateUtils';
 
 export default function CalendarTab({ shifts, stations, onDayClick }) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -20,21 +21,18 @@ export default function CalendarTab({ shifts, stations, onDayClick }) {
 
   const totalMinStaffing = useMemo(() => stations.reduce((sum, s) => sum + (s.min_staffing ? Object.values(s.min_staffing).reduce((a, v) => a + (v || 0), 0) : 0), 0), [stations]);
 
-  // Build a Map keyed by 'yyyy-MM-dd' for O(1) day lookup instead of O(n) filter per cell
+  // Walk each shift's own date range once (cheap) instead of testing every shift
+  // against every visible day. Traded-away / cancelled shifts are excluded.
   const shiftsByDate = useMemo(() => {
     const map = {};
-    shifts.forEach(s => {
-      const interval = { start: parseISO(s.start_date), end: parseISO(s.end_date) };
-      days.forEach(day => {
-        if (isWithinInterval(day, interval)) {
-          const key = format(day, 'yyyy-MM-dd');
-          if (!map[key]) map[key] = [];
-          map[key].push(s);
-        }
+    filterActiveShifts(shifts).forEach(s => {
+      eachDateStr(s.start_date, s.end_date).forEach(key => {
+        if (!map[key]) map[key] = [];
+        map[key].push(s);
       });
     });
     return map;
-  }, [shifts, days]);
+  }, [shifts]);
 
   return (
     <div className="space-y-4">
