@@ -35,6 +35,22 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   const isAdmin = useIsAdmin(currentUser);
 
+  // Auto-assign unassigned staff to apparatus by role when an admin opens the day view
+  useEffect(() => {
+    if (!isOpen || !date || !dateStr || isAdmin !== true) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await base44.functions.invoke('autoAssignApparatus', { date: dateStr });
+        if (!cancelled && res?.data?.assigned > 0) {
+          queryClient.invalidateQueries(['employee-shifts']);
+        }
+      } catch (e) { /* ignore — manual assignment still available */ }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, dateStr, isAdmin]);
+
 
 
   const { dateStr, userPreferences, users: resolvedUsers, departmentRanks, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users: propUsers });
