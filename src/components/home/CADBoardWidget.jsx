@@ -201,42 +201,45 @@ export default function CADBoardWidget({ full = false }) {
             >
               <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${collapsed ? '' : 'rotate-180'}`} />
             </button>
-            <button
-              onClick={() => setShowMap(true)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-              title="Live map"
-            >
-              <MapIcon className="w-3.5 h-3.5" />
-            </button>
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="h-7 w-[80px] sm:w-[96px] text-[10px] bg-slate-800/60 border-slate-700 text-slate-200 px-2">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-700 text-white text-xs">
-                <SelectItem value="station" className="text-xs">By Station</SelectItem>
-                <SelectItem value="status" className="text-xs">By Status</SelectItem>
-                <SelectItem value="time" className="text-xs">By Time</SelectItem>
-              </SelectContent>
-            </Select>
-            <button
-              onClick={() => queryClient.invalidateQueries({ queryKey: ['cad-units'] })}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-              title="Refresh"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            </button>
-            <button
-              onClick={() => setShowSettings(true)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
-              title="Customize units"
-            >
-              <Settings className="w-3.5 h-3.5" />
-            </button>
+            {/* Controls (map / sort / refresh / settings) only appear after expanding on mobile */}
+            <div className={`${collapsed ? 'hidden sm:flex' : 'flex'} items-center gap-1 sm:gap-1.5`}>
+              <button
+                onClick={() => setShowMap(true)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                title="Live map"
+              >
+                <MapIcon className="w-3.5 h-3.5" />
+              </button>
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="h-7 w-[80px] sm:w-[96px] text-[10px] bg-slate-800/60 border-slate-700 text-slate-200 px-2">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-800 border-slate-700 text-white text-xs">
+                  <SelectItem value="station" className="text-xs">By Station</SelectItem>
+                  <SelectItem value="status" className="text-xs">By Status</SelectItem>
+                  <SelectItem value="time" className="text-xs">By Time</SelectItem>
+                </SelectContent>
+              </Select>
+              <button
+                onClick={() => queryClient.invalidateQueries({ queryKey: ['cad-units'] })}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                title="Refresh"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                onClick={() => setShowSettings(true)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+                title="Customize units"
+              >
+                <Settings className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Counts + board are hidden on mobile when collapsed; desktop always shows them. */}
-        <div className={`${collapsed ? 'hidden sm:flex' : 'flex'} items-center gap-2 mb-2 text-[10px] flex-wrap`}>
+        {/* Counts are always visible — at-a-glance available/unavailable even when collapsed */}
+        <div className="flex items-center gap-2 mb-2 text-[10px] flex-wrap">
           <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/15 text-red-300">
             <span className="w-1.5 h-1.5 rounded-full bg-red-500" /> {counts.onCall} On Call
           </span>
