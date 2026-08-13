@@ -22,10 +22,10 @@ export default function CADPortal() {
         title="CAD Portal"
         subtitle="Live unit status & response analytics"
         icon={Monitor}
-        iconColor="bg-white/15"
-        iconGlow="bg-white/20"
-        headerBg="linear-gradient(110deg, #b91c1c 0%, #7f1d1d 45%, #0f172a 100%)"
-        accentColor="#f87171"
+        iconColor="bg-gradient-to-br from-red-600 to-orange-500"
+        iconGlow="bg-red-500/40"
+        headerBg="linear-gradient(135deg, rgba(40,5,5,0.98) 0%, rgba(80,20,10,0.95) 40%, rgba(15,10,10,0.97) 100%)"
+        accentColor="#ef4444"
       >
         <div className="flex items-center gap-1 mt-3">
           {tabs.map(t => {
