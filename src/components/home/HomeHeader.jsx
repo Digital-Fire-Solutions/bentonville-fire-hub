@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Flame, Calendar, Cloud, Settings, Loader2, User, Shield } from 'lucide-react';
+import { Flame, Calendar, Cloud, Settings, Loader2, User, Shield, Menu } from 'lucide-react';
 import NotificationBell from '../notifications/NotificationBell';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 
@@ -39,70 +39,109 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
 
           {/* Status + Actions */}
           <div className="flex items-center gap-1 sm:gap-2">
-            {/* Burn status */}
-            <a
-              href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28"
-              target="_blank" rel="noopener noreferrer"
-              className={`${btnBase} px-2 py-1.5 sm:px-2.5 ${burnTone}`}
-              title="Open burn map"
-            >
-              <Flame className="w-4 h-4 flex-shrink-0" />
-              {burnStatus.loading ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin hidden sm:inline" />
-              ) : burnStatus.canBurn === null ? (
-                <span className="text-xs font-bold hidden sm:inline">--</span>
-              ) : (
-                <span className="text-xs font-bold hidden sm:inline">{burnStatus.canBurn ? 'Yes' : 'No'}</span>
-              )}
-            </a>
-
-            {/* Weather */}
-            <Link to={createPageUrl('Weather')} className={`${btnBase} px-2 py-1.5 sm:px-2.5 relative`} title={weatherPhrase || 'Weather'}>
-              <Cloud className="w-4 h-4 text-sky-400 flex-shrink-0" />
-              {currentTemp != null && <span className="text-xs font-semibold text-slate-200">{currentTemp}°</span>}
-              {hasActiveAlert && (
-                <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
-                </span>
-              )}
-            </Link>
-
-            {/* Divider before quick links */}
-            <div className="w-px h-7 bg-white/10 hidden sm:block" />
-
-            {/* Events */}
-            <Link to={createPageUrl('Events')} className={`${btnBase} p-2`} title="Events">
-              <Calendar className="w-4 h-4 text-amber-400" />
-            </Link>
+            {/* Desktop status + quick links */}
+            <div className="hidden sm:flex items-center gap-2">
+              <a
+                href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28"
+                target="_blank" rel="noopener noreferrer"
+                className={`${btnBase} px-2.5 py-1.5 ${burnTone}`}
+                title="Open burn map"
+              >
+                <Flame className="w-4 h-4 flex-shrink-0" />
+                {burnStatus.loading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : burnStatus.canBurn === null ? (
+                  <span className="text-xs font-bold">--</span>
+                ) : (
+                  <span className="text-xs font-bold">{burnStatus.canBurn ? 'Yes' : 'No'}</span>
+                )}
+              </a>
+              <Link to={createPageUrl('Weather')} className={`${btnBase} px-2.5 py-1.5 relative`} title={weatherPhrase || 'Weather'}>
+                <Cloud className="w-4 h-4 text-sky-400 flex-shrink-0" />
+                {currentTemp != null && <span className="text-xs font-semibold text-slate-200">{currentTemp}°</span>}
+                {hasActiveAlert && (
+                  <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500" />
+                  </span>
+                )}
+              </Link>
+              <div className="w-px h-7 bg-white/10" />
+              <Link to={createPageUrl('Events')} className={`${btnBase} p-2`} title="Events">
+                <Calendar className="w-4 h-4 text-amber-400" />
+              </Link>
+            </div>
 
             {currentUser && <NotificationBell userEmail={currentUser.email} />}
 
-            {isAdmin ? (
+            {/* Desktop settings / profile */}
+            <div className="hidden sm:block">
+              {isAdmin ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className={`${btnBase} p-2`} title="Settings">
+                      <Settings className="w-4 h-4 text-slate-300" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700 text-white z-[10001]">
+                    <DropdownMenuItem asChild>
+                      <Link to={createPageUrl('Profile')} className="flex items-center gap-2 cursor-pointer">
+                        <User className="w-4 h-4 text-slate-400" /> Profile
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to={createPageUrl('AdminDashboard')} className="flex items-center gap-2 cursor-pointer">
+                        <Shield className="w-4 h-4 text-purple-400" /> Admin Dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Link to={createPageUrl('Profile')} className={`${btnBase} p-2`} title="Profile">
+                  <Settings className="w-4 h-4 text-slate-300" />
+                </Link>
+              )}
+            </div>
+
+            {/* Mobile overflow */}
+            <div className="sm:hidden">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className={`${btnBase} p-2`} title="Settings">
-                    <Settings className="w-4 h-4 text-slate-300" />
+                  <button className={`${btnBase} p-2`} title="Menu">
+                    <Menu className="w-4 h-4 text-slate-300" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700 text-white z-[10001]">
+                  <DropdownMenuItem asChild>
+                    <Link to={createPageUrl('Weather')} className="flex items-center gap-2 cursor-pointer">
+                      <Cloud className="w-4 h-4 text-sky-400" /> Weather{currentTemp != null ? ` · ${currentTemp}°` : ''}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href="https://gis.bentonvillear.com/portal/apps/webappviewer/index.html?id=4089e936c5ad4e93a9c1af0f46adfc28" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 cursor-pointer">
+                      <Flame className="w-4 h-4 text-orange-400" /> Burn: {burnStatus.loading ? '…' : burnStatus.canBurn === null ? '--' : burnStatus.canBurn ? 'Yes' : 'No'}
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to={createPageUrl('Events')} className="flex items-center gap-2 cursor-pointer">
+                      <Calendar className="w-4 h-4 text-amber-400" /> Events
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to={createPageUrl('Profile')} className="flex items-center gap-2 cursor-pointer">
                       <User className="w-4 h-4 text-slate-400" /> Profile
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to={createPageUrl('AdminDashboard')} className="flex items-center gap-2 cursor-pointer">
-                      <Shield className="w-4 h-4 text-purple-400" /> Admin Dashboard
-                    </Link>
-                  </DropdownMenuItem>
+                  {isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link to={createPageUrl('AdminDashboard')} className="flex items-center gap-2 cursor-pointer">
+                        <Shield className="w-4 h-4 text-purple-400" /> Admin Dashboard
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) : (
-              <Link to={createPageUrl('Profile')} className={`${btnBase} p-2`} title="Profile">
-                <Settings className="w-4 h-4 text-slate-300" />
-              </Link>
-            )}
+            </div>
           </div>
         </div>
       </div>

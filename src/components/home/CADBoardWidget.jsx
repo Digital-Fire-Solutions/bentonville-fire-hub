@@ -158,7 +158,7 @@ export default function CADBoardWidget() {
       <button
         key={unit.unit_id}
         onClick={() => setSelectedUnit(unit)}
-        className={`relative w-full text-left rounded-md border ${s.card} bg-slate-900/50 p-1.5 ring-1 ${longCall ? 'ring-2 ring-amber-400/70' : s.ring} overflow-hidden hover:bg-slate-800/60 transition-colors`}
+        className={`relative w-full text-left rounded-md border ${s.card} bg-slate-900/50 p-1 sm:p-1.5 ring-1 ${longCall ? 'ring-2 ring-amber-400/70' : s.ring} overflow-hidden hover:bg-slate-800/60 transition-colors`}
       >
         {onCall && <div className="absolute top-0 left-0 right-0 h-0.5 bg-red-500/60 animate-pulse" />}
         <div className="flex items-center justify-between gap-1">
@@ -177,7 +177,7 @@ export default function CADBoardWidget() {
 
   return (
     <>
-      <GlassCard className="p-3 sm:p-4">
+      <GlassCard className="p-2.5 sm:p-4">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-red-500/20 border border-red-500/30 flex items-center justify-center">
@@ -264,13 +264,13 @@ export default function CADBoardWidget() {
             </Button>
           </div>
         ) : (
-          <div className="max-h-[260px] overflow-y-auto pr-1 space-y-2">
+          <div className="max-h-[180px] sm:max-h-[260px] overflow-y-auto pr-1 space-y-2">
             {sortedGroups.map(group => (
               <div key={group.key}>
                 {group.label && (
                   <p className="text-[10px] uppercase tracking-wider text-slate-500 mb-1">{group.label}</p>
                 )}
-                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-1.5">
+                <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-1 sm:gap-1.5">
                   {group.units.map(renderUnit)}
                 </div>
               </div>
