@@ -22,6 +22,8 @@ export default function Layout({ children }) {
     ? 'EmployeeScheduler'
     : pathLower.includes('/departmentchecks')
     ? 'DepartmentChecks'
+    : pathLower.includes('/cadportal')
+    ? 'CADPortal'
     : pathLower.includes('/training')
     ? 'Training'
     : null;
@@ -435,10 +437,39 @@ export default function Layout({ children }) {
           className={`sidebar-nav-item ${pathLower.includes('/cadportal') ? 'active' : ''}`}
         >
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2 3 H22 V17 H2 Z M8 21 H16 M12 17 V21" />
           </svg>
           <span>CAD Portal</span>
         </button>
+
+        {/* CAD Portal sub-nav */}
+        {expandedSection === 'CADPortal' && (() => {
+          const urlParams = new URLSearchParams(location.search);
+          const activeTab = urlParams.get('tab') || 'board';
+          const tabs = [
+            { id: 'board', label: 'CAD Board' },
+            { id: 'analytics', label: 'Analytics' },
+          ];
+          return tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => navigate(`/CADPortal?tab=${tab.id}`)}
+              className={`sidebar-nav-item ${
+                activeTab === tab.id && pathLower.includes('/cadportal')
+                  ? 'text-red-200 font-semibold'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+              style={{
+                padding: '6px 8px 6px 28px',
+                fontSize: '11px',
+                background: activeTab === tab.id && pathLower.includes('/cadportal') ? 'rgba(239,68,68,0.18)' : '',
+                borderLeft: activeTab === tab.id && pathLower.includes('/cadportal') ? '2px solid #f87171' : '2px solid transparent',
+              }}
+            >
+              <span>{tab.label}</span>
+            </button>
+          ));
+        })()}
 
         <div className="mt-2 mb-1 px-2">
           <div className="h-px bg-white/10" />
