@@ -147,7 +147,6 @@ export default function Layout({ children }) {
         }
 
         /* GPU acceleration for animated elements */
-        [class*="animate-"], 
         .transition-all,
         .transition-transform,
         .transition-opacity {
