@@ -35,6 +35,10 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
 
   const isAdmin = useIsAdmin(currentUser);
 
+
+
+  const { dateStr, userPreferences, users: resolvedUsers, departmentRanks, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users: propUsers });
+
   // Auto-assign unassigned staff to apparatus by role when an admin opens the day view
   useEffect(() => {
     if (!isOpen || !date || !dateStr || isAdmin !== true) return;
@@ -50,10 +54,6 @@ export default function DailyStaffingModal({ isOpen, onClose, date, stations, sh
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, dateStr, isAdmin]);
-
-
-
-  const { dateStr, userPreferences, users: resolvedUsers, departmentRanks, dayTimeOff, timeOffEmails, dayShifts, daySwaps, dayStandbyEvents, dayNotes, getDisplayName } = useDailyData({ date, shifts, users: propUsers });
 
   const invalidateShifts = () => queryClient.invalidateQueries(['employee-shifts']);
   const createShiftMutation = useMutation({ mutationFn: d => base44.entities.EmployeeShift.create(d), onSuccess: invalidateShifts });
