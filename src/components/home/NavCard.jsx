@@ -8,7 +8,7 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } }
 };
 
-const HEIGHT = { small: 'min-h-[100px] md:min-h-[160px]', medium: 'min-h-[140px] md:min-h-[220px]', large: 'min-h-[160px] md:min-h-[260px]', full: '' };
+const HEIGHT = { small: 'min-h-[96px] md:min-h-[140px]', medium: 'min-h-[130px] md:min-h-[180px]', large: 'min-h-[150px] md:min-h-[220px]', full: '' };
 const ICON_SIZE = { small: 'w-12 h-12 md:w-14 md:h-14', medium: 'w-16 h-16 md:w-20 md:h-20', large: 'w-16 h-16 md:w-20 md:h-20', full: 'w-12 h-12 md:w-14 md:h-14' };
 const ICON_INNER = { small: 'w-6 h-6 md:w-7 md:h-7', medium: 'w-8 h-8 md:w-10 md:h-10', large: 'w-8 h-8 md:w-10 md:h-10', full: 'w-6 h-6 md:w-7 md:h-7' };
 const TITLE_SIZE = { small: 'text-xl md:text-2xl', medium: 'text-2xl md:text-3xl', large: 'text-2xl md:text-3xl', full: 'text-xl md:text-2xl' };

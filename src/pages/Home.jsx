@@ -17,7 +17,7 @@ const DEFAULT_WIDGETS = [
   { id: 'bulletin', name: 'Bulletin Board', enabled: true, size: 'full', order: 0, design: 'default' },
   { id: 'ems', name: 'EMS Protocols', enabled: true, size: 'medium', order: 1, design: 'default' },
   { id: 'fire', name: 'Fire SOGs', enabled: true, size: 'medium', order: 2, design: 'default' },
-  { id: 'training', name: 'Training', enabled: true, size: 'full', order: 3, design: 'default' },
+  { id: 'training', name: 'Training', enabled: true, size: 'medium', order: 3, design: 'default' },
 ];
 
 export default function Home() {
@@ -111,7 +111,11 @@ export default function Home() {
 
   const emsWidget = getWidget('ems');
   const fireWidget = getWidget('fire');
-  const showRowLayout = emsWidget?.size === 'medium' && fireWidget?.size === 'medium' && emsWidget?.enabled && fireWidget?.enabled;
+  const trainingWidget = getWidget('training');
+  const showRowLayout = emsWidget?.size === 'medium' && fireWidget?.size === 'medium' && trainingWidget?.size === 'medium' && emsWidget?.enabled && fireWidget?.enabled && trainingWidget?.enabled;
+
+  const currentTemp = hourlyWeather?.forecast?.[0]?.temperature ?? null;
+  const weatherPhrase = hourlyWeather?.forecast?.[0]?.icon_phrase ?? null;
 
   return (
     <PageContainer className="bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
@@ -120,6 +124,7 @@ export default function Home() {
       <HomeHeader
         isAdmin={isAdmin} currentUser={currentUser} appCustomization={appCustomization}
         burnStatus={burnStatus} hasActiveAlert={hasActiveAlert}
+        currentTemp={currentTemp} weatherPhrase={weatherPhrase}
         isHoliday={isHoliday} decorations={decorations}
       />
 
@@ -131,27 +136,26 @@ export default function Home() {
         onDragLeave={() => setDragOverZone(false)}
         onDrop={handleDrop}
       >
-        <div className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full">
+        <div className="flex flex-col gap-3 md:gap-4 max-w-6xl mx-auto w-full">
 
           {/* CAD Board — always shown */}
           <CADBoardWidget />
 
-          {/* EMS + Fire row (or standalone) */}
+          {/* EMS + Fire + Training */}
           {showRowLayout ? (
-            <div key="ems-fire-row" className="grid grid-cols-2 gap-4 md:gap-6">
+            <div key="nav-row" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               <NavCard to="EMSProtocols" gradient="from-blue-400 via-blue-500 to-indigo-600" icon={Activity} title="EMS" subtitle="Protocols" size={emsWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.primaryColor} particle={decorations.particles?.[0]} designClass={emsWidget.design === 'minimal' ? 'opacity-90' : ''} />
               <NavCard to="FireSOGs" gradient="from-orange-400 via-orange-500 to-red-600" icon={Flame} title="Fire" subtitle="SOGs" size={fireWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.secondaryColor} particle={decorations.particles?.[1]} designClass={fireWidget.design === 'minimal' ? 'opacity-90' : ''} />
+              <NavCard to="Training" gradient="from-emerald-400 via-emerald-500 to-teal-600" icon={BookOpen} title="Training" subtitle="Resources & Schedule" size={trainingWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.accentColor} particle={decorations.particles?.[2]} />
             </div>
           ) : (
             <>
               {emsWidget?.enabled && <NavCard to="EMSProtocols" gradient="from-blue-400 via-blue-500 to-indigo-600" icon={Activity} title="EMS" subtitle="Protocols" size={emsWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.primaryColor} particle={decorations.particles?.[0]} />}
               {fireWidget?.enabled && <NavCard to="FireSOGs" gradient="from-orange-400 via-orange-500 to-red-600" icon={Flame} title="Fire" subtitle="SOGs" size={fireWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.secondaryColor} particle={decorations.particles?.[1]} />}
+              {trainingWidget?.enabled && (
+                <NavCard to="Training" gradient="from-emerald-400 via-emerald-500 to-teal-600" icon={BookOpen} title="Training" subtitle="Resources & Schedule" size={trainingWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.accentColor} particle={decorations.particles?.[2]} />
+              )}
             </>
-          )}
-
-          {/* Training */}
-          {getWidget('training')?.enabled && (
-            <NavCard to="Training" gradient="from-emerald-400 via-emerald-500 to-teal-600" icon={BookOpen} title="Training" subtitle="Resources & Schedule" size={getWidget('training').size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.accentColor} particle={decorations.particles?.[2]} />
           )}
         </div>
       </div>
