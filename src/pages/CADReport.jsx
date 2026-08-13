@@ -2,9 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { Clock, Siren, Activity, Gauge, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Clock, Siren, Activity, Gauge, RefreshCw, AlertTriangle, Download, FileSpreadsheet, FileText, FileType } from 'lucide-react';
 import { STATUS_STYLES, STATUS_ORDER, ON_CALL_STATUSES, formatDuration } from '@/components/home/cadConstants';
 import { getCurrentTourStart, getShiftForDate, SHIFT_COLORS } from '@/utils/shiftUtils';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import { exportCADReportCSV, exportCADReportPDF, exportCADReportWord } from '@/utils/cadReportExport';
 
 const STATUS_COLORS = {};
 STATUS_ORDER.forEach(s => { STATUS_COLORS[s] = STATUS_STYLES[s]?.hex || '#64748b'; });
@@ -73,6 +77,8 @@ const RANGES = [
 export default function CADReport() {
   const queryClient = useQueryClient();
   const [range, setRange] = useState('tour');
+  const [stationFilter, setStationFilter] = useState('all');
+  const [unitFilter, setUnitFilter] = useState('all');
   const now = useMemo(() => new Date(), []);
   const rangeMeta = useMemo(() => {
     if (range === 'tour') {
@@ -84,12 +90,42 @@ export default function CADReport() {
     return { since: new Date(now.getTime() - 7 * 86400000), label: 'Last 7 days' };
   }, [range, now]);
 
+  const { data: stations = [] } = useQuery({
+    queryKey: ['stations-active'],
+    queryFn: () => base44.entities.Station.filter({ is_active: true }),
+    staleTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+  const { data: apparatus = [] } = useQuery({
+    queryKey: ['apparatus-active'],
+    queryFn: () => base44.entities.Apparatus.filter({ is_active: true }),
+    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  const stationOptions = useMemo(() => [...stations].sort((a, b) => (a.number || 0) - (b.number || 0)), [stations]);
+  const unitOptions = useMemo(() => apparatus.filter(a => stationFilter === 'all' || a.station_id === stationFilter), [apparatus, stationFilter]);
+  const stationName = useMemo(() => (id) => stations.find(s => s.id === id)?.name || 'Unassigned', [stations]);
+
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ['cad-report', range],
-    queryFn: async () => (await base44.functions.invoke('getCADReport', { since: rangeMeta.since.toISOString() })).data,
+    queryKey: ['cad-report', range, stationFilter, unitFilter],
+    queryFn: async () => (await base44.functions.invoke('getCADReport', {
+      since: rangeMeta.since.toISOString(),
+      station_id: stationFilter === 'all' ? undefined : stationFilter,
+      unit_id: unitFilter === 'all' ? undefined : unitFilter,
+    })).data,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
   });
+
+  const exportCtx = useMemo(() => ({
+    generatedAt: new Date().toLocaleString(),
+    rangeLabel: rangeMeta.label,
+    shift: rangeMeta.shift,
+    stationLabel: stationFilter === 'all' ? 'All Stations' : (stations.find(s => s.id === stationFilter)?.name || '—'),
+    unitLabel: unitFilter === 'all' ? 'All Units' : unitFilter,
+    stationName,
+  }), [rangeMeta, stationFilter, unitFilter, stations, stationName]);
 
   const unitChart = useMemo(() => {
     if (!data?.units) return [];
@@ -156,6 +192,52 @@ export default function CADReport() {
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} /> Refresh
         </button>
+      </div>
+
+      {/* Filters & Export */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <Select value={stationFilter} onValueChange={(v) => { setStationFilter(v); setUnitFilter('all'); }}>
+          <SelectTrigger className="h-8 w-[160px] text-xs bg-slate-800/60 border-slate-700 text-slate-200">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-60">
+            <SelectItem value="all">All Stations</SelectItem>
+            {stationOptions.map(s => (
+              <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={unitFilter} onValueChange={setUnitFilter}>
+          <SelectTrigger className="h-8 w-[160px] text-xs bg-slate-800/60 border-slate-700 text-slate-200">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="bg-slate-800 border-slate-700 text-white max-h-60">
+            <SelectItem value="all">All Units</SelectItem>
+            {unitOptions.map(a => (
+              <SelectItem key={a.id} value={a.unit_id}>{a.unit_id}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <div className="ml-auto">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 gap-1.5 border-slate-700 bg-slate-800/60 text-slate-200 hover:text-white" disabled={!data?.units?.length}>
+                <Download className="w-3.5 h-3.5" /> Export
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700 text-slate-200">
+              <DropdownMenuItem onClick={() => exportCADReportCSV(data, exportCtx)} className="gap-2 cursor-pointer">
+                <FileSpreadsheet className="w-4 h-4 text-green-400" /> Excel (CSV)
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportCADReportPDF(data, exportCtx)} className="gap-2 cursor-pointer">
+                <FileText className="w-4 h-4 text-red-400" /> PDF
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportCADReportWord(data, exportCtx)} className="gap-2 cursor-pointer">
+                <FileType className="w-4 h-4 text-sky-400" /> Word
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
       {data?.source === 'sample' && (

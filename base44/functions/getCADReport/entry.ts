@@ -112,17 +112,23 @@ export default async function(req) {
     const now = Date.now();
     const since = payload.since ? new Date(payload.since).getTime() : now - 7 * 86400000;
     const days = Math.max(1, Math.ceil((now - since) / 86400000));
+    const stationId = payload.station_id || null;
+    const unitId = payload.unit_id || null;
 
     const logs = await base44.entities.CADStatusLog.list('-logged_at', 5000);
-    const realLogs = logs.filter(l => l.logged_at && new Date(l.logged_at).getTime() >= since);
+    const allRealLogs = logs.filter(l => l.logged_at && new Date(l.logged_at).getTime() >= since);
 
     let source = 'live';
-    let usedLogs = realLogs;
-    if (realLogs.length < 20) {
+    let usedLogs;
+    if (allRealLogs.length < 20) {
       const apparatus = await base44.entities.Apparatus.filter({ is_active: true });
       usedLogs = syntheticWeek(apparatus, days);
       source = 'sample';
+    } else {
+      usedLogs = allRealLogs;
     }
+    if (stationId) usedLogs = usedLogs.filter(l => l.station_id === stationId);
+    if (unitId) usedLogs = usedLogs.filter(l => l.unit_id === unitId);
 
     const result = aggregate(usedLogs);
     return Response.json({ ...result, source, days });
