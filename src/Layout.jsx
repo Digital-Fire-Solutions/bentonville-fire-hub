@@ -430,6 +430,16 @@ export default function Layout({ children }) {
           ));
         })()}
 
+        <button
+          onClick={() => navigate(createPageUrl('CADReport'))}
+          className={`sidebar-nav-item ${pathLower.includes('/cadreport') ? 'active' : ''}`}
+        >
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>CAD Report</span>
+        </button>
+
         <div className="mt-2 mb-1 px-2">
           <div className="h-px bg-white/10" />
           <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-2 mb-1 px-1">Learning</p>
