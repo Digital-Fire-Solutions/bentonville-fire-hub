@@ -1,12 +1,12 @@
 import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { GripVertical, ChevronDown, ChevronUp, ArrowRight, GripHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronUp, Truck } from 'lucide-react';
 import UserSearchSelect from '../../ui/UserSearchSelect';
-import { ROLE_ORDER, getRoleLabel, getStationName, ROLE_COLORS } from '../../../constants/scheduler';
-
-
+import { ROLE_ORDER, getStationName, ROLE_ABBR } from '../../../constants/scheduler';
+import StaffChip from './StaffChip';
 
 export default function StationStaffingWidget({
   stations,
@@ -21,17 +21,7 @@ export default function StationStaffingWidget({
   onDeleteShift,
   onManualMove,
   onOpenShift,
-  draggedShift,
-  setDraggedShift,
-  dragOverStation,
-  setDragOverStation,
-  handleDragStart,
-  handleDragOver,
-  handleDragLeave,
-  handleDrop,
   getDisplayName,
-  collapsed,
-  onToggleCollapse,
   currentShiftType
 }) {
   const [showAddStaff, setShowAddStaff] = useState(false);
@@ -40,17 +30,22 @@ export default function StationStaffingWidget({
   const [selectedRole, setSelectedRole] = useState('');
   const [startTime, setStartTime] = useState('07:00');
   const [endTime, setEndTime] = useState('19:00');
+  const [draggedShift, setDraggedShift] = useState(null);
+  const [dragOver, setDragOver] = useState(null);
 
-  const shiftsByStation = useMemo(() => {
-    const acc = shifts.reduce((map, shift) => {
-      const stationId = shift.station || 'unassigned';
-      if (!map[stationId]) map[stationId] = [];
-      map[stationId].push(shift);
-      return map;
-    }, {});
-    Object.values(acc).forEach(arr => arr.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role)));
-    return acc;
-  }, [shifts]);
+  const { data: apparatus = [] } = useQuery({
+    queryKey: ['apparatus-active'],
+    queryFn: () => base44.entities.Apparatus.filter({ is_active: true }),
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  const apparatusByStation = useMemo(() => {
+    const m = {};
+    apparatus.forEach(a => { const sid = a.station_id || 'unassigned'; (m[sid] = m[sid] || []).push(a); });
+    Object.values(m).forEach(arr => arr.sort((a, b) => (a.unit_id || '').localeCompare(b.unit_id || '')));
+    return m;
+  }, [apparatus]);
 
   const availableUsers = useMemo(() => {
     const assignedEmails = new Set(shifts.map(s => s.employee_email));
@@ -77,234 +72,190 @@ export default function StationStaffingWidget({
     setSelectedRole('');
   };
 
+  const onDropApparatus = (e, app) => {
+    e.preventDefault();
+    setDragOver(null);
+    if (!draggedShift) return;
+    if (draggedShift.apparatus_id === app.id && draggedShift.station === app.station_id) { setDraggedShift(null); return; }
+    onUpdateShift(draggedShift.id, { apparatus_id: app.id, station: app.station_id });
+    setDraggedShift(null);
+  };
 
+  const onDropUnassigned = (e, stationId) => {
+    e.preventDefault();
+    setDragOver(null);
+    if (!draggedShift) return;
+    if (!draggedShift.apparatus_id && draggedShift.station === stationId) { setDraggedShift(null); return; }
+    onUpdateShift(draggedShift.id, { apparatus_id: '', station: stationId });
+    setDraggedShift(null);
+  };
+
+  const chipProps = (shift) => ({
+    shift,
+    users,
+    departmentRanks,
+    isAdmin,
+    getDisplayName,
+    dateStr,
+    onCreateShift,
+    onDeleteShift,
+    onManualMove,
+    onDragStart: isAdmin ? (e) => { setDraggedShift(shift); e.dataTransfer.effectAllowed = 'move'; } : undefined,
+    onDragEnd: () => setDraggedShift(null),
+  });
 
   return (
     <div className="bg-slate-800/50 rounded-lg border border-slate-700 h-full flex flex-col">
       <div className="p-2 border-b border-slate-700/50 flex items-center justify-between flex-shrink-0">
         <h3 className="text-sm font-semibold">Station Staffing</h3>
+        {isAdmin && <span className="text-[10px] text-slate-400">Drag staff onto an apparatus</span>}
       </div>
 
       <div className="p-2 space-y-2 overflow-y-auto flex-1">
-          {isAdmin && (
-            <div className="bg-slate-800/50 rounded border border-slate-700/50">
-              <button 
-                onClick={() => setShowAddStaff(!showAddStaff)}
-                className="w-full p-2 flex items-center justify-between hover:bg-slate-700/30 transition-colors rounded"
-              >
-                <span className="text-xs font-semibold">Add Staff</span>
-                {showAddStaff ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-              </button>
-              {showAddStaff && (
-                <div className="p-2 pt-0">
-                  <div className="grid grid-cols-2 gap-2">
-                    <UserSearchSelect
-                      users={availableUsers}
-                      value={selectedEmployee}
-                      onValueChange={setSelectedEmployee}
-                      placeholder="Employee"
-                      className="bg-slate-700 border-slate-600 text-white w-full text-xs h-8"
-                    />
-                    <Select value={selectedStation} onValueChange={setSelectedStation}>
-                      <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs h-8">
-                        <SelectValue placeholder="Station" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-slate-700 border-slate-600">
-                        {stations.map(station => (
-                          <SelectItem key={station.id} value={station.id} className="text-xs">Station {station.number}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select value={selectedRole} onValueChange={setSelectedRole}>
-                      <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs h-8">
-                        <SelectValue placeholder="Role" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-slate-700 border-slate-600">
-                        {ROLE_ORDER.map(r => <SelectItem key={r} value={r} className="text-xs capitalize">{r.charAt(0).toUpperCase() + r.slice(1)}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                    <Button onClick={handleAddStaff} className="bg-indigo-600 hover:bg-indigo-700 text-xs h-8">
-                      Assign
-                    </Button>
-                  </div>
+        {isAdmin && (
+          <div className="bg-slate-800/50 rounded border border-slate-700/50">
+            <button
+              onClick={() => setShowAddStaff(!showAddStaff)}
+              className="w-full p-2 flex items-center justify-between hover:bg-slate-700/30 transition-colors rounded"
+            >
+              <span className="text-xs font-semibold">Add Staff</span>
+              {showAddStaff ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </button>
+            {showAddStaff && (
+              <div className="p-2 pt-0">
+                <div className="grid grid-cols-2 gap-2">
+                  <UserSearchSelect
+                    users={availableUsers}
+                    value={selectedEmployee}
+                    onValueChange={setSelectedEmployee}
+                    placeholder="Employee"
+                    className="bg-slate-700 border-slate-600 text-white w-full text-xs h-8"
+                  />
+                  <Select value={selectedStation} onValueChange={setSelectedStation}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs h-8">
+                      <SelectValue placeholder="Station" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-700 border-slate-600">
+                      {stations.map(station => (
+                        <SelectItem key={station.id} value={station.id} className="text-xs">Station {station.number}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Select value={selectedRole} onValueChange={setSelectedRole}>
+                    <SelectTrigger className="bg-slate-700 border-slate-600 text-white text-xs h-8">
+                      <SelectValue placeholder="Role" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-700 border-slate-600">
+                      {ROLE_ORDER.map(r => <SelectItem key={r} value={r} className="text-xs capitalize">{r.charAt(0).toUpperCase() + r.slice(1)}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <Button onClick={handleAddStaff} className="bg-indigo-600 hover:bg-indigo-700 text-xs h-8">
+                    Assign
+                  </Button>
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
+        )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {[...stations].sort((a, b) => (a.number || 0) - (b.number || 0)).map(station => {
-            const stationShifts = shiftsByStation[station.id] || [];
+            const stationShifts = shifts.filter(s => s.station === station.id);
             const minStaffing = typeof station?.min_staffing === 'object' && station.min_staffing !== null
               ? Object.values(station.min_staffing).reduce((sum, val) => sum + (val || 0), 0)
               : (Number(station?.min_staffing) || 0);
             const currentStaffing = stationShifts.length;
             const meetsMin = currentStaffing >= minStaffing;
             const stationColor = station.color || 'bg-blue-600';
-          const borderColor = stationColor.replace('bg-', 'border-');
-          
-          return (
-              <div 
+            const borderColor = stationColor.replace('bg-', 'border-');
+            const stationApps = apparatusByStation[station.id] || [];
+            const unassigned = stationShifts.filter(s => !s.apparatus_id).sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
+
+            return (
+              <div
                 key={station.id}
-                className={`bg-slate-800/50 p-2 rounded-lg border-l-4 ${borderColor} transition-all duration-200 relative overflow-hidden shadow-md ${
-                  dragOverStation === station.id && draggedShift?.station !== station.id
-                    ? 'ring-2 ring-blue-400 shadow-lg shadow-blue-500/50' 
-                    : draggedShift && draggedShift.station !== station.id
-                    ? 'opacity-70' 
-                    : ''
-                }`}
-                onDragOver={(e) => handleDragOver(e, station.id)}
-                onDragLeave={handleDragLeave}
-                onDrop={(e) => handleDrop(e, station.id)}
+                className={`bg-slate-800/50 p-2 rounded-lg border-l-4 ${borderColor} transition-all duration-200 relative overflow-hidden shadow-md`}
               >
-                <>
-                  <div className={`absolute inset-0 ${stationColor} opacity-5 pointer-events-none`} />
-                  <div className={`absolute top-0 right-0 ${stationColor} w-12 h-12 rounded-full opacity-10 -mr-4 -mt-4 pointer-events-none`} />
-                </>
-                <div className="flex items-center justify-between mb-1 relative z-10">
+                <div className={`absolute inset-0 ${stationColor} opacity-5 pointer-events-none`} />
+                <div className={`absolute top-0 right-0 ${stationColor} w-12 h-12 rounded-full opacity-10 -mr-4 -mt-4 pointer-events-none`} />
+                <div className="flex items-center justify-between mb-1.5 relative z-10">
                   <div className="flex items-center gap-2">
                     <div className={`w-6 h-6 rounded-md ${stationColor} flex items-center justify-center text-[10px] font-bold text-white shadow-lg border border-white/10`}>
                       {station.number}
                     </div>
-                    <h4 className="font-semibold text-white text-xs">
-                      {getStationName(stations, station.id)}
-                    </h4>
+                    <h4 className="font-semibold text-white text-xs">{getStationName(stations, station.id)}</h4>
                   </div>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded ${
-                    meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-                  }`}>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded ${meetsMin ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
                     {currentStaffing}/{minStaffing}
                   </span>
                 </div>
-                <div className="space-y-1">
-                  {stationShifts.length === 0 ? (
-                    <p className="text-slate-500 text-[10px] py-1">Drop staff here</p>
-                  ) : (
-                    stationShifts.map(shift => (
-                      <div 
-                        key={shift.id}
-                        draggable={isAdmin}
-                        onDragStart={(e) => {
-                          handleDragStart(e, shift);
-                        }}
-                        onDragEnd={() => setDraggedShift(null)}
-                        className={`flex items-center gap-1 p-1.5 rounded border transition-colors bg-slate-700/50 border-slate-600/50 ${
-                          isAdmin ? 'cursor-move hover:bg-slate-700/70 active:opacity-50' : ''
-                        }`}
-                      >
-                        <GripVertical className="w-3 h-3 text-slate-500 flex-shrink-0 pointer-events-none" />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1 flex-wrap">
-                            <span className="text-xs font-medium truncate text-white">
-                              {getDisplayName(shift.employee_email, shift.employee_name)}
+
+                {stationApps.length === 0 && unassigned.length === 0 ? (
+                  <p className="text-slate-500 text-[10px] py-1">No apparatus or staff</p>
+                ) : (
+                  <div className="space-y-1.5 relative z-10">
+                    {stationApps.map(app => {
+                      const appPeople = stationShifts
+                        .filter(s => s.apparatus_id === app.id)
+                        .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
+                      const reqs = app.staffing_requirements || [];
+                      const reqSummary = reqs.map(r => `${r.count}× ${ROLE_ABBR[r.role] || r.label || r.role}`).join('  ·  ');
+                      const over = dragOver === `app:${app.id}`;
+                      return (
+                        <div
+                          key={app.id}
+                          onDragOver={isAdmin ? (e) => { e.preventDefault(); setDragOver(`app:${app.id}`); } : undefined}
+                          onDragLeave={() => setDragOver(null)}
+                          onDrop={isAdmin ? (e) => onDropApparatus(e, app) : undefined}
+                          className={`rounded-md border p-1.5 transition-all ${over ? 'border-blue-400 bg-blue-500/15' : 'border-slate-600/40 bg-slate-900/30'}`}
+                        >
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-[11px] font-semibold text-white flex items-center gap-1">
+                              <Truck className="w-3 h-3 text-blue-400" />{app.unit_id}
                             </span>
-                            {(() => {
-                              const user = users.find(u => u.email === shift.employee_email);
-                              const rank = departmentRanks.find(r => r.id === user?.department_rank_id);
-                              const emsLevel = user?.ems_level;
-                              // Rank badge: use rank's own tailwind color or fallback from ROLE_COLORS
-                              const rankColor = rank?.color
-                                ? `${rank.color} text-white`
-                                : (ROLE_COLORS[shift.role] || 'bg-slate-600/50 text-slate-300');
-                              return (
-                                <span className="flex items-center gap-1 flex-wrap">
-                                  <span className={`text-[9px] px-1.5 py-0.5 rounded border font-medium ${rankColor}`}>
-                                    {rank ? (rank.abbreviation || rank.name) : getRoleLabel(shift.role)}
-                                  </span>
-                                  {emsLevel && (
-                                    <span className={`text-[9px] px-1.5 py-0.5 rounded border font-medium ${
-                                      emsLevel?.toLowerCase().includes('paramedic')
-                                        ? 'bg-yellow-500/20 border-yellow-400/50 text-yellow-300'
-                                        : 'bg-white/10 border-white/30 text-white'
-                                    }`}>
-                                      {emsLevel}
-                                    </span>
-                                  )}
-                                </span>
-                              );
-                            })()}
+                            <span className="text-[9px] text-slate-400">{app.type}</span>
                           </div>
-                          {shift.start_time && shift.end_time && (
-                            <div className="text-[10px] text-slate-500">
-                              {shift.start_time}-{shift.end_time}
-                            </div>
-                          )}
+                          {reqSummary && <p className="text-[9px] text-slate-500 mb-1">{reqSummary}</p>}
+                          <div className="space-y-1 min-h-[18px]">
+                            {appPeople.length === 0
+                              ? <p className="text-[9px] text-slate-600 italic">Drop staff here</p>
+                              : appPeople.map(shift => <StaffChip key={shift.id} {...chipProps(shift)} />)}
+                          </div>
                         </div>
-                        {isAdmin && (
-                          <>
-                            <Select
-                              value=""
-                              onValueChange={(value) => {
-                                if (value === 'delete') {
-                                  onDeleteShift(shift.id);
-                                } else {
-                                  onCreateShift({
-                                    employee_email: shift.employee_email,
-                                    employee_name: shift.employee_name,
-                                    shift_type: value,
-                                    station: shift.station,
-                                    role: shift.role,
-                                    start_date: dateStr,
-                                    end_date: dateStr,
-                                    start_time: shift.start_time || '07:00',
-                                    end_time: shift.end_time || '19:00',
-                                    status: 'scheduled'
-                                  });
-                                  onDeleteShift(shift.id);
-                                }
-                              }}
-                            >
-                              <SelectTrigger 
-                                className="h-6 w-6 p-0 border-0 hover:bg-slate-600/50 flex-shrink-0"
-                                draggable={false}
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onTouchStart={(e) => e.stopPropagation()}
-                              >
-                                <GripHorizontal className="w-3 h-3 text-slate-400 pointer-events-none" />
-                              </SelectTrigger>
-                              <SelectContent className="bg-slate-700 border-slate-600">
-                                <SelectItem value="move" disabled className="text-xs font-semibold">Change To:</SelectItem>
-                                <SelectItem value="Vacation" className="text-xs">Vacation</SelectItem>
-                                <SelectItem value="Training" className="text-xs">Training</SelectItem>
-                                <SelectItem value="Kelly Day" className="text-xs">Kelly Day</SelectItem>
-                                <SelectItem value="Other" className="text-xs">Sick Leave</SelectItem>
-                                <SelectItem value="delete" className="text-xs text-red-400">Remove</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-6 w-6 p-0 hover:bg-blue-500/20 flex-shrink-0"
-                              draggable={false}
-                              onMouseDown={(e) => e.stopPropagation()}
-                              onTouchStart={(e) => e.stopPropagation()}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onManualMove(shift);
-                              }}
-                            >
-                              <ArrowRight className="w-3 h-3 text-blue-400 pointer-events-none" />
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    ))
-                  )}
-                  {!meetsMin && (
-                    <Button
-                      size="sm"
-                      onClick={() => onOpenShift(station.id)}
-                      className="w-full mt-1 bg-green-600 hover:bg-green-700 text-white text-[10px] h-6"
+                      );
+                    })}
+
+                    {/* Unassigned pool for the station */}
+                    <div
+                      onDragOver={isAdmin ? (e) => { e.preventDefault(); setDragOver(`unassigned:${station.id}`); } : undefined}
+                      onDragLeave={() => setDragOver(null)}
+                      onDrop={isAdmin ? (e) => onDropUnassigned(e, station.id) : undefined}
+                      className={`rounded-md border border-dashed p-1.5 transition-all min-h-[28px] ${dragOver === `unassigned:${station.id}` ? 'border-amber-400 bg-amber-500/10' : 'border-slate-600/40 bg-slate-900/20'}`}
                     >
-                      Open Shift
-                    </Button>
-                  )}
-                </div>
+                      <p className="text-[9px] text-slate-500 uppercase tracking-wider mb-1">Unassigned</p>
+                      <div className="space-y-1">
+                        {unassigned.length === 0
+                          ? <p className="text-[9px] text-slate-600 italic">All assigned</p>
+                          : unassigned.map(shift => <StaffChip key={shift.id} {...chipProps(shift)} />)}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {!meetsMin && (
+                  <Button
+                    size="sm"
+                    onClick={() => onOpenShift(station.id)}
+                    className="w-full mt-1.5 bg-green-600 hover:bg-green-700 text-white text-[10px] h-6 relative z-10"
+                  >
+                    Open Shift
+                  </Button>
+                )}
               </div>
             );
           })}
-          </div>
         </div>
+      </div>
     </div>
   );
 }
