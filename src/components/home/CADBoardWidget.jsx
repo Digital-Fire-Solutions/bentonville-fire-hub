@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Settings, Truck, MapPin, Clock, RefreshCw, X, Users, Map as MapIcon, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Settings, Truck, MapPin, Clock, RefreshCw, X, Users, Map as MapIcon, AlertTriangle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -106,14 +106,6 @@ export default function CADBoardWidget() {
       .filter(s => s.apparatus_id === selectedApparatus.id)
       .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
   }, [selectedApparatus, dayShifts]);
-
-  const reqRows = useMemo(() => {
-    if (!selectedApparatus) return [];
-    const reqs = selectedApparatus.staffing_requirements || [];
-    const filled = {};
-    personnel.forEach(p => { filled[p.role] = (filled[p.role] || 0) + 1; });
-    return reqs.map(r => ({ role: r.role, needed: r.count || 1, filled: filled[r.role] || 0 }));
-  }, [selectedApparatus, personnel]);
 
   const sortedGroups = useMemo(() => {
     const arr = [...visibleUnits];
@@ -339,31 +331,7 @@ export default function CADBoardWidget() {
                       )}
                     </div>
                   </div>
-                  {reqRows.length > 0 && (() => {
-                    const allFilled = reqRows.every(r => r.filled >= r.needed);
-                    return (
-                      <div className="flex items-start gap-2 pt-2 border-t border-white/5">
-                        <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${allFilled ? 'text-green-400' : 'text-amber-400'}`} />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-slate-500 text-[10px] uppercase tracking-wider">Crew Requirements</p>
-                          <ul className="space-y-0.5">
-                            {reqRows.map(r => (
-                              <li key={r.role} className="flex items-center gap-2 text-xs">
-                                <span className={r.filled >= r.needed ? 'text-green-400' : 'text-amber-400'}>
-                                  {r.filled >= r.needed ? '✓' : '✗'}
-                                </span>
-                                <span className="text-slate-200">{ROLE_ABBR[r.role] || r.role}</span>
-                                <span className={`ml-auto ${r.filled >= r.needed ? 'text-green-400' : 'text-amber-400'}`}>{r.filled}/{r.needed}</span>
-                              </li>
-                            ))}
-                          </ul>
-                          <p className={`text-[10px] mt-1 ${allFilled ? 'text-green-400' : 'text-amber-400'}`}>
-                            {allFilled ? 'Crew complete' : 'Understaffed'}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })()}
+
                 </div>
               </div>
             );
