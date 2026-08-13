@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import GlassCard from '../ui/GlassCard';
 import { ROLE_ABBR, ROLE_ORDER } from '../../constants/scheduler';
+import { useDailyData } from '../../hooks/useDailyData';
 
 const STATUS_STYLES = {
   'In quarters':    { dot: 'bg-cyan-400',    ring: 'ring-cyan-500/30',    text: 'text-cyan-300',    card: 'border-cyan-500/25' },
@@ -65,13 +66,14 @@ export default function CADBoardWidget() {
     refetchOnWindowFocus: false,
   });
 
-  const todayStr = new Date().toLocaleDateString('en-CA');
-  const { data: todayShifts = [] } = useQuery({
-    queryKey: ['cad-staffing', todayStr],
-    queryFn: () => base44.entities.EmployeeShift.filter({ start_date: todayStr }),
+  const today = useMemo(() => new Date(), []);
+  const { data: persistedShifts = [] } = useQuery({
+    queryKey: ['employee-shifts-all'],
+    queryFn: () => base44.entities.EmployeeShift.list('-start_date', 500),
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
   });
+  const { dayShifts, getDisplayName } = useDailyData({ date: today, shifts: persistedShifts });
 
   const { data: preferences } = useQuery({
     queryKey: ['user-preferences', currentUser?.email],
@@ -102,10 +104,10 @@ export default function CADBoardWidget() {
   const selectedApparatus = selectedUnit ? apparatus.find(a => a.unit_id === selectedUnit.unit_id) : null;
   const personnel = useMemo(() => {
     if (!selectedApparatus) return [];
-    return todayShifts
+    return dayShifts
       .filter(s => s.apparatus_id === selectedApparatus.id)
       .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
-  }, [selectedApparatus, todayShifts]);
+  }, [selectedApparatus, dayShifts]);
 
   const sortedGroups = useMemo(() => {
     const arr = [...visibleUnits];
@@ -294,7 +296,7 @@ export default function CADBoardWidget() {
                         <ul className="space-y-1">
                           {personnel.map(p => (
                             <li key={p.id} className="text-white flex items-center gap-2">
-                              <span className="truncate">{p.employee_name}</span>
+                              <span className="truncate">{getDisplayName(p.employee_email, p.employee_name)}</span>
                               <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 flex-shrink-0">
                                 {ROLE_ABBR[p.role] || p.role}
                               </span>
