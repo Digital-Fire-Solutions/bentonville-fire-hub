@@ -12,7 +12,7 @@ export default function CADMapDialog({ open, onClose, units, stationName }) {
 
   useEffect(() => {
     if (open && mapRef.current) {
-      const t = setTimeout(() => mapRef.current.invalidateSize(), 250);
+      const t = setTimeout(() => mapRef.current.invalidateSize(), 300);
       return () => clearTimeout(t);
     }
   }, [open]);
@@ -23,16 +23,15 @@ export default function CADMapDialog({ open, onClose, units, stationName }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-2xl shadow-2xl"
-        style={{ transform: 'translate(-50%, -50%)' }}
+        className="bg-slate-900 border-slate-700/50 text-white w-[95vw] max-w-2xl h-[80vh] !fixed !inset-0 !m-auto !transform-none !flex !flex-col shadow-2xl p-4 gap-3"
       >
-        <DialogHeader>
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2 text-base">
             <MapPin className="w-4 h-4 text-red-400" /> CAD Live Map
           </DialogTitle>
         </DialogHeader>
 
-        <div className="relative h-[60vh] w-full rounded-lg overflow-hidden border border-slate-700 bg-slate-950">
+        <div className="relative flex-1 min-h-0 w-full rounded-lg overflow-hidden border border-slate-700 bg-slate-950">
           {open && (
             <MapContainer
               ref={mapRef}
@@ -83,7 +82,7 @@ export default function CADMapDialog({ open, onClose, units, stationName }) {
           )}
         </div>
 
-        <p className="text-[10px] text-slate-500">
+        <p className="text-[10px] text-slate-500 flex-shrink-0">
           {points.length} of {units.length} units plotted
           {points.length === 0 ? ' — awaiting location data from CAD API' : ''}
         </p>
