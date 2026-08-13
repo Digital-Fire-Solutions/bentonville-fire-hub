@@ -139,10 +139,8 @@ export default function Home() {
             <NavCard to="Training" gradient="from-emerald-400 via-emerald-500 to-teal-600" icon={BookOpen} title="Training" subtitle="Resources & Schedule" size={getWidget('training').size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.accentColor} particle={decorations.particles?.[2]} />
           )}
 
-          {/* CAD Board */}
-          {getWidget('cad-board')?.enabled && (
-            <CADBoardWidget />
-          )}
+          {/* CAD Board — always shown */}
+          <CADBoardWidget />
         </div>
       </div>
 
