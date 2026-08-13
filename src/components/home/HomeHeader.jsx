@@ -85,7 +85,7 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
                     <Settings className="w-4 h-4 text-slate-300" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700 text-white">
+                <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700 text-white z-[10001]">
                   <DropdownMenuItem asChild>
                     <Link to={createPageUrl('Profile')} className="flex items-center gap-2 cursor-pointer">
                       <User className="w-4 h-4 text-slate-400" /> Profile
