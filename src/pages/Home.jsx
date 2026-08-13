@@ -94,6 +94,18 @@ export default function Home() {
     try { handleAddWidget(JSON.parse(e.dataTransfer.getData('application/json'))); } catch {}
   };
 
+  // Keep the news ticker pinned to the bottom of the header by measuring the
+  // header's actual height and exposing it as a CSS variable.
+  useEffect(() => {
+    const header = document.getElementById('home-header');
+    if (!header) return;
+    const apply = () => document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(header);
+    return () => ro.disconnect();
+  }, []);
+
   const hasActiveAlert = alerts.some(a => new Date(a.expires_at) > new Date());
   const backgroundUrl = appCustomization?.background_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg';
 

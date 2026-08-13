@@ -184,10 +184,7 @@ export default function CADBoardWidget() {
               <Truck className="w-3.5 h-3.5 text-red-400" />
             </div>
             <div>
-              <h3 className="text-white font-semibold text-xs sm:text-sm leading-tight flex items-center gap-1.5">
-                CAD Board
-                <span className="text-[8px] uppercase tracking-wider px-1 py-0.5 rounded bg-slate-700/60 text-slate-400 border border-slate-600/50">Read-only</span>
-              </h3>
+              <h3 className="text-white font-semibold text-xs sm:text-sm leading-tight">CAD Board</h3>
               <p className="text-[9px] text-slate-400 leading-tight">Live unit status</p>
             </div>
           </div>

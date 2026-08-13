@@ -11,6 +11,7 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
 
   return (
     <div
+      id="home-header"
       className={`sticky top-0 z-[10000] backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
     >
       <div className="max-w-7xl mx-auto px-6 py-5">
