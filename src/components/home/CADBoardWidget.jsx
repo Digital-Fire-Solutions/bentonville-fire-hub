@@ -59,7 +59,7 @@ export default function CADBoardWidget() {
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
   });
-  const { dayShifts, getDisplayName } = useDailyData({ date: today, shifts: persistedShifts });
+  const { dayShifts, getDisplayName, users } = useDailyData({ date: today, shifts: persistedShifts });
 
   const { data: preferences } = useQuery({
     queryKey: ['user-preferences', currentUser?.email],
@@ -319,14 +319,26 @@ export default function CADBoardWidget() {
                         <p className="text-slate-500 italic">No personnel assigned</p>
                       ) : (
                         <ul className="space-y-1">
-                          {personnel.map(p => (
-                            <li key={p.id} className="text-white flex items-center gap-2">
-                              <span className="truncate">{getDisplayName(p.employee_email, p.employee_name)}</span>
-                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 flex-shrink-0">
-                                {getRoleLabel(p.role)}
-                              </span>
-                            </li>
-                          ))}
+                          {personnel.map(p => {
+                            const isMedic = /medic|ambulance/i.test(selectedApparatus?.type || '');
+                            const emsLevel = isMedic
+                              ? users?.find(u => u.email === p.employee_email)?.ems_level
+                              : null;
+                            return (
+                              <li key={p.id} className="text-white flex items-center gap-2">
+                                <span className="truncate">{getDisplayName(p.employee_email, p.employee_name)}</span>
+                                <span className={`text-[9px] px-1.5 py-0.5 rounded flex-shrink-0 ${
+                                  emsLevel
+                                    ? (emsLevel.toLowerCase().includes('paramedic')
+                                      ? 'bg-yellow-500/20 text-yellow-300'
+                                      : 'bg-white/10 text-white')
+                                    : 'bg-slate-700 text-slate-300'
+                                }`}>
+                                  {emsLevel || getRoleLabel(p.role)}
+                                </span>
+                              </li>
+                            );
+                          })}
                         </ul>
                       )}
                     </div>
