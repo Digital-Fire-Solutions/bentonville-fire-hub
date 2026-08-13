@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Flame, Calendar, Cloud, Settings, Loader2 } from 'lucide-react';
+import { Flame, Calendar, Cloud, Settings, Loader2, User, Shield } from 'lucide-react';
 import NotificationBell from '../notifications/NotificationBell';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 
 export default function HomeHeader({ isAdmin, currentUser, appCustomization, burnStatus, hasActiveAlert, isHoliday, decorations }) {
   const headerText = appCustomization?.header_text || 'Bentonville Fire Hub';
@@ -14,19 +15,15 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
       id="home-header"
       className={`sticky top-0 z-[10000] backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/20 ${isHoliday ? decorations.headerOverlay : ''} bg-gradient-to-r ${decorations.headerBg || 'from-slate-950/60 to-slate-900/60'}`}
     >
-      <div className="max-w-7xl mx-auto px-6 py-5">
+      <div className="max-w-7xl mx-auto px-6 py-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex flex-col items-center gap-1.5">
+            <div className="flex flex-col items-center gap-1">
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-500/30 to-orange-500/30 rounded-xl blur-lg" />
-                <img src={logoUrl} alt="Logo" loading="eager" className="relative w-14 h-14 rounded-xl object-contain border border-white/10 shadow-lg" />
+                <img src={logoUrl} alt="Logo" loading="eager" className="relative w-11 h-11 rounded-xl object-contain border border-white/10 shadow-lg" />
               </div>
-              {isAdmin && (
-                <Link to={createPageUrl('AdminDashboard')} className="px-2.5 py-1 bg-gradient-to-r from-purple-600/30 to-indigo-600/30 hover:from-purple-600/40 hover:to-indigo-600/40 rounded-md text-xs font-medium text-purple-300 border border-purple-500/30 transition-all duration-300 shadow-lg shadow-purple-500/10">
-                  Admin
-                </Link>
-              )}
+
             </div>
             <div>
               <h1 className="text-2xl font-bold text-white tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">{headerText}</h1>
@@ -72,9 +69,31 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
 
             {currentUser && <NotificationBell userEmail={currentUser.email} />}
 
-            <Link to={createPageUrl('Profile')} className="p-2 sm:p-2.5 bg-slate-800/50 hover:bg-slate-700/50 rounded-xl transition-all duration-300 border border-white/10 shadow-lg">
-              <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400" />
-            </Link>
+            {isAdmin ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="p-2 sm:p-2.5 bg-slate-800/50 hover:bg-slate-700/50 rounded-xl transition-all duration-300 border border-white/10 shadow-lg">
+                    <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="bg-slate-800 border-slate-700 text-white">
+                  <DropdownMenuItem asChild>
+                    <Link to={createPageUrl('Profile')} className="flex items-center gap-2 cursor-pointer">
+                      <User className="w-4 h-4 text-slate-400" /> Profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to={createPageUrl('AdminDashboard')} className="flex items-center gap-2 cursor-pointer">
+                      <Shield className="w-4 h-4 text-purple-400" /> Admin Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Link to={createPageUrl('Profile')} className="p-2 sm:p-2.5 bg-slate-800/50 hover:bg-slate-700/50 rounded-xl transition-all duration-300 border border-white/10 shadow-lg">
+                <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400" />
+              </Link>
+            )}
           </div>
         </div>
       </div>
