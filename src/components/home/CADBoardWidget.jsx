@@ -30,11 +30,12 @@ export default function CADBoardWidget() {
     staleTime: 30 * 60 * 1000,
   });
 
-  const { data: cadData, isLoading } = useQuery({
+  const { data: cadData, isLoading, isError } = useQuery({
     queryKey: ['cad-units'],
     queryFn: async () => (await base44.functions.invoke('getCADUnits')).data,
     refetchInterval: 30000,
     staleTime: 25000,
+    retry: 1,
     refetchOnWindowFocus: false,
   });
 
@@ -98,6 +99,7 @@ export default function CADBoardWidget() {
   }, [visibleUnits]);
 
   const updatedAgo = cadData?.updated_at ? Math.max(0, Math.floor((now - new Date(cadData.updated_at).getTime()) / 1000)) : null;
+  const isStale = updatedAgo != null && updatedAgo > 90;
 
   const selectedApparatus = selectedUnit ? apparatus.find(a => a.unit_id === selectedUnit.unit_id) : null;
   const personnel = useMemo(() => {
@@ -182,7 +184,10 @@ export default function CADBoardWidget() {
               <Truck className="w-3.5 h-3.5 text-red-400" />
             </div>
             <div>
-              <h3 className="text-white font-semibold text-xs sm:text-sm leading-tight">CAD Board</h3>
+              <h3 className="text-white font-semibold text-xs sm:text-sm leading-tight flex items-center gap-1.5">
+                CAD Board
+                <span className="text-[8px] uppercase tracking-wider px-1 py-0.5 rounded bg-slate-700/60 text-slate-400 border border-slate-600/50">Read-only</span>
+              </h3>
               <p className="text-[9px] text-slate-400 leading-tight">Live unit status</p>
             </div>
           </div>
@@ -234,13 +239,21 @@ export default function CADBoardWidget() {
             </span>
           )}
           {updatedAgo != null && (
-            <span className="ml-auto text-slate-500 flex items-center gap-0.5">
+            <span className={`ml-auto flex items-center gap-0.5 ${isStale ? 'text-amber-400' : 'text-slate-500'}`}>
               <Clock className="w-2.5 h-2.5" /> {updatedAgo}s ago
+              {isStale && <span className="ml-1 text-[9px] uppercase tracking-wider">stale</span>}
             </span>
           )}
         </div>
 
-        {isLoading && units.length === 0 ? (
+        {isError ? (
+          <div className="text-center py-6">
+            <p className="text-red-400 text-sm mb-2">Couldn't reach the CAD feed.</p>
+            <Button size="sm" variant="outline" onClick={() => queryClient.invalidateQueries({ queryKey: ['cad-units'] })} className="border-slate-600 text-slate-200">
+              <RefreshCw className="w-3.5 h-3.5 mr-1.5" />Retry
+            </Button>
+          </div>
+        ) : isLoading && units.length === 0 ? (
           <div className="flex items-center justify-center py-8">
             <div className="w-6 h-6 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
           </div>
@@ -269,7 +282,9 @@ export default function CADBoardWidget() {
         )}
 
         {cadData?.source === 'sample' && (
-          <p className="text-[9px] text-slate-600 mt-2 text-center">Sample data — awaiting CAD API connection</p>
+          <p className="text-[9px] text-slate-600 mt-2 text-center">
+            {cadData?.live_error ? `Live feed unavailable — showing sample data (${cadData.live_error})` : 'Sample data — awaiting CAD API connection'}
+          </p>
         )}
       </GlassCard>
 
