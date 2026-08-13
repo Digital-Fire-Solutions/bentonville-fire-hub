@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { Clock, Siren, Activity, Gauge, RefreshCw, Timer, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Clock, Siren, Activity, Gauge, RefreshCw, AlertTriangle } from 'lucide-react';
 import { STATUS_STYLES, STATUS_ORDER, ON_CALL_STATUSES, formatDuration } from '@/components/home/cadConstants';
+import { getCurrentTourStart, getShiftForDate, SHIFT_COLORS } from '@/utils/shiftUtils';
 
 const STATUS_COLORS = {};
 STATUS_ORDER.forEach(s => { STATUS_COLORS[s] = STATUS_STYLES[s]?.hex || '#64748b'; });
@@ -62,11 +63,30 @@ function ChartSkeleton({ h = 'h-64' }) {
   );
 }
 
+const RANGES = [
+  { id: 'tour', label: 'Tour' },
+  { id: '24h', label: '24h' },
+  { id: '7d', label: '7d' },
+  { id: '30d', label: '30d' },
+];
+
 export default function CADReport() {
   const queryClient = useQueryClient();
+  const [range, setRange] = useState('tour');
+  const now = useMemo(() => new Date(), []);
+  const rangeMeta = useMemo(() => {
+    if (range === 'tour') {
+      const start = getCurrentTourStart(now);
+      return { since: start, label: 'Current Tour', shift: getShiftForDate(start) };
+    }
+    if (range === '24h') return { since: new Date(now.getTime() - 24 * 3600000), label: 'Last 24 hours' };
+    if (range === '30d') return { since: new Date(now.getTime() - 30 * 86400000), label: 'Last 30 days' };
+    return { since: new Date(now.getTime() - 7 * 86400000), label: 'Last 7 days' };
+  }, [range, now]);
+
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ['cad-report'],
-    queryFn: async () => (await base44.functions.invoke('getCADReport')).data,
+    queryKey: ['cad-report', range],
+    queryFn: async () => (await base44.functions.invoke('getCADReport', { since: rangeMeta.since.toISOString() })).data,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
   });
@@ -102,13 +122,31 @@ export default function CADReport() {
     <div className="space-y-4">
       {/* Toolbar */}
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800/60 border border-white/10 text-[11px] text-slate-300">
-            <Timer className="w-3 h-3" /> Last {data?.days || 7} days
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="inline-flex p-0.5 rounded-lg bg-slate-800/60 border border-white/10 gap-0.5">
+            {RANGES.map(r => (
+              <button
+                key={r.id}
+                onClick={() => setRange(r.id)}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                  range === r.id ? 'bg-red-500/20 text-red-300' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+          {rangeMeta.shift && (
+            <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold ${SHIFT_COLORS[rangeMeta.shift]}`} title={`Current tour: ${rangeMeta.shift} shift`}>
+              {rangeMeta.shift} Shift
+            </span>
+          )}
+          <span className="text-[11px] text-slate-500">
+            {rangeMeta.label}{range === 'tour' ? ` · ${rangeMeta.since.toLocaleDateString([], { month: 'short', day: 'numeric' })}` : ''}
           </span>
           {data?.source === 'sample' && (
             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-300">
-              <AlertTriangle className="w-3 h-3" /> Sample data
+              <AlertTriangle className="w-3 h-3" /> Sample
             </span>
           )}
         </div>

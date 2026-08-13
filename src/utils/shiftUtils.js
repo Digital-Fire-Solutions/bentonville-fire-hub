@@ -19,6 +19,17 @@ export function getShiftForDate(date) {
   return 'B';
 }
 
+// Start of the current 48h tour (07:00 of the tour's first day) under the 48/96 rotation.
+export function getCurrentTourStart(date = new Date()) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  const totalDays = Math.round((d - BASE_DATE) / 86400000);
+  const tourStartDay = Math.floor(totalDays / 2) * 2;
+  const start = new Date(BASE_DATE.getTime() + tourStartDay * 86400000);
+  start.setHours(7, 0, 0, 0);
+  return start;
+}
+
 export function calcHours(startTime, endTime) {
   if (!startTime || !endTime) return 24;
   const [sh, sm] = startTime.split(':').map(Number);

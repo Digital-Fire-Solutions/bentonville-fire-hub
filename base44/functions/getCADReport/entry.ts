@@ -107,8 +107,11 @@ export default async function(req) {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const days = 7;
-    const since = Date.now() - days * 86400000;
+    let payload = {};
+    try { payload = await req.json(); } catch { payload = {}; }
+    const now = Date.now();
+    const since = payload.since ? new Date(payload.since).getTime() : now - 7 * 86400000;
+    const days = Math.max(1, Math.ceil((now - since) / 86400000));
 
     const logs = await base44.entities.CADStatusLog.list('-logged_at', 5000);
     const realLogs = logs.filter(l => l.logged_at && new Date(l.logged_at).getTime() >= since);
