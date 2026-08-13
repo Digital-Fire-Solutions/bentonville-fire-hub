@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../ui/GlassCard';
-import { ROLE_ABBR, ROLE_ORDER } from '../../constants/scheduler';
+import { ROLE_ORDER, getRoleLabel } from '../../constants/scheduler';
 import { useDailyData } from '../../hooks/useDailyData';
 import { STATUS_STYLES, STATUS_ORDER, ON_CALL_STATUSES, LONG_CALL_MINUTES, styleFor, formatDuration } from './cadConstants';
 import CADMapDialog from './CADMapDialog';
@@ -323,7 +323,7 @@ export default function CADBoardWidget() {
                             <li key={p.id} className="text-white flex items-center gap-2">
                               <span className="truncate">{getDisplayName(p.employee_email, p.employee_name)}</span>
                               <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 flex-shrink-0">
-                                {ROLE_ABBR[p.role] || p.role}
+                                {getRoleLabel(p.role)}
                               </span>
                             </li>
                           ))}
