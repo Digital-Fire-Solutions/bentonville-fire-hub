@@ -3,14 +3,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Activity, Flame, BookOpen } from 'lucide-react';
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
 import ChatBubble from '../components/chat/ChatBubble';
 import NewsTicker from '../components/home/NewsTicker';
 import WidgetCatalog from '../components/dashboard/WidgetCatalog';
 import HomeHeader from '../components/home/HomeHeader';
-import NavCard from '../components/home/NavCard';
+import HubNav from '../components/home/HubNav';
 import CADBoardWidget from '../components/home/CADBoardWidget';
 
 const DEFAULT_WIDGETS = [
@@ -109,13 +108,12 @@ export default function Home() {
   const hasActiveAlert = alerts.some(a => new Date(a.expires_at) > new Date());
   const backgroundUrl = appCustomization?.background_url || 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/0e38aa6fb_BFDStation.jpg';
 
-  const emsWidget = getWidget('ems');
-  const fireWidget = getWidget('fire');
-  const trainingWidget = getWidget('training');
-  const showRowLayout = emsWidget?.size === 'medium' && fireWidget?.size === 'medium' && trainingWidget?.size === 'medium' && emsWidget?.enabled && fireWidget?.enabled && trainingWidget?.enabled;
-
   const currentTemp = hourlyWeather?.forecast?.[0]?.temperature ?? null;
   const weatherPhrase = hourlyWeather?.forecast?.[0]?.icon_phrase ?? null;
+
+  const hubItems = widgets
+    .filter(w => ['ems', 'fire', 'training'].includes(w.id) && w.enabled)
+    .map(w => w.id);
 
   return (
     <PageContainer className="bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
@@ -141,22 +139,8 @@ export default function Home() {
           {/* CAD Board — always shown */}
           <CADBoardWidget />
 
-          {/* EMS + Fire + Training */}
-          {showRowLayout ? (
-            <div key="nav-row" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-              <NavCard to="EMSProtocols" gradient="from-blue-400 via-blue-500 to-indigo-600" icon={Activity} title="EMS" subtitle="Protocols" size={emsWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.primaryColor} particle={decorations.particles?.[0]} designClass={emsWidget.design === 'minimal' ? 'opacity-90' : ''} />
-              <NavCard to="FireSOGs" gradient="from-orange-400 via-orange-500 to-red-600" icon={Flame} title="Fire" subtitle="SOGs" size={fireWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.secondaryColor} particle={decorations.particles?.[1]} designClass={fireWidget.design === 'minimal' ? 'opacity-90' : ''} />
-              <NavCard to="Training" gradient="from-emerald-400 via-emerald-500 to-teal-600" icon={BookOpen} title="Training" subtitle="Resources & Schedule" size={trainingWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.accentColor} particle={decorations.particles?.[2]} />
-            </div>
-          ) : (
-            <>
-              {emsWidget?.enabled && <NavCard to="EMSProtocols" gradient="from-blue-400 via-blue-500 to-indigo-600" icon={Activity} title="EMS" subtitle="Protocols" size={emsWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.primaryColor} particle={decorations.particles?.[0]} />}
-              {fireWidget?.enabled && <NavCard to="FireSOGs" gradient="from-orange-400 via-orange-500 to-red-600" icon={Flame} title="Fire" subtitle="SOGs" size={fireWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.secondaryColor} particle={decorations.particles?.[1]} />}
-              {trainingWidget?.enabled && (
-                <NavCard to="Training" gradient="from-emerald-400 via-emerald-500 to-teal-600" icon={BookOpen} title="Training" subtitle="Resources & Schedule" size={trainingWidget.size} isHoliday={isHoliday} decorations={decorations} holidayGradient={decorations.accentColor} particle={decorations.particles?.[2]} />
-              )}
-            </>
-          )}
+          {/* Operations Hub — EMS / Fire / Training */}
+          {hubItems.length > 0 && <HubNav items={hubItems} />}
         </div>
       </div>
 
