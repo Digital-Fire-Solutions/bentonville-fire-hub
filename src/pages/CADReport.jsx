@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { Clock, Siren, Activity, Gauge, BarChart3 } from 'lucide-react';
+import { Clock, Siren, Activity, Gauge, RefreshCw, Timer, TrendingUp, AlertTriangle } from 'lucide-react';
 import { STATUS_STYLES, STATUS_ORDER, ON_CALL_STATUSES, formatDuration } from '@/components/home/cadConstants';
 
 const STATUS_COLORS = {};
@@ -20,24 +20,51 @@ function dayLabel(iso) {
   const d = new Date(iso);
   return d.toLocaleDateString([], { weekday: 'short', month: 'numeric', day: 'numeric' });
 }
+function responseTone(min) {
+  if (min == null) return 'text-slate-400';
+  if (min <= 5) return 'text-green-400';
+  if (min <= 9) return 'text-amber-400';
+  return 'text-red-400';
+}
 
 function StatCard({ icon: Icon, label, value, sub, tone }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-slate-900/50 p-3 sm:p-4">
-      <div className="flex items-center gap-2 mb-1">
-        <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${tone || 'bg-slate-700/50'}`}>
-          <Icon className="w-3.5 h-3.5 text-slate-200" />
+    <div className="rounded-xl border border-white/10 bg-gradient-to-br from-slate-900/80 to-slate-900/30 p-3 sm:p-4">
+      <div className="flex items-center justify-between mb-2">
+        <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${tone || 'bg-slate-700/50'}`}>
+          <Icon className="w-4 h-4 text-slate-100" />
         </div>
-        <p className="text-[10px] uppercase tracking-wider text-slate-400">{label}</p>
       </div>
       <p className="text-xl sm:text-2xl font-bold text-white leading-tight">{value}</p>
-      {sub && <p className="text-[10px] text-slate-500 mt-0.5">{sub}</p>}
+      <p className="text-[10px] uppercase tracking-wider text-slate-400 mt-1">{label}</p>
+      {sub && <p className="text-[11px] text-slate-500 mt-0.5">{sub}</p>}
+    </div>
+  );
+}
+
+function Card({ title, right, children, className = '' }) {
+  return (
+    <div className={`rounded-xl border border-white/10 bg-slate-900/50 p-3 sm:p-4 ${className}`}>
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-white font-semibold text-sm">{title}</h2>
+        {right}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function ChartSkeleton({ h = 'h-64' }) {
+  return (
+    <div className={`${h} flex items-center justify-center`}>
+      <div className="w-6 h-6 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
     </div>
   );
 }
 
 export default function CADReport() {
-  const { data, isLoading } = useQuery({
+  const queryClient = useQueryClient();
+  const { data, isLoading, isFetching } = useQuery({
     queryKey: ['cad-report'],
     queryFn: async () => (await base44.functions.invoke('getCADReport')).data,
     staleTime: 60 * 1000,
@@ -61,65 +88,91 @@ export default function CADReport() {
     return [...data.units].sort((a, b) => (b.on_call_minutes || 0) - (a.on_call_minutes || 0))[0];
   }, [data]);
 
+  const distribution = useMemo(() => {
+    const totals = data?.status_totals || {};
+    const total = Object.values(totals).reduce((a, b) => a + (b || 0), 0);
+    const segs = STATUS_ORDER
+      .map(s => ({ status: s, min: totals[s] || 0, hex: STATUS_COLORS[s] }))
+      .filter(s => s.min > 0)
+      .sort((a, b) => b.min - a.min);
+    return { segs, total };
+  }, [data]);
+
   return (
-    <div className="h-full overflow-y-auto p-4 sm:p-6 space-y-4">
-      <div className="flex items-center gap-2">
-        <div className="w-9 h-9 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center">
-          <BarChart3 className="w-5 h-5 text-red-400" />
+    <div className="space-y-4">
+      {/* Toolbar */}
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800/60 border border-white/10 text-[11px] text-slate-300">
+            <Timer className="w-3 h-3" /> Last {data?.days || 7} days
+          </span>
+          {data?.source === 'sample' && (
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-300">
+              <AlertTriangle className="w-3 h-3" /> Sample data
+            </span>
+          )}
         </div>
-        <div>
-          <h1 className="text-white font-bold text-lg sm:text-xl leading-tight">CAD Activity Report</h1>
-          <p className="text-xs text-slate-400">Response times & unit status activity · last 7 days</p>
-        </div>
+        <button
+          onClick={() => queryClient.invalidateQueries({ queryKey: ['cad-report'] })}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/60 border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 transition-colors text-xs"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} /> Refresh
+        </button>
       </div>
 
       {data?.source === 'sample' && (
         <div className="text-[11px] text-amber-300/80 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
-          Sample data — real history accumulates automatically once the CAD feed is connected and logging begins.
+          Real history accumulates automatically once the CAD feed is connected and logging begins.
         </div>
       )}
 
+      {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard
-          icon={Clock}
-          label="Avg Response Time"
-          value={fmtMin(data?.overall?.avg_response_time)}
-          sub="Dispatch → On Scene (enroute avg)"
-          tone="bg-red-500/20"
-        />
-        <StatCard
-          icon={Siren}
-          label="Total Calls"
-          value={data?.overall?.total_calls ?? '--'}
-          sub="dispatches this week"
-          tone="bg-amber-500/20"
-        />
-        <StatCard
-          icon={Activity}
-          label="On-Call Hours"
-          value={data?.overall?.total_on_call_minutes ? hoursTick(data.overall.total_on_call_minutes) : '--'}
-          sub="time spent on calls"
-          tone="bg-orange-500/20"
-        />
-        <StatCard
-          icon={Gauge}
-          label="Busiest Unit"
-          value={busiest?.unit_name || '--'}
-          sub={busiest ? `${fmtMin(busiest.on_call_minutes)} on calls · ${busiest.call_count} runs` : ''}
-          tone="bg-sky-500/20"
-        />
+        <StatCard icon={Clock} label="Avg Response" value={fmtMin(data?.overall?.avg_response_time)} sub="Dispatch → On Scene" tone="bg-red-500/20" />
+        <StatCard icon={Siren} label="Total Calls" value={data?.overall?.total_calls ?? '--'} sub="dispatches this week" tone="bg-amber-500/20" />
+        <StatCard icon={Activity} label="On-Call Hours" value={data?.overall?.total_on_call_minutes ? hoursTick(data.overall.total_on_call_minutes) : '--'} sub="time spent on calls" tone="bg-orange-500/20" />
+        <StatCard icon={Gauge} label="Busiest Unit" value={busiest?.unit_name || '--'} sub={busiest ? `${fmtMin(busiest.on_call_minutes)} · ${busiest.call_count} runs` : ''} tone="bg-sky-500/20" />
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-slate-900/50 p-3 sm:p-4">
-        <h2 className="text-white font-semibold text-sm mb-3">Time at Each Status by Unit</h2>
+      {/* Status distribution */}
+      <Card title="Status Distribution" right={<span className="text-[11px] text-slate-500">{distribution.total ? hoursTick(distribution.total) : '--'} total</span>}>
         {isLoading ? (
-          <div className="h-72 flex items-center justify-center">
-            <div className="w-6 h-6 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
-          </div>
+          <ChartSkeleton h="h-12" />
+        ) : distribution.segs.length === 0 ? (
+          <p className="text-slate-500 text-center py-4 text-sm">No activity recorded yet.</p>
+        ) : (
+          <>
+            <div className="flex h-3 w-full rounded-full overflow-hidden bg-slate-800">
+              {distribution.segs.map(s => (
+                <div
+                  key={s.status}
+                  style={{ width: `${(s.min / distribution.total) * 100}%`, background: s.hex }}
+                  className="h-full"
+                  title={`${s.status}: ${fmtMin(s.min)}`}
+                />
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-3">
+              {distribution.segs.map(s => (
+                <div key={s.status} className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-sm" style={{ background: s.hex }} />
+                  <span className="text-[11px] text-slate-300">{s.status}</span>
+                  <span className="text-[11px] text-slate-500">{fmtMin(s.min)}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </Card>
+
+      {/* Per-unit stacked chart */}
+      <Card title="Time at Each Status by Unit">
+        {isLoading ? (
+          <ChartSkeleton />
         ) : unitChart.length === 0 ? (
           <p className="text-slate-500 text-center py-12 text-sm">No activity recorded yet.</p>
         ) : (
-          <div className="h-80 w-full">
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={unitChart} margin={{ top: 4, right: 8, left: -10, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
@@ -132,24 +185,22 @@ export default function CADReport() {
                 />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
                 {STATUS_ORDER.map(s => (
-                  <Bar key={s} dataKey={s} stackId="a" fill={STATUS_COLORS[s]} radius={[0, 0, 0, 0]} />
+                  <Bar key={s} dataKey={s} stackId="a" fill={STATUS_COLORS[s]} />
                 ))}
               </BarChart>
             </ResponsiveContainer>
           </div>
         )}
-      </div>
+      </Card>
 
-      <div className="rounded-xl border border-white/10 bg-slate-900/50 p-3 sm:p-4">
-        <h2 className="text-white font-semibold text-sm mb-3">Daily Activity by Status</h2>
+      {/* Daily chart */}
+      <Card title="Daily Activity by Status">
         {isLoading ? (
-          <div className="h-64 flex items-center justify-center">
-            <div className="w-6 h-6 border-2 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
-          </div>
+          <ChartSkeleton h="h-56" />
         ) : dailyChart.length === 0 ? (
           <p className="text-slate-500 text-center py-12 text-sm">No daily activity recorded yet.</p>
         ) : (
-          <div className="h-64 w-full">
+          <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={dailyChart} margin={{ top: 4, right: 8, left: -10, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
@@ -168,42 +219,49 @@ export default function CADReport() {
             </ResponsiveContainer>
           </div>
         )}
-      </div>
+      </Card>
 
-      <div className="rounded-xl border border-white/10 bg-slate-900/50 p-3 sm:p-4 overflow-x-auto">
-        <h2 className="text-white font-semibold text-sm mb-3">Per-Unit Breakdown</h2>
-        <table className="w-full text-xs min-w-[640px]">
-          <thead>
-            <tr className="text-slate-400 text-left border-b border-white/10">
-              <th className="py-2 pr-3 font-medium">Unit</th>
-              <th className="py-2 px-3 font-medium">Runs</th>
-              <th className="py-2 px-3 font-medium">Avg Response</th>
-              <th className="py-2 px-3 font-medium">On-Call Time</th>
-              {STATUS_ORDER.map(s => (
-                <th key={s} className="py-2 px-2 font-medium whitespace-nowrap" title={s}>{s}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {data?.units?.map(u => (
-              <tr key={u.unit_id} className="border-b border-white/5 hover:bg-white/5">
-                <td className="py-2 pr-3 text-white font-medium">{u.unit_name}</td>
-                <td className="py-2 px-3 text-slate-300">{u.call_count}</td>
-                <td className="py-2 px-3 text-slate-300">{fmtMin(u.response_time_avg)}</td>
-                <td className="py-2 px-3 text-slate-300">{fmtMin(u.on_call_minutes)}</td>
+      {/* Per-unit table */}
+      <Card title="Per-Unit Breakdown">
+        <div className="overflow-x-auto -mx-3 sm:-mx-4 px-3 sm:px-4">
+          <table className="w-full text-xs min-w-[680px]">
+            <thead>
+              <tr className="text-slate-400 text-left border-b border-white/10">
+                <th className="py-2 pr-3 font-medium">Unit</th>
+                <th className="py-2 px-3 font-medium text-right">Runs</th>
+                <th className="py-2 px-3 font-medium text-right">Avg Response</th>
+                <th className="py-2 px-3 font-medium text-right">On-Call</th>
                 {STATUS_ORDER.map(s => (
-                  <td key={s} className="py-2 px-2 text-slate-400">
-                    {u.status_breakdown?.[s] ? fmtMin(u.status_breakdown[s]) : '—'}
-                  </td>
+                  <th key={s} className="py-2 px-2 font-medium whitespace-nowrap text-right" title={s}>
+                    <span className="inline-flex items-center gap-1 justify-end">
+                      <span className="w-2 h-2 rounded-sm" style={{ background: STATUS_COLORS[s] }} />
+                      {s}
+                    </span>
+                  </th>
                 ))}
               </tr>
-            ))}
-            {(!data?.units || data.units.length === 0) && (
-              <tr><td colSpan={4 + STATUS_ORDER.length} className="py-6 text-center text-slate-500">No data</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {data?.units?.map(u => (
+                <tr key={u.unit_id} className="border-b border-white/5 hover:bg-white/5">
+                  <td className="py-2 pr-3 text-white font-medium">{u.unit_name}</td>
+                  <td className="py-2 px-3 text-slate-300 text-right">{u.call_count}</td>
+                  <td className={`py-2 px-3 text-right font-medium ${responseTone(u.response_time_avg)}`}>{fmtMin(u.response_time_avg)}</td>
+                  <td className="py-2 px-3 text-slate-300 text-right">{fmtMin(u.on_call_minutes)}</td>
+                  {STATUS_ORDER.map(s => (
+                    <td key={s} className="py-2 px-2 text-slate-400 text-right">
+                      {u.status_breakdown?.[s] ? fmtMin(u.status_breakdown[s]) : '—'}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              {(!data?.units || data.units.length === 0) && (
+                <tr><td colSpan={4 + STATUS_ORDER.length} className="py-6 text-center text-slate-500">No data</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
     </div>
   );
 }
