@@ -335,16 +335,20 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
   });
 
   const deleteUserMutation = useMutation({
-    mutationFn: (userId) => base44.entities.User.delete(userId),
+    mutationFn: async (userId) => {
+      const res = await base44.functions.invoke('deleteUser', { userId });
+      return res.data;
+    },
     onSuccess: () => {
-      toast.success('User deleted successfully');
+      toast.success('User deleted — login access revoked');
       queryClient.invalidateQueries({ queryKey: ['all-users-management'] });
       queryClient.invalidateQueries({ queryKey: ['all-users'] });
       setConfirmDialog({ open: false, user: null, action: null });
     },
     onError: (error) => {
       console.error('Error deleting user:', error);
-      toast.error(`Failed to delete user: ${error.message || 'Unknown error'}`);
+      const msg = error?.response?.data?.error || error?.message || 'Unknown error';
+      toast.error(`Failed to delete user: ${msg}`);
     }
   });
 
@@ -498,7 +502,7 @@ export default function UserManagement({ currentUserEmail, defaultCollapsed = fa
               <div>
                 <p className="text-red-400 font-medium mb-2">⚠️ This action cannot be undone!</p>
                 <p className="text-slate-300">
-                  This will permanently delete <span className="text-white font-medium">{getUserDisplayName(confirmDialog.user) || confirmDialog.user?.email}</span> and all their data from the system.
+                  This will permanently delete <span className="text-white font-medium">{getUserDisplayName(confirmDialog.user) || confirmDialog.user?.email}</span>, revoke their login access, and remove their profile data. They will need to create a new account to sign back in.
                 </p>
               </div>
             ) : (
