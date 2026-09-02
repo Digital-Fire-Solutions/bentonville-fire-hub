@@ -1,13 +1,12 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 
-Deno.serve(async (req) => {
+export default async function(req: Request): Promise<Response> {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
 
-    if (!user) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    // Enforce authentication — only logged-in users may search.
+    const user = await base44.auth.me();
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { query, type } = await req.json();
 
@@ -17,21 +16,23 @@ Deno.serve(async (req) => {
 
     const searchTerms = query.toLowerCase().trim().split(/\s+/);
 
-    // Get all indexed protocols
-    let indexedProtocols = await base44.entities.ProtocolSearchIndex.list();
-    
+    // Read the search index as the service role for reliability — the index is
+    // derived public protocol content with no row-level security, so a user
+    // token quirk can't break the data fetch. Auth is still enforced above.
+    const indexedProtocols = await base44.asServiceRole.entities.ProtocolSearchIndex.list();
+
     // Filter by type if specified
-    if (type && type !== 'all') {
-      indexedProtocols = indexedProtocols.filter(p => p.protocol_type === type);
-    }
+    const scoped = (type && type !== 'all')
+      ? indexedProtocols.filter(p => p.protocol_type === type)
+      : indexedProtocols;
 
     const results = [];
 
-    for (const indexed of indexedProtocols) {
+    for (const indexed of scoped) {
       const matches = [];
       let score = 0;
 
-      // Check title match (highest priority)
+      // Title match (highest priority)
       const titleLower = (indexed.protocol_title || '').toLowerCase();
       for (const term of searchTerms) {
         if (titleLower.includes(term)) {
@@ -44,19 +45,15 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Check section/subcategory match
+      // Section / subcategory match
       const sectionLower = (indexed.section || '').toLowerCase();
       const subcategoryLower = (indexed.subcategory || '').toLowerCase();
       for (const term of searchTerms) {
-        if (sectionLower.includes(term)) {
-          score += 5;
-        }
-        if (subcategoryLower.includes(term)) {
-          score += 5;
-        }
+        if (sectionLower.includes(term)) score += 5;
+        if (subcategoryLower.includes(term)) score += 5;
       }
 
-      // Check keywords match
+      // Keyword match
       const keywords = indexed.keywords || [];
       for (const keyword of keywords) {
         const keywordLower = keyword.toLowerCase();
@@ -74,34 +71,35 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Check content chunks for matches
+      // Content chunk match
       const chunks = indexed.content_chunks || [];
       for (const chunk of chunks) {
         const chunkLower = chunk.toLowerCase();
         for (const term of searchTerms) {
           if (chunkLower.includes(term)) {
             score += 1;
-            // Only add first few content matches
             if (matches.filter(m => m.type === 'content').length < 3) {
+              const snippet = truncateAroundMatch(chunk, term, 150);
               matches.push({
                 type: 'content',
-                text: truncateAroundMatch(chunk, term, 150),
-                highlight: highlightMatch(truncateAroundMatch(chunk, term, 150), term)
+                text: snippet,
+                highlight: highlightMatch(snippet, term)
               });
             }
           }
         }
       }
 
-      // Check full content text
+      // Full content text fallback
       const contentLower = (indexed.content_text || '').toLowerCase();
       for (const term of searchTerms) {
         if (contentLower.includes(term) && !matches.some(m => m.type === 'content')) {
           score += 1;
+          const snippet = truncateAroundMatch(indexed.content_text, term, 150);
           matches.push({
             type: 'content',
-            text: truncateAroundMatch(indexed.content_text, term, 150),
-            highlight: highlightMatch(truncateAroundMatch(indexed.content_text, term, 150), term)
+            text: snippet,
+            highlight: highlightMatch(snippet, term)
           });
         }
       }
@@ -115,25 +113,23 @@ Deno.serve(async (req) => {
           subcategory: indexed.subcategory,
           updated_date: indexed.last_indexed,
           score,
-          matches: matches.slice(0, 5) // Limit to 5 matches per result
+          matches: matches.slice(0, 5)
         });
       }
     }
 
-    // Sort by score descending
     results.sort((a, b) => b.score - a.score);
 
-    return Response.json({ 
+    return Response.json({
       success: true,
       query,
-      results: results.slice(0, 20), // Limit to top 20 results
+      results: results.slice(0, 20),
       total: results.length
     });
-
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
-});
+}
 
 function highlightMatch(text, term) {
   if (!text) return '';
@@ -146,16 +142,16 @@ function truncateAroundMatch(text, term, maxLength) {
   const lowerText = text.toLowerCase();
   const lowerTerm = term.toLowerCase();
   const index = lowerText.indexOf(lowerTerm);
-  
+
   if (index === -1) return text.substring(0, maxLength) + '...';
-  
+
   const start = Math.max(0, index - 60);
   const end = Math.min(text.length, index + term.length + 90);
-  
+
   let result = text.substring(start, end);
   if (start > 0) result = '...' + result;
   if (end < text.length) result = result + '...';
-  
+
   return result;
 }
 
