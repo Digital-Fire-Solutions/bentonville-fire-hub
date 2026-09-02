@@ -32,7 +32,7 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
               <img src={logoUrl} alt="Logo" loading="eager" className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-lg object-contain border border-white/10" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-xl font-bold text-white tracking-tight truncate">{headerText}</h1>
+              <h1 className="text-sm sm:text-xl font-bold text-white tracking-tight leading-tight">{headerText}</h1>
               <p className="text-slate-400 text-xs font-medium truncate hidden sm:block">{headerSubtitle}</p>
             </div>
           </div>
