@@ -28,7 +28,7 @@
       "type": "string",
       "enum": [
         "In Service",
-        "Repairing",
+        "Reserve",
         "Out of Service"
       ],
       "default": "In Service",

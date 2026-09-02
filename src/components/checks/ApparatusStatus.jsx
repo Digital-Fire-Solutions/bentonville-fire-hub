@@ -2,10 +2,12 @@ import React, { useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApparatusData } from '../hooks/useApparatusData';
-import { Truck, AlertCircle, CheckCircle, Wrench, Edit, ChevronDown } from 'lucide-react';
+import { Truck, AlertCircle, CheckCircle, Archive, ChevronDown } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import GlassCard from '../ui/GlassCard';
+import ApparatusActionsMenu from './ApparatusActionsMenu';
+import { normalizeStatus } from '@/utils/checkStatus';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -16,13 +18,13 @@ import { toast } from 'sonner';
 
 const STATUS_COLORS = {
   'In Service': 'from-green-500 to-emerald-600',
-  'Repairing': 'from-amber-500 to-orange-600',
+  'Reserve': 'from-amber-500 to-orange-600',
   'Out of Service': 'from-red-500 to-rose-600'
 };
 
 const STATUS_ICONS = {
   'In Service': CheckCircle,
-  'Repairing': Wrench,
+  'Reserve': Archive,
   'Out of Service': AlertCircle
 };
 
@@ -66,6 +68,12 @@ export default function ApparatusStatus() {
     queryFn: () => base44.entities.ChecklistAlert.filter({ resolution_status: 'pending' })
   });
 
+  const { data: currentUser } = useQuery({
+    queryKey: ['current-user'],
+    queryFn: () => base44.auth.me(),
+    staleTime: 30 * 60 * 1000,
+  });
+
   const updateCategoryStatusMutation = useMutation({
     mutationFn: ({ id, status }) => base44.entities.CheckCategory.update(id, { current_status: status }),
     onSuccess: () => {
@@ -101,7 +109,7 @@ export default function ApparatusStatus() {
 
   const groupedByStatus = {
     'In Service': inServiceByStation,
-    'Repairing': categoriesWithAlerts.filter(c => c.current_status === 'Repairing'),
+    'Reserve': categoriesWithAlerts.filter(c => normalizeStatus(c.current_status) === 'Reserve'),
     'Out of Service': categoriesWithAlerts.filter(c => c.current_status === 'Out of Service')
   };
 
@@ -163,14 +171,14 @@ export default function ApparatusStatus() {
       changed_by_name: user.full_name
     });
 
-    // Notify all users when apparatus goes OOS or into repair
-    if (moveData.targetStatus === 'Out of Service' || moveData.targetStatus === 'Repairing') {
+    // Notify all users when apparatus goes OOS or into reserve
+    if (moveData.targetStatus === 'Out of Service' || moveData.targetStatus === 'Reserve') {
       const allUsers = await base44.entities.User.list();
       const stationName = stationsData.find(s => s.id === moveData.item.station_id)?.name || '';
       const notifTitle = moveData.targetStatus === 'Out of Service'
         ? `🚨 ${moveData.item.name} — Out of Service`
-        : `🔧 ${moveData.item.name} — Now Repairing`;
-      const notifMsg = `${moveData.item.name}${stationName ? ` (${stationName})` : ''} has been placed ${moveData.targetStatus === 'Out of Service' ? 'out of service' : 'in for repairs'}.${moveReason ? ` Reason: ${moveReason}` : ''} Updated by ${user.full_name}.`;
+        : `📦 ${moveData.item.name} — Placed in Reserve`;
+      const notifMsg = `${moveData.item.name}${stationName ? ` (${stationName})` : ''} has been placed ${moveData.targetStatus === 'Out of Service' ? 'out of service' : 'in reserve'}.${moveReason ? ` Reason: ${moveReason}` : ''} Updated by ${user.full_name}.`;
       await Promise.all(allUsers.map(u =>
         base44.entities.Notification.create({
           user_email: u.email,
@@ -275,15 +283,7 @@ export default function ApparatusStatus() {
                                             {item.hasAlert && <AlertCircle className="w-4 h-4 text-red-400" />}
                                           </div>
                                         </div>
-                                        <button
-                                          onClick={(e) => {
-                                            e.preventDefault();
-                                            navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
-                                          }}
-                                          className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
-                                        >
-                                          <Edit className="w-4 h-4" />
-                                        </button>
+                                        <ApparatusActionsMenu apparatus={item} stations={stations} currentUser={currentUser} />
                                       </div>
                                     </div>
                                   ))}
@@ -313,15 +313,7 @@ export default function ApparatusStatus() {
                                 </div>
                                 <span className="text-xs text-slate-500 block mt-1">Station {stations.find(s => s.id === item.station_id)?.number}</span>
                               </div>
-                              <button
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  navigate(createPageUrl('CategoryDetail'), { state: { categoryId: item.id } });
-                                }}
-                                className="p-2 rounded hover:bg-slate-600/50 text-slate-400 hover:text-white transition-colors"
-                              >
-                                <Edit className="w-4 h-4" />
-                              </button>
+                              <ApparatusActionsMenu apparatus={item} stations={stations} currentUser={currentUser} />
                             </div>
                           </div>
                         ))

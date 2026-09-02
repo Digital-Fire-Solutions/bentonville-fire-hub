@@ -9,6 +9,8 @@ import { ChevronRight, Wrench, Building2, ClipboardList, BookOpen, AlertTriangle
 import { Progress } from '../ui/progress';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { requiresDailyCheck, normalizeStatus } from '@/utils/checkStatus';
+import ApparatusActionsMenu from './ApparatusActionsMenu';
 
 export default function ApparatusCheckSelector({ currentUser, onNavigationChange }) {
   const { categories } = useApparatusData();
@@ -72,9 +74,9 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
     ? categories.filter(c => c.station_id === selectedStation.id && c.is_active).sort((a, b) => a.order - b.order)
     : [];
 
-  const totalApparatus = categories.filter(c => c.is_active).length;
+  const totalApparatus = categories.filter(c => c.is_active && requiresDailyCheck(c)).length;
   const totalCheckedToday = categories.filter(c => {
-    if (!c.last_check_date || !c.is_active) return false;
+    if (!c.last_check_date || !c.is_active || !requiresDailyCheck(c)) return false;
     return new Date(c.last_check_date).toDateString() === new Date().toDateString();
   }).length;
   const totalOpenAlerts = allOpenAlerts.length;
@@ -146,28 +148,42 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
 
         {stationTab === 'checks' && (
           <div className="grid md:grid-cols-2 gap-4">
-            {stationApparatus.map(apparatus => (
-              <GlassCard key={apparatus.id} className="p-4 hover:bg-slate-800/50 transition-colors border border-slate-700/50 cursor-pointer group" onClick={() => setSelectedCategory(apparatus)}>
+            {stationApparatus.map(apparatus => {
+              const needsCheck = requiresDailyCheck(apparatus);
+              const status = normalizeStatus(apparatus.current_status);
+              return (
+              <GlassCard key={apparatus.id} className={`p-4 transition-colors border border-slate-700/50 group ${needsCheck ? 'hover:bg-slate-800/50 cursor-pointer' : 'opacity-75'}`} onClick={needsCheck ? () => setSelectedCategory(apparatus) : undefined}>
                 <div className="space-y-3">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{apparatus.name}</h3>
-                      <p className="text-xs text-slate-400 mt-1">{getCheckStatus(apparatus)}</p>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{apparatus.name}</h3>
+                        {!needsCheck && (
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full border ${status === 'Out of Service' ? 'bg-red-500/20 text-red-300 border-red-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'}`}>{status}</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-400 mt-1">{needsCheck ? getCheckStatus(apparatus) : 'No daily check required'}</p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition" />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Check Status</span>
-                      <span className={`font-semibold ${apparatus.last_check_status === 'pass' ? 'text-green-400' : apparatus.last_check_status === 'fail' ? 'text-red-400' : 'text-slate-400'}`}>
-                        {apparatus.last_check_status || 'Pending'}
-                      </span>
+                    <div className="flex items-center gap-1">
+                      <ApparatusActionsMenu apparatus={apparatus} stations={stations} currentUser={currentUser} />
+                      {needsCheck && <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition" />}
                     </div>
-                    <Progress value={getCheckProgress(apparatus)} className="h-2" />
                   </div>
+                  {needsCheck && (
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-400">Check Status</span>
+                        <span className={`font-semibold ${apparatus.last_check_status === 'pass' ? 'text-green-400' : apparatus.last_check_status === 'fail' ? 'text-red-400' : 'text-slate-400'}`}>
+                          {apparatus.last_check_status || 'Pending'}
+                        </span>
+                      </div>
+                      <Progress value={getCheckProgress(apparatus)} className="h-2" />
+                    </div>
+                  )}
                 </div>
               </GlassCard>
-            ))}
+              );
+            })}
             {stationApparatus.length === 0 && (
               <GlassCard className="p-6 text-center text-slate-400 col-span-2"><p>No apparatus at this station.</p></GlassCard>
             )}
@@ -211,7 +227,9 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {stations.map(station => {
           const stApparatus = categories.filter(c => c.station_id === station.id && c.is_active);
-          const checkedToday = stApparatus.filter(a => a.last_check_date && new Date(a.last_check_date).toDateString() === new Date().toDateString()).length;
+          const requiredApparatus = stApparatus.filter(requiresDailyCheck);
+          const reserveCount = stApparatus.length - requiredApparatus.length;
+          const checkedToday = requiredApparatus.filter(a => a.last_check_date && new Date(a.last_check_date).toDateString() === new Date().toDateString()).length;
           const stationOpenAlerts = allOpenAlerts.filter(a => a.station_id === station.id).length;
           const stationColor = station.color || 'bg-blue-600';
           const borderColor = stationColor.replace('bg-', 'border-');
@@ -234,7 +252,7 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
                     </div>
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">{station.name}</h3>
-                      <p className="text-xs text-slate-400 mt-1">{stApparatus.length} apparatus{stationOpenAlerts > 0 ? ` · ${stationOpenAlerts} open alert${stationOpenAlerts > 1 ? 's' : ''}` : ''}</p>
+                      <p className="text-xs text-slate-400 mt-1">{requiredApparatus.length} to check{reserveCount > 0 ? ` · ${reserveCount} reserve/OOS` : ''}{stationOpenAlerts > 0 ? ` · ${stationOpenAlerts} alert${stationOpenAlerts > 1 ? 's' : ''}` : ''}</p>
                     </div>
                   </div>
                   <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-400 transition" />
@@ -242,9 +260,9 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-400">Daily Progress</span>
-                    <span className="font-semibold text-blue-400">{checkedToday}/{stApparatus.length}</span>
+                    <span className="font-semibold text-blue-400">{requiredApparatus.length > 0 ? `${checkedToday}/${requiredApparatus.length}` : 'No checks req.'}</span>
                   </div>
-                  <Progress value={stApparatus.length > 0 ? (checkedToday / stApparatus.length) * 100 : 0} className="h-2" />
+                  <Progress value={requiredApparatus.length > 0 ? (checkedToday / requiredApparatus.length) * 100 : 0} className="h-2" />
                 </div>
               </div>
             </GlassCard>
