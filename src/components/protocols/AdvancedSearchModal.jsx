@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -82,6 +82,7 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
   const [sortBy, setSortBy] = useState('relevance');
   const [dateFilter, setDateFilter] = useState('all');
   const [searchCategory, setSearchCategory] = useState('all');
+  const requestIdRef = useRef(0);
   
   const { isOnline, offlineProtocols, offlineIndex } = useOfflineProtocols();
 
@@ -197,6 +198,7 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
         return;
       }
 
+      const reqId = ++requestIdRef.current;
       setIsSearching(true);
       setHasSearched(true);
 
@@ -208,6 +210,9 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
         } else {
           searchResults = searchOffline(searchQuery, type);
         }
+
+        // Drop stale responses so a slow earlier request can't overwrite a newer one.
+        if (reqId !== requestIdRef.current) return;
         
         // Apply date filter
         if (dateFilter !== 'all') {
@@ -237,13 +242,14 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
         setResults(searchResults);
       } catch (error) {
         console.error('Search error:', error);
+        if (reqId !== requestIdRef.current) return;
         // Fall back to offline search on error
         const offlineResults = searchOffline(searchQuery, type);
         setResults(offlineResults);
       } finally {
-        setIsSearching(false);
+        if (reqId === requestIdRef.current) setIsSearching(false);
       }
-    }, 300),
+    }, 250),
     [isOnline, searchOnline, searchOffline, dateFilter, sortBy]
   );
 

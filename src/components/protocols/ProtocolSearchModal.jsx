@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -14,6 +14,7 @@ export default function ProtocolSearchModal({ isOpen, onClose, defaultType = 'al
   const [isSearching, setIsSearching] = useState(false);
   const [searchType, setSearchType] = useState(defaultType);
   const [hasSearched, setHasSearched] = useState(false);
+  const requestIdRef = useRef(0);
 
   const performSearch = useCallback(
     debounce(async (searchQuery, type) => {
@@ -23,6 +24,7 @@ export default function ProtocolSearchModal({ isOpen, onClose, defaultType = 'al
         return;
       }
 
+      const reqId = ++requestIdRef.current;
       setIsSearching(true);
       setHasSearched(true);
 
@@ -32,6 +34,9 @@ export default function ProtocolSearchModal({ isOpen, onClose, defaultType = 'al
           type: type === 'all' ? null : type
         });
 
+        // Drop stale responses so a slow earlier request can't overwrite a newer one.
+        if (reqId !== requestIdRef.current) return;
+
         if (response.data.success) {
           setResults(response.data.results);
         } else {
@@ -39,11 +44,11 @@ export default function ProtocolSearchModal({ isOpen, onClose, defaultType = 'al
         }
       } catch (error) {
         console.error('Search error:', error);
-        setResults([]);
+        if (reqId === requestIdRef.current) setResults([]);
       } finally {
-        setIsSearching(false);
+        if (reqId === requestIdRef.current) setIsSearching(false);
       }
-    }, 300),
+    }, 250),
     []
   );
 
