@@ -184,32 +184,29 @@ export default function ApparatusCheckSelector({ currentUser, onNavigationChange
   // View: station list
   return (
     <div className="space-y-4">
-      <GlassCard className="p-4 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/20">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            <Wrench className="w-7 h-7 text-blue-400 flex-shrink-0" />
-            <div>
-              <h2 className="text-xl font-bold text-white">Apparatus Checks</h2>
-              <p className="text-slate-400 text-xs">Select your station to begin daily inspection</p>
-            </div>
+      <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-800/40 border border-slate-700/50">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+            <Wrench className="w-4 h-4 text-blue-400" />
           </div>
-          <div className="flex items-center gap-3">
-            <div className="text-center">
-              <p className="text-2xl font-bold text-blue-400">{totalCheckedToday}<span className="text-slate-500 text-sm font-normal">/{totalApparatus}</span></p>
-              <p className="text-xs text-slate-400">Checked Today</p>
-            </div>
-            {totalOpenAlerts > 0 && (
-              <div className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-500/30">
-                <AlertTriangle className="w-4 h-4 text-amber-400" />
-                <div>
-                  <p className="text-amber-300 font-bold text-sm leading-none">{totalOpenAlerts}</p>
-                  <p className="text-amber-400/70 text-xs">Open Alerts</p>
-                </div>
-              </div>
-            )}
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-white leading-tight">Apparatus Checks</h2>
+            <p className="text-slate-400 text-[11px] leading-tight">Select your station to begin</p>
           </div>
         </div>
-      </GlassCard>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-500/15 border border-blue-500/30">
+            <span className="text-blue-300 font-bold text-sm leading-none">{totalCheckedToday}<span className="text-slate-500 font-normal">/{totalApparatus}</span></span>
+            <span className="text-blue-400/70 text-[11px] leading-none">today</span>
+          </div>
+          {totalOpenAlerts > 0 && (
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+              <span className="text-amber-300 font-bold text-sm leading-none">{totalOpenAlerts}</span>
+            </div>
+          )}
+        </div>
+      </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {stations.map(station => {
