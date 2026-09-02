@@ -136,8 +136,8 @@ export default function Home() {
       >
         <div className="flex flex-col gap-3 md:gap-4 max-w-6xl mx-auto w-full">
 
-          {/* CAD Board — always shown */}
-          <CADBoardWidget />
+          {/* CAD Board — temporarily hidden pending approval */}
+          {/* <CADBoardWidget /> */}
 
           {/* Operations Hub — EMS / Fire / Training */}
           {hubItems.length > 0 && <HubNav items={hubItems} />}
