@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useOfflineProtocols } from './OfflineManager';
-import { X, Send, Loader2, WifiOff, Minimize2, Maximize2, ExternalLink, FileText } from 'lucide-react';
+import { X, Send, Loader2, Minimize2, Maximize2, ExternalLink, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -102,7 +101,6 @@ const BOT_CONFIG = {
 
 export default function OfflineJarvis({ protocolType = 'EMS' }) {
   const botConfig = BOT_CONFIG[protocolType] || BOT_CONFIG.EMS;
-  const { isOnline, offlineProtocols, offlineIndex } = useOfflineProtocols();
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -120,104 +118,16 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      const offlineCount = offlineIndex.filter(p => p.type === protocolType).length;
       const greeting = protocolType === 'Fire'
         ? `Hey there, buddy! Captain Query here. I've been fightin' fires in this department for years, and I'm wicked happy to help ya out. Whether you need info on SOGs, hazmat, rescue ops, or anything fire-related, I got ya covered, kid. What can I do for ya?`
         : `Good day to you. I am Jarvis, at your service. It would be my distinct pleasure to assist you with any matters pertaining to emergency medical protocols, medications, or patient care procedures. I have access to our comprehensive protocol library as well as the most current medical resources. How may I be of assistance?`;
       
       setMessages([{
         role: 'assistant',
-        content: isOnline 
-          ? greeting
-          : `I'm operating in **offline mode**. I have access to ${offlineCount} downloaded ${protocolType} protocols.\n\nI can help you:\n- Search through downloaded protocols\n- Answer questions based on cached content\n- Find specific information\n\n*Note: My capabilities are limited to downloaded content only.*`
+        content: greeting
       }]);
     }
-  }, [isOpen, isOnline, protocolType]);
-
-  const searchOfflineProtocols = (query) => {
-    const expandedTerms = expandSearchTerms(query, protocolType);
-    const results = [];
-
-    Object.values(offlineProtocols).forEach(protocol => {
-      if (protocol.type !== protocolType) return;
-      
-      let score = 0;
-      const matches = [];
-      const titleLower = protocol.title.toLowerCase();
-      const sectionLower = protocol.section.toLowerCase();
-
-      // Check each expanded term
-      expandedTerms.forEach(term => {
-        // Check title
-        if (titleLower.includes(term)) {
-          score += 10;
-          if (!matches.some(m => m.startsWith('Title:'))) {
-            matches.push(`Title: ${protocol.title}`);
-          }
-        }
-
-        // Check section
-        if (sectionLower.includes(term)) {
-          score += 5;
-          if (!matches.some(m => m.startsWith('Section:'))) {
-            matches.push(`Section: ${protocol.section}`);
-          }
-        }
-
-        // Check indexed content if available
-        if (protocol.indexData) {
-          if (protocol.indexData.keywords?.some(k => k.toLowerCase().includes(term))) {
-            score += 8;
-            if (!matches.includes('Matched keywords')) {
-              matches.push('Matched keywords');
-            }
-          }
-          if (protocol.indexData.content_text?.toLowerCase().includes(term)) {
-            score += 3;
-            // Extract snippet around match
-            const idx = protocol.indexData.content_text.toLowerCase().indexOf(term);
-            if (idx !== -1 && !matches.some(m => m.startsWith('Content:'))) {
-              const start = Math.max(0, idx - 50);
-              const end = Math.min(protocol.indexData.content_text.length, idx + term.length + 50);
-              const snippet = '...' + protocol.indexData.content_text.slice(start, end) + '...';
-              matches.push(`Content: "${snippet}"`);
-            }
-          }
-        }
-      });
-
-      if (score > 0) {
-        results.push({ protocol, score, matches });
-      }
-    });
-
-    return results.sort((a, b) => b.score - a.score).slice(0, 5);
-  };
-
-  const generateOfflineResponse = (query) => {
-    const results = searchOfflineProtocols(query);
-    
-    if (results.length === 0) {
-      return `I couldn't find any relevant information in your downloaded protocols for "${query}".\n\nTry:\n- Using different keywords\n- Downloading more protocols when online\n- Checking if the protocol you need is available offline`;
-    }
-
-    let response = `Based on your downloaded protocols, here's what I found:\n\n`;
-    
-    results.forEach((result, i) => {
-      response += `**${i + 1}. ${result.protocol.title}**\n`;
-      response += `*${result.protocol.section}${result.protocol.subcategory ? ` > ${result.protocol.subcategory}` : ''}*\n`;
-      result.matches.forEach(match => {
-        if (match.startsWith('Content:')) {
-          response += `${match}\n`;
-        }
-      });
-      response += '\n';
-    });
-
-    response += `\n*Showing ${results.length} result(s) from offline protocols. Connect to the internet for full Jarvis capabilities.*`;
-    
-    return response;
-  };
+  }, [isOpen, protocolType]);
 
   const handleSend = async () => {
     if (!inputValue.trim() || isLoading) return;
@@ -227,16 +137,8 @@ export default function OfflineJarvis({ protocolType = 'EMS' }) {
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setIsLoading(true);
 
-    if (!isOnline) {
-      // Offline mode - search local protocols
-      setTimeout(() => {
-        const response = generateOfflineResponse(userMessage);
-        setMessages(prev => [...prev, { role: 'assistant', content: response }]);
-        setIsLoading(false);
-      }, 500);
-    } else {
-      // Online mode - use agent for admin actions or LLM for general queries
-      try {
+    // Use agent for admin actions or LLM for general queries
+    try {
         const agentName = protocolType === 'Fire' ? 'fire_assistant' : 'ems_assistant';
         const isAdminAction = /bulletin|event|calendar|weather alert|create|add|update|delete|change|post|schedule/i.test(userMessage);
 
@@ -447,14 +349,13 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
             setIsLoading(false);
           }
         }
-      } catch (error) {
-        console.error('Error:', error);
-        setMessages(prev => [...prev, { 
-          role: 'assistant', 
-          content: 'Sorry, I encountered an error. Please try again.' 
-        }]);
-        setIsLoading(false);
-      }
+    } catch (error) {
+      console.error('Error:', error);
+      setMessages(prev => [...prev, { 
+        role: 'assistant', 
+        content: 'Sorry, I encountered an error. Please try again.' 
+      }]);
+      setIsLoading(false);
     }
   };
 
@@ -484,9 +385,6 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
                 alt={botConfig.name}
                 className="w-full h-full object-cover"
               />
-              {!isOnline && (
-                <WifiOff className="w-4 h-4 absolute -top-1 -right-1 text-amber-400" />
-              )}
             </div>
           </motion.button>
         )}
@@ -521,11 +419,6 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
                               <div>
                                 <div className="flex items-center gap-2">
                                   <h3 className="font-semibold text-white">{botConfig.name}</h3>
-                                  {!isOnline && (
-                                    <span className="text-xs bg-amber-500/30 text-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-                                      <WifiOff className="w-3 h-3" /> Offline
-                                    </span>
-                                  )}
                                 </div>
                                 <p className="text-xs text-white/70">{botConfig.description}</p>
                               </div>
@@ -545,16 +438,6 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
                 </button>
               </div>
             </div>
-
-            {/* Offline banner */}
-            {!isOnline && (
-              <div className="px-4 py-2 bg-amber-600/20 border-b border-amber-500/30">
-                <p className="text-amber-200 text-xs flex items-center gap-2">
-                  <WifiOff className="w-3 h-3" />
-                  Limited to {offlineIndex.filter(p => p.type === protocolType).length} downloaded protocols
-                </p>
-              </div>
-            )}
 
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -639,7 +522,7 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
                                       value={inputValue}
                                       onChange={(e) => setInputValue(e.target.value)}
                                       onKeyPress={handleKeyPress}
-                                      placeholder={isOnline ? `Ask ${botConfig.name} anything...` : "Search offline protocols..."}
+                                      placeholder={`Ask ${botConfig.name} anything...`}
                                       className="flex-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
                                       disabled={isLoading}
                                     />

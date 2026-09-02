@@ -16,7 +16,6 @@ import PediatricWeightModal from '../components/protocols/PediatricWeightModal';
 import AdvancedSearchModal from '../components/protocols/AdvancedSearchModal';
 import MedicationCalculator from '../components/protocols/MedicationCalculator';
 import OfflineJarvis from '../components/protocols/OfflineJarvis';
-import OfflineManager, { useOfflineProtocols } from '../components/protocols/OfflineManager';
 
 const DEFAULT_EMS_SECTIONS = [
   { name: 'General Guidelines', icon: '📋', color: 'from-blue-600 to-blue-700',
@@ -50,21 +49,7 @@ export default function EMSProtocols() {
   const [showPediatricModal, setShowPediatricModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showMedicationCalc, setShowMedicationCalc] = useState(false);
-  const [showOfflineManager, setShowOfflineManager] = useState(false);
   const queryClient = useQueryClient();
-  const { offlineIndex, isOnline, downloadAllProtocols } = useOfflineProtocols();
-  const [isDownloadingAll, setIsDownloadingAll] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState(null);
-  const emsOfflineCount = offlineIndex.filter(p => p.type === 'EMS').length;
-
-  const handleDownloadAll = async () => {
-    setIsDownloadingAll(true);
-    setDownloadProgress({ downloaded: 0, total: 0 });
-    const result = await downloadAllProtocols('EMS', (p) => setDownloadProgress(p));
-    setDownloadProgress(result);
-    setIsDownloadingAll(false);
-    setTimeout(() => setDownloadProgress(null), 4000);
-  };
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -244,42 +229,7 @@ export default function EMSProtocols() {
 
       <ContentContainer>
 
-                {/* Offline Download Banner */}
-        {isOnline && emsOfflineCount === 0 && (
-          <div className="mb-4 flex items-center gap-3 p-4 bg-cyan-600/10 border border-cyan-500/30 rounded-xl">
-            <div className="flex-1">
-              <p className="text-cyan-300 font-semibold text-sm">📥 Download All EMS Protocols for Offline Access</p>
-              <p className="text-slate-400 text-xs mt-0.5">Save all PDFs locally so they open instantly — no internet required</p>
-            </div>
-            <button
-              onClick={handleDownloadAll}
-              disabled={isDownloadingAll}
-              className="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-xl text-sm transition-colors flex-shrink-0 disabled:opacity-60"
-            >
-              {isDownloadingAll ? (
-                <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />{downloadProgress ? `${downloadProgress.downloaded}/${downloadProgress.total || '?'}` : 'Starting...'}</>
-              ) : 'Download All'}
-            </button>
-          </div>
-        )}
-        {!isOnline && emsOfflineCount === 0 && (
-          <div className="mb-4 p-3 bg-amber-600/10 border border-amber-500/30 rounded-xl">
-            <p className="text-amber-300 text-sm">⚠️ You're offline and no protocols are cached. Connect to the internet and tap "Download All" to enable offline access.</p>
-          </div>
-        )}
-        {emsOfflineCount > 0 && (
-          <div className="mb-4 flex items-center justify-between p-3 bg-green-600/10 border border-green-500/30 rounded-xl">
-            <p className="text-green-300 text-sm">✅ {emsOfflineCount} EMS protocols available offline</p>
-            <button onClick={() => setShowOfflineManager(true)} className="text-xs text-green-400 underline">Manage</button>
-          </div>
-        )}
-        {downloadProgress && !isDownloadingAll && (
-          <div className="mb-4 p-3 bg-green-600/10 border border-green-500/30 rounded-xl">
-            <p className="text-green-300 text-sm">✅ Downloaded {downloadProgress.downloaded} protocols successfully!</p>
-          </div>
-        )}
-
-        {/* Search bar and favorites filter */}
+                {/* Search bar and favorites filter */}
                               <div className="mb-6 flex flex-wrap items-center gap-2 sm:gap-3">
                                 <motion.button
                                   whileHover={{ scale: 1.01 }}
@@ -415,12 +365,6 @@ export default function EMSProtocols() {
       />
 
       {aiAssistantsEnabled && <OfflineJarvis protocolType="EMS" />}
-
-      <OfflineManager
-        isOpen={showOfflineManager}
-        onClose={() => setShowOfflineManager(false)}
-        protocolType="EMS"
-      />
     </PageContainer>
   );
 }

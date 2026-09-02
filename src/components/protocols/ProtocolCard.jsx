@@ -6,7 +6,6 @@ import { format } from 'date-fns';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FavoriteButton from './FavoriteButton';
-import { OfflineDownloadButton } from './OfflineManager';
 
 export default function ProtocolCard({ protocol, onDelete, typeColor, isAdmin }) {
   const [currentUser, setCurrentUser] = useState(null);
@@ -64,7 +63,6 @@ export default function ProtocolCard({ protocol, onDelete, typeColor, isAdmin })
             <FileText className="w-6 h-6 text-slate-300" />
           </div>
           <div className="flex gap-1">
-            <OfflineDownloadButton protocol={protocol} size="sm" />
             <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="sm" />
             <button
               onClick={handleDownload}

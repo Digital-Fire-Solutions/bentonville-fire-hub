@@ -5,14 +5,13 @@ import { base44 } from '@/api/base44Client';
 import { 
   Search, X, Loader2, FileText, Tag, BookOpen, Activity, Flame, 
   Filter, Clock, ChevronDown, Stethoscope, Heart, Syringe, 
-  Thermometer, AlertTriangle, Wrench, WifiOff, Star
+  Thermometer, AlertTriangle, Wrench, Star
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { debounce } from 'lodash';
 import { format } from 'date-fns';
-import { useOfflineProtocols } from './OfflineManager';
 
 // Common medical terms mapping for symptom/condition search
 const MEDICAL_SYNONYMS = {
@@ -84,96 +83,6 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
   const [searchCategory, setSearchCategory] = useState('all');
   const requestIdRef = useRef(0);
   
-  const { isOnline, offlineProtocols, offlineIndex } = useOfflineProtocols();
-
-  // Offline search function
-  const searchOffline = useCallback((searchQuery, type) => {
-    if (!searchQuery || searchQuery.trim().length < 2) return [];
-    
-    const expandedTerms = expandSearchTerms(searchQuery);
-    const offlineResults = [];
-    
-    Object.values(offlineProtocols).forEach(protocol => {
-      if (type && type !== 'all' && protocol.type !== type) return;
-      
-      let score = 0;
-      const matches = [];
-      
-      // Search title
-      const titleLower = (protocol.title || '').toLowerCase();
-      expandedTerms.forEach(term => {
-        if (titleLower.includes(term)) {
-          score += 10;
-          if (!matches.some(m => m.type === 'title')) {
-            matches.push({
-              type: 'title',
-              highlight: highlightMatch(protocol.title, term)
-            });
-          }
-        }
-      });
-      
-      // Search section/subcategory
-      const sectionLower = (protocol.section || '').toLowerCase();
-      const subcatLower = (protocol.subcategory || '').toLowerCase();
-      expandedTerms.forEach(term => {
-        if (sectionLower.includes(term)) score += 5;
-        if (subcatLower.includes(term)) score += 5;
-      });
-      
-      // Search indexed content if available
-      if (protocol.indexData) {
-        const keywords = protocol.indexData.keywords || [];
-        keywords.forEach(keyword => {
-          const keywordLower = keyword.toLowerCase();
-          expandedTerms.forEach(term => {
-            if (keywordLower.includes(term)) {
-              score += 3;
-              if (matches.filter(m => m.type === 'keyword').length < 2) {
-                matches.push({
-                  type: 'keyword',
-                  highlight: highlightMatch(keyword, term)
-                });
-              }
-            }
-          });
-        });
-        
-        const contentText = (protocol.indexData.content_text || '').toLowerCase();
-        expandedTerms.forEach(term => {
-          if (contentText.includes(term)) {
-            score += 1;
-            if (matches.filter(m => m.type === 'content').length < 2) {
-              matches.push({
-                type: 'content',
-                highlight: highlightMatch(
-                  truncateAroundMatch(protocol.indexData.content_text, term, 120),
-                  term
-                )
-              });
-            }
-          }
-        });
-      }
-      
-      if (score > 0) {
-        offlineResults.push({
-          protocol_id: protocol.id,
-          protocol_title: protocol.title,
-          protocol_type: protocol.type,
-          section: protocol.section,
-          subcategory: protocol.subcategory,
-          updated_date: protocol.updated_date,
-          score,
-          matches,
-          isOffline: true
-        });
-      }
-    });
-    
-    return offlineResults.sort((a, b) => b.score - a.score);
-  }, [offlineProtocols]);
-
   // Online search function
   const searchOnline = useCallback(async (searchQuery, type) => {
     const expandedTerms = expandSearchTerms(searchQuery);
@@ -203,13 +112,7 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
       setHasSearched(true);
 
       try {
-        let searchResults = [];
-        
-        if (isOnline) {
-          searchResults = await searchOnline(searchQuery, type);
-        } else {
-          searchResults = searchOffline(searchQuery, type);
-        }
+        const searchResults = await searchOnline(searchQuery, type);
 
         // Drop stale responses so a slow earlier request can't overwrite a newer one.
         if (reqId !== requestIdRef.current) return;
@@ -243,14 +146,12 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
       } catch (error) {
         console.error('Search error:', error);
         if (reqId !== requestIdRef.current) return;
-        // Fall back to offline search on error
-        const offlineResults = searchOffline(searchQuery, type);
-        setResults(offlineResults);
+        setResults([]);
       } finally {
         if (reqId === requestIdRef.current) setIsSearching(false);
       }
     }, 250),
-    [isOnline, searchOnline, searchOffline, dateFilter, sortBy]
+    [searchOnline, dateFilter, sortBy]
   );
 
   useEffect(() => {
@@ -314,16 +215,6 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
         className="w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Offline Banner */}
-        {!isOnline && (
-          <div className="px-4 py-2 bg-amber-600/20 border-b border-amber-500/30 flex items-center gap-2">
-            <WifiOff className="w-4 h-4 text-amber-400" />
-            <span className="text-amber-200 text-sm">
-              Searching {offlineIndex.length} downloaded protocols
-            </span>
-          </div>
-        )}
-
         {/* Search Header */}
         <div className="p-4 border-b border-slate-700">
           <div className="flex items-center gap-3">
@@ -484,11 +375,6 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
                           <h4 className="text-white font-medium group-hover:text-blue-400 transition-colors truncate">
                             {result.protocol_title}
                           </h4>
-                          {result.isOffline && (
-                            <span className="text-xs bg-green-600/20 text-green-400 px-1.5 py-0.5 rounded">
-                              Offline
-                            </span>
-                          )}
                         </div>
                         <p className="text-slate-500 text-sm">
                           {result.section}{result.subcategory ? ` • ${result.subcategory}` : ''}
@@ -535,11 +421,6 @@ export default function AdvancedSearchModal({ isOpen, onClose, defaultType = 'al
         {results.length > 0 && (
           <div className="p-3 border-t border-slate-700 flex items-center justify-between text-sm text-slate-500">
             <span>{results.length} result{results.length !== 1 ? 's' : ''}</span>
-            {!isOnline && (
-              <span className="flex items-center gap-1 text-amber-400">
-                <WifiOff className="w-3 h-3" /> Offline results
-              </span>
-            )}
           </div>
         )}
       </motion.div>

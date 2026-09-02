@@ -11,7 +11,6 @@ import FavoriteButton from './FavoriteButton';
 import ProtocolComments from './ProtocolComments';
 import ProtocolSuggestions from './ProtocolSuggestions';
 
-import { OfflineDownloadButton, useOfflineProtocols } from './OfflineManager';
 import FeedbackModal from './FeedbackModal';
 
 pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -21,9 +20,6 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const queryClient = useQueryClient();
-  const { isOnline, isProtocolOffline, getOfflineProtocol } = useOfflineProtocols();
-  const isOffline = isProtocolOffline(protocol.id);
-  const [offlineSrc, setOfflineSrc] = useState(null);
   const [numPages, setNumPages] = useState(null);
   const [pageNumber, setPageNumber] = useState(initialPage || 1);
   const [pdfLoading, setPdfLoading] = useState(true);
@@ -75,17 +71,6 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
     setPdfError(false);
   }, [protocol.id]);
 
-  useEffect(() => {
-    if (isOffline) {
-      getOfflineProtocol(protocol.id).then(data => {
-        if (data?.offlineContent) setOfflineSrc(data.offlineContent);
-        else setOfflineSrc(null);
-      }).catch(() => setOfflineSrc(null));
-    } else {
-      setOfflineSrc(null);
-    }
-  }, [protocol.id, isOffline]);
-
   const handleDownload = () => {
     window.open(protocol.file_url, '_blank');
   };
@@ -111,7 +96,6 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
-          <OfflineDownloadButton protocol={protocol} size="lg" />
           <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="lg" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -213,7 +197,7 @@ export default function PDFViewer({ protocol, onDelete, isAdmin, initialPage }) 
           </div>
         )}
         <Document
-          file={offlineSrc || protocol.file_url}
+          file={protocol.file_url}
           onLoadSuccess={({ numPages }) => { setNumPages(numPages); setPdfLoading(false); setPdfError(false); }}
           onLoadError={() => { setPdfLoading(false); setPdfError(true); }}
           loading={null}
