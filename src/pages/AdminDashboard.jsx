@@ -11,12 +11,9 @@ import DepartmentSetup from '../components/admin/department/DepartmentSetup';
 import ScheduleReports from '../components/admin/ScheduleReports';
 import ChecklistManager from '../components/admin/ChecklistManager';
 import ChecklistAlertManager from '../components/admin/ChecklistAlertManager';
-import HomeLayoutEditor from '../components/admin/HomeLayoutEditor';
 import SectionManager from '../components/admin/SectionManager';
-import FeatureToggleManager from '../components/admin/FeatureToggleManager';
 import PdfIndexManager from '../components/admin/PdfIndexManager';
 import ITGuyAssistant from '../components/admin/ITGuyAssistant';
-import StationColorManager from '../components/admin/StationColorManager';
 
 import { motion } from 'framer-motion';
 import PageHeader from '../components/layout/PageHeader';
@@ -26,7 +23,7 @@ import GlassCard from '../components/ui/GlassCard';
 
 const TABS = [
   { id: 'department', label: 'Department Setup', icon: Building2, color: 'from-cyan-500 to-blue-600' },
-  { id: 'general', label: 'General Settings', icon: Settings, color: 'from-blue-500 to-indigo-600' },
+  { id: 'general', label: "Protocols/SOG's", icon: Settings, color: 'from-blue-500 to-indigo-600' },
   { id: 'checks', label: 'Department Checks', icon: CheckSquare, color: 'from-emerald-500 to-green-600' },
   { id: 'scheduler', label: 'Scheduler & Reports', icon: Calendar, color: 'from-orange-500 to-amber-600' },
   { id: 'users', label: 'User Management', icon: Users, color: 'from-purple-500 to-fuchsia-600' },
@@ -134,15 +131,6 @@ export default function AdminDashboard() {
 
           {activeTab === 'general' && (
             <div className="space-y-5">
-              <SectionPanel icon={Settings} title="Home Layout" color="from-blue-500 to-indigo-600">
-                <HomeLayoutEditor defaultCollapsed={true} />
-              </SectionPanel>
-              <SectionPanel icon={Settings} title="Station Colors" color="from-blue-500 to-cyan-600">
-                <StationColorManager defaultCollapsed={true} />
-              </SectionPanel>
-              <SectionPanel icon={Settings} title="Feature Toggles" color="from-blue-500 to-indigo-600">
-                <FeatureToggleManager defaultCollapsed={true} />
-              </SectionPanel>
               <SectionPanel icon={Database} title="PDF Indexing" color="from-blue-500 to-cyan-600">
                 <PdfIndexManager />
               </SectionPanel>
