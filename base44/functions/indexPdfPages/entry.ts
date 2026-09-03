@@ -29,13 +29,14 @@ async function processIndexing(protocol_id, protocol_file_url, base44) {
     // Index each page
     for (let i = 0; i < pageTexts.length; i++) {
       const pageText = pageTexts[i] || '';
-      const words = pageText.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
-      const uniqueWords = [...new Set(words)].slice(0, 20);
+      // Capture 3+ char words so acronyms like TXA, IV, IO are included
+      const words = pageText.toLowerCase().match(/\b[a-z]{3,}\b/g) || [];
+      const uniqueWords = [...new Set(words)].slice(0, 200);
 
       await base44.asServiceRole.entities.ProtocolPageIndex.create({
         protocol_id: protocol_id,
         page_number: i + 1,
-        content: pageText.substring(0, 5000),
+        content: pageText.substring(0, 8000),
         keywords: uniqueWords
       });
     }
