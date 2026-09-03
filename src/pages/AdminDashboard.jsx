@@ -13,7 +13,6 @@ import ChecklistManager from '../components/admin/ChecklistManager';
 import ChecklistAlertManager from '../components/admin/ChecklistAlertManager';
 import SectionManager from '../components/admin/SectionManager';
 import PdfIndexManager from '../components/admin/PdfIndexManager';
-import ITGuyAssistant from '../components/admin/ITGuyAssistant';
 
 import { motion } from 'framer-motion';
 import PageHeader from '../components/layout/PageHeader';
@@ -174,8 +173,6 @@ export default function AdminDashboard() {
           )}
         </motion.div>
       </ContentContainer>
-
-      <ITGuyAssistant />
     </PageContainer>
   );
 }
