@@ -27,6 +27,39 @@
       "default": true,
       "description": "Show/hide date widget on home"
     },
+    "quick_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Display name of the link"
+          },
+          "url": {
+            "type": "string",
+            "description": "Destination URL"
+          },
+          "color": {
+            "type": "string",
+            "default": "from-blue-400 to-blue-600",
+            "description": "Tailwind gradient classes for the link accent"
+          },
+          "iconBg": {
+            "type": "string",
+            "default": "bg-blue-500/20",
+            "description": "Tailwind background class for the icon container"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether this link is shown by default for all users"
+          }
+        }
+      },
+      "default": [],
+      "description": "Site-wide quick links shown on the home screen"
+    },
     "is_active": {
       "type": "boolean",
       "default": true,

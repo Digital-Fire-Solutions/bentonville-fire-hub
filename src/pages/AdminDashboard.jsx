@@ -3,16 +3,17 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import {
-  Shield, Settings, CheckSquare, Calendar, Users,
-  Building2, Database, Layers
+  Shield, Settings, Calendar, Users,
+  Building2, Database, Layers, Monitor, Layout, Zap
 } from 'lucide-react';
 import UserProfileSystem from '../components/admin/UserProfileSystem';
 import DepartmentSetup from '../components/admin/department/DepartmentSetup';
 import ScheduleReports from '../components/admin/ScheduleReports';
-import ChecklistManager from '../components/admin/ChecklistManager';
-import ChecklistAlertManager from '../components/admin/ChecklistAlertManager';
 import SectionManager from '../components/admin/SectionManager';
 import PdfIndexManager from '../components/admin/PdfIndexManager';
+import FeatureToggleManager from '../components/admin/FeatureToggleManager';
+import HomeLayoutEditor from '../components/admin/HomeLayoutEditor';
+import QuickLinksManager from '../components/admin/QuickLinksManager';
 
 import { motion } from 'framer-motion';
 import PageHeader from '../components/layout/PageHeader';
@@ -23,7 +24,7 @@ import GlassCard from '../components/ui/GlassCard';
 const TABS = [
   { id: 'department', label: 'Department Setup', icon: Building2, color: 'from-cyan-500 to-blue-600' },
   { id: 'general', label: "Protocols/SOG's", icon: Settings, color: 'from-blue-500 to-indigo-600' },
-  { id: 'checks', label: 'Department Checks', icon: CheckSquare, color: 'from-emerald-500 to-green-600' },
+  { id: 'site', label: 'Site Management', icon: Monitor, color: 'from-emerald-500 to-teal-600' },
   { id: 'scheduler', label: 'Scheduler & Reports', icon: Calendar, color: 'from-orange-500 to-amber-600' },
   { id: 'users', label: 'User Management', icon: Users, color: 'from-purple-500 to-fuchsia-600' },
 ];
@@ -142,20 +143,16 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {activeTab === 'checks' && (
+          {activeTab === 'site' && (
             <div className="space-y-5">
-              <SectionPanel icon={CheckSquare} title="Checklist Alerts" color="from-emerald-500 to-green-600">
-                <ChecklistAlertManager collapsed={true} onToggle={() => {}} />
+              <SectionPanel icon={Layout} title="Home Screen Layout" color="from-emerald-500 to-teal-600">
+                <HomeLayoutEditor defaultCollapsed={false} />
               </SectionPanel>
-              <SectionPanel icon={CheckSquare} title="Checklist Manager" color="from-emerald-500 to-teal-600">
-                <ChecklistManager collapsed={true} onToggle={() => {}} />
+              <SectionPanel icon={Zap} title="Quick Links" color="from-cyan-500 to-blue-600">
+                <QuickLinksManager />
               </SectionPanel>
-              <SectionPanel icon={Layers} title="Inspection Checklist Sections" color="from-green-500 to-emerald-600">
-                <div className="grid md:grid-cols-3 gap-5">
-                  <SectionManager type="Station" entityType="ChecklistSection" />
-                  <SectionManager type="Apparatus" entityType="ChecklistSection" />
-                  <SectionManager type="Equipment" entityType="ChecklistSection" />
-                </div>
+              <SectionPanel icon={Monitor} title="Feature Toggles" color="from-teal-500 to-emerald-600">
+                <FeatureToggleManager defaultCollapsed={false} />
               </SectionPanel>
             </div>
           )}

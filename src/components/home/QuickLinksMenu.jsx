@@ -46,6 +46,16 @@ export default function QuickLinksMenu({ compact = false }) {
     refetchOnWindowFocus: false,
   });
 
+  const { data: appCustomization } = useQuery({
+    queryKey: ['app-customization'],
+    queryFn: async () => {
+      const configs = await base44.entities.AppCustomization.filter({ is_active: true });
+      return configs[0] || null;
+    },
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
   const updateMutation = useMutation({
     mutationFn: async (quickLinks) => {
       if (preferences?.id) {
@@ -58,14 +68,15 @@ export default function QuickLinksMenu({ compact = false }) {
   });
 
   const quickLinks = useMemo(() => {
-    return DEFAULT_QUICK_LINKS.map(defaultLink => {
+    const globalLinks = appCustomization?.quick_links?.length ? appCustomization.quick_links : DEFAULT_QUICK_LINKS;
+    return globalLinks.map(defaultLink => {
       const userPreference = preferences?.quick_links?.find(pref => pref.name === defaultLink.name);
       return {
         ...defaultLink,
-        enabled: userPreference ? userPreference.enabled : defaultLink.enabled,
+        enabled: userPreference ? userPreference.enabled : (defaultLink.enabled !== false),
       };
     });
-  }, [preferences?.quick_links]);
+  }, [preferences?.quick_links, appCustomization?.quick_links]);
 
   const visibleLinks = useMemo(() => quickLinks.filter(link => link.enabled), [quickLinks]);
 
