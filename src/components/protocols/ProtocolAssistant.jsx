@@ -105,7 +105,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
 
       await base44.agents.addMessage(conversation, {
         role: 'user',
-        content: `Context: The user is browsing ${protocolType} protocols. Search the ProtocolPageIndex entity first (its \`content\` field holds indexed PDF page text) to find exact page content matching the question, then use Protocol for metadata.\n\nUser question: ${userMessage}`
+        content: userMessage
       });
 
       // Wait a moment then unsubscribe and finalize
