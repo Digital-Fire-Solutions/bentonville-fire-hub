@@ -105,7 +105,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
 
       await base44.agents.addMessage(conversation, {
         role: 'user',
-        content: `Context: The user is browsing ${protocolType} protocols. Please search the Protocol entity to find relevant information.\n\nUser question: ${userMessage}`
+        content: `Context: The user is browsing ${protocolType} protocols. Search the ProtocolPageIndex entity first (its \`content\` field holds indexed PDF page text) to find exact page content matching the question, then use Protocol for metadata.\n\nUser question: ${userMessage}`
       });
 
       // Wait a moment then unsubscribe and finalize
@@ -205,14 +205,14 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4">
               {messages.map((message, index) =>
             <div
               key={index}
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
 
                   <div
-                className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${
+                className={`max-w-[85%] min-w-0 rounded-2xl px-4 py-2.5 break-words overflow-hidden ${
                 message.role === 'user' ?
                 'bg-slate-700 text-white' :
                 'bg-slate-800 border border-slate-700 text-slate-200'}`
@@ -220,7 +220,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
 
                     {message.role === 'assistant' ?
                 <ReactMarkdown
-                  className="text-sm prose prose-sm prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                  className="text-sm prose prose-sm prose-invert max-w-none break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
                   components={{
                     p: ({ children }) => <p className="my-1">{children}</p>,
                     ul: ({ children }) => <ul className="my-1 ml-4 list-disc">{children}</ul>,
@@ -232,7 +232,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
                         {message.content}
                       </ReactMarkdown> :
 
-                <p className="text-sm">{message.content}</p>
+                <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                 }
                   </div>
                 </div>
