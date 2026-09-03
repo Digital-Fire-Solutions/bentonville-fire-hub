@@ -355,7 +355,24 @@ export default function ProtocolSection() {
         )}
 
         {(sortedProtocols.length === 1 && !searchQuery && selectedTags.length === 0 && !showFavoritesOnly) || selectedProtocolId ? (
-          selectedProtocolId ? (
+          <>
+          {protocols.length > 1 && (
+            <div className="mb-4 flex gap-2 overflow-x-auto pb-2">
+              {protocols.map(p => {
+                const active = p.id === (selectedProtocolId || sortedProtocols[0]?.id);
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => navigate(`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory || '')}&protocol=${p.id}`)}
+                    className={`px-4 py-2 rounded-lg whitespace-nowrap text-sm font-medium transition-all ${active ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30' : 'bg-slate-800/60 text-slate-300 hover:bg-slate-700 border border-slate-700/50'}`}
+                  >
+                    {p.title}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {selectedProtocolId ? (
             protocols.find(p => p.id === selectedProtocolId) ? (
               <PDFViewer 
                 key={selectedProtocolId}
@@ -379,7 +396,8 @@ export default function ProtocolSection() {
               isAdmin={isAdmin}
               initialPage={pageNumber ? parseInt(pageNumber) : undefined}
             />
-          )
+          )}
+          </>
           ) : sortedProtocols.length === 0 ? (
           <GlassCard className="text-center py-16">
             <FileText className="w-16 h-16 text-slate-600 mx-auto mb-4" />
