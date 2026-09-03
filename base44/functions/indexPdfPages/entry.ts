@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
-import * as pdfjsLib from 'npm:pdfjs-dist@4.0.379';
+import { extractText } from 'npm:unpdf@1.8.1';
 
 async function processIndexing(protocol_id, protocol_file_url, base44) {
   try {
@@ -14,8 +14,8 @@ async function processIndexing(protocol_id, protocol_file_url, base44) {
     }
 
     const pdfBuffer = await pdfResponse.arrayBuffer();
-    const loadingTask = pdfjsLib.getDocument({ data: pdfBuffer, disableWorker: true });
-    const pdfDoc = await loadingTask.promise;
+    const { totalPages, text } = await extractText(new Uint8Array(pdfBuffer), { mergePages: false });
+    const pageTexts = Array.isArray(text) ? text : [text];
 
     // Delete existing index entries
     const existingEntries = await base44.asServiceRole.entities.ProtocolPageIndex.filter({
@@ -26,26 +26,21 @@ async function processIndexing(protocol_id, protocol_file_url, base44) {
       await base44.asServiceRole.entities.ProtocolPageIndex.delete(entry.id);
     }
 
-    // Extract text from each page
-    const numPages = pdfDoc.numPages;
-
-    for (let pageNum = 1; pageNum <= numPages; pageNum++) {
-      const page = await pdfDoc.getPage(pageNum);
-      const textContent = await page.getTextContent();
-      const pageText = textContent.items.map(item => item.str).join(' ');
-
+    // Index each page
+    for (let i = 0; i < pageTexts.length; i++) {
+      const pageText = pageTexts[i] || '';
       const words = pageText.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
       const uniqueWords = [...new Set(words)].slice(0, 20);
 
       await base44.asServiceRole.entities.ProtocolPageIndex.create({
         protocol_id: protocol_id,
-        page_number: pageNum,
+        page_number: i + 1,
         content: pageText.substring(0, 5000),
         keywords: uniqueWords
       });
     }
 
-    return { success: true, pages_indexed: numPages };
+    return { success: true, pages_indexed: pageTexts.length };
   } catch (error) {
     console.error('Error in indexing:', error);
     return { success: false, error: error.message };
