@@ -219,9 +219,10 @@ export default function QuickLinksManager() {
                           <span className="truncate">{link.url}</span>
                         </a>
                       </div>
-                      <button onClick={() => toggleEnabled(index)} className="px-2 py-1 rounded-lg hover:bg-slate-700/50">
-                        <Switch checked={link.enabled} />
-                      </button>
+                      <Switch
+                        checked={link.enabled}
+                        onCheckedChange={() => toggleEnabled(index)}
+                      />
                       <button onClick={() => startEdit(index)} className="p-2 rounded-lg hover:bg-slate-700/50 text-slate-400 hover:text-white">
                         <Pencil className="w-4 h-4" />
                       </button>

@@ -148,7 +148,7 @@ export default function AdminDashboard() {
                 <QuickLinksManager />
               </SectionPanel>
               <SectionPanel icon={Monitor} title="Feature Toggles" color="from-teal-500 to-emerald-600">
-                <FeatureToggleManager defaultCollapsed={false} />
+                <FeatureToggleManager />
               </SectionPanel>
             </div>
           )}
