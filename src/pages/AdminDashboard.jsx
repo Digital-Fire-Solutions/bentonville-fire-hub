@@ -4,7 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import {
   Shield, Settings, Calendar, Users,
-  Building2, Database, Layers, Monitor, Layout, Zap
+  Building2, Database, Layers, Monitor, Zap
 } from 'lucide-react';
 import UserProfileSystem from '../components/admin/UserProfileSystem';
 import DepartmentSetup from '../components/admin/department/DepartmentSetup';
@@ -12,7 +12,6 @@ import ScheduleReports from '../components/admin/ScheduleReports';
 import SectionManager from '../components/admin/SectionManager';
 import PdfIndexManager from '../components/admin/PdfIndexManager';
 import FeatureToggleManager from '../components/admin/FeatureToggleManager';
-import HomeLayoutEditor from '../components/admin/HomeLayoutEditor';
 import QuickLinksManager from '../components/admin/QuickLinksManager';
 
 import { motion } from 'framer-motion';
@@ -145,9 +144,6 @@ export default function AdminDashboard() {
 
           {activeTab === 'site' && (
             <div className="space-y-5">
-              <SectionPanel icon={Layout} title="Home Screen Layout" color="from-emerald-500 to-teal-600">
-                <HomeLayoutEditor defaultCollapsed={false} />
-              </SectionPanel>
               <SectionPanel icon={Zap} title="Quick Links" color="from-cyan-500 to-blue-600">
                 <QuickLinksManager />
               </SectionPanel>
