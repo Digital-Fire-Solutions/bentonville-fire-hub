@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -22,6 +22,7 @@ import GlassCard from '../components/ui/GlassCard';
 
 export default function ProtocolSection() {
   const location = useLocation();
+  const navigate = useNavigate();
   const urlParams = new URLSearchParams(location.search);
   const type = urlParams.get('type') || 'EMS';
   const section = urlParams.get('section') || '';
@@ -406,6 +407,7 @@ export default function ProtocolSection() {
                 onDelete={() => deleteProtocolMutation.mutate(protocol.id)}
                 typeColor={typeColor}
                 isAdmin={isAdmin}
+                onClick={() => navigate(`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory || '')}&protocol=${protocol.id}`)}
               />
             ))}
           </div>

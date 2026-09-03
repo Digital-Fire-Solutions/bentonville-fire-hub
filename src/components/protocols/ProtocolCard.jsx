@@ -7,7 +7,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FavoriteButton from './FavoriteButton';
 
-export default function ProtocolCard({ protocol, onDelete, typeColor, isAdmin }) {
+export default function ProtocolCard({ protocol, onDelete, typeColor, isAdmin, onClick }) {
   const [currentUser, setCurrentUser] = useState(null);
   const queryClient = useQueryClient();
 
@@ -55,14 +55,14 @@ export default function ProtocolCard({ protocol, onDelete, typeColor, isAdmin })
   };
 
   return (
-    <div className="group relative overflow-hidden rounded-xl bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-all duration-300">
+    <div onClick={onClick} className={`group relative overflow-hidden rounded-xl bg-slate-800/50 border border-slate-700/50 hover:border-slate-600 transition-all duration-300 ${onClick ? 'cursor-pointer' : ''}`}>
       <div className="p-6">
         {/* Icon and Actions */}
         <div className="flex items-start justify-between mb-4">
           <div className="w-12 h-12 rounded-lg bg-slate-700/50 flex items-center justify-center">
             <FileText className="w-6 h-6 text-slate-300" />
           </div>
-          <div className="flex gap-1">
+          <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
             <FavoriteButton isFavorite={isFavorite} onToggle={toggleFavorite} size="sm" />
             <button
               onClick={handleDownload}
