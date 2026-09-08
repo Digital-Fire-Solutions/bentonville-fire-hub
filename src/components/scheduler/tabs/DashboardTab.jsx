@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { format } from 'date-fns';
-import { Calendar, FileText, ArrowRightLeft, Clock, Plus } from 'lucide-react';
+import { Calendar, FileText, ArrowRightLeft, Clock, Plus, CalendarDays, Timer, MapPin, ChevronRight, Inbox, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SHIFT_COLORS } from '../../../utils/shiftUtils';
@@ -26,62 +26,101 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
     return mySwaps.filter(s => new Date(s.created_date) >= cutoff).sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
   }, [mySwaps]);
 
+  const nextShift = myShifts[0];
+  const shiftColor = nextShift ? SHIFT_COLORS[nextShift.shift_type] : '';
+
   return (
     <div className="space-y-4">
-      {/* Today's Staffing / Next Shift */}
-      <div className="rounded-xl border border-red-900/50 bg-gradient-to-r from-zinc-950 to-red-950/30 p-4 shadow-lg shadow-red-950/20">
-        {isAdmin ? (
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <div className="w-1 h-6 bg-gradient-to-b from-red-500 to-orange-500 rounded-full" />
-                <h3 className="text-lg font-black text-white tracking-wide uppercase">{format(new Date(), 'EEEE, MMMM d')}</h3>
-              </div>
-              <p className="text-slate-500 text-xs pl-3">View full staffing, move personnel, add notes</p>
-            </div>
-            <Button onClick={onOpenStaffing} className="bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-700 hover:to-orange-600 font-bold tracking-wide shadow-lg shadow-red-900/40">
-              <Calendar className="w-4 h-4 mr-2" />Today's Staffing
-            </Button>
-          </div>
-        ) : (
-          <>
-            <h3 className="text-lg font-black text-white mb-3 flex items-center gap-2 uppercase tracking-wide">
-              <div className="w-1 h-5 bg-gradient-to-b from-red-500 to-orange-500 rounded-full" />Next Shift
-            </h3>
-            {myShifts.length === 0 ? (
-              <p className="text-slate-500 text-center py-8 text-sm">No upcoming shifts scheduled</p>
-            ) : (
-              <div className={`p-4 border rounded-lg ${SHIFT_COLORS[myShifts[0].shift_type]}`}>
-                <div className="flex items-center gap-3 flex-wrap mb-2">
-                  <span className="text-xl font-black tracking-widest">{myShifts[0].shift_type}</span>
-                  {myShifts[0].station && <span className="text-sm opacity-90">{stations.find(s => s.id === myShifts[0].station)?.name || myShifts[0].station}</span>}
-                  {myShifts[0].role && <span className="text-xs px-2 py-1 bg-white/10 rounded capitalize">{myShifts[0].role}</span>}
+      {/* Hero — Today's Staffing / Next Shift */}
+      <div className="relative overflow-hidden rounded-2xl border border-red-900/40 bg-gradient-to-br from-zinc-950 via-zinc-950 to-red-950/40 p-5 shadow-xl shadow-red-950/20">
+        <div className="absolute -top-12 -right-12 w-40 h-40 bg-red-500/10 rounded-full blur-3xl" />
+        <div className="relative">
+          {isAdmin ? (
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2.5 mb-1">
+                  <div className="w-1 h-7 bg-gradient-to-b from-red-500 to-orange-500 rounded-full shadow-sm shadow-red-500/50" />
+                  <h3 className="text-lg font-black text-white tracking-wide uppercase truncate">{format(new Date(), 'EEEE, MMMM d')}</h3>
                 </div>
-                <p className="text-sm">📅 {format(parseDateOnly(myShifts[0].start_date), 'EEEE, MMM d, yyyy')}{myShifts[0].start_time && ` 🕐 ${myShifts[0].start_time} - ${myShifts[0].end_time}`}</p>
-                {myShifts[0].notes && <p className="text-xs mt-1 opacity-80 italic">{myShifts[0].notes}</p>}
+                <p className="text-slate-500 text-xs pl-3.5">View full staffing, move personnel, add notes</p>
               </div>
-            )}
-          </>
-        )}
+              <Button onClick={onOpenStaffing} className="bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-700 hover:to-orange-600 font-bold tracking-wide shadow-lg shadow-red-900/40 shrink-0">
+                <Calendar className="w-4 h-4 mr-2" />Today's Staffing
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-2.5 mb-4">
+                <div className="w-1 h-6 bg-gradient-to-b from-red-500 to-orange-500 rounded-full shadow-sm shadow-red-500/50" />
+                <h3 className="text-lg font-black text-white tracking-wide uppercase">Next Shift</h3>
+              </div>
+              {nextShift ? (
+                <div className={`relative rounded-xl border p-4 ${shiftColor}`}>
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-2xl font-black tracking-widest leading-none">{nextShift.shift_type}</span>
+                      {nextShift.role && <span className="text-xs px-2 py-1 bg-white/15 rounded-full capitalize font-semibold backdrop-blur-sm">{nextShift.role}</span>}
+                    </div>
+                    {nextShift.station && (
+                      <span className="text-xs px-2.5 py-1 bg-white/10 rounded-full flex items-center gap-1 backdrop-blur-sm shrink-0">
+                        <MapPin className="w-3 h-3" />
+                        {stations.find(s => s.id === nextShift.station)?.name || nextShift.station}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <CalendarDays className="w-4 h-4 opacity-80" />
+                    <span>{format(parseDateOnly(nextShift.start_date), 'EEEE, MMM d, yyyy')}</span>
+                    {nextShift.start_time && (
+                      <>
+                        <span className="opacity-40">·</span>
+                        <Timer className="w-4 h-4 opacity-80" />
+                        <span>{nextShift.start_time} – {nextShift.end_time}</span>
+                      </>
+                    )}
+                  </div>
+                  {nextShift.notes && <p className="text-xs mt-2.5 opacity-75 italic bg-black/20 rounded-lg px-3 py-2">{nextShift.notes}</p>}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 p-6 text-center">
+                  <Inbox className="w-8 h-8 text-slate-600 mx-auto mb-2" />
+                  <p className="text-slate-500 text-sm">No upcoming shifts scheduled</p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {/* Time Off + Shift Trades */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-4">
+        {/* Time Off */}
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-950/80 p-4 hover:border-zinc-700 transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-bold text-white flex items-center gap-2 uppercase tracking-wide"><FileText className="w-4 h-4 text-orange-400" />Time Off</h3>
-            <Button size="sm" onClick={onOpenTimeOff} className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 h-8 font-bold"><Plus className="w-4 h-4 mr-1" />Request</Button>
+            <h3 className="text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wide">
+              <span className="w-7 h-7 rounded-lg bg-orange-500/15 flex items-center justify-center"><FileText className="w-3.5 h-3.5 text-orange-400" /></span>
+              Time Off
+            </h3>
+            <Button size="sm" onClick={onOpenTimeOff} className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 h-8 font-bold text-xs">
+              <Plus className="w-3.5 h-3.5 mr-1" />Request
+            </Button>
           </div>
           {nextApproved ? (
-            <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3 mb-3">
-              <div className="flex items-center justify-between mb-2">
+            <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-3 mb-3">
+              <div className="flex items-center justify-between mb-1.5">
                 <span className="font-semibold capitalize text-sm text-white">{nextApproved.leave_type}</span>
-                <span className="text-xs px-2 py-1 bg-green-500/20 rounded text-green-300">Approved</span>
+                <span className="text-xs px-2 py-0.5 bg-green-500/20 rounded-full text-green-300 font-medium">Approved</span>
               </div>
-              <p className="text-sm text-white">{formatDate(nextApproved.start_date)} - {formatDate(nextApproved.end_date)}{nextApproved.hours_requested ? ` (${nextApproved.hours_requested}h)` : ''}</p>
+              <p className="text-sm text-white flex items-center gap-1.5">
+                <CalendarDays className="w-3.5 h-3.5 text-green-400/70" />
+                {formatDate(nextApproved.start_date)} – {formatDate(nextApproved.end_date)}
+                {nextApproved.hours_requested ? <span className="text-slate-400">({nextApproved.hours_requested}h)</span> : null}
+              </p>
             </div>
           ) : (
-            <p className="text-slate-500 text-center py-4 text-sm mb-3">No upcoming time off</p>
+            <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/30 p-4 text-center mb-3">
+              <p className="text-slate-500 text-xs">No upcoming time off</p>
+            </div>
           )}
           {recentRequests.length > 0 && (
             <Select onValueChange={id => { const r = recentRequests.find(x => x.id === id); if (r) alert(`${r.leave_type} - ${r.status}\n${formatDate(r.start_date)} - ${formatDate(r.end_date)} (${r.hours_requested || 0}h)\n\n${r.reason || ''}${r.admin_notes ? '\nAdmin: ' + r.admin_notes : ''}`); }}>
@@ -100,21 +139,29 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
           )}
         </div>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-4">
+        {/* Shift Trades */}
+        <div className="rounded-2xl border border-zinc-800 bg-zinc-950/80 p-4 hover:border-zinc-700 transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-bold text-white flex items-center gap-2 uppercase tracking-wide"><ArrowRightLeft className="w-4 h-4 text-red-400" />Shift Trades</h3>
-            <Button size="sm" onClick={onOpenSwap} className="bg-gradient-to-r from-red-700 to-orange-600 hover:from-red-800 hover:to-orange-700 h-8 font-bold"><Plus className="w-4 h-4 mr-1" />Request</Button>
+            <h3 className="text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wide">
+              <span className="w-7 h-7 rounded-lg bg-red-500/15 flex items-center justify-center"><ArrowRightLeft className="w-3.5 h-3.5 text-red-400" /></span>
+              Shift Trades
+            </h3>
+            <Button size="sm" onClick={onOpenSwap} className="bg-gradient-to-r from-red-700 to-orange-600 hover:from-red-800 hover:to-orange-700 h-8 font-bold text-xs">
+              <Plus className="w-3.5 h-3.5 mr-1" />Request
+            </Button>
           </div>
           {activeSwap ? (
-            <div className="bg-orange-500/10 border border-orange-500/30 rounded-lg p-3 mb-3">
-              <span className="text-xs px-2 py-1 bg-orange-500/20 rounded text-orange-300 block mb-2">{SWAP_STATUS_LABELS[activeSwap.status] || activeSwap.status}</span>
-              <p className="text-sm text-white">
-                Giving: {formatDate(activeSwap.my_shift_start_date)} - {formatDate(activeSwap.my_shift_end_date)}<br />
-                Working: {formatDate(activeSwap.their_shift_start_date)} - {formatDate(activeSwap.their_shift_end_date)}
+            <div className="bg-orange-500/10 border border-orange-500/30 rounded-xl p-3 mb-3">
+              <span className="text-xs px-2 py-0.5 bg-orange-500/20 rounded-full text-orange-300 font-medium inline-block mb-2">{SWAP_STATUS_LABELS[activeSwap.status] || activeSwap.status}</span>
+              <p className="text-sm text-white leading-relaxed">
+                <span className="text-slate-400 text-xs">Giving:</span> {formatDate(activeSwap.my_shift_start_date)} – {formatDate(activeSwap.my_shift_end_date)}<br />
+                <span className="text-slate-400 text-xs">Working:</span> {formatDate(activeSwap.their_shift_start_date)} – {formatDate(activeSwap.their_shift_end_date)}
               </p>
             </div>
           ) : (
-            <p className="text-slate-500 text-center py-4 text-sm mb-3">No active trades</p>
+            <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/30 p-4 text-center mb-3">
+              <p className="text-slate-500 text-xs">No active trades</p>
+            </div>
           )}
           {recentSwaps.length > 0 && (
             <Select onValueChange={id => { const s = recentSwaps.find(x => x.id === id); if (s) alert(`Status: ${SWAP_STATUS_LABELS[s.status] || s.status}\n\nGiving: ${formatDate(s.my_shift_start_date)} - ${formatDate(s.my_shift_end_date)}\nWorking: ${formatDate(s.their_shift_start_date)} - ${formatDate(s.their_shift_end_date)}\n\n${s.reason || ''}`); }}>
@@ -134,17 +181,29 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
         </div>
       </div>
 
+      {/* Pending Requests */}
       {pendingTimeOff.length > 0 && (
-        <div className="rounded-xl border border-amber-900/40 bg-zinc-950/80 p-4">
-          <h3 className="text-base font-bold text-white mb-3 flex items-center gap-2 uppercase tracking-wide"><Clock className="w-4 h-4 text-amber-400" />Pending Requests</h3>
+        <div className="rounded-2xl border border-amber-900/40 bg-zinc-950/80 p-4">
+          <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2 uppercase tracking-wide">
+            <span className="w-7 h-7 rounded-lg bg-amber-500/15 flex items-center justify-center"><Clock className="w-3.5 h-3.5 text-amber-400" /></span>
+            Pending Requests
+            <span className="ml-1 text-xs px-2 py-0.5 bg-amber-500/20 rounded-full text-amber-300 font-medium">{pendingTimeOff.length}</span>
+          </h3>
           <div className="space-y-2">
             {pendingTimeOff.map(r => (
-              <div key={r.id} className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs text-white capitalize">{r.leave_type}</span>
-                  <span className="text-xs px-2 py-1 bg-amber-500/20 rounded text-amber-300">Pending</span>
+              <div key={r.id} className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-xs text-white capitalize font-semibold">{r.leave_type}</span>
+                    <span className="text-xs px-2 py-0.5 bg-amber-500/20 rounded-full text-amber-300">Pending</span>
+                  </div>
+                  <p className="text-sm text-white flex items-center gap-1.5">
+                    <CalendarDays className="w-3.5 h-3.5 text-amber-400/60" />
+                    {formatDate(r.start_date)} – {formatDate(r.end_date)}
+                    {r.hours_requested ? <span className="text-slate-400">({r.hours_requested}h)</span> : null}
+                  </p>
                 </div>
-                <p className="text-sm text-white">{formatDate(r.start_date)} - {formatDate(r.end_date)}{r.hours_requested ? ` (${r.hours_requested}h)` : ''}</p>
+                <ChevronRight className="w-4 h-4 text-amber-400/40 shrink-0" />
               </div>
             ))}
           </div>
