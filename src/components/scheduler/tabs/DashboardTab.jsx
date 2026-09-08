@@ -11,7 +11,7 @@ import QuickOTWidget from '../widgets/QuickOTWidget';
 
 function formatDate(d) { const p = parseDateOnly(d); return p ? format(p, 'MMM d, yyyy') : ''; }
 
-export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffRequests, mySwaps, leaveBalance, currentUser, shifts = [], users = [], onOpenStaffing, onOpenTimeOff, onOpenSwap }) {
+export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffRequests, mySwaps, leaveBalance, currentUser, shifts = [], users = [], timeOffRequests = [], onOpenStaffing, onOpenTimeOff, onOpenSwap }) {
   const pendingTimeOff = useMemo(() => myTimeOffRequests.filter(r => r.status === 'pending'), [myTimeOffRequests]);
   const nextApproved = useMemo(() => myTimeOffRequests.find(r => r.status === 'approved' && parseDateOnly(r.end_date) >= new Date(new Date().setHours(0, 0, 0, 0))), [myTimeOffRequests]);
   const activeSwap = useMemo(() => mySwaps.find(s => isSwapPending(s.status)), [mySwaps]);
@@ -35,11 +35,12 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
   const crewToday = useMemo(() => {
     if (!nextShift) return [];
     const today = nextShift.start_date;
+    const onLeave = new Set(timeOffRequests.filter(r => r.status === 'approved' && r.start_date <= today && (r.end_date || r.start_date) >= today).map(r => r.employee_email));
     return shifts
-      .filter(s => s.station === nextShift.station && s.start_date === today && s.employee_email !== currentUser?.email && (!s.status || s.status === 'scheduled' || s.status === 'confirmed'))
+      .filter(s => s.station === nextShift.station && s.start_date === today && s.employee_email !== currentUser?.email && !onLeave.has(s.employee_email) && (!s.status || s.status === 'scheduled' || s.status === 'confirmed'))
       .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role))
       .map(s => ({ name: s.employee_name || (users.find(u => u.email === s.employee_email)?.full_name) || s.employee_email, role: s.role, apparatus_id: s.apparatus_id }));
-  }, [nextShift, shifts, users, currentUser]);
+  }, [nextShift, shifts, users, currentUser, timeOffRequests]);
 
   return (
     <div className="space-y-3">

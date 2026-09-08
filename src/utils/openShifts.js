@@ -62,3 +62,31 @@ export function computeOpenShifts({ shifts = [], stations = [], apparatus = [], 
   }
   return computeOpenShiftsForDates({ shifts, stations, apparatus, timeOffRequests, dates });
 }
+
+/**
+ * Checks whether an employee's approved leave would drop their station below the
+ * apparatus-driven role minimum on any day in the range — used to flag time-off
+ * requests that impact minimum staffing.
+ */
+export function doesLeaveImpactStaffing({ employeeEmail, startDate, endDate, shifts = [], stations = [], apparatus = [] }) {
+  const dates = eachDateStr(startDate, endDate);
+  const active = filterActiveShifts(shifts);
+  for (const dateStr of dates) {
+    const empShift = active.find(s =>
+      s.employee_email === employeeEmail &&
+      s.start_date <= dateStr && (s.end_date || s.start_date) >= dateStr
+    );
+    if (!empShift?.station || !empShift?.role) continue;
+    const mins = getStationRoleMinimums(apparatus, empShift.station);
+    const need = mins[empShift.role];
+    if (!need) continue;
+    const countWithout = active.filter(s =>
+      s.station === empShift.station &&
+      s.role === empShift.role &&
+      s.employee_email !== employeeEmail &&
+      s.start_date <= dateStr && (s.end_date || s.start_date) >= dateStr
+    ).length;
+    if (countWithout < need) return true;
+  }
+  return false;
+}

@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import ShiftCalendarPicker from '../ShiftCalendarPicker';
+import { LEAVE_TYPE_FIELDS } from '../../../utils/leaveBalance';
 
 const LEAVE_TYPES = ['vacation', 'sick', 'personal', 'fmla', 'training', 'military', 'other'];
 
@@ -14,7 +15,7 @@ function calcHours(startDate, startTime, endDate, endTime) {
   return Math.max(0, (new Date(`${endDate}T${endTime}`) - new Date(`${startDate}T${startTime}`)) / 3600000);
 }
 
-export default function TimeOffModal({ isOpen, onClose, form, setForm, currentUser, onSubmit }) {
+export default function TimeOffModal({ isOpen, onClose, form, setForm, currentUser, leaveBalance, onSubmit }) {
   const updateTime = (field, value) => {
     const next = { ...form, [field]: value };
     next.hours_requested = calcHours(next.start_date, next.start_time, next.end_date, next.end_time);
@@ -52,6 +53,20 @@ export default function TimeOffModal({ isOpen, onClose, form, setForm, currentUs
               <p className="text-xs text-orange-300 font-semibold">Total Hours: {form.hours_requested.toFixed(1)}h</p>
             </div>
           )}
+          {(() => {
+            const field = LEAVE_TYPE_FIELDS[form.leave_type];
+            const available = field && leaveBalance ? (leaveBalance[field] || 0) : null;
+            if (available === null) return null;
+            const insufficient = form.hours_requested > available;
+            return (
+              <div className={`rounded-lg p-3 border ${insufficient ? 'bg-red-500/10 border-red-500/30' : 'bg-blue-500/10 border-blue-500/30'}`}>
+                <p className={`text-xs font-semibold ${insufficient ? 'text-red-300' : 'text-blue-300'}`}>
+                  {form.leave_type.toUpperCase()} balance: {available.toFixed(1)}h available
+                  {insufficient && ' — insufficient. Request will still submit for admin review.'}
+                </p>
+              </div>
+            );
+          })()}
           <div className="space-y-1">
             <Label className="text-xs">Reason</Label>
             <Textarea value={form.reason} onChange={e => setForm({ ...form, reason: e.target.value })} placeholder="Provide reason..." className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs" />

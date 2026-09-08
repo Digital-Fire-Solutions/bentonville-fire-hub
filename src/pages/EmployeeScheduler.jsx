@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { INITIAL_SHIFT_FORM, INITIAL_TIME_OFF_FORM, INITIAL_SWAP_FORM, filterActiveShifts } from '../utils/shiftUtils';
 import { todayStr } from '../utils/dateUtils';
 import { isSwapPending } from '../utils/swapUtils';
+import { doesLeaveImpactStaffing } from '../utils/openShifts';
 import { useSchedulerData } from '../hooks/useSchedulerData';
 import { useSchedulerMutations } from '../hooks/useSchedulerMutations';
 import { getUserDisplayName } from '../components/utils/userUtils';
@@ -115,7 +116,8 @@ export default function EmployeeScheduler() {
   };
 
   const handleSubmitTimeOff = () => {
-    createTimeOffMutation.mutate(timeOffForm, { onSuccess: () => { setShowTimeOffModal(false); setTimeOffForm(INITIAL_TIME_OFF_FORM); } });
+    const impacts = doesLeaveImpactStaffing({ employeeEmail: currentUser.email, startDate: timeOffForm.start_date, endDate: timeOffForm.end_date, shifts, stations, apparatus });
+    createTimeOffMutation.mutate({ ...timeOffForm, impacts_minimum_staffing: impacts }, { onSuccess: () => { setShowTimeOffModal(false); setTimeOffForm(INITIAL_TIME_OFF_FORM); } });
   };
 
   const handleSubmitSwap = () => {
@@ -221,7 +223,7 @@ export default function EmployeeScheduler() {
                 isAdmin={isAdmin} myShifts={myShifts} stations={stations}
                 myTimeOffRequests={myTimeOffRequests} mySwaps={mySwaps}
                 leaveBalance={leaveBalance} currentUser={currentUser}
-                shifts={shifts} users={users}
+                shifts={shifts} users={users} timeOffRequests={timeOffRequests}
                 onOpenStaffing={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
                 onOpenTimeOff={() => setShowTimeOffModal(true)}
                 onOpenSwap={() => setShowSwapModal(true)}
@@ -245,7 +247,7 @@ export default function EmployeeScheduler() {
 
       {/* Modals */}
       <ShiftModal isOpen={showShiftModal} onClose={() => setShowShiftModal(false)} form={shiftForm} setForm={setShiftForm} stations={stations} users={users} editingShift={editingShift} onSubmit={handleSubmitShift} onDelete={handleDeleteShift} />
-      <TimeOffModal isOpen={showTimeOffModal} onClose={() => setShowTimeOffModal(false)} form={timeOffForm} setForm={setTimeOffForm} currentUser={currentUser} onSubmit={handleSubmitTimeOff} />
+      <TimeOffModal isOpen={showTimeOffModal} onClose={() => setShowTimeOffModal(false)} form={timeOffForm} setForm={setTimeOffForm} currentUser={currentUser} leaveBalance={leaveBalance} onSubmit={handleSubmitTimeOff} />
       <SwapModal isOpen={showSwapModal} onClose={() => setShowSwapModal(false)} form={swapForm} setForm={setSwapForm} users={users} currentUser={currentUser} onSubmit={handleSubmitSwap} />
       <DailyStaffingModal isOpen={showStaffingModal} onClose={() => setShowStaffingModal(false)} date={selectedDate} stations={stations} shifts={shifts} users={users} />
       <CallbackListModal isOpen={showCallbackList} onClose={() => setShowCallbackList(false)} users={users} />
