@@ -231,7 +231,7 @@ export default function CallbackManager({ stations, currentUser }) {
                         <SelectTrigger className="w-40 bg-slate-800/50 border-slate-700/50 h-8 text-xs">
                           <SelectValue placeholder="Assign to..." />
                         </SelectTrigger>
-                        <SelectContent className="bg-slate-800 border-slate-700">
+                        <SelectContent className="bg-slate-800 border-slate-700 text-white">
                           {interestedResponses.map(r => (
                             <SelectItem key={r.employee_email} value={r.employee_email} className="text-xs">
                               {r.employee_name}
@@ -262,10 +262,10 @@ export default function CallbackManager({ stations, currentUser }) {
               <div className="space-y-1">
                 <Label className="text-xs">Shift Type</Label>
                 <Select value={callbackForm.shift_type} onValueChange={(value) => setCallbackForm({ ...callbackForm, shift_type: value })}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9">
+                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value="A">A-Shift</SelectItem>
                     <SelectItem value="B">B-Shift</SelectItem>
                     <SelectItem value="C">C-Shift</SelectItem>
@@ -277,10 +277,10 @@ export default function CallbackManager({ stations, currentUser }) {
               <div className="space-y-1">
                 <Label className="text-xs">Station</Label>
                 <Select value={callbackForm.station} onValueChange={(value) => setCallbackForm({ ...callbackForm, station: value })}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9">
+                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9 text-white">
                     <SelectValue placeholder="Select..." />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     {stations.map(station => (
                       <SelectItem key={station.id} value={station.id} className="text-xs">Station {station.number}</SelectItem>
                     ))}
@@ -290,10 +290,10 @@ export default function CallbackManager({ stations, currentUser }) {
               <div className="space-y-1">
                 <Label className="text-xs">Role</Label>
                 <Select value={callbackForm.role} onValueChange={(value) => setCallbackForm({ ...callbackForm, role: value })}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9">
+                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     {ROLE_ORDER.map(r => <SelectItem key={r} value={r} className="capitalize">{r.charAt(0).toUpperCase() + r.slice(1)}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -303,10 +303,10 @@ export default function CallbackManager({ stations, currentUser }) {
               <div className="space-y-1">
                 <Label className="text-xs">Reason</Label>
                 <Select value={callbackForm.reason} onValueChange={(value) => setCallbackForm({ ...callbackForm, reason: value })}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9">
+                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value="sick_call">Sick Call</SelectItem>
                     <SelectItem value="emergency">Emergency</SelectItem>
                     <SelectItem value="minimum_staffing">Minimum Staffing</SelectItem>
@@ -318,10 +318,10 @@ export default function CallbackManager({ stations, currentUser }) {
               <div className="space-y-1">
                 <Label className="text-xs">Priority</Label>
                 <Select value={callbackForm.priority} onValueChange={(value) => setCallbackForm({ ...callbackForm, priority: value })}>
-                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9">
+                  <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-slate-700">
+                  <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value="routine">Routine</SelectItem>
                     <SelectItem value="urgent">Urgent</SelectItem>
                     <SelectItem value="critical">Critical</SelectItem>

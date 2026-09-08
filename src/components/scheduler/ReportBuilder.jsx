@@ -76,8 +76,8 @@ export default function ReportBuilder({ stations, users }) {
           <div className="space-y-1 col-span-2">
             <Label className="text-xs text-slate-300">Data Source</Label>
             <Select value={form.data_source} onValueChange={v => { setForm({ ...form, data_source: v, station: '', employee_email: '', status: '' }); setResults(null); }}>
-              <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9"><SelectValue /></SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-700">
+              <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9 text-white"><SelectValue /></SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 {DATA_SOURCES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
               </SelectContent>
             </Select>
@@ -93,8 +93,8 @@ export default function ReportBuilder({ stations, users }) {
           <div className="space-y-1">
             <Label className="text-xs text-slate-300">Station</Label>
             <Select value={form.station} onValueChange={v => setForm({ ...form, station: v })}>
-              <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9"><SelectValue placeholder="All stations" /></SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-700">
+              <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9 text-white"><SelectValue placeholder="All stations" /></SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 <SelectItem value={null}>All stations</SelectItem>
                 {stations?.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
               </SelectContent>
@@ -103,8 +103,8 @@ export default function ReportBuilder({ stations, users }) {
           <div className="space-y-1">
             <Label className="text-xs text-slate-300">Employee</Label>
             <Select value={form.employee_email} onValueChange={v => setForm({ ...form, employee_email: v })}>
-              <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9"><SelectValue placeholder="All employees" /></SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-700">
+              <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9 text-white"><SelectValue placeholder="All employees" /></SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 <SelectItem value={null}>All employees</SelectItem>
                 {users?.filter(u => u.is_active !== false).map(u => <SelectItem key={u.email} value={u.email}>{u.full_name || u.email}</SelectItem>)}
               </SelectContent>

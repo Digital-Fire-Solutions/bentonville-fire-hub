@@ -69,8 +69,8 @@ export default function RotationGenerator({ stations }) {
           <div className="space-y-1">
             <Label className="text-xs text-slate-300">Anchor Shift</Label>
             <Select value={form.anchor_shift} onValueChange={v => setForm({ ...form, anchor_shift: v })}>
-              <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9"><SelectValue /></SelectTrigger>
-              <SelectContent className="bg-slate-800 border-slate-700">
+              <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs h-9 text-white"><SelectValue /></SelectTrigger>
+              <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 <SelectItem value="A">A-Shift</SelectItem>
                 <SelectItem value="B">B-Shift</SelectItem>
                 <SelectItem value="C">C-Shift</SelectItem>
