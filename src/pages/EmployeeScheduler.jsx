@@ -34,6 +34,7 @@ import CallbackManager from '../components/scheduler/CallbackManager';
 import RotationGenerator from '../components/scheduler/RotationGenerator';
 import WellnessDashboard from '../components/scheduler/WellnessDashboard';
 import ReportBuilder from '../components/scheduler/ReportBuilder';
+import SchedulingAssistantChat from '../components/scheduler/SchedulingAssistantChat';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -271,6 +272,7 @@ export default function EmployeeScheduler() {
       <SwapModal isOpen={showSwapModal} onClose={() => setShowSwapModal(false)} form={swapForm} setForm={setSwapForm} users={users} currentUser={currentUser} onSubmit={handleSubmitSwap} />
       <DailyStaffingModal isOpen={showStaffingModal} onClose={() => setShowStaffingModal(false)} date={selectedDate} stations={stations} shifts={shifts} users={users} />
       <CallbackListModal isOpen={showCallbackList} onClose={() => setShowCallbackList(false)} users={users} />
+      <SchedulingAssistantChat />
     </PageContainer>
   );
 }
