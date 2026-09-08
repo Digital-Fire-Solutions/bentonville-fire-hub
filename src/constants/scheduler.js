@@ -28,3 +28,19 @@ export const getStationName = (stations, stationId) => {
   const s = stations.find(s => s.id === stationId);
   return s ? `Station ${s.number}` : 'Unknown';
 };
+
+// Which roles each role can cover (higher-qualified roles fill lower ones).
+export const ROLE_CAPABILITIES = {
+  battalion_chief: ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt', 'other'],
+  captain: ['captain', 'engineer', 'firefighter', 'paramedic', 'emt', 'other'],
+  engineer: ['engineer', 'firefighter', 'other'],
+  paramedic: ['paramedic', 'emt', 'firefighter', 'other'],
+  firefighter: ['firefighter', 'other'],
+  emt: ['emt', 'firefighter', 'other'],
+  other: ['other'],
+};
+
+export function canFillRole(employeeRole, requiredRole) {
+  if (!requiredRole || requiredRole === 'any') return true;
+  return (ROLE_CAPABILITIES[employeeRole] || []).includes(requiredRole);
+}

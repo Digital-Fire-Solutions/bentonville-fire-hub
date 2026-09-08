@@ -11,7 +11,9 @@ import {
   SWAP_STATUS_STYLES,
   applySwapSchedule,
   declineSiblingSwaps,
+  getSwapRoleRequirements,
 } from '../../utils/swapUtils';
+import { canFillRole, getRoleLabel } from '../../constants/scheduler';
 import { getUserDisplayName } from '../utils/userUtils';
 import SwapResponseDialog from './modals/SwapResponseDialog';
 
@@ -47,13 +49,21 @@ export default function ShiftSwapCard({ swap, shifts = [], users = [], allSwaps 
 
   // Target employee accepts or declines → moves to admin review, or closes out.
   const employeeResponseMutation = useMutation({
-    mutationFn: ({ accepted, note }) =>
-      base44.entities.ShiftSwap.update(swap.id, {
+    mutationFn: async ({ accepted, note }) => {
+      if (accepted) {
+        const reqs = getSwapRoleRequirements(swap, shifts, users);
+        const targetUser = users.find(u => u.email === swap.target_employee_email);
+        if (!canFillRole(targetUser?.assigned_role, reqs.targetNeedsRole)) {
+          throw new Error(`You are not qualified for the ${getRoleLabel(reqs.targetNeedsRole)} role on this shift`);
+        }
+      }
+      return base44.entities.ShiftSwap.update(swap.id, {
         status: accepted ? 'pending_admin' : 'declined_employee',
         employee_approved: accepted,
         target_response: note || (accepted ? 'Accepted' : 'Declined'),
         target_response_date: new Date().toISOString(),
-      }),
+      });
+    },
     onSuccess: (_, vars) => {
       refresh();
       closeDialog();
@@ -90,6 +100,11 @@ export default function ShiftSwapCard({ swap, shifts = [], users = [], allSwaps 
         ];
         if (violations.length) {
           throw new Error('Fatigue violation: ' + violations.map(v => v.message).join('; '));
+        }
+        const reqs = getSwapRoleRequirements(swap, shifts, users);
+        const requesterUser = users.find(u => u.email === swap.requesting_employee_email);
+        if (!canFillRole(requesterUser?.assigned_role, reqs.requesterNeedsRole)) {
+          throw new Error(`${swap.requesting_employee_name} is not qualified for the ${getRoleLabel(reqs.requesterNeedsRole)} role`);
         }
       }
       await base44.entities.ShiftSwap.update(swap.id, {
@@ -172,6 +187,17 @@ export default function ShiftSwapCard({ swap, shifts = [], users = [], allSwaps 
           Admin{swap.reviewed_by ? ` (${swap.reviewed_by})` : ''}: {swap.admin_notes}
         </p>
       )}
+
+      {canRespond && (() => {
+        const reqs = getSwapRoleRequirements(swap, shifts, users);
+        const targetUser = users.find(u => u.email === swap.target_employee_email);
+        const qualified = canFillRole(targetUser?.assigned_role, reqs.targetNeedsRole);
+        return qualified ? null : (
+          <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-2 mb-2">
+            <p className="text-xs text-red-300">⚠ You are not qualified for the {getRoleLabel(reqs.targetNeedsRole)} role on this shift. Accepting will be blocked.</p>
+          </div>
+        );
+      })()}
 
       {canRespond && (
         <div className="flex gap-2 mt-3">

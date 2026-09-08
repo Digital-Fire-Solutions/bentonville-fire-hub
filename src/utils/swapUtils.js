@@ -61,6 +61,27 @@ export function ownsShiftRange(email, startDate, endDate, shifts = []) {
 }
 
 /**
+ * Resolves the role each party would need to fill in a swap:
+ * the target works the requester's shift (needs the requester's role),
+ * and the requester works the target's shift (needs the target's role).
+ */
+export function getSwapRoleRequirements(swap, shifts = [], users = []) {
+  const findShift = (email, dateStr) => shifts.find(s =>
+    s.employee_email === email && s.status !== 'cancelled' &&
+    s.start_date <= dateStr && (s.end_date || s.start_date) >= dateStr
+  );
+  const findUser = (email) => users.find(u => u.email === email);
+  const requesterShift = findShift(swap.requesting_employee_email, swap.my_shift_start_date);
+  const targetShift = findShift(swap.target_employee_email, swap.their_shift_start_date);
+  const requesterUser = findUser(swap.requesting_employee_email);
+  const targetUser = findUser(swap.target_employee_email);
+  return {
+    targetNeedsRole: requesterShift?.role || requesterUser?.assigned_role || 'firefighter',
+    requesterNeedsRole: targetShift?.role || targetUser?.assigned_role || 'firefighter',
+  };
+}
+
+/**
  * Builds the shift records for one leg of a trade (pure — no DB writes):
  * `giver` comes off the schedule, `taker` is scheduled in their place.
  * The giver gets a `cancelled` marker so the auto rotation is suppressed and

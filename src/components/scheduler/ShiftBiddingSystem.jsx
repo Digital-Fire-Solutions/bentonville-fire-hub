@@ -10,7 +10,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import GlassCard from '../ui/GlassCard';
 import { parseDateOnly } from '../../utils/dateUtils';
-import { getStationName, getRoleLabel } from '../../constants/scheduler';
+import { getStationName, getRoleLabel, canFillRole } from '../../constants/scheduler';
 import { getUserDisplayName } from '../utils/userUtils';
 
 const formatShiftDate = (d) => {
@@ -29,6 +29,28 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
     queryFn: () => base44.entities.ShiftBid.list('-bid_date', 100),
     staleTime: 2 * 60 * 1000
   });
+
+  const { data: users = [] } = useQuery({
+    queryKey: ['users-list'],
+    queryFn: () => base44.entities.User.list(),
+    staleTime: 5 * 60 * 1000,
+    enabled: isAdmin,
+  });
+
+  const { data: otShifts = [] } = useQuery({
+    queryKey: ['ot-shifts-equity'],
+    queryFn: () => base44.entities.EmployeeShift.filter({ is_overtime: true }, '-created_date', 500),
+    staleTime: 5 * 60 * 1000,
+    enabled: isAdmin,
+  });
+
+  const otCountByEmail = useMemo(() => {
+    const map = {};
+    otShifts.filter(s => s.status !== 'cancelled').forEach(s => {
+      map[s.employee_email] = (map[s.employee_email] || 0) + 1;
+    });
+    return map;
+  }, [otShifts]);
 
   const placeBidMutation = useMutation({
     mutationFn: (data) => base44.entities.ShiftBid.create({
@@ -56,6 +78,12 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
     mutationFn: async (bidId) => {
       const bid = bids.find(b => b.id === bidId);
       if (!bid) throw new Error('Bid not found');
+
+      // Qualification gate — the bidder must hold a role that can fill the shift.
+      const bidder = users.find(u => u.email === bid.bidder_email);
+      if (!canFillRole(bidder?.assigned_role, bid.role)) {
+        throw new Error(`${bid.bidder_name} is not qualified for the ${getRoleLabel(bid.role)} role`);
+      }
 
       // Fatigue-check the bidder before committing them to an OT shift.
       const fatigue = await base44.functions.invoke('checkFatigueLimits', {
@@ -176,7 +204,12 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
         <div className="space-y-3">
           <h4 className="text-sm font-medium text-slate-300">Pending Bids</h4>
           {Object.entries(bidsByShift).map(([key, shiftBids]) => {
-            const sorted = [...shiftBids].sort((a, b) => (b.bid_amount || 0) - (a.bid_amount || 0));
+            const sorted = [...shiftBids].sort((a, b) => {
+              const aOt = otCountByEmail[a.bidder_email] || 0;
+              const bOt = otCountByEmail[b.bidder_email] || 0;
+              if (aOt !== bOt) return aOt - bOt; // fewest OT shifts first (equity)
+              return (b.bid_amount || 0) - (a.bid_amount || 0); // then priority
+            });
             const topBid = sorted[0];
 
             return (
@@ -192,24 +225,32 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
                   </div>
                   <div className="space-y-2">
                     <p className="text-xs text-slate-500">{sorted.length} bid(s):</p>
-                    {sorted.map(bid => (
-                      <div key={bid.id} className="flex items-center justify-between p-2 bg-slate-800/50 rounded gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Award className={`w-4 h-4 flex-shrink-0 ${bid.id === topBid.id ? 'text-yellow-400' : 'text-slate-500'}`} />
-                          <span className="text-xs text-white truncate">{bid.bidder_name}</span>
-                          <span className="text-xs text-slate-400 flex-shrink-0">• Priority: {bid.bid_amount || 0}</span>
+                    {sorted.map(bid => {
+                      const otCount = otCountByEmail[bid.bidder_email] || 0;
+                      const bidder = users.find(u => u.email === bid.bidder_email);
+                      const qualified = canFillRole(bidder?.assigned_role, bid.role);
+                      const isRecommended = bid.id === topBid.id;
+                      return (
+                        <div key={bid.id} className={`flex items-center justify-between p-2 rounded gap-2 ${isRecommended ? 'bg-emerald-900/30 border border-emerald-500/40' : 'bg-slate-800/50'}`}>
+                          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                            <Award className={`w-4 h-4 flex-shrink-0 ${isRecommended ? 'text-yellow-400' : 'text-slate-500'}`} />
+                            <span className="text-xs text-white truncate">{bid.bidder_name}</span>
+                            <span className="text-xs text-slate-400 flex-shrink-0">• OT: {otCount}</span>
+                            {!qualified && <span className="text-xs text-red-400 flex-shrink-0">• Unqualified</span>}
+                            {isRecommended && <span className="text-xs text-emerald-400 flex-shrink-0 font-semibold">• Recommended</span>}
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={acceptBidMutation.isPending || !qualified}
+                            onClick={() => acceptBidMutation.mutate(bid.id)}
+                            className="text-xs h-7 border-green-500/50 text-green-400 hover:bg-green-500/10 flex-shrink-0"
+                          >
+                            Accept
+                          </Button>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={acceptBidMutation.isPending}
-                          onClick={() => acceptBidMutation.mutate(bid.id)}
-                          className="text-xs h-7 border-green-500/50 text-green-400 hover:bg-green-500/10 flex-shrink-0"
-                        >
-                          Accept
-                        </Button>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </GlassCard>
