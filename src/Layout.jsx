@@ -409,6 +409,10 @@ export default function Layout({ children }) {
             { id: 'requests', label: 'Requests' },
             { id: 'staffing', label: 'Staffing Matrix' },
             { id: 'payroll', label: 'Payroll Export' },
+            { id: 'rotation', label: 'Rotation' },
+            { id: 'wellness', label: 'Wellness' },
+            { id: 'reports', label: 'Reports' },
+            { id: 'callbacks', label: 'Callbacks' },
           ];
           return tabs.map(tab => (
             <button

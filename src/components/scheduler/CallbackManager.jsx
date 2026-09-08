@@ -27,6 +27,7 @@ export default function CallbackManager({ stations, currentUser }) {
     priority: 'routine',
     hours: 24
   });
+  const [autoCascade, setAutoCascade] = useState(true);
 
   const { data: callbacks = [] } = useQuery({
     queryKey: ['callback-requests'],
@@ -117,6 +118,30 @@ export default function CallbackManager({ stations, currentUser }) {
     }
   });
 
+  const launchCascadeMutation = useMutation({
+    mutationFn: (data) => base44.functions.invoke('runCallbackCascade', {
+      ...data,
+      station_name: stations.find(s => s.id === data.station)?.name || data.station,
+    }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries(['callback-requests']);
+      const notified = res.data.notified?.filter(n => n.sent) || [];
+      toast.success(`Auto-callback launched: ${res.data.eligible_count} eligible, ${notified.length} texted`);
+      setShowCreateModal(false);
+      setCallbackForm({ shift_date: '', shift_type: 'A', station: '', role: 'firefighter', reason: 'minimum_staffing', priority: 'routine', hours: 24 });
+    },
+    onError: (e) => toast.error(e?.response?.data?.error || 'Could not launch auto-callback'),
+  });
+
+  const acceptCallbackMutation = useMutation({
+    mutationFn: (callbackId) => base44.functions.invoke('acceptCallback', { callback_id: callbackId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries(['callback-requests']);
+      toast.success('You accepted the callback — OT shift created');
+    },
+    onError: (e) => toast.error(e?.response?.data?.error || 'Could not accept callback'),
+  });
+
   const openCallbacks = callbacks.filter(c => c.status === 'open');
   const isAdmin = currentUser?.role === 'admin';
 
@@ -174,16 +199,9 @@ export default function CallbackManager({ stations, currentUser }) {
                   <div className="flex gap-2">
                     {!isAdmin && !hasResponded && (
                       <>
-                        <Button size="sm" variant="outline" className="border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => 
-                          respondToCallbackMutation.mutate({
-                            callbackId: callback.id,
-                            response: 'interested',
-                            employeeEmail: currentUser.email,
-                            employeeName: getUserDisplayName(currentUser)
-                            })
-                            }>
-                            <CheckCircle className="w-3 h-3 mr-1" />
-                          Interested
+                        <Button size="sm" className="bg-gradient-to-r from-emerald-500 to-green-600 text-xs" disabled={acceptCallbackMutation.isPending} onClick={() => acceptCallbackMutation.mutate(callback.id)}>
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                          {acceptCallbackMutation.isPending ? 'Accepting...' : 'Accept OT'}
                         </Button>
                         <Button size="sm" variant="outline" className="border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() =>
                           respondToCallbackMutation.mutate({
@@ -315,8 +333,16 @@ export default function CallbackManager({ stations, currentUser }) {
               <Label className="text-xs">Hours</Label>
               <Input type="number" value={callbackForm.hours} onChange={(e) => setCallbackForm({ ...callbackForm, hours: parseFloat(e.target.value) })} className="bg-slate-800/50 border-slate-700/50 text-xs h-9" />
             </div>
-            <Button onClick={() => createCallbackMutation.mutate(callbackForm)} disabled={!callbackForm.shift_date || !callbackForm.station} className="w-full bg-gradient-to-r from-red-500 to-pink-600 h-9 text-xs">
-              Create & Notify All
+            <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input type="checkbox" checked={autoCascade} onChange={(e) => setAutoCascade(e.target.checked)} className="rounded border-slate-600" />
+              <span>Auto-text eligible personnel in equity order (cascade)</span>
+            </label>
+            <Button
+              onClick={() => autoCascade ? launchCascadeMutation.mutate(callbackForm) : createCallbackMutation.mutate(callbackForm)}
+              disabled={!callbackForm.shift_date || !callbackForm.station || (autoCascade && launchCascadeMutation.isPending)}
+              className="w-full bg-gradient-to-r from-red-500 to-pink-600 h-9 text-xs"
+            >
+              {autoCascade ? (launchCascadeMutation.isPending ? 'Launching Cascade...' : 'Launch Auto-Callback') : 'Create & Notify All'}
             </Button>
           </div>
         </DialogContent>

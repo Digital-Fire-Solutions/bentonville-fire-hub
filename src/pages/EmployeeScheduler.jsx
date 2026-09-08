@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Calendar, Users, TrendingUp, BarChart3, FileText, X } from 'lucide-react';
+import { Calendar, Users, TrendingUp, BarChart3, FileText, X, Activity, Phone } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { INITIAL_SHIFT_FORM, INITIAL_TIME_OFF_FORM, INITIAL_SWAP_FORM, filterActiveShifts } from '../utils/shiftUtils';
@@ -30,6 +30,10 @@ import SwapModal from '../components/scheduler/modals/SwapModal';
 import DashboardTab from '../components/scheduler/tabs/DashboardTab';
 import CalendarTab from '../components/scheduler/tabs/CalendarTab';
 import RequestsTab from '../components/scheduler/tabs/RequestsTab';
+import CallbackManager from '../components/scheduler/CallbackManager';
+import RotationGenerator from '../components/scheduler/RotationGenerator';
+import WellnessDashboard from '../components/scheduler/WellnessDashboard';
+import ReportBuilder from '../components/scheduler/ReportBuilder';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -131,6 +135,10 @@ export default function EmployeeScheduler() {
     ...(isAdmin ? [
       { id: 'staffing', label: 'Staffing Matrix', icon: BarChart3, divider: true },
       { id: 'payroll', label: 'Payroll Export', icon: FileText },
+      { id: 'rotation', label: 'Rotation', icon: Calendar },
+      { id: 'wellness', label: 'Wellness', icon: Activity },
+      { id: 'reports', label: 'Reports', icon: FileText },
+      { id: 'callbacks', label: 'Callbacks', icon: Phone },
     ] : []),
   ];
 
@@ -166,7 +174,7 @@ export default function EmployeeScheduler() {
           >
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
             <span className="text-sm font-medium hidden sm:inline">
-              {activeSection === 'dashboard' ? 'My Dashboard' : activeSection === 'calendar' ? 'Calendar' : activeSection === 'requests' ? 'Requests' : activeSection === 'staffing' ? 'Staffing' : activeSection === 'payroll' ? 'Payroll' : 'Menu'}
+              {activeSection === 'dashboard' ? 'My Dashboard' : activeSection === 'calendar' ? 'Calendar' : activeSection === 'requests' ? 'Requests' : activeSection === 'staffing' ? 'Staffing' : activeSection === 'payroll' ? 'Payroll' : activeSection === 'rotation' ? 'Rotation' : activeSection === 'wellness' ? 'Wellness' : activeSection === 'reports' ? 'Reports' : activeSection === 'callbacks' ? 'Callbacks' : 'Menu'}
             </span>
           </button>
         }
@@ -241,6 +249,18 @@ export default function EmployeeScheduler() {
           )}
           {isAdmin && activeSection === 'payroll' && (
             <PayrollExport users={users} stations={stations} />
+          )}
+          {isAdmin && activeSection === 'rotation' && (
+            <RotationGenerator stations={stations} />
+          )}
+          {isAdmin && activeSection === 'wellness' && (
+            <WellnessDashboard stations={stations} />
+          )}
+          {isAdmin && activeSection === 'reports' && (
+            <ReportBuilder stations={stations} users={users} />
+          )}
+          {isAdmin && activeSection === 'callbacks' && (
+            <CallbackManager stations={stations} currentUser={currentUser} />
           )}
         </div>
       </ContentContainer>
