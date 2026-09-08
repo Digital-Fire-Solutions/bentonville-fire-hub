@@ -49,27 +49,16 @@ export default function ShiftSwapCard({ swap, shifts = [], users = [], allSwaps 
 
   // Target employee accepts or declines → moves to admin review, or closes out.
   const employeeResponseMutation = useMutation({
-    mutationFn: async ({ accepted, note }) => {
-      if (accepted) {
-        const reqs = getSwapRoleRequirements(swap, shifts, users);
-        const targetUser = users.find(u => u.email === swap.target_employee_email);
-        if (!canFillRole(targetUser?.assigned_role, reqs.targetNeedsRole)) {
-          throw new Error(`You are not qualified for the ${getRoleLabel(reqs.targetNeedsRole)} role on this shift`);
-        }
-      }
-      return base44.entities.ShiftSwap.update(swap.id, {
-        status: accepted ? 'pending_admin' : 'declined_employee',
-        employee_approved: accepted,
-        target_response: note || (accepted ? 'Accepted' : 'Declined'),
-        target_response_date: new Date().toISOString(),
-      });
-    },
+    mutationFn: async ({ accepted, note }) => base44.functions.invoke('manageScheduleRequest', {
+      action: 'respond_to_swap',
+      data: { swap_id: swap.id, accepted, note },
+    }),
     onSuccess: (_, vars) => {
       refresh();
       closeDialog();
       toast.success(vars.accepted ? 'Trade accepted — sent for admin approval' : 'Trade declined');
     },
-    onError: () => toast.error('Could not record your response. Please try again.'),
+    onError: (e) => toast.error(e?.response?.data?.error || 'Could not record your response. Please try again.'),
   });
 
   // Admin approves → fatigue is checked for both parties, then the swap is written
@@ -128,9 +117,9 @@ export default function ShiftSwapCard({ swap, shifts = [], users = [], allSwaps 
   });
 
   const cancelMutation = useMutation({
-    mutationFn: () => base44.entities.ShiftSwap.delete(swap.id),
+    mutationFn: () => base44.functions.invoke('manageScheduleRequest', { action: 'cancel_swap', data: { swap_id: swap.id } }),
     onSuccess: () => { refresh(); closeDialog(); toast.success('Trade request cancelled'); },
-    onError: () => toast.error('Could not cancel the request. Please try again.'),
+    onError: (e) => toast.error(e?.response?.data?.error || 'Could not cancel the request. Please try again.'),
   });
 
   const isTargetUser = currentUser?.email === swap.target_employee_email;

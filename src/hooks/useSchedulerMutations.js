@@ -111,21 +111,9 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
   });
 
   const cancelTimeOffMutation = useMutation({
-    mutationFn: async (req) => {
-      await base44.entities.TimeOffRequest.update(req.id, { status: 'cancelled' });
-      // Cancelling an already-approved request puts the hours back.
-      if (req.status === 'approved') {
-        await adjustLeaveBalance({
-          employee_email: req.employee_email,
-          leave_type: req.leave_type,
-          hours: req.hours_requested,
-          direction: 1,
-          on_date: req.start_date,
-        });
-      }
-    },
+    mutationFn: async (req) => base44.functions.invoke('manageScheduleRequest', { action: 'cancel_time_off', data: { request_id: req.id } }),
     onSuccess: () => { invalidateTimeOff(); toast.success('Request cancelled'); },
-    onError: () => toast.error('Could not cancel the request. Please try again.'),
+    onError: (e) => toast.error(e?.response?.data?.error || 'Could not cancel the request. Please try again.'),
   });
 
   const createSwapMutation = useMutation({
