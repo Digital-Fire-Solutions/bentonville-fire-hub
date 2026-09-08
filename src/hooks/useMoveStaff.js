@@ -22,6 +22,23 @@ export function useMoveStaff(shifts, stations) {
     const origEnd = shift.end_time || '07:00';
     const base = { employee_email: shift.employee_email, employee_name: shift.employee_name, shift_type: shift.shift_type, role: shift.role, start_date: shift.start_date, end_date: shift.end_date, status: 'scheduled' };
 
+    // Fatigue-check the move before committing it.
+    try {
+      const fatigue = await base44.functions.invoke('checkFatigueLimits', {
+        employeeEmail: shift.employee_email,
+        proposedStartDate: shift.start_date,
+        proposedEndDate: shift.end_date,
+        proposedStartTime: moveStart,
+        proposedEndTime: moveEnd,
+      });
+      if (fatigue?.data?.hasFatigueViolations) {
+        toast.error('Fatigue violation: ' + (fatigue.data.violations || []).map(v => v.message).join(', '));
+        return;
+      }
+    } catch {
+      toast.warning('Could not verify fatigue limits — please double-check manually.');
+    }
+
     const idsToDelete = shifts
       .filter(s => s.employee_email === shift.employee_email && s.start_date === shift.start_date && !s.id?.toString().startsWith('auto-'))
       .map(s => s.id);

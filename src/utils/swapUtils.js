@@ -45,13 +45,28 @@ function resolveCoverage(email, dateStr, shifts, users) {
 }
 
 /**
- * Moves one leg of a trade: `giver` comes off the schedule for the date range,
- * `taker` is scheduled in their place.
- *
- * The giver gets a `cancelled` marker record rather than a deletion — that marker
- * both suppresses the auto-generated rotation shift and preserves the audit trail.
+ * Confirms a person actually has an active shift covering every day of the
+ * requested range — stops a user from trading a shift they don't own.
  */
-async function transferLeg({ giver, taker, startDate, endDate, startTime, endTime, shifts, users, swapId }) {
+export function ownsShiftRange(email, startDate, endDate, shifts = []) {
+  const dates = eachDateStr(startDate, endDate);
+  return dates.every(d =>
+    shifts.some(s =>
+      s.employee_email === email &&
+      s.status !== 'cancelled' &&
+      s.start_date <= d &&
+      (s.end_date || s.start_date) >= d
+    )
+  );
+}
+
+/**
+ * Builds the shift records for one leg of a trade (pure — no DB writes):
+ * `giver` comes off the schedule, `taker` is scheduled in their place.
+ * The giver gets a `cancelled` marker so the auto rotation is suppressed and
+ * the audit trail is preserved.
+ */
+function buildLeg(records, { giver, taker, startDate, endDate, startTime, endTime, shifts, users, swapId }) {
   const dates = eachDateStr(startDate, endDate);
   for (const dateStr of dates) {
     const { station, role, shift_type } = resolveCoverage(giver.email, dateStr, shifts, users);
@@ -66,16 +81,14 @@ async function transferLeg({ giver, taker, startDate, endDate, startTime, endTim
       is_swap: true,
       swap_id: swapId,
     };
-
-    await base44.entities.EmployeeShift.create({
+    records.push({
       ...base,
       employee_email: giver.email,
       employee_name: giver.name,
       status: 'cancelled',
       notes: `Traded away — covered by ${taker.name}`,
     });
-
-    await base44.entities.EmployeeShift.create({
+    records.push({
       ...base,
       employee_email: taker.email,
       employee_name: taker.name,
@@ -83,40 +96,41 @@ async function transferLeg({ giver, taker, startDate, endDate, startTime, endTim
       notes: `Shift trade — covering for ${giver.name}`,
     });
   }
-  return dates.length;
 }
 
 /**
- * Applies an approved swap to the actual schedule:
+ * Applies an approved swap to the schedule atomically:
  * the target works the requester's shift, and the requester works the target's.
+ * Validates ownership first and writes all records in a single bulkCreate so a
+ * partial failure can't leave the schedule half-applied.
  */
 export async function applySwapSchedule(swap, shifts = [], users = []) {
   const requester = { email: swap.requesting_employee_email, name: swap.requesting_employee_name };
   const target = { email: swap.target_employee_email, name: swap.target_employee_name };
 
-  await transferLeg({
-    giver: requester,
-    taker: target,
-    startDate: swap.my_shift_start_date,
-    endDate: swap.my_shift_end_date,
-    startTime: swap.my_shift_start_time,
-    endTime: swap.my_shift_end_time,
-    shifts,
-    users,
-    swapId: swap.id,
+  if (!ownsShiftRange(requester.email, swap.my_shift_start_date, swap.my_shift_end_date, shifts)) {
+    throw new Error(`${requester.name} does not have an active shift covering ${swap.my_shift_start_date}–${swap.my_shift_end_date}`);
+  }
+  if (!ownsShiftRange(target.email, swap.their_shift_start_date, swap.their_shift_end_date, shifts)) {
+    throw new Error(`${target.name} does not have an active shift covering ${swap.their_shift_start_date}–${swap.their_shift_end_date}`);
+  }
+
+  const records = [];
+  buildLeg(records, {
+    giver: requester, taker: target,
+    startDate: swap.my_shift_start_date, endDate: swap.my_shift_end_date,
+    startTime: swap.my_shift_start_time, endTime: swap.my_shift_end_time,
+    shifts, users, swapId: swap.id,
+  });
+  buildLeg(records, {
+    giver: target, taker: requester,
+    startDate: swap.their_shift_start_date, endDate: swap.their_shift_end_date,
+    startTime: swap.their_shift_start_time, endTime: swap.their_shift_end_time,
+    shifts, users, swapId: swap.id,
   });
 
-  await transferLeg({
-    giver: target,
-    taker: requester,
-    startDate: swap.their_shift_start_date,
-    endDate: swap.their_shift_end_date,
-    startTime: swap.their_shift_start_time,
-    endTime: swap.their_shift_end_time,
-    shifts,
-    users,
-    swapId: swap.id,
-  });
+  await base44.entities.EmployeeShift.bulkCreate(records);
+  return records.length;
 }
 
 /**

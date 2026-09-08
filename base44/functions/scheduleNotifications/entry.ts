@@ -9,7 +9,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { action, shift, oldShift, affectedEmployee } = await req.json();
+    const { action, shift, oldShift, affectedEmployee, swap } = await req.json();
 
     // Build notification message
     let message = '';
@@ -19,6 +19,8 @@ Deno.serve(async (req) => {
       message = `Shift updated: ${shift.shift_type}-Shift on ${shift.start_date}`;
     } else if (action === 'delete') {
       message = `Shift canceled: ${oldShift.shift_type}-Shift on ${oldShift.start_date}`;
+    } else if (action === 'swap_request') {
+      message = `Shift swap request from ${swap?.requesting_employee_name || 'a coworker'} — review in the scheduler.`;
     }
 
     // Get user phone number from preferences

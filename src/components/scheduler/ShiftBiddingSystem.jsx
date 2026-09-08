@@ -57,6 +57,18 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
       const bid = bids.find(b => b.id === bidId);
       if (!bid) throw new Error('Bid not found');
 
+      // Fatigue-check the bidder before committing them to an OT shift.
+      const fatigue = await base44.functions.invoke('checkFatigueLimits', {
+        employeeEmail: bid.bidder_email,
+        proposedStartDate: bid.shift_date,
+        proposedEndDate: bid.shift_date,
+        proposedStartTime: '07:00',
+        proposedEndTime: '07:00',
+      });
+      if (fatigue?.data?.hasFatigueViolations) {
+        throw new Error('Fatigue violation: ' + (fatigue.data.violations || []).map(v => v.message).join('; '));
+      }
+
       await base44.entities.ShiftBid.update(bidId, { status: 'accepted' });
 
       await base44.entities.EmployeeShift.create({
@@ -93,7 +105,7 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
       queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
       toast.success('Bid accepted and shift assigned');
     },
-    onError: () => toast.error('Could not assign the shift. Please try again.')
+    onError: (e) => toast.error(e?.message || 'Could not assign the shift. Please try again.')
   });
 
   const myBids = useMemo(

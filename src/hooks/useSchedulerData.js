@@ -25,11 +25,15 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
     refetchOnMount: false,
   });
 
-  // Non-admins get 403 on User.list() (platform-enforced). Don't block the
-  // page on it and skip retries so it settles instantly instead of hanging.
+  // Non-admins get 403 on User.list() (platform-enforced), so they pull a public
+  // directory via a backend function instead. Admins use the direct list.
   const { data: users = [] } = useQuery({
-    queryKey: ['users-list'],
-    queryFn: () => base44.entities.User.list(),
+    queryKey: ['users-list', isAdmin],
+    queryFn: async () => {
+      if (isAdmin) return base44.entities.User.list();
+      const res = await base44.functions.invoke('getEmployeeDirectory');
+      return res.data || [];
+    },
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,

@@ -62,9 +62,36 @@ export default function ShiftSwapCard({ swap, shifts = [], users = [], allSwaps 
     onError: () => toast.error('Could not record your response. Please try again.'),
   });
 
-  // Admin approves → swap is written into the actual schedule.
+  // Admin approves → fatigue is checked for both parties, then the swap is written
+  // into the actual schedule atomically.
   const adminReviewMutation = useMutation({
     mutationFn: async ({ approved, note }) => {
+      if (approved) {
+        // Fatigue-check both parties against the shift they'd be picking up.
+        const [targetCheck, requesterCheck] = await Promise.all([
+          base44.functions.invoke('checkFatigueLimits', {
+            employeeEmail: swap.target_employee_email,
+            proposedStartDate: swap.my_shift_start_date,
+            proposedEndDate: swap.my_shift_end_date,
+            proposedStartTime: swap.my_shift_start_time,
+            proposedEndTime: swap.my_shift_end_time,
+          }),
+          base44.functions.invoke('checkFatigueLimits', {
+            employeeEmail: swap.requesting_employee_email,
+            proposedStartDate: swap.their_shift_start_date,
+            proposedEndDate: swap.their_shift_end_date,
+            proposedStartTime: swap.their_shift_start_time,
+            proposedEndTime: swap.their_shift_end_time,
+          }),
+        ]);
+        const violations = [
+          ...(targetCheck?.data?.violations || []),
+          ...(requesterCheck?.data?.violations || []),
+        ];
+        if (violations.length) {
+          throw new Error('Fatigue violation: ' + violations.map(v => v.message).join('; '));
+        }
+      }
       await base44.entities.ShiftSwap.update(swap.id, {
         status: approved ? 'approved' : 'denied_admin',
         admin_approved: approved,
@@ -82,7 +109,7 @@ export default function ShiftSwapCard({ swap, shifts = [], users = [], allSwaps 
       closeDialog();
       toast.success(vars.approved ? 'Trade approved — schedule updated' : 'Trade denied');
     },
-    onError: () => toast.error('Could not complete the review. The schedule was not changed.'),
+    onError: (e) => toast.error(e?.message || 'Could not complete the review. The schedule was not changed.'),
   });
 
   const cancelMutation = useMutation({

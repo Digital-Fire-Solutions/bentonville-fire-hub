@@ -157,6 +157,17 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
     onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: ['shift-swaps'] });
       toast.success(`Swap request sent to ${vars.target_employee_emails.length} employee(s)`);
+      // Notify each target employee (best-effort).
+      const requesterName = getUserDisplayName(currentUser);
+      vars.target_employee_emails.forEach(email => {
+        const target = users.find(u => u.email === email);
+        if (!target) return;
+        base44.functions.invoke('scheduleNotifications', {
+          action: 'swap_request',
+          swap: { requesting_employee_name: requesterName },
+          affectedEmployee: { email: target.email, full_name: getUserDisplayName(target) },
+        }).catch(() => {});
+      });
     },
     onError: () => toast.error('Could not send the trade request. Please try again.'),
   });
