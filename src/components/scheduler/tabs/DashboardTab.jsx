@@ -1,16 +1,17 @@
 import React, { useMemo } from 'react';
 import { format } from 'date-fns';
-import { Calendar, FileText, ArrowRightLeft, Clock, Plus, MapPin, CalendarDays, Timer, ChevronRight } from 'lucide-react';
+import { Calendar, FileText, ArrowRightLeft, Clock, Plus, MapPin, CalendarDays, Timer, ChevronRight, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { parseDateOnly } from '../../../utils/dateUtils';
+import { parseDateOnly, todayStr } from '../../../utils/dateUtils';
 import { SWAP_STATUS_LABELS, isSwapPending, isSwapDeclined } from '../../../utils/swapUtils';
+import { ROLE_ORDER } from '../../../constants/scheduler';
 import LeaveBalanceCard from '../LeaveBalanceCard';
 import QuickOTWidget from '../widgets/QuickOTWidget';
 
 function formatDate(d) { const p = parseDateOnly(d); return p ? format(p, 'MMM d, yyyy') : ''; }
 
-export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffRequests, mySwaps, leaveBalance, currentUser, onOpenStaffing, onOpenTimeOff, onOpenSwap }) {
+export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffRequests, mySwaps, leaveBalance, currentUser, shifts = [], users = [], onOpenStaffing, onOpenTimeOff, onOpenSwap }) {
   const pendingTimeOff = useMemo(() => myTimeOffRequests.filter(r => r.status === 'pending'), [myTimeOffRequests]);
   const nextApproved = useMemo(() => myTimeOffRequests.find(r => r.status === 'approved' && parseDateOnly(r.end_date) >= new Date(new Date().setHours(0, 0, 0, 0))), [myTimeOffRequests]);
   const activeSwap = useMemo(() => mySwaps.find(s => isSwapPending(s.status)), [mySwaps]);
@@ -29,6 +30,16 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
   const shiftStation = nextShift ? stations.find(s => s.id === nextShift.station) : null;
   const stationColor = shiftStation?.color || 'bg-blue-600';
   const stationBorder = stationColor.replace('bg-', 'border-');
+
+  // Crew working the same station + shift date as the user's next shift (today)
+  const crewToday = useMemo(() => {
+    if (!nextShift) return [];
+    const today = nextShift.start_date;
+    return shifts
+      .filter(s => s.station === nextShift.station && s.start_date === today && s.employee_email !== currentUser?.email && (!s.status || s.status === 'scheduled' || s.status === 'confirmed'))
+      .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role))
+      .map(s => ({ name: s.employee_name || (users.find(u => u.email === s.employee_email)?.full_name) || s.employee_email, role: s.role, apparatus_id: s.apparatus_id }));
+  }, [nextShift, shifts, users, currentUser]);
 
   return (
     <div className="space-y-3">
@@ -73,6 +84,24 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
                     </div>
                   </div>
                   {nextShift.notes && <p className="text-xs text-slate-400 italic bg-black/20 rounded-lg px-3 py-2 break-words">{nextShift.notes}</p>}
+
+                  {/* My Crew Today */}
+                  {crewToday.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-white/10">
+                      <h4 className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                        <Users className="w-3 h-3" />My Crew Today
+                        <span className="ml-0.5 text-[10px] px-1.5 py-0.5 bg-white/10 rounded text-slate-300">{crewToday.length}</span>
+                      </h4>
+                      <div className="space-y-1.5">
+                        {crewToday.map((c, i) => (
+                          <div key={i} className="flex items-center gap-2">
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded ${stationColor} text-white font-semibold capitalize shrink-0`}>{c.role || 'crew'}</span>
+                            <span className="text-xs text-white truncate">{c.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <p className="text-slate-500 text-sm text-center py-4">No upcoming shifts</p>

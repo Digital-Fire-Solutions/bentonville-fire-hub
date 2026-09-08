@@ -221,6 +221,7 @@ export default function EmployeeScheduler() {
                 isAdmin={isAdmin} myShifts={myShifts} stations={stations}
                 myTimeOffRequests={myTimeOffRequests} mySwaps={mySwaps}
                 leaveBalance={leaveBalance} currentUser={currentUser}
+                shifts={shifts} users={users}
                 onOpenStaffing={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
                 onOpenTimeOff={() => setShowTimeOffModal(true)}
                 onOpenSwap={() => setShowSwapModal(true)}
