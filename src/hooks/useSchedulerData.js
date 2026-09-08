@@ -25,12 +25,15 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
     refetchOnMount: false,
   });
 
-  const { data: users = [], isLoading: isLoadingUsers } = useQuery({
+  // Non-admins get 403 on User.list() (platform-enforced). Don't block the
+  // page on it and skip retries so it settles instantly instead of hanging.
+  const { data: users = [] } = useQuery({
     queryKey: ['users-list'],
     queryFn: () => base44.entities.User.list(),
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    retry: false,
   });
 
   const { data: manualShifts = [], isLoading: isLoadingShifts } = useQuery({
@@ -93,7 +96,7 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
 
   const shifts = React.useMemo(() => [...manualShifts, ...autoShifts], [manualShifts, autoShifts]);
 
-  const isLoading = isLoadingShifts || isLoadingTimeOff || isLoadingSwaps || isLoadingUsers;
+  const isLoading = isLoadingShifts || isLoadingTimeOff || isLoadingSwaps;
 
   return { stations, apparatus, users, manualShifts, shifts, timeOffRequests, shiftSwaps, leaveBalance, employeeRoles, isLoading };
 }
