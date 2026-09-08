@@ -32,7 +32,7 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
   return (
     <div className="space-y-4">
       {/* Hero — Today's Staffing / Next Shift */}
-      <div className="relative overflow-hidden rounded-2xl border border-red-900/40 bg-gradient-to-br from-zinc-950 via-zinc-950 to-red-950/40 p-5 shadow-xl shadow-red-950/20">
+      <div className="relative overflow-hidden rounded-2xl border border-red-900/40 bg-gradient-to-br from-zinc-950 via-zinc-950 to-red-950/40 p-4 shadow-xl shadow-red-950/20">
         <div className="absolute -top-12 -right-12 w-40 h-40 bg-red-500/10 rounded-full blur-3xl" />
         <div className="relative">
           {isAdmin ? (
@@ -55,31 +55,26 @@ export default function DashboardTab({ isAdmin, myShifts, stations, myTimeOffReq
                 <h3 className="text-lg font-black text-white tracking-wide uppercase">Next Shift</h3>
               </div>
               {nextShift ? (
-                <div className={`relative rounded-xl border p-4 ${shiftColor}`}>
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-2xl font-black tracking-widest leading-none">{nextShift.shift_type}</span>
-                      {nextShift.role && <span className="text-xs px-2 py-1 bg-white/15 rounded-full capitalize font-semibold backdrop-blur-sm">{nextShift.role}</span>}
-                    </div>
-                    {nextShift.station && (
-                      <span className="text-xs px-2.5 py-1 bg-white/10 rounded-full flex items-center gap-1 backdrop-blur-sm shrink-0">
+                <div className={`relative rounded-xl border p-3.5 ${shiftColor}`}>
+                  <div className="flex items-center gap-2 mb-2.5">
+                    <span className="text-xl font-black tracking-widest leading-none">{nextShift.shift_type}</span>
+                    {nextShift.role && <span className="text-xs px-2 py-0.5 bg-white/15 rounded-full capitalize font-semibold backdrop-blur-sm">{nextShift.role}</span>}
+                  </div>
+                  {nextShift.station && (
+                    <div className="mb-2.5">
+                      <span className="text-xs px-2.5 py-1 bg-white/10 rounded-full inline-flex items-center gap-1 backdrop-blur-sm">
                         <MapPin className="w-3 h-3" />
                         {stations.find(s => s.id === nextShift.station)?.name || nextShift.station}
                       </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 text-sm font-medium">
-                    <CalendarDays className="w-4 h-4 opacity-80" />
-                    <span>{format(parseDateOnly(nextShift.start_date), 'EEEE, MMM d, yyyy')}</span>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
+                    <span className="flex items-center gap-1.5"><CalendarDays className="w-4 h-4 opacity-80" />{format(parseDateOnly(nextShift.start_date), 'EEE, MMM d')}</span>
                     {nextShift.start_time && (
-                      <>
-                        <span className="opacity-40">·</span>
-                        <Timer className="w-4 h-4 opacity-80" />
-                        <span>{nextShift.start_time} – {nextShift.end_time}</span>
-                      </>
+                      <span className="flex items-center gap-1.5"><Timer className="w-4 h-4 opacity-80" />{nextShift.start_time}–{nextShift.end_time}</span>
                     )}
                   </div>
-                  {nextShift.notes && <p className="text-xs mt-2.5 opacity-75 italic bg-black/20 rounded-lg px-3 py-2">{nextShift.notes}</p>}
+                  {nextShift.notes && <p className="text-xs mt-2.5 opacity-75 italic bg-black/20 rounded-lg px-3 py-2 break-words">{nextShift.notes}</p>}
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 p-6 text-center">
