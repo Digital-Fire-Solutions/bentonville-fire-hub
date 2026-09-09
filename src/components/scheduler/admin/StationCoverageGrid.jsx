@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Truck, Users } from 'lucide-react';
 import { filterActiveShifts } from '../../../utils/shiftUtils';
 import { dateInRange, todayStr } from '../../../utils/dateUtils';
-import { getStationApparatus, getStationRoleMinimums } from '../../../utils/apparatusStaffing';
+import { getStationApparatus, getStationStaffing } from '../../../utils/apparatusStaffing';
 import { ROLE_ABBR } from '../../../constants/scheduler';
 
 export default function StationCoverageGrid({ shifts, stations, apparatus, onOpenStaffing }) {
@@ -12,12 +12,19 @@ export default function StationCoverageGrid({ shifts, stations, apparatus, onOpe
     .map(station => {
       const dayShifts = filterActiveShifts(shifts).filter(s => dateInRange(today, s.start_date, s.end_date) && s.station === station.id);
       const units = getStationApparatus(apparatus, station.id);
-      const mins = getStationRoleMinimums(apparatus, station.id);
-      const roles = Array.from(new Set([...Object.keys(mins), ...dayShifts.map(s => s.role).filter(Boolean)]));
-      const rows = roles.map(role => ({ role, count: dayShifts.filter(s => s.role === role).length, min: mins[role] || 0 }));
-      const totalMin = Object.values(mins).reduce((s, v) => s + v, 0);
+      const { minimums, assigned, gaps, cascadedInto } = getStationStaffing(apparatus, station.id, dayShifts);
+      const roles = Array.from(new Set([...Object.keys(minimums), ...Object.keys(assigned)]));
+      const rows = roles.map(role => ({
+        role,
+        count: assigned[role] || 0,
+        min: minimums[role] || 0,
+        cascaded: cascadedInto[role] || 0,
+        gap: gaps[role] || 0,
+      }));
+      const totalMin = Object.values(minimums).reduce((s, v) => s + v, 0);
       const totalCount = dayShifts.length;
-      return { station, units, rows, totalMin, totalCount };
+      const hasGaps = Object.keys(gaps).length > 0;
+      return { station, units, rows, totalMin, totalCount, hasGaps };
     }), [shifts, stations, apparatus, today]);
 
   return (
@@ -28,19 +35,19 @@ export default function StationCoverageGrid({ shifts, stations, apparatus, onOpe
           Station Coverage
         </h3>
         {onOpenStaffing && (
-          <button onClick={onOpenStaffing} className="text-xs text-blue-400 hover:text-blue-300">Daily Staffing →</button>
+          <button onClick={() => onOpenStaffing()} className="text-xs text-blue-400 hover:text-blue-300">Daily Staffing →</button>
         )}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        {grid.map(({ station, units, rows, totalMin, totalCount }) => {
-          const isBelow = totalMin > 0 && totalCount < totalMin;
-          const isAtMin = totalMin > 0 && totalCount === totalMin;
+        {grid.map(({ station, units, rows, totalMin, totalCount, hasGaps }) => {
+          const isBelow = totalMin > 0 && hasGaps;
+          const isAtMin = totalMin > 0 && !hasGaps && totalCount === totalMin;
           return (
             <div key={station.id} className={`p-3 rounded-lg border ${isBelow ? 'border-red-500/40 bg-red-500/5' : isAtMin ? 'border-amber-500/40 bg-amber-500/5' : 'border-slate-700/50 bg-slate-800/40'}`}>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-semibold text-white">Station {station.number}</span>
                 {totalMin > 0 && (
-                  <span className={`text-xs font-bold ${isBelow ? 'text-red-400' : isAtMin ? 'text-amber-400' : 'text-green-400'}`}>
+                  <span className={`text-xs font-bold ${isBelow ? 'text-red-400' : 'text-green-400'}`}>
                     {totalCount}/{totalMin}
                   </span>
                 )}
@@ -57,12 +64,20 @@ export default function StationCoverageGrid({ shifts, stations, apparatus, onOpe
                     ))}
                   </div>
                   <div className="space-y-0.5">
-                    {rows.map(r => (
-                      <div key={r.role} className="flex items-center justify-between text-[11px]">
-                        <span className="text-slate-400">{ROLE_ABBR[r.role] || r.role}</span>
-                        <span className={r.count >= r.min ? 'text-green-400' : 'text-red-400'}>{r.count}/{r.min || 0}</span>
-                      </div>
-                    ))}
+                    {rows.map(r => {
+                      const met = r.count >= r.min;
+                      const filledByCascade = r.cascaded > 0 && r.gap === 0;
+                      const color = r.min === 0 ? 'text-slate-500' : met ? 'text-green-400' : filledByCascade ? 'text-blue-400' : 'text-red-400';
+                      return (
+                        <div key={r.role} className={`flex items-center justify-between text-[11px] ${color}`}>
+                          <span>{ROLE_ABBR[r.role] || r.role}</span>
+                          <span>
+                            {r.count}/{r.min || 0}
+                            {r.cascaded > 0 && <span className="text-blue-400/70 text-[9px]"> +{r.cascaded}</span>}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </>
               )}

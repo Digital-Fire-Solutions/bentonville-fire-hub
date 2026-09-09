@@ -1,11 +1,15 @@
 import { getShiftForDate, filterActiveShifts } from './shiftUtils';
 import { eachDateStr, toDateStr, parseDateOnly } from './dateUtils';
-import { getStationRoleMinimums } from './apparatusStaffing';
+import { getStationRoleMinimums, computeGapsWithCascade } from './apparatusStaffing';
 
 /**
  * Derives genuinely open shift slots for a specific list of date strings by comparing
  * each station's apparatus staffing requirements per role against who is actually
- * scheduled (minus approved leave).
+ * scheduled (minus approved leave), WITH role cascade.
+ *
+ * Overstaffed roles automatically fill gaps in roles they can work down to
+ * (e.g., extra Engineers fill Firefighter/EMT spots). Only gaps that remain
+ * after cascade are reported as open shifts.
  *
  * Minimums come from apparatus, not station records — see utils/apparatusStaffing.
  * There is no "open shift" record type — coverage gaps are what an open shift is.
@@ -34,9 +38,16 @@ export function computeOpenShiftsForDates({ shifts = [], stations = [], apparatu
           !offKeys.has(`${s.employee_email}|${dateStr}`)
       );
 
-      Object.entries(minimums).forEach(([role, need]) => {
-        const have = onDuty.filter((s) => s.role === role).length;
-        for (let n = 0; n < need - have; n++) {
+      // Count assigned per role, then let cascade fill what it can
+      const assigned = {};
+      onDuty.forEach((s) => {
+        if (s.role) assigned[s.role] = (assigned[s.role] || 0) + 1;
+      });
+
+      const { gaps } = computeGapsWithCascade(assigned, minimums);
+
+      Object.entries(gaps).forEach(([role, count]) => {
+        for (let n = 0; n < count; n++) {
           out.push({
             id: `open-${dateStr}-${station.id}-${role}-${n}`,
             date: dateStr,
@@ -64,9 +75,9 @@ export function computeOpenShifts({ shifts = [], stations = [], apparatus = [], 
 }
 
 /**
- * Checks whether an employee's approved leave would drop their station below the
- * apparatus-driven role minimum on any day in the range — used to flag time-off
- * requests that impact minimum staffing.
+ * Checks whether an employee's approved leave would create a coverage gap
+ * that cascade cannot fix — i.e., removing them drops the station below a
+ * role minimum that no surplus from another role can fill.
  */
 export function doesLeaveImpactStaffing({ employeeEmail, startDate, endDate, shifts = [], stations = [], apparatus = [] }) {
   const dates = eachDateStr(startDate, endDate);
@@ -76,17 +87,23 @@ export function doesLeaveImpactStaffing({ employeeEmail, startDate, endDate, shi
       s.employee_email === employeeEmail &&
       s.start_date <= dateStr && (s.end_date || s.start_date) >= dateStr
     );
-    if (!empShift?.station || !empShift?.role) continue;
+    if (!empShift?.station) continue;
     const mins = getStationRoleMinimums(apparatus, empShift.station);
-    const need = mins[empShift.role];
-    if (!need) continue;
-    const countWithout = active.filter(s =>
+    if (Object.keys(mins).length === 0) continue;
+
+    // Count on-duty per role WITHOUT this employee
+    const onDuty = active.filter(s =>
       s.station === empShift.station &&
-      s.role === empShift.role &&
       s.employee_email !== employeeEmail &&
       s.start_date <= dateStr && (s.end_date || s.start_date) >= dateStr
-    ).length;
-    if (countWithout < need) return true;
+    );
+    const assigned = {};
+    onDuty.forEach(s => {
+      if (s.role) assigned[s.role] = (assigned[s.role] || 0) + 1;
+    });
+
+    const { gaps } = computeGapsWithCascade(assigned, mins);
+    if (Object.keys(gaps).length > 0) return true;
   }
   return false;
 }

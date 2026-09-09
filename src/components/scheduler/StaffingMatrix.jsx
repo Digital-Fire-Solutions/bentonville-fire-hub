@@ -1,20 +1,23 @@
 import React, { useMemo } from 'react';
 import { ROLE_ABBR, ROLE_LABELS } from '../../constants/scheduler';
-import { AlertTriangle, CheckCircle, Users, Truck } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Users, Truck, ArrowDown } from 'lucide-react';
 import GlassCard from '../ui/GlassCard';
 import { format } from 'date-fns';
 import { filterActiveShifts } from '../../utils/shiftUtils';
 import { toDateStr, dateInRange } from '../../utils/dateUtils';
-import { getStationApparatus, getStationRoleMinimums, getApparatusRoleNeeds } from '../../utils/apparatusStaffing';
+import { getStationApparatus, getStationRoleMinimums, getApparatusRoleNeeds, getStationStaffing } from '../../utils/apparatusStaffing';
 
 /**
  * Read-only view. Minimums are driven entirely by apparatus staffing requirements
  * (Admin Dashboard → Department Setup → Apparatus), so a rig moving stations carries
  * its staffing with it. Nothing here writes to the Station record.
+ *
+ * Overstaffed roles cascade to fill gaps in roles they can work down to — e.g.,
+ * extra Engineers automatically fill Firefighter/EMT spots. Blue text indicates
+ * a role whose minimum is met via cascade rather than direct assignment.
  */
 export default function StaffingMatrix({ date, shifts, stations, apparatus = [] }) {
   const dateStr = toDateStr(date);
-  // Match on the date string range so multi-day shifts count on every day they cover.
   const dateShifts = useMemo(
     () => filterActiveShifts(shifts).filter(s => dateInRange(dateStr, s.start_date, s.end_date)),
     [shifts, dateStr]
@@ -25,14 +28,17 @@ export default function StaffingMatrix({ date, shifts, stations, apparatus = [] 
     .map(station => {
       const stationShifts = dateShifts.filter(s => s.station === station.id);
       const units = getStationApparatus(apparatus, station.id);
-      const mins = getStationRoleMinimums(apparatus, station.id);
-      const roles = Array.from(new Set([...Object.keys(mins), ...stationShifts.map(s => s.role).filter(Boolean)]));
+      const { minimums, assigned, gaps, cascadedInto } = getStationStaffing(apparatus, station.id, stationShifts);
+      const roles = Array.from(new Set([...Object.keys(minimums), ...Object.keys(assigned)]));
       const rows = roles.map(role => ({
         role,
-        count: stationShifts.filter(s => s.role === role).length,
-        min: mins[role] || 0,
+        count: assigned[role] || 0,
+        min: minimums[role] || 0,
+        cascaded: cascadedInto[role] || 0,
+        gap: gaps[role] || 0,
       })).filter(r => r.min > 0 || r.count > 0);
-      return { station, units, rows, isFullyStaffed: rows.every(r => r.count >= r.min) };
+      const hasGaps = Object.keys(gaps).length > 0;
+      return { station, units, rows, hasGaps };
     }), [dateShifts, stations, apparatus]);
 
   return (
@@ -42,16 +48,16 @@ export default function StaffingMatrix({ date, shifts, stations, apparatus = [] 
         <h3 className="text-white font-semibold">Staffing Matrix - {format(date, 'MMM d')}</h3>
       </div>
       <p className="text-[11px] text-slate-500 mb-4">
-        Minimums come from apparatus staffing requirements — edit them under Admin Dashboard → Department Setup → Apparatus.
+        Minimums come from apparatus staffing requirements. Overstaffed roles automatically fill lower-role gaps — blue indicates cascade-filled.
       </p>
       <div className="space-y-3">
-        {staffingByStation.map(({ station, units, rows, isFullyStaffed }) => (
+        {staffingByStation.map(({ station, units, rows, hasGaps }) => (
           <div key={station.id} className="bg-slate-800/50 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
               <span className="text-white font-medium text-sm">Station {station.number}</span>
-              {rows.length > 0 && (isFullyStaffed
-                ? <CheckCircle className="w-4 h-4 text-green-400" />
-                : <AlertTriangle className="w-4 h-4 text-amber-400" />)}
+              {rows.length > 0 && (hasGaps
+                ? <AlertTriangle className="w-4 h-4 text-red-400" />
+                : <CheckCircle className="w-4 h-4 text-green-400" />)}
             </div>
 
             {units.length === 0 ? (
@@ -59,11 +65,24 @@ export default function StaffingMatrix({ date, shifts, stations, apparatus = [] 
             ) : (
               <>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mb-2">
-                  {rows.map(r => (
-                    <div key={r.role} className={r.count >= r.min ? 'text-green-400' : 'text-red-400'} title={ROLE_LABELS[r.role] || r.role}>
-                      {ROLE_ABBR[r.role] || r.role}: {r.count}/{r.min}
-                    </div>
-                  ))}
+                  {rows.map(r => {
+                    const met = r.count >= r.min;
+                    const filledByCascade = r.cascaded > 0 && r.gap === 0;
+                    const color = met ? 'text-green-400' : filledByCascade ? 'text-blue-400' : 'text-red-400';
+                    return (
+                      <div key={r.role} className={color} title={ROLE_LABELS[r.role] || r.role}>
+                        {ROLE_ABBR[r.role] || r.role}: {r.count}/{r.min}
+                        {r.cascaded > 0 && (
+                          <span className="text-blue-400/70 text-[10px] ml-1" title={`${r.cascaded} filling from higher roles`}>
+                            <ArrowDown className="w-2.5 h-2.5 inline" />{r.cascaded}
+                          </span>
+                        )}
+                        {r.gap > 0 && (
+                          <span className="text-red-400/70 text-[10px] ml-1">({r.gap} gap)</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-700/50">
                   {units.map(u => {

@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { Users, AlertTriangle, CheckCircle, Shield } from 'lucide-react';
 import { getShiftForDate, filterActiveShifts } from '../../../utils/shiftUtils';
 import { todayStr, dateInRange } from '../../../utils/dateUtils';
-import { getStationRoleMinimums } from '../../../utils/apparatusStaffing';
+import { getStationRoleMinimums, getStationStaffing } from '../../../utils/apparatusStaffing';
 
 export default function DepartmentStatusBar({ shifts, stations, apparatus }) {
   const today = todayStr();
@@ -17,9 +17,11 @@ export default function DepartmentStatusBar({ shifts, stations, apparatus }) {
       const mins = getStationRoleMinimums(apparatus, st.id);
       const totalMin = Object.values(mins).reduce((s, v) => s + v, 0);
       if (totalMin === 0) return;
-      const count = dayShifts.filter(s => s.station === st.id).length;
-      if (count < totalMin) below++;
-      else if (count === totalMin) atMin++;
+      const stationShifts = dayShifts.filter(s => s.station === st.id);
+      const { gaps } = getStationStaffing(apparatus, st.id, stationShifts);
+      const hasGaps = Object.keys(gaps).length > 0;
+      if (hasGaps) below++;
+      else if (stationShifts.length === totalMin) atMin++;
       else above++;
     });
     return { onDuty, below, atMin, above };
