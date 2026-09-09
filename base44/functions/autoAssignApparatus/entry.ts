@@ -142,6 +142,80 @@ export default async function(req) {
           }
         });
       });
+
+      // Pass 3: redistribute roles within apparatus — reassign surplus people
+      // to deficit roles they can cascade to, so slots are properly filled.
+      // This handles people already on an apparatus but in the wrong role.
+      apps.forEach(app => {
+        const reqs = (app.staffing_requirements || []).slice().sort((a, b) =>
+          ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role)
+        );
+        if (!reqs.length) return;
+
+        // Collect all shifts originally assigned to this apparatus
+        const appShifts = stationShifts.filter(s => s.apparatus_id === app.id);
+        if (!appShifts.length) return;
+
+        const roleCount: Record<string, number> = {};
+        const shiftsByRole: Record<string, any[]> = {};
+        appShifts.forEach(s => {
+          roleCount[s.role] = (roleCount[s.role] || 0) + 1;
+          shiftsByRole[s.role] = shiftsByRole[s.role] || [];
+          shiftsByRole[s.role].push(s);
+        });
+
+        // Identify surplus shifts (extra people beyond what's needed for their role)
+        const surplusPool: any[] = [];
+        reqs.forEach(req => {
+          const role = req.role;
+          const need = req.count || 1;
+          const have = roleCount[role] || 0;
+          if (have > need) {
+            const extra = (shiftsByRole[role] || []).slice(need);
+            surplusPool.push(...extra);
+          }
+        });
+        // Also include shifts with roles not in the requirements at all
+        appShifts.forEach(s => {
+          if (!reqs.some(r => r.role === s.role)) {
+            surplusPool.push(s);
+          }
+        });
+
+        if (!surplusPool.length) return;
+
+        // Fill deficits from surplus using cascade
+        reqs.forEach(req => {
+          const role = req.role;
+          const need = req.count || 1;
+          let deficit = need - (roleCount[role] || 0);
+          if (deficit <= 0) return;
+
+          // Try exact match from surplus first
+          let idx = surplusPool.findIndex(s => s.role === role);
+          while (deficit > 0 && idx !== -1) {
+            const s = surplusPool.splice(idx, 1)[0];
+            updates.push({ id: s.id, apparatus_id: app.id, role });
+            deficit--;
+            idx = surplusPool.findIndex(s => s.role === role);
+          }
+
+          // Then try cascade from surplus
+          if (deficit > 0) {
+            const fillers = cascadeFillers(role);
+            for (const fillerRole of fillers) {
+              if (deficit <= 0) break;
+              idx = surplusPool.findIndex(s => s.role === fillerRole);
+              while (deficit > 0 && idx !== -1) {
+                const s = surplusPool.splice(idx, 1)[0];
+                updates.push({ id: s.id, apparatus_id: app.id, role });
+                deficit--;
+                idx = surplusPool.findIndex(s => s.role === fillerRole);
+              }
+            }
+          }
+        });
+      });
     });
 
     if (updates.length) {
