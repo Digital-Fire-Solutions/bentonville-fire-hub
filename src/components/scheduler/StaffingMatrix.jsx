@@ -66,12 +66,13 @@ export default function StaffingMatrix({ date, shifts, stations, apparatus = [] 
               <>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mb-2">
                   {rows.map(r => {
-                    const met = r.count >= r.min;
+                    const effective = r.count + r.cascaded;
+                    const met = effective >= r.min;
                     const filledByCascade = r.cascaded > 0 && r.gap === 0;
-                    const color = met ? 'text-green-400' : filledByCascade ? 'text-blue-400' : 'text-red-400';
+                    const color = met ? (filledByCascade ? 'text-blue-400' : 'text-green-400') : 'text-red-400';
                     return (
                       <div key={r.role} className={color} title={ROLE_LABELS[r.role] || r.role}>
-                        {ROLE_ABBR[r.role] || r.role}: {r.count}/{r.min}
+                        {ROLE_ABBR[r.role] || r.role}: {effective}/{r.min}
                         {r.cascaded > 0 && (
                           <span className="text-blue-400/70 text-[10px] ml-1" title={`${r.cascaded} filling from higher roles`}>
                             <ArrowDown className="w-2.5 h-2.5 inline" />{r.cascaded}

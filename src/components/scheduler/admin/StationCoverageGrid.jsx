@@ -65,15 +65,16 @@ export default function StationCoverageGrid({ shifts, stations, apparatus, onOpe
                   </div>
                   <div className="space-y-0.5">
                     {rows.map(r => {
-                      const met = r.count >= r.min;
+                      const effective = r.count + r.cascaded;
+                      const met = effective >= r.min;
                       const filledByCascade = r.cascaded > 0 && r.gap === 0;
-                      const color = r.min === 0 ? 'text-slate-500' : met ? 'text-green-400' : filledByCascade ? 'text-blue-400' : 'text-red-400';
+                      const color = r.min === 0 ? 'text-slate-500' : met ? (filledByCascade ? 'text-blue-400' : 'text-green-400') : 'text-red-400';
                       return (
                         <div key={r.role} className={`flex items-center justify-between text-[11px] ${color}`}>
                           <span>{ROLE_ABBR[r.role] || r.role}</span>
                           <span>
-                            {r.count}/{r.min || 0}
-                            {r.cascaded > 0 && <span className="text-blue-400/70 text-[9px]"> +{r.cascaded}</span>}
+                            {effective}/{r.min || 0}
+                            {r.cascaded > 0 && <span className="text-blue-400/70 text-[9px]"> ↻{r.cascaded}</span>}
                           </span>
                         </div>
                       );
