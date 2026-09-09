@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
 import ChatBubble from '../components/chat/ChatBubble';
 import NewsTicker from '../components/home/NewsTicker';
-import WidgetCatalog from '../components/dashboard/WidgetCatalog';
 import HomeHeader from '../components/home/HomeHeader';
 import HubNav from '../components/home/HubNav';
 import CADBoardWidget from '../components/home/CADBoardWidget';
@@ -20,12 +18,7 @@ const DEFAULT_WIDGETS = [
 ];
 
 export default function Home() {
-  const [showCatalog, setShowCatalog] = useState(false);
-  const [dragOverZone, setDragOverZone] = useState(false);
   const { themeId, decorations, isHoliday } = useTheme();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   const { data: currentUser = null } = useQuery({
     queryKey: ['current-user'],
@@ -35,10 +28,6 @@ export default function Home() {
     retry: 1,
   });
   const isAdmin = currentUser?.role === 'admin';
-
-  useEffect(() => {
-    if (searchParams.get('editDashboard') === 'true') { setShowCatalog(true); setSearchParams({}); }
-  }, [searchParams, setSearchParams]);
 
   const { data: preferences } = useQuery({
     queryKey: ['user-preferences', currentUser?.email],
@@ -77,22 +66,6 @@ export default function Home() {
     }).sort((a, b) => a.order - b.order);
   }, [layoutConfig, featureToggles]);
 
-  const getWidget = (id) => widgets.find(w => w.id === id) || DEFAULT_WIDGETS.find(w => w.id === id);
-
-  const handleAddWidget = (widget) => {
-    const current = layoutConfig?.widgets || DEFAULT_WIDGETS;
-    if (current.some(w => w.id === widget.id)) return;
-    const newOrder = Math.max(...current.map(w => w.order), -1) + 1;
-    base44.entities.HomeLayoutConfig.update(layoutConfig.id, { widgets: [...current, { ...widget, order: newOrder, enabled: true }] })
-      .then(() => queryClient.invalidateQueries({ queryKey: ['home-layout-config'] }));
-    setShowCatalog(false);
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault(); setDragOverZone(false);
-    try { handleAddWidget(JSON.parse(e.dataTransfer.getData('application/json'))); } catch {}
-  };
-
   // Keep the news ticker pinned to the bottom of the header by measuring the
   // header's actual height and exposing it as a CSS variable.
   useEffect(() => {
@@ -128,12 +101,7 @@ export default function Home() {
 
       <NewsTicker userIsAdmin={isAdmin} />
 
-      <div
-        className={`relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8 transition-all duration-200 ${dragOverZone ? 'ring-2 ring-emerald-500/50 bg-emerald-500/5 rounded-2xl' : ''}`}
-        onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setDragOverZone(true); }}
-        onDragLeave={() => setDragOverZone(false)}
-        onDrop={handleDrop}
-      >
+      <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8">
         <div className="flex flex-col gap-3 md:gap-4 max-w-6xl mx-auto w-full">
 
           {/* CAD Board — temporarily hidden pending approval */}
@@ -143,14 +111,6 @@ export default function Home() {
           {hubItems.length > 0 && <HubNav items={hubItems} />}
         </div>
       </div>
-
-      <WidgetCatalog isOpen={showCatalog} onClose={() => setShowCatalog(false)} onAddWidget={handleAddWidget} addedWidgetIds={preferences?.dashboard_widgets?.map(w => w.id) || DEFAULT_WIDGETS.map(w => w.id)} />
-
-      {dragOverZone && (
-        <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-50">
-          <div className="bg-emerald-500/90 text-white px-6 py-3 rounded-xl font-semibold shadow-2xl">Release to add widget</div>
-        </div>
-      )}
 
       <ChatBubble />
     </PageContainer>
