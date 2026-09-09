@@ -4,6 +4,30 @@ const TYPE_PRIORITY = {
   Engine: 0, Medic: 1, Ladder: 2, Rescue: 3, Tanker: 4, Brush: 5, Command: 6, Squad: 7, Chief: 8
 };
 
+// Role hierarchy: higher roles can cascade down to fill lower-role slots.
+// e.g., an Engineer can fill Firefighter or EMT spots.
+const ROLE_HIERARCHY: Record<string, string[]> = {
+  battalion_chief: ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'],
+  captain: ['engineer', 'firefighter', 'paramedic', 'emt'],
+  engineer: ['firefighter', 'emt'],
+  paramedic: ['emt', 'firefighter'],
+  emt: ['firefighter'],
+  firefighter: [],
+};
+
+const ROLE_ORDER = ['battalion_chief', 'captain', 'engineer', 'paramedic', 'emt', 'firefighter'];
+
+// Returns roles that can cascade to fill the given role, sorted from
+// lowest-ranking to highest so higher surpluses are preserved for more
+// restrictive gaps.
+function cascadeFillers(role: string): string[] {
+  const fillers: string[] = [];
+  Object.entries(ROLE_HIERARCHY).forEach(([higher, lowers]) => {
+    if (lowers.includes(role)) fillers.push(higher);
+  });
+  return fillers.sort((a, b) => ROLE_ORDER.indexOf(b) - ROLE_ORDER.indexOf(a));
+}
+
 export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
@@ -59,8 +83,8 @@ export default async function(req) {
     Object.keys(apparatusByStation).forEach(sid => {
       const apps = apparatusByStation[sid];
       const stationShifts = shiftsByStation[sid] || [];
-      const assigned = {};   // appId -> { role -> count }
-      const unassigned = [];
+      const assigned: Record<string, Record<string, number>> = {};
+      const unassigned: any[] = [];
 
       stationShifts.forEach(s => {
         if (s.apparatus_id && appById[s.apparatus_id]) {
@@ -71,6 +95,7 @@ export default async function(req) {
         }
       });
 
+      // Pass 1: exact role match — fill each slot with someone of the same role.
       apps.forEach(app => {
         const reqs = app.staffing_requirements || [];
         reqs.forEach(req => {
@@ -86,12 +111,41 @@ export default async function(req) {
           }
         });
       });
+
+      // Pass 2: cascade — plug remaining unassigned people into unfilled slots
+      // they can work down to, so no one is left floating. Process roles from
+      // most restrictive to least so surpluses are preserved for harder-to-fill gaps.
+      apps.forEach(app => {
+        const reqs = (app.staffing_requirements || []).slice().sort((a, b) =>
+          ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role)
+        );
+        reqs.forEach(req => {
+          const role = req.role;
+          const need = req.count || 1;
+          assigned[app.id] = assigned[app.id] || {};
+          while ((assigned[app.id][role] || 0) < need) {
+            // Try exact match first (in case pass 1 missed any)
+            let idx = unassigned.findIndex(s => s.role === role);
+            if (idx === -1) {
+              // Cascade: find someone from a role that can work down to this one
+              const fillers = cascadeFillers(role);
+              for (const fillerRole of fillers) {
+                idx = unassigned.findIndex(s => s.role === fillerRole);
+                if (idx !== -1) break;
+              }
+            }
+            if (idx === -1) break;
+            const s = unassigned.splice(idx, 1)[0];
+            assigned[app.id][role] = (assigned[app.id][role] || 0) + 1;
+            // Update both apparatus and role so the shift reflects the slot they're filling
+            updates.push({ id: s.id, apparatus_id: app.id, role });
+          }
+        });
+      });
     });
 
     if (updates.length) {
-      await base44.asServiceRole.entities.EmployeeShift.bulkUpdate(
-        updates.map(u => ({ id: u.id, apparatus_id: u.apparatus_id }))
-      );
+      await base44.asServiceRole.entities.EmployeeShift.bulkUpdate(updates as any);
     }
 
     return Response.json({ assigned: updates.length, date: dateStr });
