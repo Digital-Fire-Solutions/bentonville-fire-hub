@@ -52,6 +52,8 @@ export default function AdminCommandCenter({ shifts, stations, apparatus, users,
             apparatus={apparatus}
             timeOffRequests={timeOffRequests}
             onCreateCallback={createCallbackMutation.mutate}
+            onOpenStaffing={onOpenStaffing}
+            currentUser={currentUser}
           />
         </div>
         <StationCoverageGrid

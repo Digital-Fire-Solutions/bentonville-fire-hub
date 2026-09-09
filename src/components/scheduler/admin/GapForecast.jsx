@@ -1,61 +1,107 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { AlertTriangle, Calendar } from 'lucide-react';
+import { AlertTriangle, Calendar, CalendarClock } from 'lucide-react';
 import { computeOpenShifts } from '../../../utils/openShifts';
 import { parseDateOnly } from '../../../utils/dateUtils';
 import { getStationName, ROLE_ABBR } from '../../../constants/scheduler';
 
-export default function GapForecast({ shifts, stations, apparatus, timeOffRequests, onCreateCallback }) {
+const SHIFT_FILTERS = [
+  { id: 'all', label: 'All', color: 'slate' },
+  { id: 'A', label: 'A', color: 'blue' },
+  { id: 'B', label: 'B', color: 'red' },
+  { id: 'C', label: 'C', color: 'green' },
+];
+
+export default function GapForecast({ shifts, stations, apparatus, timeOffRequests, onCreateCallback, onOpenStaffing, currentUser }) {
+  const [shiftFilter, setShiftFilter] = useState(currentUser?.assigned_shift || 'all');
+
   const gaps = useMemo(() => computeOpenShifts({ shifts, stations, apparatus, timeOffRequests, days: 14 }), [shifts, stations, apparatus, timeOffRequests]);
-  const byDate = useMemo(() => {
-    const map = {};
-    gaps.forEach(g => { (map[g.date] = map[g.date] || []).push(g); });
-    return Object.entries(map).sort(([a], [b]) => a.localeCompare(b));
+
+  const counts = useMemo(() => {
+    const c = { all: gaps.length, A: 0, B: 0, C: 0 };
+    gaps.forEach(g => { if (c[g.type] !== undefined) c[g.type]++; });
+    return c;
   }, [gaps]);
 
-  if (gaps.length === 0) {
-    return (
-      <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4">
-        <h3 className="text-sm font-semibold text-white flex items-center gap-2 mb-2">
-          <Calendar className="w-4 h-4 text-blue-400" />14-Day Gap Forecast
-        </h3>
-        <p className="text-xs text-slate-500 text-center py-4">No coverage gaps forecasted ✓</p>
-      </div>
-    );
-  }
+  const filteredGaps = useMemo(() => {
+    if (shiftFilter === 'all') return gaps;
+    return gaps.filter(g => g.type === shiftFilter);
+  }, [gaps, shiftFilter]);
+
+  const byDate = useMemo(() => {
+    const map = {};
+    filteredGaps.forEach(g => { (map[g.date] = map[g.date] || []).push(g); });
+    return Object.entries(map).sort(([a], [b]) => a.localeCompare(b));
+  }, [filteredGaps]);
 
   return (
     <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4">
-      <h3 className="text-sm font-semibold text-white flex items-center gap-2 mb-3">
-        <Calendar className="w-4 h-4 text-blue-400" />
-        14-Day Gap Forecast
-        <span className="text-xs text-slate-500 font-normal">({gaps.length} gaps)</span>
-      </h3>
-      <div className="space-y-2 max-h-64 overflow-y-auto">
-        {byDate.map(([date, dayGaps]) => (
-          <div key={date} className="flex items-start gap-3 p-2 rounded-lg bg-slate-900/40">
-            <div className="text-center min-w-[48px]">
-              <p className="text-[10px] text-slate-500 uppercase">{format(parseDateOnly(date), 'EEE')}</p>
-              <p className="text-sm font-bold text-white">{format(parseDateOnly(date), 'MMM d')}</p>
-            </div>
-            <div className="flex-1 space-y-1">
-              {dayGaps.map(g => (
-                <div key={g.id} className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs">
-                    <AlertTriangle className="w-3 h-3 text-amber-400" />
-                    <span className="text-slate-300">{getStationName(stations, g.station)}</span>
-                    <span className="text-slate-500">•</span>
-                    <span className="text-slate-400">{ROLE_ABBR[g.role] || g.role}</span>
-                  </div>
-                  {onCreateCallback && (
-                    <button onClick={() => onCreateCallback(g)} className="text-[10px] px-2 py-0.5 rounded bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 whitespace-nowrap">+ Callback</button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+          <Calendar className="w-4 h-4 text-blue-400" />
+          14-Day Gap Forecast
+        </h3>
+        <div className="flex gap-1">
+          {SHIFT_FILTERS.map(s => (
+            <button
+              key={s.id}
+              onClick={() => setShiftFilter(s.id)}
+              className={`px-2 py-1 rounded text-[11px] font-medium border transition-colors ${
+                shiftFilter === s.id
+                  ? s.color === 'slate' ? 'bg-slate-500/30 text-white border-slate-400/50'
+                    : s.color === 'blue' ? 'bg-blue-500/25 text-blue-200 border-blue-400/50'
+                    : s.color === 'red' ? 'bg-red-500/25 text-red-200 border-red-400/50'
+                    : 'bg-green-500/25 text-green-200 border-green-400/50'
+                  : 'bg-slate-700/30 text-slate-400 border-transparent hover:text-white'
+              }`}
+            >
+              {s.label}{counts[s.id] > 0 ? ` (${counts[s.id]})` : ''}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {filteredGaps.length === 0 ? (
+        <p className="text-xs text-slate-500 text-center py-4">
+          {shiftFilter === 'all' ? 'No coverage gaps forecasted ✓' : `No gaps on ${shiftFilter} shift ✓`}
+        </p>
+      ) : (
+        <div className="space-y-2 max-h-64 overflow-y-auto">
+          {byDate.map(([date, dayGaps]) => (
+            <div key={date} className="flex items-start gap-3 p-2 rounded-lg bg-slate-900/40">
+              <div className="text-center min-w-[48px]">
+                <p className="text-[10px] text-slate-500 uppercase">{format(parseDateOnly(date), 'EEE')}</p>
+                <p className="text-sm font-bold text-white">{format(parseDateOnly(date), 'MMM d')}</p>
+                <span className={`text-[9px] font-bold px-1.5 rounded ${
+                  dayGaps[0]?.type === 'A' ? 'text-blue-400' : dayGaps[0]?.type === 'B' ? 'text-red-400' : 'text-green-400'
+                }`}>{dayGaps[0]?.type}</span>
+              </div>
+              <div className="flex-1 space-y-1">
+                {dayGaps.map(g => (
+                  <div key={g.id} className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs">
+                      <AlertTriangle className="w-3 h-3 text-amber-400" />
+                      <span className="text-slate-300">{getStationName(stations, g.station)}</span>
+                      <span className="text-slate-500">•</span>
+                      <span className="text-slate-400">{ROLE_ABBR[g.role] || g.role}</span>
+                    </div>
+                    <div className="flex gap-1">
+                      {onOpenStaffing && (
+                        <button onClick={() => onOpenStaffing(parseDateOnly(g.date))} className="text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 border border-blue-500/30 whitespace-nowrap flex items-center gap-1">
+                          <CalendarClock className="w-2.5 h-2.5" />Adjust
+                        </button>
+                      )}
+                      {onCreateCallback && (
+                        <button onClick={() => onCreateCallback(g)} className="text-[10px] px-2 py-0.5 rounded bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 whitespace-nowrap">+ Callback</button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -230,7 +230,7 @@ export default function EmployeeScheduler() {
                 currentUser={currentUser}
                 onApprove={approveTimeOffMutation.mutate}
                 onDeny={denyTimeOffMutation.mutate}
-                onOpenStaffing={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
+                onOpenStaffing={(date) => { setSelectedDate(date || new Date()); setShowStaffingModal(true); }}
                 onNavigateToTab={setActiveSection}
               />
             ) : (
@@ -245,7 +245,7 @@ export default function EmployeeScheduler() {
                   myTimeOffRequests={myTimeOffRequests} mySwaps={mySwaps}
                   leaveBalance={leaveBalance} currentUser={currentUser}
                   shifts={shifts} users={users} timeOffRequests={timeOffRequests}
-                  onOpenStaffing={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
+                  onOpenStaffing={(date) => { setSelectedDate(date || new Date()); setShowStaffingModal(true); }}
                   onOpenTimeOff={() => setShowTimeOffModal(true)}
                   onOpenSwap={() => setShowSwapModal(true)}
                 />
