@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { base44 } from '@/api/base44Client';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Calendar, Users, TrendingUp, BarChart3, FileText, X, Activity, Phone } from 'lucide-react';
+import { Calendar, Users, TrendingUp, BarChart3, FileText, X, Activity, Phone, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { INITIAL_SHIFT_FORM, INITIAL_TIME_OFF_FORM, INITIAL_SWAP_FORM, filterActiveShifts } from '../utils/shiftUtils';
@@ -35,6 +35,7 @@ import RotationGenerator from '../components/scheduler/RotationGenerator';
 import WellnessDashboard from '../components/scheduler/WellnessDashboard';
 import ReportBuilder from '../components/scheduler/ReportBuilder';
 import SchedulingAssistantChat from '../components/scheduler/SchedulingAssistantChat';
+import AdminCommandCenter from '../components/scheduler/admin/AdminCommandCenter';
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -130,7 +131,7 @@ export default function EmployeeScheduler() {
   };
 
   const navTabs = [
-    { id: 'dashboard', label: 'My Dashboard', icon: Users },
+    { id: 'dashboard', label: isAdmin ? 'Command Center' : 'My Dashboard', icon: isAdmin ? Shield : Users },
     { id: 'calendar', label: 'Calendar', icon: Calendar },
     { id: 'requests', label: 'Requests', icon: TrendingUp, badge: isAdmin && pendingRequests.length ? pendingRequests.length : null },
     ...(isAdmin ? [
@@ -222,22 +223,34 @@ export default function EmployeeScheduler() {
 
           {/* Tab Content */}
           {activeSection === 'dashboard' && (
-            <div className="flex flex-col md:grid md:grid-cols-[1fr_480px] gap-6 items-start">
-              {/* Calendar — hidden on mobile */}
-              <div className="hidden md:block">
-                <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
-              </div>
-              {/* Dashboard — always visible */}
-              <DashboardTab
-                isAdmin={isAdmin} myShifts={myShifts} stations={stations}
-                myTimeOffRequests={myTimeOffRequests} mySwaps={mySwaps}
-                leaveBalance={leaveBalance} currentUser={currentUser}
-                shifts={shifts} users={users} timeOffRequests={timeOffRequests}
+            isAdmin ? (
+              <AdminCommandCenter
+                shifts={shifts} stations={stations} apparatus={apparatus}
+                users={users} timeOffRequests={timeOffRequests} shiftSwaps={shiftSwaps}
+                currentUser={currentUser}
+                onApprove={approveTimeOffMutation.mutate}
+                onDeny={denyTimeOffMutation.mutate}
                 onOpenStaffing={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
-                onOpenTimeOff={() => setShowTimeOffModal(true)}
-                onOpenSwap={() => setShowSwapModal(true)}
+                onNavigateToTab={setActiveSection}
               />
-            </div>
+            ) : (
+              <div className="flex flex-col md:grid md:grid-cols-[1fr_480px] gap-6 items-start">
+                {/* Calendar — hidden on mobile */}
+                <div className="hidden md:block">
+                  <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
+                </div>
+                {/* Dashboard — always visible */}
+                <DashboardTab
+                  isAdmin={isAdmin} myShifts={myShifts} stations={stations}
+                  myTimeOffRequests={myTimeOffRequests} mySwaps={mySwaps}
+                  leaveBalance={leaveBalance} currentUser={currentUser}
+                  shifts={shifts} users={users} timeOffRequests={timeOffRequests}
+                  onOpenStaffing={() => { setSelectedDate(new Date()); setShowStaffingModal(true); }}
+                  onOpenTimeOff={() => setShowTimeOffModal(true)}
+                  onOpenSwap={() => setShowSwapModal(true)}
+                />
+              </div>
+            )
           )}
           {activeSection === 'calendar' && (
             <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />

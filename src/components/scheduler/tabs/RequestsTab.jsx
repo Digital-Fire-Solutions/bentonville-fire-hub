@@ -4,6 +4,7 @@ import { Check, X, Ban, ChevronDown, ChevronUp, Filter, Clock, CheckCircle, XCir
 import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
 import ShiftSwapCard from '../ShiftSwapCard';
+import SmartTimeOffCard from './SmartTimeOffCard';
 import ShiftBiddingSystem from '../ShiftBiddingSystem';
 import { computeOpenShifts } from '../../../utils/openShifts';
 import { isSwapPending, isSwapDeclined } from '../../../utils/swapUtils';
@@ -23,45 +24,6 @@ function StatusBadge({ status }) {
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${s.bg} ${s.text}`}>
       <Icon className="w-2.5 h-2.5" />{s.label}
     </span>
-  );
-}
-
-function TimeOffCard({ req, isAdmin, myEmail, onApprove, onDeny, onCancel }) {
-  const formatDate = d => { const p = parseDateOnly(d); return p ? format(p, 'MMM d, yyyy') : ''; };
-  // Employees can pull back their own pending request; admins can also cancel an
-  // approved one, which puts the hours back in the employee's bank.
-  const canCancel = req.status === 'pending'
-    ? (isAdmin || req.employee_email === myEmail)
-    : (req.status === 'approved' && isAdmin);
-  return (
-    <div className="p-3 bg-slate-700/30 border border-slate-600/50 rounded-lg">
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-1">
-        <div>
-          {isAdmin && <p className="font-semibold text-white text-sm">{req.employee_name}</p>}
-          <p className="text-xs text-slate-300">{formatDate(req.start_date)} — {formatDate(req.end_date)}</p>
-          <p className="text-xs text-slate-500 capitalize mt-0.5">{req.leave_type?.replace('_', ' ')}</p>
-        </div>
-        <StatusBadge status={req.status} />
-      </div>
-      {req.reason && <p className="text-xs text-slate-400 mt-1 mb-2 italic">"{req.reason}"</p>}
-      <div className="flex gap-2 mt-2">
-        {isAdmin && req.status === 'pending' && (
-          <>
-            <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => onApprove(req)}>
-              <Check className="w-3 h-3 mr-1" />Approve
-            </Button>
-            <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => onDeny(req)}>
-              <X className="w-3 h-3 mr-1" />Deny
-            </Button>
-          </>
-        )}
-        {canCancel && (
-          <Button size="sm" variant="outline" className="flex-1 border-slate-500/50 text-slate-300 hover:bg-slate-500/10 text-xs" onClick={() => onCancel(req)}>
-            <Ban className="w-3 h-3 mr-1" />Cancel Request
-          </Button>
-        )}
-      </div>
-    </div>
   );
 }
 
@@ -204,7 +166,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, manualShifts
         ) : (
           <div className="space-y-2">
             {filteredTimeOff.map(req => (
-              <TimeOffCard key={req.id} req={req} isAdmin={isAdmin} myEmail={myEmail} onApprove={onApprove} onDeny={onDeny} onCancel={onCancel} />
+              <SmartTimeOffCard key={req.id} req={req} isAdmin={isAdmin} myEmail={myEmail} allTimeOffRequests={allTimeOffRequests} shifts={shifts} stations={stations} apparatus={apparatus} users={users} currentUser={currentUser} onApprove={onApprove} onDeny={onDeny} onCancel={onCancel} />
             ))}
           </div>
         )}
