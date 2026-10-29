@@ -86,7 +86,7 @@ export default function Home() {
 
   const hubItems = widgets
     .filter(w => ['ems', 'fire', 'training'].includes(w.id) && w.enabled)
-    .map(w => w.id);
+    .map(w => ({ id: w.id, size: w.size || 'medium' }));
 
   return (
     <PageContainer className="bg-cover bg-center bg-no-repeat bg-fixed relative" style={{ backgroundImage: `url('${backgroundUrl}')`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
@@ -102,7 +102,7 @@ export default function Home() {
       <NewsTicker userIsAdmin={isAdmin} />
 
       <div className="relative max-w-7xl mx-auto px-4 md:px-6 pt-4 pb-8 mb-8">
-        <div className="flex flex-col gap-3 md:gap-4 max-w-6xl mx-auto w-full">
+        <div className="flex flex-col gap-4 md:gap-6 max-w-5xl mx-auto w-full">
 
           {/* CAD Board — temporarily hidden pending approval */}
           {/* <CADBoardWidget /> */}
