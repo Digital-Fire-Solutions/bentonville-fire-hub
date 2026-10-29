@@ -7,18 +7,21 @@ import { createPageUrl } from '@/utils';
 const HUB_ITEMS = [
   {
     id: 'ems', to: 'EMSProtocols', label: 'EMS', subtitle: 'Protocols', icon: Activity,
-    tileGradient: 'from-blue-400 via-blue-500 to-indigo-600',
-    glow: 'bg-blue-500/30', accent: 'text-blue-300/70',
+    tileGradient: 'from-blue-500 via-blue-600 to-indigo-700',
+    glow: 'bg-blue-500/20', accent: 'text-blue-300/60',
+    iconRing: 'ring-blue-500/30', iconText: 'text-blue-400/80',
   },
   {
     id: 'fire', to: 'FireSOGs', label: 'Fire', subtitle: 'SOGs', icon: Flame,
-    tileGradient: 'from-orange-400 via-orange-500 to-red-600',
-    glow: 'bg-orange-500/30', accent: 'text-orange-300/70',
+    tileGradient: 'from-orange-500 via-orange-600 to-red-700',
+    glow: 'bg-orange-500/20', accent: 'text-orange-300/60',
+    iconRing: 'ring-orange-500/30', iconText: 'text-orange-400/80',
   },
   {
     id: 'training', to: 'Training', label: 'Training', subtitle: 'Resources & Schedule', icon: BookOpen,
-    tileGradient: 'from-emerald-400 via-emerald-500 to-teal-600',
-    glow: 'bg-emerald-500/30', accent: 'text-emerald-300/70',
+    tileGradient: 'from-emerald-500 via-emerald-600 to-teal-700',
+    glow: 'bg-emerald-500/20', accent: 'text-emerald-300/60',
+    iconRing: 'ring-emerald-500/30', iconText: 'text-emerald-400/80',
   },
 ];
 
@@ -43,9 +46,9 @@ function HubTile({ item }) {
         className={`group relative overflow-hidden rounded-2xl h-full ${s.height}`}
       >
         {/* Gradient face */}
-        <div className={`absolute inset-0 bg-gradient-to-br ${item.tileGradient} opacity-80 group-hover:opacity-100 transition-opacity duration-500`} />
+        <div className={`absolute inset-0 bg-gradient-to-br ${item.tileGradient} opacity-50 group-hover:opacity-80 transition-opacity duration-500`} />
         {/* Card body */}
-        <div className="absolute inset-[2px] backdrop-blur-xl rounded-2xl bg-slate-900/95" />
+        <div className="absolute inset-[1px] backdrop-blur-xl rounded-2xl bg-slate-950/95" />
         {/* Hover glow */}
         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
           <div className={`absolute inset-0 ${item.glow} blur-xl`} />
@@ -54,9 +57,9 @@ function HubTile({ item }) {
         <div className={`relative ${isRow ? 'p-5 md:p-6' : 'p-5 md:p-10'} h-full flex items-center justify-center`}>
           <div className={`relative z-10 flex ${isRow ? 'flex-row items-center gap-4' : 'flex-col items-center text-center'}`}>
             <div className={`relative ${s.icon} ${isRow ? '' : 'mb-4 md:mb-5'}`}>
-              <div className={`absolute inset-0 ${item.glow} rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500`} />
-              <div className={`relative w-full h-full rounded-2xl bg-gradient-to-br ${item.tileGradient} border border-white/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-500`}>
-                <Icon className={`${s.inner} text-white`} />
+              <div className={`absolute inset-0 ${item.glow} rounded-2xl blur-xl opacity-50 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-500`} />
+              <div className={`relative w-full h-full rounded-2xl bg-slate-900 ring-1 ring-inset ${item.iconRing} flex items-center justify-center group-hover:scale-105 transition-all duration-500`}>
+                <Icon className={`${s.inner} ${item.iconText}`} />
               </div>
             </div>
             <div>
