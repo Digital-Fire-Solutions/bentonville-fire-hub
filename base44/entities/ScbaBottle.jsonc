@@ -1,0 +1,41 @@
+{
+  "name": "ScbaBottle",
+  "type": "object",
+  "properties": {
+    "bottle_number": {
+      "type": "string",
+      "description": "Bottle identifier, e.g. E1-B2"
+    },
+    "lot_number": {
+      "type": "string",
+      "description": "Manufacturer lot / batch number"
+    },
+    "hydro_test_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the last hydrostatic test"
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "issue",
+        "out_of_service"
+      ],
+      "default": "ok",
+      "description": "General condition of the bottle"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this bottle is still in the fleet"
+    }
+  },
+  "required": [
+    "bottle_number"
+  ]
+}

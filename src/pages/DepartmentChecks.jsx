@@ -15,6 +15,7 @@ import NarcoticsChecks from '../components/checks/NarcoticsChecks';
 import MaintenanceTabs from '../components/checks/MaintenanceTabs';
 import AdminSetupTabs from '../components/checks/AdminSetupTabs';
 import PersonalGear from '../components/checks/gear/PersonalGear';
+import ScbaHeaderButton from '../components/checks/scba/ScbaHeaderButton';
 import { useIsAdmin } from '../hooks/useIsAdmin';
 
 export default function DepartmentChecks() {
@@ -71,6 +72,7 @@ export default function DepartmentChecks() {
             </span>
           </button>
         }
+        rightContent={<ScbaHeaderButton />}
       />
 
       <ContentContainer maxWidth="7xl">

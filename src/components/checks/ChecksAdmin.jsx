@@ -9,6 +9,7 @@ import GlassCard from '../ui/GlassCard';
 import { CATEGORY_TYPES, APPARATUS_TEMPLATES } from '../../constants/apparatusCheckTemplates';
 import NarcoticsAdmin from './NarcoticsAdmin';
 import ChecklistAlertManager from '../admin/ChecklistAlertManager';
+import ScbaMasterList from './scba/ScbaMasterList';
 
 export default function ChecksAdmin({ stations, currentUser, onNavigationChange }) {
   const [selectedStation, setSelectedStation] = useState(null);
@@ -111,6 +112,8 @@ export default function ChecksAdmin({ stations, currentUser, onNavigationChange 
             </div>
           </div>
         </GlassCard>
+        <ScbaMasterList editable />
+
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
           {stations.map(s => (
             <GlassCard key={s.id} className="p-4 cursor-pointer hover:bg-slate-800/50 transition-colors border border-slate-700/50" onClick={() => setSelectedStation(s)}>
