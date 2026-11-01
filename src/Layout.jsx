@@ -360,6 +360,7 @@ export default function Layout({ children }) {
           const activeTab = urlParams.get('tab') || 'checks';
           const tabs = [
             { id: 'checks', label: 'Station Checks' },
+            { id: 'gear', label: 'Personal Gear' },
             { id: 'narcotic-checks', label: 'Narcotics Checks' },
             { id: 'maintenance', label: 'Maintenance' },
             { id: 'admin', label: 'Admin Setup' },

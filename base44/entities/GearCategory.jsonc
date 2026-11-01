@@ -1,0 +1,55 @@
+{
+  "name": "GearCategory",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Category name, e.g. SCBA & Bottles"
+    },
+    "description": {
+      "type": "string",
+      "description": "Short description of what this category covers"
+    },
+    "icon": {
+      "type": "string",
+      "default": "\ud83c\udf92",
+      "description": "Emoji icon"
+    },
+    "color": {
+      "type": "string",
+      "default": "sky",
+      "description": "Color key used for styling"
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "Display order"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this category is shown to crew"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

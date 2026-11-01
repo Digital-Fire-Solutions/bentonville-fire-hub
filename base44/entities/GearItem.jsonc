@@ -1,0 +1,114 @@
+{
+  "name": "GearItem",
+  "type": "object",
+  "properties": {
+    "employee_email": {
+      "type": "string",
+      "description": "Owner of this gear record"
+    },
+    "employee_name": {
+      "type": "string",
+      "description": "Owner display name"
+    },
+    "category_id": {
+      "type": "string",
+      "description": "GearCategory ID"
+    },
+    "item_type_id": {
+      "type": "string",
+      "description": "GearItemType ID"
+    },
+    "item_name": {
+      "type": "string",
+      "description": "Item name at time of entry"
+    },
+    "serial_number": {
+      "type": "string",
+      "description": "Serial number or ID"
+    },
+    "size": {
+      "type": "string",
+      "description": "Size"
+    },
+    "expiration_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Expiration / service due date"
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "issue",
+        "missing"
+      ],
+      "default": "ok",
+      "description": "Condition of the item"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes"
+    },
+    "checked_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When the owner last updated this entry"
+    }
+  },
+  "required": [
+    "employee_email",
+    "item_type_id",
+    "item_name",
+    "condition"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.employee_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.employee_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.employee_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.employee_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

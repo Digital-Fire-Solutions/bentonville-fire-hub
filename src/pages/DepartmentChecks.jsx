@@ -14,6 +14,7 @@ import ApparatusCheckSelector from '../components/checks/ApparatusCheckSelector'
 import NarcoticsChecks from '../components/checks/NarcoticsChecks';
 import MaintenanceTabs from '../components/checks/MaintenanceTabs';
 import AdminSetupTabs from '../components/checks/AdminSetupTabs';
+import PersonalGear from '../components/checks/gear/PersonalGear';
 import { useIsAdmin } from '../hooks/useIsAdmin';
 
 export default function DepartmentChecks() {
@@ -66,7 +67,7 @@ export default function DepartmentChecks() {
           >
             <Menu className="w-4 h-4" />
             <span className="text-sm font-medium hidden sm:inline">
-              {activeSection === 'checks' ? 'Station Checks' : activeSection === 'narcotic-checks' ? 'Narcotics' : activeSection === 'maintenance' ? 'Maintenance' : 'Admin Setup'}
+              {activeSection === 'checks' ? 'Station Checks' : activeSection === 'gear' ? 'Personal Gear' : activeSection === 'narcotic-checks' ? 'Narcotics' : activeSection === 'maintenance' ? 'Maintenance' : 'Admin Setup'}
             </span>
           </button>
         }
@@ -112,6 +113,22 @@ export default function DepartmentChecks() {
                       <ClipboardCheck className="w-3.5 h-3.5" />
                     </span>
                     <span className="flex-1 text-left text-xs">Station Checks</span>
+                  </button>
+
+                  <button
+                    onClick={() => { setActiveSection('gear'); setShowNavDrawer(false); }}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                      activeSection === 'gear'
+                        ? 'bg-cyan-500/25 text-cyan-300 border-l-2 border-cyan-500'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span className={`w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0 ${
+                      activeSection === 'gear' ? '' : 'bg-cyan-500/15 text-cyan-400'
+                    }`}>
+                      <Package className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="flex-1 text-left text-xs">Personal Gear</span>
                   </button>
 
                   {isParamedic && (
@@ -178,6 +195,7 @@ export default function DepartmentChecks() {
           {/* Content Area */}
           <div className="min-h-[50vh]">
             {activeSection === 'checks' && <ApparatusCheckSelector currentUser={currentUser} onNavigationChange={setNavigationState} />}
+            {activeSection === 'gear' && <PersonalGear currentUser={currentUser} isAdmin={isAdmin} onNavigationChange={setNavigationState} />}
             {isParamedic && activeSection === 'narcotic-checks' && <NarcoticsChecks stations={stations} currentUser={currentUser} />}
             {isAdmin && activeSection === 'maintenance' && <MaintenanceTabs stations={stations} currentUser={currentUser} />}
             {isAdmin && activeSection === 'admin' && <AdminSetupTabs stations={stations} currentUser={currentUser} onNavigationChange={setNavigationState} />}
