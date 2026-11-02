@@ -2,6 +2,12 @@ import { addYears, differenceInCalendarDays, format, isValid, parseISO } from 'd
 
 export const HYDRO_INTERVAL_YEARS = 5;
 export const FLAG_WINDOW_DAYS = 183;
+export const DEFAULT_FILL_PSI = 4500;
+
+export const LOG_TYPE_META = {
+  fill: { label: 'Fill', chip: 'bg-sky-500/15 text-sky-300 border-sky-500/40' },
+  hydro_test: { label: 'Hydro test', chip: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40' },
+};
 
 export const HYDRO_STATUS = {
   overdue: { label: 'Overdue', chip: 'bg-red-500/15 text-red-300 border-red-500/40', dot: 'bg-red-400', order: 0 },

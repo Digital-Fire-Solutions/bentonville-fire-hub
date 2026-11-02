@@ -1,0 +1,49 @@
+{
+  "name": "ScbaFillLog",
+  "type": "object",
+  "properties": {
+    "bottle_id": {
+      "type": "string",
+      "description": "ID of the ScbaBottle this log belongs to"
+    },
+    "bottle_number": {
+      "type": "string",
+      "description": "Bottle identifier at time of log"
+    },
+    "log_type": {
+      "type": "string",
+      "enum": [
+        "fill",
+        "hydro_test"
+      ],
+      "default": "fill",
+      "description": "Whether this was a refill or a hydrostatic test"
+    },
+    "psi": {
+      "type": "number",
+      "description": "Pressure the bottle was filled to"
+    },
+    "filled_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date and time of the fill or test"
+    },
+    "performed_by_name": {
+      "type": "string",
+      "description": "Name of person who logged it"
+    },
+    "performed_by_email": {
+      "type": "string",
+      "description": "Email of person who logged it"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes"
+    }
+  },
+  "required": [
+    "bottle_id",
+    "log_type",
+    "filled_at"
+  ]
+}

@@ -17,16 +17,28 @@ const SECTIONS = [
   { key: 'unknown', label: 'Missing hydro date', tone: 'text-slate-300', count: 'bg-slate-500/20 text-slate-300' },
 ];
 
-export default function ScbaMasterList({ editable = false }) {
+export default function ScbaMasterList({ editable = false, canLog = true }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState({ overdue: true, due_soon: true, ok: false, unknown: true });
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [expandedId, setExpandedId] = useState(null);
 
   const { data: bottles = [], isLoading } = useQuery({
     queryKey: ['scba-bottles'],
     queryFn: () => base44.entities.ScbaBottle.filter({ is_active: true }, 'bottle_number'),
   });
+
+  const { data: fillLogs = [] } = useQuery({
+    queryKey: ['scba-fill-logs'],
+    queryFn: () => base44.entities.ScbaFillLog.list('-filled_at'),
+  });
+
+  const logsByBottle = fillLogs.reduce((acc, log) => {
+    if (!acc[log.bottle_id]) acc[log.bottle_id] = [];
+    acc[log.bottle_id].push(log);
+    return acc;
+  }, {});
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['scba-bottles'] });
 
@@ -142,9 +154,13 @@ export default function ScbaMasterList({ editable = false }) {
                     <ScbaBottleRow
                       key={bottle.id}
                       bottle={bottle}
+                      logs={logsByBottle[bottle.id] || []}
+                      expanded={expandedId === bottle.id}
+                      onToggle={() => setExpandedId(id => (id === bottle.id ? null : bottle.id))}
                       editable={editable}
                       onEdit={setEditing}
                       onDelete={handleDelete}
+                      canLog={canLog}
                     />
                   )
                 )}
