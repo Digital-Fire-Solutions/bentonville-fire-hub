@@ -1,0 +1,71 @@
+{
+  "name": "ScbaPack",
+  "type": "object",
+  "properties": {
+    "pack_number": {
+      "type": "string",
+      "description": "Pack identifier, e.g. E1-P1"
+    },
+    "serial_number": {
+      "type": "string",
+      "description": "Manufacturer serial number"
+    },
+    "make_model": {
+      "type": "string",
+      "description": "Manufacturer and model, e.g. MSA G1"
+    },
+    "assigned_apparatus": {
+      "type": "string",
+      "description": "Apparatus or seat this pack rides on"
+    },
+    "bottle_id": {
+      "type": "string",
+      "description": "ID of the ScbaBottle currently paired with this pack"
+    },
+    "manufacture_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Manufacture date, drives the service life limit"
+    },
+    "flow_test_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date of the last annual computerized flow test"
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "issue",
+        "out_of_service"
+      ],
+      "default": "ok",
+      "description": "General condition of the pack"
+    },
+    "oos_reason": {
+      "type": "string",
+      "description": "Why the pack was pulled from service"
+    },
+    "oos_since": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the pack was tagged out of service"
+    },
+    "oos_by": {
+      "type": "string",
+      "description": "Who tagged the pack out of service"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this pack is still in the fleet"
+    }
+  },
+  "required": [
+    "pack_number"
+  ]
+}

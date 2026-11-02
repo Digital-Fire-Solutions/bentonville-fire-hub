@@ -1,0 +1,82 @@
+{
+  "name": "ScbaPackLog",
+  "type": "object",
+  "properties": {
+    "pack_id": {
+      "type": "string",
+      "description": "ID of the ScbaPack this log belongs to"
+    },
+    "pack_number": {
+      "type": "string",
+      "description": "Pack identifier at time of log"
+    },
+    "log_type": {
+      "type": "string",
+      "enum": [
+        "inspection",
+        "flow_test",
+        "repair"
+      ],
+      "default": "inspection",
+      "description": "Monthly inspection, annual flow test, or repair"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail"
+      ],
+      "default": "pass",
+      "description": "Overall pass or fail"
+    },
+    "performed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date and time the work was performed"
+    },
+    "performed_by_name": {
+      "type": "string",
+      "description": "Name of person who logged it"
+    },
+    "performed_by_email": {
+      "type": "string",
+      "description": "Email of person who logged it"
+    },
+    "technician": {
+      "type": "string",
+      "description": "Vendor or technician who performed a flow test"
+    },
+    "checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          }
+        }
+      },
+      "default": [],
+      "description": "Component results captured during an inspection"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes"
+    }
+  },
+  "required": [
+    "pack_id",
+    "log_type",
+    "performed_at"
+  ]
+}

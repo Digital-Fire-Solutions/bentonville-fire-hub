@@ -119,7 +119,7 @@ export default function ScbaBottleDetail({ bottle, logs = [], canLog = true }) {
       </div>
 
       <ScbaHydroControl bottle={bottle} />
-      <ScbaOutOfServiceControl bottle={bottle} />
+      <ScbaOutOfServiceControl record={bottle} label={bottle.bottle_number} />
 
       <div className="flex items-center gap-2 flex-wrap">
         {canLog && !showForm && (

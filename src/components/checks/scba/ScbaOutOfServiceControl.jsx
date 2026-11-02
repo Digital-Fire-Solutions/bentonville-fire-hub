@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ban, Undo2, Check, X } from 'lucide-react';
@@ -6,18 +6,25 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
-export default function ScbaOutOfServiceControl({ bottle }) {
-  const isOOS = bottle.condition === 'out_of_service';
-  const [tagging, setTagging] = useState(false);
-  const [reason, setReason] = useState(bottle.oos_reason || '');
+export default function ScbaOutOfServiceControl({
+  record,
+  entityName = 'ScbaBottle',
+  queryKey = 'scba-bottles',
+  label,
+}) {
+  const entity = base44.entities[entityName];
+  const recordLabel = label || record.bottle_number || record.pack_number;
+  const isOOS = record.condition === 'out_of_service';
+  const [tagging, setTagging] = React.useState(false);
+  const [reason, setReason] = React.useState(record.oos_reason || '');
   const queryClient = useQueryClient();
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['scba-bottles'] });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: [queryKey] });
 
   const tagMutation = useMutation({
     mutationFn: async () => {
       const me = await base44.auth.me();
-      return base44.entities.ScbaBottle.update(bottle.id, {
+      return entity.update(record.id, {
         condition: 'out_of_service',
         oos_reason: reason.trim() || null,
         oos_since: new Date().toISOString().slice(0, 10),
@@ -27,13 +34,13 @@ export default function ScbaOutOfServiceControl({ bottle }) {
     onSuccess: () => {
       invalidate();
       setTagging(false);
-      toast.success(`${bottle.bottle_number} tagged out of service`);
+      toast.success(`${recordLabel} tagged out of service`);
     },
   });
 
   const returnMutation = useMutation({
     mutationFn: () =>
-      base44.entities.ScbaBottle.update(bottle.id, {
+      entity.update(record.id, {
         condition: 'ok',
         oos_reason: null,
         oos_since: null,
@@ -41,7 +48,7 @@ export default function ScbaOutOfServiceControl({ bottle }) {
       }),
     onSuccess: () => {
       invalidate();
-      toast.success(`${bottle.bottle_number} returned to service`);
+      toast.success(`${recordLabel} returned to service`);
     },
   });
 
@@ -54,10 +61,10 @@ export default function ScbaOutOfServiceControl({ bottle }) {
               <Ban className="w-3 h-3" /> Out of service
             </p>
             <p className="text-[11px] text-slate-300">
-              {bottle.oos_since || 'Date not recorded'}
-              {bottle.oos_by ? ` · ${bottle.oos_by}` : ''}
+              {record.oos_since || 'Date not recorded'}
+              {record.oos_by ? ` · ${record.oos_by}` : ''}
             </p>
-            {bottle.oos_reason && <p className="text-[11px] text-slate-400">{bottle.oos_reason}</p>}
+            {record.oos_reason && <p className="text-[11px] text-slate-400">{record.oos_reason}</p>}
           </div>
           <Button
             size="sm"
