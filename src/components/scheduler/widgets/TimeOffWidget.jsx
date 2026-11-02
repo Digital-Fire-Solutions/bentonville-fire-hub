@@ -58,18 +58,20 @@ export default function TimeOffWidget({
                 })
               }
               {shiftSwaps.map(swap => {
-                const swapDate = new Date((swap.my_shift_date === dateStr ? swap.my_shift_date : swap.their_shift_date) + 'T12:00:00');
+                const isMyShift = swap.my_shift_start_date === dateStr;
+                const swapDay = isMyShift ? swap.my_shift_start_date : swap.their_shift_start_date;
+                const swapDate = swapDay ? new Date(swapDay + 'T12:00:00') : null;
                 return (
                   <div key={swap.id} className="bg-slate-700/50 p-2 rounded border border-slate-600">
                     <div className="text-white text-xs font-medium">
                       {getDisplayName(
-                        swap.my_shift_date === dateStr ? swap.requesting_employee_email : swap.target_employee_email,
-                        swap.my_shift_date === dateStr ? swap.requesting_employee_name : swap.target_employee_name
+                        isMyShift ? swap.requesting_employee_email : swap.target_employee_email,
+                        isMyShift ? swap.requesting_employee_name : swap.target_employee_name
                       )}
                     </div>
                     <div className="text-[10px] text-slate-400">Swap Request</div>
                     <div className="text-[10px] mt-0.5 text-white">
-                      {swapDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                      {swapDate ? swapDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}
                     </div>
                     <div className={`text-[10px] mt-0.5 capitalize ${
                       swap.status === 'approved' ? 'text-green-400' :

@@ -126,7 +126,6 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
     const updates = {
       first_name: localFirstName,
       last_name: localLastName,
-      full_name: `${localFirstName} ${localLastName}`.trim(),
       phone_number: editedUser.phone_number,
       assigned_shift: editedUser.assigned_shift,
       assigned_station: editedUser.assigned_station,

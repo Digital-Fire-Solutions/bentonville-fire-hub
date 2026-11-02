@@ -23,6 +23,8 @@ import GlassCard from '../components/ui/GlassCard';
 
 export default function Profile() {
   const [currentUser, setCurrentUser] = useState(null);
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
   const navigate = useNavigate();
@@ -125,6 +127,30 @@ export default function Profile() {
     onSuccess: () => {
       queryClient.invalidateQueries(['user-preferences']);
       toast.success('Profile updated');
+    }
+  });
+
+  useEffect(() => {
+    setFirstName(currentUser?.first_name || '');
+    setLastName(currentUser?.last_name || '');
+  }, [currentUser]);
+
+  const saveNameMutation = useMutation({
+    mutationFn: async () => {
+      await base44.auth.updateMe({
+        first_name: firstName.trim(),
+        last_name: lastName.trim()
+      });
+      const displayName = `${firstName.trim()} ${lastName.trim()}`.replace(/\s+/g, ' ').trim();
+      if (preferences?.id && displayName) {
+        await base44.entities.UserPreferences.update(preferences.id, { chat_display_name: displayName });
+      }
+      return base44.auth.me();
+    },
+    onSuccess: (user) => {
+      setCurrentUser(user);
+      queryClient.invalidateQueries(['user-preferences']);
+      toast.success('Name updated');
     }
   });
 
@@ -272,13 +298,35 @@ export default function Profile() {
                 Personal Information
               </h3>
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-slate-300">Display Name (Chat)</Label>
-                  <div className="bg-slate-800/30 border border-white/10 rounded-lg p-3">
-                    <p className="text-white">{currentUser.full_name || "No name set"}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-slate-300">First Name</Label>
+                    <Input
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="First name"
+                      className="bg-slate-800/50 border-white/10 text-white selectable"
+                    />
                   </div>
-                  <p className="text-slate-500 text-sm">Your display name is managed by administrators</p>
+                  <div className="space-y-2">
+                    <Label className="text-slate-300">Last Name</Label>
+                    <Input
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder="Last name"
+                      className="bg-slate-800/50 border-white/10 text-white selectable"
+                    />
+                  </div>
                 </div>
+                <p className="text-slate-500 text-sm">This name appears on the schedule, checks, payroll, and messages across the app.</p>
+                <Button
+                  onClick={() => saveNameMutation.mutate()}
+                  disabled={saveNameMutation.isPending || (!firstName.trim() && !lastName.trim())}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  {saveNameMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                  Save Name
+                </Button>
               </div>
             </GlassCard>
 
