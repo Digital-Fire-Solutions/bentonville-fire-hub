@@ -295,15 +295,15 @@ export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
             <div
               key={signature}
               ref={innerRef}
-              className="flex items-center whitespace-nowrap"
+              className="flex items-center whitespace-nowrap w-max flex-shrink-0"
               style={{
                 animation: duration ? `ticker-scroll ${duration}s linear infinite` : 'none',
                 opacity: duration ? 1 : 0,
                 willChange: 'transform'
               }}
             >
-              {allTickerItems}
-              {allTickerItems}
+              <div className="flex items-center whitespace-nowrap">{allTickerItems}</div>
+              <div className="flex items-center whitespace-nowrap" aria-hidden="true">{allTickerItems}</div>
             </div>
           )}
         </div>
