@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
+import { userDisplayName } from '../../shared/personName.ts';
 
 // Generates a monthly certification expiration report and emails all Training Officers (and admins).
 // Called by the monthly automation scheduler OR manually by an admin.
@@ -84,7 +85,7 @@ Deno.serve(async (req) => {
         const color = statusColor(days);
         const label = statusLabel(days);
         const u = userMap[c.user_email];
-        const name = c.user_name || u?.full_name || c.user_email || 'Unknown';
+        const name = c.user_name || (u ? userDisplayName(u) : '') || c.user_email || 'Unknown';
         const shift = u?.assigned_shift ? `Shift ${u.assigned_shift}` : '';
         rows += `
           <tr style="border-bottom: 1px solid #f1f5f9;">

@@ -17,6 +17,8 @@ export default async function(req) {
       .map(u => ({
         email: u.email,
         full_name: u.full_name,
+        first_name: u.first_name || null,
+        last_name: u.last_name || null,
         assigned_role: u.assigned_role || null,
         assigned_shift: u.assigned_shift || null,
         assigned_station: u.assigned_station || null,

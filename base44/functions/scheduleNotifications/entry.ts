@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
+import { userDisplayName } from '../../shared/personName.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -47,9 +48,9 @@ Deno.serve(async (req) => {
       entity_type: 'shift',
       entity_id: shift.id || oldShift.id,
       changed_by: user.email,
-      changed_by_name: user.full_name,
+      changed_by_name: userDisplayName(user),
       affected_employee: affectedEmployee.email,
-      affected_employee_name: affectedEmployee.full_name || affectedEmployee.name,
+      affected_employee_name: userDisplayName(affectedEmployee),
       old_data: oldShift || null,
       new_data: shift || null,
       change_summary: message

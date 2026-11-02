@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { userDisplayName } from '../../shared/personName.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -62,7 +63,7 @@ Deno.serve(async (req) => {
                     </div>
                     <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
                     <p style="color: #64748b; font-size: 14px; margin: 0;">
-                      Test sent by: ${user.full_name} (${user.email})
+                      Test sent by: ${userDisplayName(user)} (${user.email})
                     </p>
                   </div>
                 </div>
@@ -122,7 +123,7 @@ Deno.serve(async (req) => {
                     </div>
                     <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;">
                     <p style="color: #64748b; font-size: 14px; margin: 0;">
-                      Test sent by: ${user.full_name} (${user.email})
+                      Test sent by: ${userDisplayName(user)} (${user.email})
                     </p>
                   </div>
                 </div>

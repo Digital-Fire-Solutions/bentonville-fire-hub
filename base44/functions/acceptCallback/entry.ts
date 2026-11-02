@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { userDisplayName } from '../../shared/personName.ts';
 
 export default async function(req) {
   try {
@@ -40,7 +41,7 @@ export default async function(req) {
     // Create the OT shift
     await base44.asServiceRole.entities.EmployeeShift.create({
       employee_email: user.email,
-      employee_name: user.full_name || user.email,
+      employee_name: userDisplayName(user),
       shift_type: callback.shift_type,
       station: callback.station,
       role: callback.role,
@@ -56,7 +57,7 @@ export default async function(req) {
     // Create OT assignment record
     await base44.asServiceRole.entities.OvertimeAssignment.create({
       employee_email: user.email,
-      employee_name: user.full_name || user.email,
+      employee_name: userDisplayName(user),
       shift_date: callback.shift_date,
       shift_type: callback.shift_type,
       station: callback.station,

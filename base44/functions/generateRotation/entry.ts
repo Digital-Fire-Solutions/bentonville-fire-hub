@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { userDisplayName } from '../../shared/personName.ts';
 
 export default async function(req) {
   try {
@@ -72,7 +73,7 @@ export default async function(req) {
         .forEach(u => {
           shiftsToCreate.push({
             employee_email: u.email,
-            employee_name: u.full_name || u.email,
+            employee_name: userDisplayName(u),
             shift_type: shiftType,
             station: u.assigned_station,
             role: resolveRole(u),

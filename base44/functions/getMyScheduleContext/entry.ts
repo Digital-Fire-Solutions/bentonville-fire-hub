@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { userDisplayName } from '../../shared/personName.ts';
 
 export default async function(req) {
   try {
@@ -29,7 +30,7 @@ export default async function(req) {
       success: true,
       user: {
         email: user.email,
-        full_name: user.full_name || user.email,
+        full_name: userDisplayName(user),
         role: user.role || 'user',
         assigned_shift: user.assigned_shift || null,
         assigned_station: user.assigned_station || null,

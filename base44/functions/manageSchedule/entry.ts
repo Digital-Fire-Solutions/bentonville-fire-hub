@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { userDisplayName } from '../../shared/personName.ts';
 
 Deno.serve(async (req) => {
   try {
@@ -27,7 +28,7 @@ Deno.serve(async (req) => {
           hours_requested: data.hours_requested || 24,
           reason: data.reason || 'Admin created',
           status: data.status || 'approved',
-          reviewed_by: user.full_name,
+          reviewed_by: userDisplayName(user),
           reviewed_date: new Date().toISOString()
         });
         return Response.json({ success: true, data: result });
@@ -37,7 +38,7 @@ Deno.serve(async (req) => {
         // data: { request_id }
         const result = await base44.asServiceRole.entities.TimeOffRequest.update(data.request_id, {
           status: 'approved',
-          reviewed_by: user.full_name,
+          reviewed_by: userDisplayName(user),
           reviewed_date: new Date().toISOString()
         });
         return Response.json({ success: true, data: result });
@@ -47,7 +48,7 @@ Deno.serve(async (req) => {
         // data: { request_id, reason }
         const result = await base44.asServiceRole.entities.TimeOffRequest.update(data.request_id, {
           status: 'denied',
-          reviewed_by: user.full_name,
+          reviewed_by: userDisplayName(user),
           reviewed_date: new Date().toISOString(),
           admin_notes: data.reason || 'Denied by admin'
         });
@@ -109,7 +110,7 @@ Deno.serve(async (req) => {
         // data: { swap_id }
         const result = await base44.asServiceRole.entities.ShiftSwap.update(data.swap_id, {
           status: 'approved',
-          reviewed_by: user.full_name,
+          reviewed_by: userDisplayName(user),
           reviewed_date: new Date().toISOString()
         });
         return Response.json({ success: true, data: result });
@@ -119,7 +120,7 @@ Deno.serve(async (req) => {
         // data: { swap_id, reason }
         const result = await base44.asServiceRole.entities.ShiftSwap.update(data.swap_id, {
           status: 'denied',
-          reviewed_by: user.full_name,
+          reviewed_by: userDisplayName(user),
           reviewed_date: new Date().toISOString(),
           admin_notes: data.reason || 'Denied by admin'
         });
