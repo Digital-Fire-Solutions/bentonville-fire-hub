@@ -28,6 +28,10 @@
       "format": "date-time",
       "description": "Date and time of the fill or test"
     },
+    "fill_location": {
+      "type": "string",
+      "description": "Where the bottle was filled (cascade, station, vendor)"
+    },
     "performed_by_name": {
       "type": "string",
       "description": "Name of person who logged it"

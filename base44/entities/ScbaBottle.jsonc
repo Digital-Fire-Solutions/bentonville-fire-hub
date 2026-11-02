@@ -10,6 +10,30 @@
       "type": "string",
       "description": "Manufacturer lot / batch number"
     },
+    "cylinder_type": {
+      "type": "string",
+      "enum": [
+        "carbon_fiber",
+        "hoop_wrapped",
+        "fiberglass",
+        "kevlar",
+        "aluminum",
+        "steel",
+        "other"
+      ],
+      "default": "carbon_fiber",
+      "description": "Cylinder material, sets hydro test interval and service life"
+    },
+    "manufacture_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Manufacture date stamped on the cylinder"
+    },
+    "rated_psi": {
+      "type": "number",
+      "default": 4500,
+      "description": "Rated service pressure of the cylinder"
+    },
     "hydro_test_date": {
       "type": "string",
       "format": "date",
@@ -24,6 +48,19 @@
       ],
       "default": "ok",
       "description": "General condition of the bottle"
+    },
+    "oos_reason": {
+      "type": "string",
+      "description": "Why the bottle was pulled from service"
+    },
+    "oos_since": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the bottle was tagged out of service"
+    },
+    "oos_by": {
+      "type": "string",
+      "description": "Who tagged the bottle out of service"
     },
     "notes": {
       "type": "string",

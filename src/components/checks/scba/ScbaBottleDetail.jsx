@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import ScbaFillForm from './ScbaFillForm';
 import ScbaHydroControl from './ScbaHydroControl';
-import { DEFAULT_FILL_PSI, LOG_TYPE_META } from './scbaUtils';
+import ScbaOutOfServiceControl from './ScbaOutOfServiceControl';
+import { DEFAULT_FILL_PSI, LOG_TYPE_META, cylinderType, fillInfo, hydroInfo, lifeInfo } from './scbaUtils';
 
 export const formatStamp = ts => {
   if (!ts) return '—';
@@ -27,7 +28,10 @@ export default function ScbaBottleDetail({ bottle, logs = [], canLog = true }) {
   const [filter, setFilter] = useState('all');
   const queryClient = useQueryClient();
 
-  const lastFill = logs.find(l => l.log_type === 'fill');
+  const fill = fillInfo(bottle, logs);
+  const hydro = hydroInfo(bottle);
+  const life = lifeInfo(bottle);
+  const typeMeta = cylinderType(bottle);
 
   // Include the bottle's recorded hydro date even if no log exists for it yet
   const history = useMemo(() => {
@@ -73,19 +77,49 @@ export default function ScbaBottleDetail({ bottle, logs = [], canLog = true }) {
       <div className="grid grid-cols-2 gap-2">
         <div className="px-2.5 py-2 rounded-lg bg-slate-900/60 border border-slate-700/40">
           <p className="text-[10px] uppercase tracking-widest text-slate-500">Current PSI</p>
-          <p className="text-white font-bold text-sm">
-            {lastFill?.psi ? `${lastFill.psi.toLocaleString()} PSI` : '—'}
+          <p className={`font-bold text-sm ${fill.low ? 'text-amber-300' : 'text-white'}`}>
+            {fill.psi ? `${fill.psi.toLocaleString()} PSI` : '—'}
           </p>
+          {fill.percent !== null && (
+            <p className={`text-[10px] ${fill.low ? 'text-amber-300' : 'text-slate-500'}`}>
+              {fill.percent}% of {fill.rated.toLocaleString()}
+              {fill.low ? ` · needs fill (min ${fill.threshold.toLocaleString()})` : ''}
+            </p>
+          )}
         </div>
         <div className="px-2.5 py-2 rounded-lg bg-slate-900/60 border border-slate-700/40">
           <p className="text-[10px] uppercase tracking-widest text-slate-500">Last filled</p>
           <p className="text-white font-semibold text-[11px]">
-            {lastFill ? formatStamp(lastFill.filled_at) : 'No fills logged'}
+            {fill.lastFill ? formatStamp(fill.lastFill.filled_at) : 'No fills logged'}
           </p>
+          {fill.lastFill?.fill_location && (
+            <p className="text-[10px] text-slate-500 truncate">{fill.lastFill.fill_location}</p>
+          )}
         </div>
       </div>
 
+      <div className="px-2.5 py-2 rounded-lg bg-slate-900/60 border border-slate-700/40">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[10px] uppercase tracking-widest text-slate-500">Cylinder</p>
+          {life.status === 'expired' && (
+            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-red-500/15 text-red-300 border-red-500/40">
+              Past {life.lifeYears}-yr life
+            </span>
+          )}
+          {life.status === 'retiring' && (
+            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-amber-500/15 text-amber-300 border-amber-500/40">
+              Retires in {life.daysUntil} days
+            </span>
+          )}
+        </div>
+        <p className="text-white font-semibold text-[11px]">
+          {typeMeta.label} · Mfr {bottle.manufacture_date || '—'} ·{' '}
+          {life.retireLabel !== '—' ? `Retires ${life.retireLabel}` : `${hydro.years}-yr hydro, no life limit`}
+        </p>
+      </div>
+
       <ScbaHydroControl bottle={bottle} />
+      <ScbaOutOfServiceControl bottle={bottle} />
 
       <div className="flex items-center gap-2 flex-wrap">
         {canLog && !showForm && (
@@ -110,7 +144,8 @@ export default function ScbaBottleDetail({ bottle, logs = [], canLog = true }) {
 
       {showForm && (
         <ScbaFillForm
-          defaultPsi={lastFill?.psi || DEFAULT_FILL_PSI}
+          defaultPsi={fill.psi || DEFAULT_FILL_PSI}
+          defaultLocation={fill.lastFill?.fill_location || ''}
           onSave={data => saveMutation.mutate(data)}
           onCancel={() => setShowForm(false)}
           saving={saveMutation.isPending}
@@ -151,6 +186,7 @@ export default function ScbaBottleDetail({ bottle, logs = [], canLog = true }) {
                 </div>
                 <p className="text-[11px] text-slate-400 mt-0.5">
                   {formatStamp(log.filled_at)}
+                  {log.fill_location ? ` · ${log.fill_location}` : ''}
                   {log.performed_by_name ? ` · ${log.performed_by_name}` : ''}
                 </p>
                 {log.notes && <p className="text-[11px] text-slate-500">{log.notes}</p>}

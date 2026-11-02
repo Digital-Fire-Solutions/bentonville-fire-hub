@@ -7,10 +7,11 @@ import { DEFAULT_FILL_PSI } from './scbaUtils';
 
 const nowLocal = () => format(new Date(), "yyyy-MM-dd'T'HH:mm");
 
-export default function ScbaFillForm({ defaultPsi = DEFAULT_FILL_PSI, onSave, onCancel, saving }) {
+export default function ScbaFillForm({ defaultPsi = DEFAULT_FILL_PSI, defaultLocation = '', onSave, onCancel, saving }) {
   const [form, setForm] = useState({
     psi: String(defaultPsi || DEFAULT_FILL_PSI),
     filled_at: nowLocal(),
+    fill_location: defaultLocation,
     notes: '',
   });
 
@@ -39,6 +40,13 @@ export default function ScbaFillForm({ defaultPsi = DEFAULT_FILL_PSI, onSave, on
       </div>
 
       <Input
+        placeholder="Fill location (e.g. Station 1 cascade)"
+        value={form.fill_location}
+        onChange={e => setForm(p => ({ ...p, fill_location: e.target.value }))}
+        className="bg-slate-700 border-slate-600 text-white text-sm h-8"
+      />
+
+      <Input
         placeholder="Notes (optional)"
         value={form.notes}
         onChange={e => setForm(p => ({ ...p, notes: e.target.value }))}
@@ -54,6 +62,7 @@ export default function ScbaFillForm({ defaultPsi = DEFAULT_FILL_PSI, onSave, on
               log_type: 'fill',
               psi: Number(form.psi),
               filled_at: new Date(form.filled_at).toISOString(),
+              fill_location: form.fill_location.trim() || null,
               notes: form.notes.trim() || null,
             })
           }

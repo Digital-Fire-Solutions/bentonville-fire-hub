@@ -8,18 +8,19 @@ import { toast } from 'sonner';
 import GlassCard from '../../ui/GlassCard';
 import ScbaBottleForm from './ScbaBottleForm';
 import ScbaBottleRow from './ScbaBottleRow';
-import { HYDRO_INTERVAL_YEARS, groupByStatus, isFlagged } from './scbaUtils';
+import { fillInfo, groupByStatus, isFlagged, lifeInfo } from './scbaUtils';
 
 const SECTIONS = [
+  { key: 'out_of_service', label: 'Out of service', tone: 'text-red-300', count: 'bg-red-500/20 text-red-300' },
   { key: 'overdue', label: 'Overdue hydro test', tone: 'text-red-300', count: 'bg-red-500/20 text-red-300' },
   { key: 'due_soon', label: 'Coming due within 6 months', tone: 'text-amber-300', count: 'bg-amber-500/20 text-amber-300' },
-  { key: 'ok', label: `Current (${HYDRO_INTERVAL_YEARS}-yr hydro)`, tone: 'text-emerald-300', count: 'bg-emerald-500/20 text-emerald-300' },
+  { key: 'ok', label: 'In test', tone: 'text-emerald-300', count: 'bg-emerald-500/20 text-emerald-300' },
   { key: 'unknown', label: 'Missing hydro date', tone: 'text-slate-300', count: 'bg-slate-500/20 text-slate-300' },
 ];
 
 export default function ScbaMasterList({ editable = false, canLog = true }) {
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState({ overdue: true, due_soon: true, ok: false, unknown: true });
+  const [open, setOpen] = useState({ out_of_service: true, overdue: true, due_soon: true, ok: false, unknown: true });
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
@@ -43,10 +44,15 @@ export default function ScbaMasterList({ editable = false, canLog = true }) {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['scba-bottles'] });
 
   const saveMutation = useMutation({
-    mutationFn: ({ id, data }) =>
-      id
-        ? base44.entities.ScbaBottle.update(id, data)
-        : base44.entities.ScbaBottle.create({ ...data, is_active: true }),
+    mutationFn: ({ id, data }) => {
+      const payload =
+        data.condition === 'out_of_service'
+          ? data
+          : { ...data, oos_reason: null, oos_since: null, oos_by: null };
+      return id
+        ? base44.entities.ScbaBottle.update(id, payload)
+        : base44.entities.ScbaBottle.create({ ...payload, is_active: true });
+    },
     onSuccess: () => {
       invalidate();
       setAdding(false);
@@ -62,6 +68,18 @@ export default function ScbaMasterList({ editable = false, canLog = true }) {
 
   const groups = groupByStatus(bottles);
   const flagged = bottles.filter(isFlagged).length;
+  const outOfService = groups.out_of_service.length;
+  const lowPressure = bottles.filter(
+    b => b.condition !== 'out_of_service' && fillInfo(b, logsByBottle[b.id] || []).low
+  ).length;
+  const expiredLife = bottles.filter(b => lifeInfo(b).status === 'expired').length;
+
+  const warnings = [
+    expiredLife && `${expiredLife} past service life`,
+    lowPressure && `${lowPressure} below minimum pressure`,
+    outOfService && `${outOfService} out of service`,
+    flagged && `${flagged} hydro due within 6 months`,
+  ].filter(Boolean);
 
   const handleDelete = bottle => {
     if (window.confirm(`Remove bottle ${bottle.bottle_number} from the master list?`)) {
@@ -90,10 +108,10 @@ export default function ScbaMasterList({ editable = false, canLog = true }) {
         )}
       </div>
 
-      {flagged > 0 && (
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px]">
-          <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-          {flagged} bottle{flagged === 1 ? '' : 's'} need hydro testing within 6 months or sooner
+      {warnings.length > 0 && (
+        <div className="flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px]">
+          <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+          <span>{warnings.join(' · ')}</span>
         </div>
       )}
 
@@ -142,8 +160,12 @@ export default function ScbaMasterList({ editable = false, canLog = true }) {
                       initial={{
                         bottle_number: bottle.bottle_number || '',
                         lot_number: bottle.lot_number || '',
+                        cylinder_type: bottle.cylinder_type || 'carbon_fiber',
+                        manufacture_date: bottle.manufacture_date || '',
+                        rated_psi: bottle.rated_psi || 4500,
                         hydro_test_date: bottle.hydro_test_date || '',
                         condition: bottle.condition || 'ok',
+                        oos_reason: bottle.oos_reason || '',
                         notes: bottle.notes || '',
                       }}
                       onSave={data => saveMutation.mutate({ id: bottle.id, data })}

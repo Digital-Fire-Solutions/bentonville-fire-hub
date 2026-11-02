@@ -66,7 +66,7 @@ export default function ScbaHydroControl({ bottle }) {
 
       <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
         <p className="text-white font-semibold text-[11px]">
-          Last {bottle.hydro_test_date || '—'} · Due {hydro.dueLabel}
+          Last {bottle.hydro_test_date || '—'} · Due {hydro.dueLabel} ({hydro.years}-yr)
         </p>
         <span className={`text-[10px] px-1.5 py-0.5 rounded border ${statusMeta.chip}`}>
           {statusMeta.label}

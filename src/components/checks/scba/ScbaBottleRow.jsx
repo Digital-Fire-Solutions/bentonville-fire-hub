@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pencil, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
-import { CONDITION_META, HYDRO_STATUS, hydroInfo } from './scbaUtils';
+import { CONDITION_META, HYDRO_STATUS, cylinderType, fillInfo, hydroInfo, lifeInfo } from './scbaUtils';
 import ScbaBottleDetail from './ScbaBottleDetail';
 
 export default function ScbaBottleRow({
@@ -14,9 +14,10 @@ export default function ScbaBottleRow({
   canLog,
 }) {
   const hydro = hydroInfo(bottle);
+  const life = lifeInfo(bottle);
+  const fill = fillInfo(bottle, logs);
   const statusMeta = HYDRO_STATUS[hydro.status];
   const conditionMeta = CONDITION_META[bottle.condition] || CONDITION_META.ok;
-  const lastFill = logs.find(l => l.log_type === 'fill');
 
   const timing =
     hydro.status === 'overdue'
@@ -38,17 +39,33 @@ export default function ScbaBottleRow({
               </span>
             </div>
             <p className="text-[11px] text-slate-400 truncate">
-              Lot {bottle.lot_number || '—'} · Hydro {bottle.hydro_test_date || '—'} → due {hydro.dueLabel}
+              {cylinderType(bottle).label} · Lot {bottle.lot_number || '—'} · Hydro {bottle.hydro_test_date || '—'} → due{' '}
+              {hydro.dueLabel}
               {timing && <span className="text-slate-500"> ({timing})</span>}
             </p>
           </div>
           <span
             className={`text-[10px] px-1.5 py-0.5 rounded border flex-shrink-0 ${
-              lastFill ? 'bg-sky-500/10 text-sky-300 border-sky-500/30' : 'bg-slate-500/10 text-slate-400 border-slate-500/30'
+              fill.low
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                : fill.psi
+                ? 'bg-sky-500/10 text-sky-300 border-sky-500/30'
+                : 'bg-slate-500/10 text-slate-400 border-slate-500/30'
             }`}
           >
-            {lastFill?.psi ? `${lastFill.psi.toLocaleString()} PSI` : 'No fill'}
+            {fill.psi ? `${fill.psi.toLocaleString()} PSI${fill.low ? ' · low' : ''}` : 'No fill'}
           </span>
+          {(life.status === 'expired' || life.status === 'retiring') && (
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded border flex-shrink-0 ${
+                life.status === 'expired'
+                  ? 'bg-red-500/15 text-red-300 border-red-500/40'
+                  : 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+              }`}
+            >
+              {life.status === 'expired' ? 'Expired' : 'Retires ≤ 6 mo'}
+            </span>
+          )}
           <span className={`text-[10px] px-1.5 py-0.5 rounded border flex-shrink-0 ${statusMeta.chip}`}>
             {statusMeta.label}
           </span>
