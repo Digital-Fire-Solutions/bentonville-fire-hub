@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useLayoutEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Megaphone, Plus, Pencil, Trash2, X, Check } from 'lucide-react';
@@ -186,10 +186,10 @@ function BulletinAdminModal({ isOpen, onClose }) {
 export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
   const tickerRef = useRef(null);
   const innerRef = useRef(null);
-  const [duration, setDuration] = useState(30);
+  const [measured, setMeasured] = useState({ signature: '', duration: null });
   const [showAdmin, setShowAdmin] = useState(false);
 
-  const { data: bulletins = [] } = useQuery({
+  const { data: bulletins = [], isPending: bulletinsLoading } = useQuery({
     queryKey: ['bulletins-ticker'],
     queryFn: () => base44.entities.Bulletin.filter({ is_active: true }),
     refetchInterval: 10 * 60 * 1000,
@@ -198,7 +198,7 @@ export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
   });
 
   const today = new Date().toISOString().slice(0, 10);
-  const { data: dailyNotes = [] } = useQuery({
+  const { data: dailyNotes = [], isPending: notesLoading } = useQuery({
     queryKey: ['daily-notes-ticker', today],
     queryFn: () => base44.entities.DailyNote.filter({ date: today }),
     refetchInterval: 10 * 60 * 1000,
@@ -211,12 +211,20 @@ export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
     return (order[a.priority] ?? 2) - (order[b.priority] ?? 2);
   });
 
-  useEffect(() => {
-    if (innerRef.current) {
-      const width = innerRef.current.scrollWidth;
-      setDuration(Math.max(20, width / 80));
-    }
-  }, [sorted.length, dailyNotes.length]);
+  // Scroll speed is derived from the real rendered width of the text. Recomputed only
+  // when the message content changes, so a refetch never re-times a running scroll.
+  const signature = [
+    ...sorted.map(b => `${b.id}:${b.title}:${b.message || ''}`),
+    ...dailyNotes.map(n => `${n.id}:${n.content}`),
+  ].join('|');
+  const duration = measured.signature === signature ? measured.duration : null;
+
+  useLayoutEffect(() => {
+    if (!signature || !innerRef.current) return;
+    const width = innerRef.current.scrollWidth;
+    if (!width) return;
+    setMeasured({ signature, duration: Math.max(20, width / 80) });
+  }, [signature]);
 
   const highestPriority = sorted[0]?.priority || 'normal';
   const cfg = PRIORITY_CONFIG[highestPriority] || PRIORITY_CONFIG.normal;
@@ -281,13 +289,18 @@ export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
           <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-slate-950 to-transparent z-10 pointer-events-none" />
           <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-slate-950 to-transparent z-10 pointer-events-none" />
 
-          {allTickerItems.length === 0 ? (
+          {bulletinsLoading || notesLoading ? null : allTickerItems.length === 0 ? (
             <span className="text-slate-500 text-xs italic px-4">No active bulletins</span>
           ) : (
             <div
+              key={signature}
               ref={innerRef}
               className="flex items-center whitespace-nowrap"
-              style={{ animation: `ticker-scroll ${duration}s linear infinite`, willChange: 'transform' }}
+              style={{
+                animation: duration ? `ticker-scroll ${duration}s linear infinite` : 'none',
+                opacity: duration ? 1 : 0,
+                willChange: 'transform'
+              }}
             >
               {allTickerItems}
               {allTickerItems}
