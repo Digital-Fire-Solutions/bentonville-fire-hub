@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Gauge, Plus, ChevronDown, ChevronRight, AlertTriangle } from 'lucide-react';
+import { Plus, ChevronDown, ChevronRight, AlertTriangle } from 'lucide-react';
+import ScbaBottleIcon from './ScbaBottleIcon';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import GlassCard from '../../ui/GlassCard';
@@ -61,7 +62,7 @@ export default function ScbaMasterList({ editable = false }) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-lg bg-sky-500/15 flex items-center justify-center flex-shrink-0">
-            <Gauge className="w-5 h-5 text-sky-400" />
+            <ScbaBottleIcon className="w-5 h-5 text-sky-400" />
           </div>
           <div className="min-w-0">
             <h3 className="text-white font-bold text-sm">SCBA Bottle Master List</h3>
