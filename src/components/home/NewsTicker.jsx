@@ -185,8 +185,8 @@ function BulletinAdminModal({ isOpen, onClose }) {
 
 export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
   const tickerRef = useRef(null);
-  const innerRef = useRef(null);
-  const [measured, setMeasured] = useState({ signature: '', duration: null });
+  const copyRef = useRef(null);
+  const [fit, setFit] = useState({ signature: '', copyWidth: 0, barWidth: 0 });
   const [showAdmin, setShowAdmin] = useState(false);
 
   const { data: bulletins = [], isPending: bulletinsLoading } = useQuery({
@@ -211,20 +211,33 @@ export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
     return (order[a.priority] ?? 2) - (order[b.priority] ?? 2);
   });
 
-  // Scroll speed is derived from the real rendered width of the text. Recomputed only
-  // when the message content changes, so a refetch never re-times a running scroll.
+  // One pass of the messages is repeated until it covers the whole bar, then the strip
+  // slides exactly one pass and wraps in sync — so the text never runs out mid-scroll.
   const signature = [
     ...sorted.map(b => `${b.id}:${b.title}:${b.message || ''}`),
     ...dailyNotes.map(n => `${n.id}:${n.content}`),
   ].join('|');
-  const duration = measured.signature === signature ? measured.duration : null;
 
   useLayoutEffect(() => {
-    if (!signature || !innerRef.current) return;
-    const width = innerRef.current.scrollWidth;
-    if (!width) return;
-    setMeasured({ signature, duration: Math.max(20, width / 80) });
+    const measure = () => {
+      const copyWidth = copyRef.current?.getBoundingClientRect().width || 0;
+      const barWidth = tickerRef.current?.clientWidth || 0;
+      if (!copyWidth || !barWidth) return;
+      setFit(prev => (
+        prev.signature === signature && prev.copyWidth === copyWidth && prev.barWidth === barWidth
+          ? prev
+          : { signature, copyWidth, barWidth }
+      ));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, [signature]);
+
+  const ready = fit.signature === signature && fit.copyWidth > 0;
+  const copyWidth = ready ? fit.copyWidth : 0;
+  const copies = ready ? Math.max(2, Math.ceil(fit.barWidth / fit.copyWidth) + 1) : 2;
+  const duration = ready ? Math.max(20, copyWidth / 80) : null;
 
   const highestPriority = sorted[0]?.priority || 'normal';
   const cfg = PRIORITY_CONFIG[highestPriority] || PRIORITY_CONFIG.normal;
@@ -294,16 +307,24 @@ export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
           ) : (
             <div
               key={signature}
-              ref={innerRef}
               className="flex items-center whitespace-nowrap w-max flex-shrink-0"
               style={{
                 animation: duration ? `ticker-scroll ${duration}s linear infinite` : 'none',
                 opacity: duration ? 1 : 0,
+                '--ticker-shift': `-${copyWidth}px`,
                 willChange: 'transform'
               }}
             >
-              <div className="flex items-center whitespace-nowrap">{allTickerItems}</div>
-              <div className="flex items-center whitespace-nowrap" aria-hidden="true">{allTickerItems}</div>
+              {Array.from({ length: copies }).map((_, i) => (
+                <div
+                  key={i}
+                  ref={i === 0 ? copyRef : null}
+                  className="flex items-center whitespace-nowrap"
+                  aria-hidden={i > 0 ? 'true' : undefined}
+                >
+                  {allTickerItems}
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -317,8 +338,8 @@ export default function NewsTicker({ isAdmin = false, userIsAdmin = false }) {
 
         <style>{`
           @keyframes ticker-scroll {
-            0%   { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
+            0%   { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(var(--ticker-shift), 0, 0); }
           }
         `}</style>
       </div>
