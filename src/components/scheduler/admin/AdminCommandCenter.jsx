@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import { getUserDisplayName } from '../../utils/userUtils';
 import DepartmentStatusBar from './DepartmentStatusBar';
 import StationCoverageGrid from './StationCoverageGrid';
-import ActionQueue from './ActionQueue';
 import GapForecast from './GapForecast';
 
 export default function AdminCommandCenter({ shifts, stations, apparatus, users, timeOffRequests, shiftSwaps, currentUser, onApprove, onDeny, onOpenStaffing, onNavigateToTab }) {
@@ -34,18 +33,6 @@ export default function AdminCommandCenter({ shifts, stations, apparatus, users,
       <DepartmentStatusBar shifts={shifts} stations={stations} apparatus={apparatus} />
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4 items-start">
         <div className="space-y-4">
-          <ActionQueue
-            timeOffRequests={timeOffRequests}
-            shiftSwaps={shiftSwaps}
-            shifts={shifts}
-            stations={stations}
-            apparatus={apparatus}
-            currentUser={currentUser}
-            onApprove={onApprove}
-            onDeny={onDeny}
-            onNavigateToTab={onNavigateToTab}
-            onCreateCallback={createCallbackMutation.mutate}
-          />
           <GapForecast
             shifts={shifts}
             stations={stations}
