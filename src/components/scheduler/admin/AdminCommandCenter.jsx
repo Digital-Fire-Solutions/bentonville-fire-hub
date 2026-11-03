@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { getUserDisplayName } from '../../utils/userUtils';
 import DepartmentStatusBar from './DepartmentStatusBar';
-import StationCoverageGrid from './StationCoverageGrid';
+import DailyStaffingPanel from './DailyStaffingPanel';
 import GapForecast from './GapForecast';
 
 export default function AdminCommandCenter({ shifts, stations, apparatus, users, timeOffRequests, shiftSwaps, currentUser, onApprove, onDeny, onOpenStaffing, onNavigateToTab }) {
@@ -31,7 +31,7 @@ export default function AdminCommandCenter({ shifts, stations, apparatus, users,
   return (
     <div className="space-y-4">
       <DepartmentStatusBar shifts={shifts} stations={stations} apparatus={apparatus} />
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_440px] gap-4 items-start">
         <div className="space-y-4">
           <GapForecast
             shifts={shifts}
@@ -43,10 +43,11 @@ export default function AdminCommandCenter({ shifts, stations, apparatus, users,
             currentUser={currentUser}
           />
         </div>
-        <StationCoverageGrid
+        <DailyStaffingPanel
           shifts={shifts}
           stations={stations}
           apparatus={apparatus}
+          users={users}
           onOpenStaffing={onOpenStaffing}
         />
       </div>
