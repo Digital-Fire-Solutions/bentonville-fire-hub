@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { Users, Truck, ArrowRight } from 'lucide-react';
 import { filterActiveShifts } from '../../../utils/shiftUtils';
 import { dateInRange, parseDateOnly, todayStr } from '../../../utils/dateUtils';
-import { getStationApparatus, getStationStaffing, getApparatusRoleNeeds } from '../../../utils/apparatusStaffing';
+import { getStationApparatus, getStationStaffing, getApparatusRoleNeeds, seatShiftsOnApparatus } from '../../../utils/apparatusStaffing';
 import { ROLE_ORDER, ROLE_ABBR, getStationName } from '../../../constants/scheduler';
 
 function needsLabel(needs) {
@@ -15,7 +15,11 @@ export default function DailyStaffingPanel({ shifts, stations, apparatus, users 
   const today = todayStr();
 
   const boards = useMemo(() => {
-    const onDuty = filterActiveShifts(shifts).filter(s => dateInRange(today, s.start_date, s.end_date));
+    const onDuty = seatShiftsOnApparatus(
+      filterActiveShifts(shifts).filter(s => dateInRange(today, s.start_date, s.end_date)),
+      apparatus,
+      users
+    );
 
     const nameFor = (shift) => {
       const user = users.find(u => u.email === shift.employee_email);

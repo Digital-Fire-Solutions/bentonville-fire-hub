@@ -65,6 +65,98 @@ const CAN_FILL = {
 
 const ROLE_ORDER = ['battalion_chief', 'captain', 'engineer', 'paramedic', 'emt', 'firefighter'];
 
+// Seats are filled most-restrictive role first, so a chief/captain is never
+// burned on a firefighter seat that a firefighter could have covered.
+const SEAT_PRIORITY = ['battalion_chief', 'captain', 'paramedic', 'emt', 'engineer', 'firefighter'];
+
+/**
+ * Seats people on the apparatus of their own station, returning a copy of the
+ * shift list with `apparatus_id` filled in where a seat could be covered.
+ *
+ * Rules:
+ *  - exact role match first, then a higher-ranked person cascading down
+ *    (an engineer covers a firefighter or EMT seat, a captain covers anything).
+ *  - the least senior person who can do the job is used, keeping senior people
+ *    free for seats only they can fill.
+ *  - seats are taken one per rig before a second seat on the same rig, so an
+ *    early rig can't starve a later one.
+ *  - nobody is seated on a different station's rig.
+ */
+export function seatShiftsOnApparatus(dayShifts = [], apparatus = [], users = []) {
+  if (!apparatus.length) return dayShifts;
+  const appById = {};
+  apparatus.forEach(a => { appById[a.id] = a; });
+  const emsByEmail = {};
+  users.forEach(u => { if (u?.email) emsByEmail[u.email] = u.ems_level || ''; });
+  // A seat that asks for a medic can be covered by anyone carrying that
+  // certification, whatever their rank happens to be.
+  const canCoverMedicSeat = (email, role) => {
+    const level = (emsByEmail[email] || '').toLowerCase();
+    if (!level) return false;
+    if (role === 'paramedic') return level.includes('paramedic');
+    if (role === 'emt') return level.includes('paramedic') || level.includes('aemt') || level.includes('emt');
+    return false;
+  };
+
+  const result = dayShifts.map(s => ({ ...s }));
+  const byStation = {};
+  result.forEach(s => {
+    if (s.apparatus_id && appById[s.apparatus_id]) return;
+    (byStation[s.station] = byStation[s.station] || []).push(s);
+  });
+
+  Object.entries(byStation).forEach(([stationId, pool]) => {
+    const rigs = apparatus
+      .filter(a => a.station_id === stationId)
+      .sort((a, b) => (a.unit_id || '').localeCompare(b.unit_id || ''));
+
+    const slots = [];
+    rigs.forEach(rig => {
+      let pos = 0;
+      (rig.staffing_requirements || []).forEach(req => {
+        if (!req?.role) return;
+        const count = Number(req.count) > 0 ? Number(req.count) : 1;
+        for (let i = 0; i < count; i += 1) slots.push({ rig, role: req.role, pos: pos++ });
+      });
+    });
+
+    slots.sort((a, b) => {
+      const pa = SEAT_PRIORITY.indexOf(a.role);
+      const pb = SEAT_PRIORITY.indexOf(b.role);
+      if (pa !== pb) return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
+      if (a.pos !== b.pos) return a.pos - b.pos;
+      return (a.rig.unit_id || '').localeCompare(b.rig.unit_id || '');
+    });
+
+    const taken = new Set();
+    slots.forEach(slot => {
+      const fillers = (CAN_FILL[slot.role] || [slot.role]).slice().reverse(); // least senior first
+      let person = pool.find(p => !taken.has(p) && p.role === slot.role) || null;
+      // a medic seat goes to whoever carries the certification before anyone cascades into it
+      if (!person && (slot.role === 'paramedic' || slot.role === 'emt')) {
+        person = pool.find(p => !taken.has(p) && canCoverMedicSeat(p.employee_email, slot.role)) || null;
+      }
+      if (!person) {
+        for (const role of fillers) {
+          if (role === slot.role) continue;
+          person = pool.find(p => !taken.has(p) && p.role === role) || null;
+          if (person) break;
+        }
+      }
+      if (!person && slot.role === 'firefighter') {
+        // a person with an unrecognized role still counts as a body on a firefighter seat
+        person = pool.find(p => !taken.has(p) && !CAN_FILL[p.role]) || null;
+      }
+      if (person) {
+        person.apparatus_id = slot.rig.id;
+        taken.add(person);
+      }
+    });
+  });
+
+  return result;
+}
+
 /**
  * Computes remaining gaps after cascading surpluses from higher-ranked roles
  * to fill deficits in roles they can work down to.

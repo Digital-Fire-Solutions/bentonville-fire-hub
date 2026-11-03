@@ -4,6 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { format } from 'date-fns';
 import { generateAutoShifts, getShiftForDate, filterActiveShifts } from '../utils/shiftUtils';
 import { dateInRange } from '../utils/dateUtils';
+import { seatShiftsOnApparatus } from '../utils/apparatusStaffing';
 import { getUserDisplayName } from '../components/utils/userUtils';
 
 /**
@@ -105,43 +106,12 @@ export function useDailyData({ date, shifts, users: propUsers }) {
     [allShifts, dateStr, timeOffEmails]
   );
 
-  // Auto-populate apparatus assignments for unassigned shifts by role requirements.
-  // Works on both persisted and locally-generated (auto) shifts so the board fills
-  // immediately when an admin opens the day view.
-  const dayShiftsWithApparatus = useMemo(() => {
-    if (!apparatus.length) return dayShifts;
-    const appById = {}; apparatus.forEach(a => { appById[a.id] = a; });
-    const byStation = {};
-    apparatus.forEach(a => { const sid = a.station_id || 'unassigned'; (byStation[sid] = byStation[sid] || []).push(a); });
-    const result = dayShifts.map(s => ({ ...s }));
-    const filled = {};
-    const unassigned = [];
-    result.forEach(s => {
-      if (s.apparatus_id && appById[s.apparatus_id]) {
-        filled[s.apparatus_id] = filled[s.apparatus_id] || {};
-        filled[s.apparatus_id][s.role] = (filled[s.apparatus_id][s.role] || 0) + 1;
-      } else {
-        unassigned.push(s);
-      }
-    });
-    Object.keys(byStation).forEach(sid => {
-      byStation[sid].forEach(app => {
-        (app.staffing_requirements || []).forEach(req => {
-          const role = req.role;
-          const need = req.count || 1;
-          filled[app.id] = filled[app.id] || {};
-          while ((filled[app.id][role] || 0) < need) {
-            const idx = unassigned.findIndex(s => s.station === sid && s.role === role);
-            if (idx === -1) break;
-            const s = unassigned.splice(idx, 1)[0];
-            s.apparatus_id = app.id;
-            filled[app.id][role] = (filled[app.id][role] || 0) + 1;
-          }
-        });
-      });
-    });
-    return result;
-  }, [dayShifts, apparatus]);
+  // Auto-populate apparatus assignments with the shared seating logic so ranks
+  // cascade down to open seats and no rig starves another at the same station.
+  const dayShiftsWithApparatus = useMemo(
+    () => seatShiftsOnApparatus(dayShifts, apparatus, users),
+    [dayShifts, apparatus, users]
+  );
 
   const daySwaps = useMemo(
     () => shiftSwaps.filter(s =>
