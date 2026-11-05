@@ -4,25 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 import { format, subDays, startOfWeek } from 'date-fns';
 import { CheckCircle2, AlertTriangle, XCircle, Clock, BarChart2 } from 'lucide-react';
 import GlassCard from '../ui/GlassCard';
-
-// Returns the 48-hour cycle start date string for today
-function getCurrentCycleStart() {
-  const baseDate = new Date('2025-12-10T00:00:00');
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const daysDiff = Math.floor((today - baseDate) / (1000 * 60 * 60 * 24));
-  const cycleDay = ((daysDiff % 6) + 6) % 6;
-  let daysToStart;
-  if (cycleDay < 2) daysToStart = cycleDay;
-  else if (cycleDay < 4) daysToStart = cycleDay - 2;
-  else daysToStart = cycleDay - 4;
-  const cycleStart = new Date(today);
-  cycleStart.setDate(cycleStart.getDate() - daysToStart);
-  return format(cycleStart, 'yyyy-MM-dd');
-}
+import { getCurrentTourStart } from '@/utils/rotation';
+import { useRotationConfig } from '@/hooks/useRotationConfig';
 
 export default function CheckComplianceDashboard({ stations }) {
-  const cycleStart = getCurrentCycleStart();
+  useRotationConfig();
+  // Start of the tour that is still running — the unit every check is graded against.
+  const cycleStart = format(getCurrentTourStart(), 'yyyy-MM-dd');
   const weekStart = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
   const today = format(new Date(), 'yyyy-MM-dd');
 

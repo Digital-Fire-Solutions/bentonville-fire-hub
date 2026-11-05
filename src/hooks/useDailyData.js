@@ -6,6 +6,8 @@ import { generateAutoShifts, getShiftForDate, filterActiveShifts } from '../util
 import { dateInRange } from '../utils/dateUtils';
 import { seatShiftsOnApparatus } from '../utils/apparatusStaffing';
 import { getUserDisplayName } from '../components/utils/userUtils';
+import { fetchAll } from '../utils/fetchAll';
+import { useRotationConfig } from './useRotationConfig';
 
 /**
  * Centralizes all per-day data fetching and derivation for the Daily Staffing Modal.
@@ -14,9 +16,11 @@ import { getUserDisplayName } from '../components/utils/userUtils';
 export function useDailyData({ date, shifts, users: propUsers }) {
   const dateStr = date ? format(date, 'yyyy-MM-dd') : null;
 
+  const rotation = useRotationConfig();
+
   const { data: timeOffRequests = [] } = useQuery({
     queryKey: ['time-off-requests'],
-    queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200),
+    queryFn: () => fetchAll(base44.entities.TimeOffRequest, {}, { sort: '-created_date', maxRows: 3000 }),
     staleTime: 10 * 60 * 1000,
     enabled: !!date,
   });
@@ -88,7 +92,7 @@ export function useDailyData({ date, shifts, users: propUsers }) {
     if (!date || !users.length) return [];
     const month = new Date(date.getFullYear(), date.getMonth(), 1);
     return generateAutoShifts(users, shifts.filter(s => !s.id?.startsWith('auto-')), month, getUserDisplayName, getShiftForDate, format, departmentRanks);
-  }, [date, users, shifts, departmentRanks]);
+  }, [date, users, shifts, departmentRanks, rotation]);
 
   // Merge parent shifts with locally generated auto-shifts (deduplicate by id)
   const allShifts = useMemo(() => {

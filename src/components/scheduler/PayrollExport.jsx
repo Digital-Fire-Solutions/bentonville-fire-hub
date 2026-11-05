@@ -4,6 +4,8 @@ import { base44 } from '@/api/base44Client';
 import { getShiftForDate, calcHours, buildCancelledKeys } from '../../utils/shiftUtils';
 import { eachDateStr, parseDateOnly } from '../../utils/dateUtils';
 import { Download, FileText, Loader2 } from 'lucide-react';
+import { fetchAll } from '../../utils/fetchAll';
+import { useRotationConfig } from '@/hooks/useRotationConfig';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,17 +14,20 @@ import GlassCard from '@/components/ui/GlassCard';
 const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 export default function PayrollExport({ users, stations }) {
+  useRotationConfig();
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
   const rangeValid = !!(startDate && endDate && startDate <= endDate);
 
-  // Fetch exactly the pay period from the database. The page-wide shift list is capped
-  // at the 500 most recent records, so any older period exported as blank/incomplete.
+  // Fetch exactly the pay period, every page of it — a capped read made long ranges
+  // export partially blank.
   const { data: manualShifts = [], isFetching: loadingShifts } = useQuery({
     queryKey: ['payroll-shifts', startDate, endDate],
-    queryFn: () => base44.entities.EmployeeShift.filter(
-      { start_date: { $lte: endDate }, end_date: { $gte: startDate } }, 'start_date', 2000
+    queryFn: () => fetchAll(
+      base44.entities.EmployeeShift,
+      { start_date: { $lte: endDate }, end_date: { $gte: startDate } },
+      { sort: 'start_date', maxRows: 20000 }
     ),
     enabled: rangeValid,
     staleTime: 5 * 60 * 1000,
@@ -30,8 +35,10 @@ export default function PayrollExport({ users, stations }) {
 
   const { data: timeOffRequests = [], isFetching: loadingTimeOff } = useQuery({
     queryKey: ['payroll-timeoff', startDate, endDate],
-    queryFn: () => base44.entities.TimeOffRequest.filter(
-      { status: 'approved', start_date: { $lte: endDate }, end_date: { $gte: startDate } }, 'start_date', 2000
+    queryFn: () => fetchAll(
+      base44.entities.TimeOffRequest,
+      { status: 'approved', start_date: { $lte: endDate }, end_date: { $gte: startDate } },
+      { sort: 'start_date', maxRows: 5000 }
     ),
     enabled: rangeValid,
     staleTime: 5 * 60 * 1000,

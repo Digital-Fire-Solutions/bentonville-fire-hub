@@ -1,7 +1,8 @@
 import { eachDateStr } from './dateUtils';
+import { getShiftForDate, getCurrentTourStart } from './rotation';
 
-// ANCHOR: Dec 10, 2025 = C shift day 0. Pattern: CCAABB (each pair = 48h shift)
-const BASE_DATE = new Date(2025, 11, 10);
+// The pattern and its anchor live in DepartmentConfig (see utils/rotation.js).
+export { getShiftForDate, getCurrentTourStart };
 
 export const SHIFT_COLORS = {
   A: 'bg-blue-500/20 border-blue-500/40 text-blue-300',
@@ -11,26 +12,6 @@ export const SHIFT_COLORS = {
   Training: 'bg-amber-500/20 border-amber-500/40 text-amber-300',
   Other: 'bg-slate-500/20 border-slate-500/40 text-slate-300',
 };
-
-export function getShiftForDate(date) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  const cycleDay = ((Math.round((d - BASE_DATE) / 86400000) % 6) + 6) % 6;
-  if (cycleDay < 2) return 'C';
-  if (cycleDay < 4) return 'A';
-  return 'B';
-}
-
-// Start of the current 48h tour (07:00 of the tour's first day) under the 48/96 rotation.
-export function getCurrentTourStart(date = new Date()) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  const totalDays = Math.round((d - BASE_DATE) / 86400000);
-  const tourStartDay = Math.floor(totalDays / 2) * 2;
-  const start = new Date(BASE_DATE.getTime() + tourStartDay * 86400000);
-  start.setHours(7, 0, 0, 0);
-  return start;
-}
 
 export function calcHours(startTime, endTime) {
   if (!startTime || !endTime) return 24;

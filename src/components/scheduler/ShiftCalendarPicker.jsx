@@ -2,21 +2,10 @@ import React from 'react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getShiftForDate } from '@/utils/rotation';
 
 export default function ShiftCalendarPicker({ value, onChange, userShift }) {
   const [currentMonth, setCurrentMonth] = React.useState(value ? new Date(value) : new Date());
-  
-  const getShiftForDate = (date) => {
-    const baseDate = new Date(2025, 11, 10);
-    const checkDate = new Date(date);
-    checkDate.setHours(0, 0, 0, 0);
-    const daysDiff = Math.round((checkDate - baseDate) / (1000 * 60 * 60 * 24));
-    const cycleDay = ((daysDiff % 6) + 6) % 6;
-    
-    if (cycleDay === 0 || cycleDay === 1) return 'C';
-    if (cycleDay === 2 || cycleDay === 3) return 'A';
-    return 'B';
-  };
 
   const monthStart = startOfMonth(currentMonth);
   const monthEnd = endOfMonth(currentMonth);

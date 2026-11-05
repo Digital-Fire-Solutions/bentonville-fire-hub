@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 
 import { getShiftForDate, generateAutoShifts } from '../utils/shiftUtils';
-import { format } from 'date-fns';
+import { format, startOfMonth, endOfMonth, addMonths, subMonths } from 'date-fns';
+import { fetchAll } from '../utils/fetchAll';
+import { useRotationConfig } from './useRotationConfig';
 import { getUserDisplayName } from '../components/utils/userUtils';
 
 export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
@@ -40,15 +42,35 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
     retry: false,
   });
 
+  const rotation = useRotationConfig();
+
+  // Shifts load for the window being looked at — the visible month plus its neighbours,
+  // widened to always include today. Reading "the newest 500 shifts" silently dropped
+  // whole months as soon as the calendar was walked back.
+  const window = React.useMemo(() => {
+    const today = new Date();
+    const start = subMonths(startOfMonth(currentMonth), 1) < subMonths(startOfMonth(today), 1)
+      ? subMonths(startOfMonth(currentMonth), 1)
+      : subMonths(startOfMonth(today), 1);
+    const end = endOfMonth(addMonths(currentMonth, 1)) > endOfMonth(addMonths(today, 1))
+      ? endOfMonth(addMonths(currentMonth, 1))
+      : endOfMonth(addMonths(today, 1));
+    return { start: format(start, 'yyyy-MM-dd'), end: format(end, 'yyyy-MM-dd') };
+  }, [currentMonth]);
+
   const { data: manualShifts = [], isLoading: isLoadingShifts } = useQuery({
-    queryKey: ['employee-shifts'],
-    queryFn: () => base44.entities.EmployeeShift.list('-start_date', 500),
+    queryKey: ['employee-shifts', window.start, window.end],
+    queryFn: () => fetchAll(
+      base44.entities.EmployeeShift,
+      { start_date: { $gte: window.start, $lte: window.end } },
+      { sort: 'start_date' }
+    ),
     staleTime: 10 * 60 * 1000,
   });
 
   const { data: timeOffRequests = [], isLoading: isLoadingTimeOff } = useQuery({
     queryKey: ['time-off-requests'],
-    queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 200),
+    queryFn: () => fetchAll(base44.entities.TimeOffRequest, {}, { sort: '-created_date', maxRows: 3000 }),
     staleTime: 10 * 60 * 1000,
   });
 
@@ -96,7 +118,7 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
       new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1),
     ];
     return months.flatMap(m => generateAutoShifts(users, manualShifts, m, getUserDisplayName, getShiftForDate, format, departmentRanks));
-  }, [users, manualShifts, currentMonth, departmentRanks]);
+  }, [users, manualShifts, currentMonth, departmentRanks, rotation]);
 
   const shifts = React.useMemo(() => [...manualShifts, ...autoShifts], [manualShifts, autoShifts]);
 
