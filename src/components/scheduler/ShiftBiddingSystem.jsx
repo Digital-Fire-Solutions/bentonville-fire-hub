@@ -10,6 +10,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import GlassCard from '../ui/GlassCard';
 import { parseDateOnly } from '../../utils/dateUtils';
+import { fetchAll } from '@/utils/fetchAll';
 import { getStationName, getRoleLabel, canFillRole } from '../../constants/scheduler';
 import { getUserDisplayName } from '../utils/userUtils';
 
@@ -49,7 +50,7 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
 
   const { data: otShifts = [] } = useQuery({
     queryKey: ['ot-shifts-equity'],
-    queryFn: () => base44.entities.EmployeeShift.filter({ is_overtime: true }, '-created_date', 500),
+    queryFn: () => fetchAll(base44.entities.EmployeeShift, { is_overtime: true }, { sort: '-created_date' }),
     staleTime: 5 * 60 * 1000,
     enabled: isAdmin,
   });

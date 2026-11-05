@@ -11,6 +11,7 @@ import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import AlertDetailModal from '../components/alerts/AlertDetailModal';
+import { fetchAll } from '@/utils/fetchAll';
 
 export default function Alerts() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -29,7 +30,7 @@ export default function Alerts() {
 
   const { data: alerts = [] } = useQuery({
     queryKey: ['checklist-alerts'],
-    queryFn: () => base44.entities.ChecklistAlert.list('-created_date', 500)
+    queryFn: () => fetchAll(base44.entities.ChecklistAlert, {}, { sort: '-created_date', maxRows: 3000 })
   });
 
   const { data: sections = [] } = useQuery({

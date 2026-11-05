@@ -6,6 +6,7 @@ import { CheckCircle2, AlertTriangle, XCircle, Clock, BarChart2 } from 'lucide-r
 import GlassCard from '../ui/GlassCard';
 import { getCurrentTourStart } from '@/utils/rotation';
 import { useRotationConfig } from '@/hooks/useRotationConfig';
+import { fetchAll } from '@/utils/fetchAll';
 
 export default function CheckComplianceDashboard({ stations }) {
   useRotationConfig();
@@ -29,7 +30,7 @@ export default function CheckComplianceDashboard({ stations }) {
   const { data: recentLogs = [] } = useQuery({
     queryKey: ['check-logs-compliance', cycleStart],
     queryFn: async () => {
-      const logs = await base44.entities.CheckLog.list('-check_date', 500);
+      const logs = await fetchAll(base44.entities.CheckLog, {}, { sort: '-check_date', maxRows: 4000 });
       return logs.filter(l => l.check_date >= cycleStart);
     },
     staleTime: 60 * 1000,
@@ -39,7 +40,7 @@ export default function CheckComplianceDashboard({ stations }) {
   const { data: weekLogs = [] } = useQuery({
     queryKey: ['check-logs-week', weekStart],
     queryFn: async () => {
-      const logs = await base44.entities.CheckLog.list('-check_date', 1000);
+      const logs = await fetchAll(base44.entities.CheckLog, {}, { sort: '-check_date', maxRows: 4000 });
       return logs.filter(l => l.check_date >= weekStart);
     },
     staleTime: 2 * 60 * 1000,

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GripVertical, X, ChevronsDown, TrendingUp } from 'lucide-react';
 import { getUserDisplayName } from '../utils/userUtils';
+import { fetchAll } from '@/utils/fetchAll';
 
 export default function CallbackListModal({ isOpen, onClose, users }) {
   const [standbyRoleFilter, setStandbyRoleFilter] = useState('all');
@@ -15,7 +16,7 @@ export default function CallbackListModal({ isOpen, onClose, users }) {
 
   const { data: otAssignments = [] } = useQuery({
     queryKey: ['ot-assignments-callback'],
-    queryFn: () => base44.entities.OvertimeAssignment.list('-shift_date', 500),
+    queryFn: () => fetchAll(base44.entities.OvertimeAssignment, {}, { sort: '-shift_date' }),
     enabled: isOpen,
     staleTime: 5 * 60 * 1000
   });

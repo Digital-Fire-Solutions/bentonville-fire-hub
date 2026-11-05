@@ -10,6 +10,7 @@ import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import ReportGenerator from '../components/reports/ReportGenerator';
+import { fetchAll } from '@/utils/fetchAll';
 
 export default function Reports() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -48,7 +49,7 @@ export default function Reports() {
     queryKey: ['report-logs', dateRange],
     queryFn: async () => {
       if (!dateRange.start) return [];
-      const allLogs = await base44.entities.ChecklistLog.list('-created_date', 1000);
+      const allLogs = await fetchAll(base44.entities.ChecklistLog, {}, { sort: '-created_date', maxRows: 5000 });
       return allLogs.filter(log => {
         const logDate = new Date(log.created_date);
         return logDate >= dateRange.start && logDate <= dateRange.end;
@@ -71,7 +72,7 @@ export default function Reports() {
     queryKey: ['report-alerts', dateRange],
     queryFn: async () => {
       if (!dateRange.start) return [];
-      const allAlerts = await base44.entities.ChecklistAlert.list('-created_date', 500);
+      const allAlerts = await fetchAll(base44.entities.ChecklistAlert, {}, { sort: '-created_date', maxRows: 3000 });
       return allAlerts.filter(alert => {
         const alertDate = new Date(alert.created_date);
         return alertDate >= dateRange.start && alertDate <= dateRange.end;

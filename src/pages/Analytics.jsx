@@ -10,6 +10,7 @@ import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { fetchAll } from '@/utils/fetchAll';
 
 export default function Analytics() {
   const [timeRange, setTimeRange] = useState('month');
@@ -34,7 +35,7 @@ export default function Analytics() {
   // Fetch all relevant data
   const { data: shifts = [] } = useQuery({
     queryKey: ['analytics-shifts', dateStart, dateEnd],
-    queryFn: () => base44.entities.EmployeeShift.list('-start_date', 1000),
+    queryFn: () => fetchAll(base44.entities.EmployeeShift, {}, { sort: '-start_date' }),
     select: (data) => data.filter(s => {
       const shiftDate = new Date(s.start_date);
       return shiftDate >= dateStart && shiftDate <= dateEnd;
@@ -43,7 +44,7 @@ export default function Analytics() {
 
   const { data: timeOffRequests = [] } = useQuery({
     queryKey: ['analytics-timeoff', dateStart, dateEnd],
-    queryFn: () => base44.entities.TimeOffRequest.list('-created_date', 500),
+    queryFn: () => fetchAll(base44.entities.TimeOffRequest, {}, { sort: '-created_date' }),
     select: (data) => data.filter(r => {
       const requestDate = new Date(r.start_date);
       return requestDate >= dateStart && requestDate <= dateEnd;
@@ -52,7 +53,7 @@ export default function Analytics() {
 
   const { data: overtimeAssignments = [] } = useQuery({
     queryKey: ['analytics-overtime', dateStart, dateEnd],
-    queryFn: () => base44.entities.OvertimeAssignment.list('-shift_date', 500),
+    queryFn: () => fetchAll(base44.entities.OvertimeAssignment, {}, { sort: '-shift_date' }),
     select: (data) => data.filter(o => {
       const overtimeDate = new Date(o.shift_date);
       return overtimeDate >= dateStart && overtimeDate <= dateEnd;
@@ -61,7 +62,7 @@ export default function Analytics() {
 
   const { data: chores = [] } = useQuery({
     queryKey: ['analytics-chores', dateStart, dateEnd],
-    queryFn: () => base44.entities.ChoreAssignment.list('-due_date', 500),
+    queryFn: () => fetchAll(base44.entities.ChoreAssignment, {}, { sort: '-due_date' }),
     select: (data) => data.filter(c => {
       const choreDate = new Date(c.due_date);
       return choreDate >= dateStart && choreDate <= dateEnd;
