@@ -6,6 +6,7 @@ import { eachDateStr, parseDateOnly } from '../../utils/dateUtils';
 import { Download, FileText, Loader2 } from 'lucide-react';
 import { fetchAll } from '../../utils/fetchAll';
 import { useRotationConfig } from '@/hooks/useRotationConfig';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,6 +16,8 @@ const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 export default function PayrollExport({ users, stations }) {
   useRotationConfig();
+  const { platoons } = usePlatoonOptions();
+  const platoonKey = platoons.join('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
@@ -146,7 +149,13 @@ export default function PayrollExport({ users, stations }) {
           total_hours: 0,
           overtime_hours: 0,
           leave_days: 0,
-          counts: { A: 0, B: 0, C: 0, 'Kelly Day': 0, Training: 0, Other: 0 }
+          // One bucket per platoon the department actually runs.
+          counts: Object.fromEntries([
+            ...platoons.map(p => [p, 0]),
+            ['Kelly Day', 0],
+            ['Training', 0],
+            ['Other', 0],
+          ])
         };
       }
       const emp = map[row.employee_email];
@@ -159,7 +168,7 @@ export default function PayrollExport({ users, stations }) {
       if (row.shift_type in emp.counts) emp.counts[row.shift_type]++;
     });
     return Object.values(map).sort((a, b) => a.employee_name.localeCompare(b.employee_name));
-  }, [exportData]);
+  }, [exportData, platoonKey]);
 
   const downloadCSV = (type) => {
     let csv = '';
@@ -170,11 +179,20 @@ export default function PayrollExport({ users, stations }) {
           .map(csvCell).join(',') + '\n';
       });
     } else {
-      csv = 'Employee Name,Employee Email,Total Hours,Overtime Hours,Approved Leave Days,A-Shift Days,B-Shift Days,C-Shift Days,Kelly Days,Training Days,Other Days\n';
+      // Columns follow the department's platoons, so a 24/72 shows an A through D column.
+      const header = [
+        'Employee Name', 'Employee Email', 'Total Hours', 'Overtime Hours', 'Approved Leave Days',
+        ...platoons.map(p => `${p}-Shift Days`),
+        'Kelly Days', 'Training Days', 'Other Days',
+      ];
+      csv = header.join(',') + '\n';
       employeeSummary.forEach(emp => {
         const c = emp.counts;
-        csv += [emp.employee_name, emp.employee_email, emp.total_hours, emp.overtime_hours, emp.leave_days, c.A, c.B, c.C, c['Kelly Day'], c.Training, c.Other]
-          .map(csvCell).join(',') + '\n';
+        csv += [
+          emp.employee_name, emp.employee_email, emp.total_hours, emp.overtime_hours, emp.leave_days,
+          ...platoons.map(p => c[p] ?? 0),
+          c['Kelly Day'], c.Training, c.Other,
+        ].map(csvCell).join(',') + '\n';
       });
     }
     const blob = new Blob([csv], { type: 'text/csv' });

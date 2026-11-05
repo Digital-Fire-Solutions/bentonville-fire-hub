@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import usePlatoonOptions from '@/hooks/usePlatoonOptions';
+
+const SHIFT_BADGE = {
+  A: 'bg-blue-500/20 text-blue-300',
+  B: 'bg-red-500/20 text-red-300',
+  C: 'bg-green-500/20 text-green-300',
+  D: 'bg-orange-500/20 text-orange-300',
+  E: 'bg-cyan-500/20 text-cyan-300',
+  F: 'bg-pink-500/20 text-pink-300',
+  Administration: 'bg-slate-500/20 text-slate-300',
+};
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
@@ -43,9 +53,7 @@ function UserProfileCard({ user, onClick }) {
           <p className="text-slate-400 text-sm truncate">{user.email}</p>
           {user.assigned_shift && (
             <span className={`inline-block mt-1 text-xs px-2 py-0.5 rounded ${
-              user.assigned_shift === 'A' ? 'bg-blue-500/20 text-blue-300' :
-              user.assigned_shift === 'B' ? 'bg-red-500/20 text-red-300' :
-              'bg-green-500/20 text-green-300'
+              SHIFT_BADGE[user.assigned_shift] || 'bg-slate-500/20 text-slate-300'
             }`}>
               {user.assigned_shift}-Shift
             </span>

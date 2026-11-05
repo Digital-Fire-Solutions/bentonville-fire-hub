@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { userDisplayName } from '../../shared/personName.ts';
-import { getShiftForDate as rotationShiftForDate, loadRotationConfig, isDarkDay } from '../../shared/rotation.ts';
+import { getShiftForDate as rotationShiftForDate, loadRotationConfig, isDarkDay, platoonsOf } from '../../shared/rotation.ts';
 
 /**
  * Admin scheduling actions used by the scheduler UI and the scheduling assistant.
@@ -66,7 +66,7 @@ function resolveCoverage(email, dateStr, shifts, users, rotation) {
     role: existing?.role || person?.assigned_role || 'firefighter',
     // A trade on a Kelly / off day still needs a real platoon letter on the record.
     shift_type: existing?.shift_type
-      || (isDarkDay(rotationShift) ? (person?.assigned_shift || 'A') : rotationShift),
+      || (isDarkDay(rotationShift) ? (person?.assigned_shift || platoonsOf(rotation.pattern)[0] || 'A') : rotationShift),
   };
 }
 

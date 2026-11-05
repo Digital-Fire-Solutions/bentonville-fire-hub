@@ -158,7 +158,7 @@ export default function CoverageAlertButton() {
               <Textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="e.g., Need coverage for A-Shift Station 3 on 12/15..."
+                placeholder="e.g., Need coverage for a platoon at Station 3 on 12/15..."
                 className="bg-slate-800/50 border-slate-700/50 min-h-24"
               />
             </div>

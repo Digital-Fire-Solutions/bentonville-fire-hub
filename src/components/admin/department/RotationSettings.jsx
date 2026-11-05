@@ -81,8 +81,25 @@ export default function RotationSettings() {
       });
       queryClient.invalidateQueries({ queryKey: ['department-config'] });
       toast.success('Shift pattern saved');
+      rebuildSchedule();
     },
   });
+
+  // A new pattern makes the rotation shifts already written out wrong, so rebuild the
+  // next 120 days: stale days are cancelled and the correct ones written.
+  const rebuildSchedule = async () => {
+    try {
+      await base44.functions.invoke('generateRotation', {
+        start_date: format(new Date(), 'yyyy-MM-dd'),
+        end_date: format(addDays(new Date(), 120), 'yyyy-MM-dd'),
+      });
+      queryClient.invalidateQueries({ queryKey: ['employee-shifts'] });
+      queryClient.invalidateQueries({ queryKey: ['scheduler-shifts'] });
+      toast.success('Upcoming schedule rebuilt for the new cycle');
+    } catch (e) {
+      toast.error('Pattern saved, but the upcoming schedule could not be rebuilt. Review the calendar before publishing changes.');
+    }
+  };
 
   const applyPreset = (preset) => {
     const cleaned = cleanPattern(preset.pattern);

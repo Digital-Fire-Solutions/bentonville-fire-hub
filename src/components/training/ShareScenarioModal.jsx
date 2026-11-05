@@ -8,8 +8,10 @@ import { Input } from '../ui/input';
 import { Checkbox } from '../ui/checkbox';
 import { Users, UserCheck, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 
 export default function ShareScenarioModal({ isOpen, onClose, scenario, scenarioType, currentUser }) {
+  const { platoons } = usePlatoonOptions();
   const [shareType, setShareType] = useState('shared');
   const [filterType, setFilterType] = useState('ALL');
   const [selectedUsers, setSelectedUsers] = useState([]);
@@ -74,7 +76,7 @@ export default function ShareScenarioModal({ isOpen, onClose, scenario, scenario
       prefsMap[p.created_by] = p;
     });
 
-    if (filterType === 'A' || filterType === 'B' || filterType === 'C') {
+    if (platoons.includes(filterType)) {
       filtered = filtered.filter(u => prefsMap[u.email]?.shift === filterType);
     } else if (filterType === 'TRT' || filterType === 'Hazmat') {
       filtered = filtered.filter(u => prefsMap[u.email]?.specialty_team === filterType);
@@ -175,7 +177,7 @@ export default function ShareScenarioModal({ isOpen, onClose, scenario, scenario
           <div>
             <Label className="text-slate-300 mb-2 block">Filter Users</Label>
             <div className="flex flex-wrap gap-2">
-              {['ALL', 'A', 'B', 'C', 'TRT', 'Hazmat'].map(filter => (
+              {['ALL', ...platoons, 'TRT', 'Hazmat'].map(filter => (
                 <button
                   key={filter}
                   onClick={() => setFilterType(filter)}

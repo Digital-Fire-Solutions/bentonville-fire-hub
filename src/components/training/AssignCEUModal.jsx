@@ -10,14 +10,15 @@ import { Textarea } from '../ui/textarea';
 import GlassCard from '../ui/GlassCard';
 import { Users, ClipboardList, CheckSquare, Square, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { getUserDisplayName } from '../utils/userUtils';
 import { useCEUCategories } from './useCEUCategories';
 
 const ASSIGNED_ROLES = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
-const SHIFTS = ['A', 'B', 'C', 'Administration'];
 
 export default function AssignCEUModal({ isOpen, onClose, users, currentUser }) {
   const queryClient = useQueryClient();
+  const { platoonsWithAdmin: SHIFTS } = usePlatoonOptions();
   const { categoryNames, getSubTypes } = useCEUCategories();
 
   const [form, setForm] = useState({

@@ -9,11 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import GlassCard from '../ui/GlassCard';
 import { toast } from 'sonner';
 import { getUserDisplayName } from '../utils/userUtils';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 
 const TRAINING_TYPES = ['EMS', 'Fire', 'HazMat', 'TRT', 'General', 'Leadership'];
 
 export default function BulkCertUpload({ onClose }) {
   const queryClient = useQueryClient();
+  const { platoonsWithAdmin } = usePlatoonOptions();
   const [certName, setCertName] = useState('');
   const [certifyingBody, setCertifyingBody] = useState('');
   const [trainingType, setTrainingType] = useState('');
@@ -26,7 +28,7 @@ export default function BulkCertUpload({ onClose }) {
     queryFn: () => base44.entities.User.list(),
   });
 
-  const shifts = ['A', 'B', 'C', 'Administration'];
+  const shifts = platoonsWithAdmin;
 
   const ASSIGNED_ROLES = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 

@@ -1,4 +1,4 @@
-import { getShiftForDate, toDateStr, loadRotationConfig } from './rotation.ts';
+import { getShiftForDate, toDateStr, loadRotationConfig, platoonsOf } from './rotation.ts';
 
 /**
  * Reconciles one employee's rotation shifts against their current assignment.
@@ -12,7 +12,6 @@ import { getShiftForDate, toDateStr, loadRotationConfig } from './rotation.ts';
  *   station/shift) are cancelled — swaps, overtime and noted shifts are left alone.
  */
 
-const ROTATION_SHIFTS = ['A', 'B', 'C'];
 const ROLE_VALUES = ['battalion_chief', 'captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
 function isPlainShift(shift) {
@@ -67,7 +66,9 @@ export async function syncEmployeeRotation(base44, { email, days: requestedDays,
     dates.push(toDateStr(cursor));
   }
 
-  const assignedShift = ROTATION_SHIFTS.includes(employee.assigned_shift) ? employee.assigned_shift : null;
+  // Valid platoons come from the department's own pattern, not a fixed A/B/C list.
+  const rotationPlatoons = platoonsOf(rotation.pattern);
+  const assignedShift = rotationPlatoons.includes(employee.assigned_shift) ? employee.assigned_shift : null;
   const station = employee.assigned_station || null;
 
   dates.forEach((dateStr) => {

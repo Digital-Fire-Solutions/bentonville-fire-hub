@@ -16,6 +16,7 @@ const FILTER_TONES = {
   pink: 'bg-pink-500/25 text-pink-200 border-pink-400/50',
 };
 const PLATOON_TONES = { A: 'blue', B: 'red', C: 'green', D: 'orange', E: 'cyan', F: 'pink' };
+const PLATOON_TEXT = { A: 'text-blue-400', B: 'text-red-400', C: 'text-green-400', D: 'text-orange-400', E: 'text-cyan-400', F: 'text-pink-400' };
 
 export default function GapForecast({ shifts, stations, apparatus, timeOffRequests, onCreateCallback, onOpenStaffing, currentUser }) {
   const [shiftFilter, setShiftFilter] = useState(currentUser?.assigned_shift || 'all');
@@ -83,7 +84,7 @@ export default function GapForecast({ shifts, stations, apparatus, timeOffReques
                 <p className="text-[10px] text-slate-500 uppercase">{format(parseDateOnly(date), 'EEE')}</p>
                 <p className="text-sm font-bold text-white">{format(parseDateOnly(date), 'MMM d')}</p>
                 <span className={`text-[9px] font-bold px-1.5 rounded ${
-                  dayGaps[0]?.type === 'A' ? 'text-blue-400' : dayGaps[0]?.type === 'B' ? 'text-red-400' : 'text-green-400'
+                  PLATOON_TEXT[dayGaps[0]?.type] || 'text-green-400'
                 }`}>{dayGaps[0]?.type}</span>
               </div>
               <div className="flex-1 space-y-1">

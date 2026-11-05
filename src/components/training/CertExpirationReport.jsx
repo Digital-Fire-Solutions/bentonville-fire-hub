@@ -9,6 +9,7 @@ import { Label } from '../ui/label';
 import GlassCard from '../ui/GlassCard';
 import { differenceInDays, format, isBefore, addMonths } from 'date-fns';
 import { toast } from 'sonner';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { getUserDisplayName } from '../utils/userUtils';
 import { useCEUCategories } from './useCEUCategories';
 import jsPDF from 'jspdf';
@@ -32,6 +33,7 @@ export default function CertExpirationReport() {
   const [generating, setGenerating] = useState(false);
   const now = new Date();
   const { categoryNames } = useCEUCategories();
+  const { platoonsWithAdmin } = usePlatoonOptions();
 
   const { data: allCerts = [] } = useQuery({
     queryKey: ['all-certs-report'],
@@ -256,10 +258,9 @@ export default function CertExpirationReport() {
               </SelectTrigger>
               <SelectContent className="bg-slate-800 border-slate-700 text-white">
                 <SelectItem value="all" className="text-white">All Shifts</SelectItem>
-                <SelectItem value="A" className="text-white">A Shift</SelectItem>
-                <SelectItem value="B" className="text-white">B Shift</SelectItem>
-                <SelectItem value="C" className="text-white">C Shift</SelectItem>
-                <SelectItem value="Administration" className="text-white">Administration</SelectItem>
+                {platoonsWithAdmin.map(p => (
+                  <SelectItem key={p} value={p} className="text-white">{p === 'Administration' ? 'Administration' : `${p} Shift`}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

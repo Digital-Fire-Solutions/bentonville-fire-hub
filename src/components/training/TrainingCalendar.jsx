@@ -10,17 +10,24 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import GlassCard from '../ui/GlassCard';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, isToday, getDay, addMonths, subMonths } from 'date-fns';
 import { toast } from 'sonner';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 
 const SHIFT_COLORS = {
   A: 'bg-blue-500/80 border-blue-400/50',
   B: 'bg-red-500/80 border-red-400/50',
   C: 'bg-green-500/80 border-green-400/50',
+  D: 'bg-orange-500/80 border-orange-400/50',
+  E: 'bg-cyan-500/80 border-cyan-400/50',
+  F: 'bg-pink-500/80 border-pink-400/50',
   All: 'bg-purple-500/80 border-purple-400/50',
 };
 const SHIFT_BADGE = {
   A: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
   B: 'bg-red-500/20 text-red-300 border-red-500/30',
   C: 'bg-green-500/20 text-green-300 border-green-500/30',
+  D: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+  E: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
+  F: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
   All: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
 };
 const TYPE_COLORS = {
@@ -30,6 +37,7 @@ const TYPE_COLORS = {
 };
 
 export default function TrainingCalendar({ isAdmin, currentUser }) {
+  const { platoons } = usePlatoonOptions();
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -80,7 +88,7 @@ export default function TrainingCalendar({ isAdmin, currentUser }) {
         <div className="flex items-center gap-2 flex-wrap">
           <Filter className="w-4 h-4 text-slate-400 flex-shrink-0" />
           <span className="text-sm text-slate-400">Shift:</span>
-          {['All', 'A', 'B', 'C'].map(s => (
+          {['All', ...platoons].map(s => (
             <button key={s} onClick={() => setShiftFilter(s)} className={`px-3 py-1 rounded-full text-sm font-semibold border transition-all ${shiftFilter === s ? SHIFT_BADGE[s] + ' border opacity-100' : 'bg-slate-800 text-slate-400 border-slate-700 opacity-60 hover:opacity-80'}`}>{s}</button>
           ))}
         </div>
@@ -272,7 +280,7 @@ export default function TrainingCalendar({ isAdmin, currentUser }) {
                 <Select value={form.shift} onValueChange={v => setForm({ ...form, shift: v })}>
                   <SelectTrigger className="bg-slate-800 border-slate-700 text-white mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    {['All', 'A', 'B', 'C'].map(s => <SelectItem key={s} value={s} className="text-white">Shift {s}</SelectItem>)}
+                    {['All', ...platoons].map(s => <SelectItem key={s} value={s} className="text-white">Shift {s}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>

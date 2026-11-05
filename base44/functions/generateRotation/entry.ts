@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { userDisplayName } from '../../shared/personName.ts';
-import { getShiftForDate, normalizeRotationConfig, rotationCycle, loadRotationConfig, isDarkDay } from '../../shared/rotation.ts';
+import { getShiftForDate, normalizeRotationConfig, rotationCycle, loadRotationConfig, isDarkDay, platoonsOf } from '../../shared/rotation.ts';
 
 export default async function(req) {
   try {
@@ -80,14 +80,44 @@ export default async function(req) {
         });
     }
 
+    // Rotation shifts already on the books that the current pattern no longer calls for
+    // (a changed cycle, or a platoon now off that day). Swaps, overtime and noted shifts
+    // are never touched, and people who are off the roster are left to the employee sync.
+    const platoonSet = new Set(platoonsOf(rotation.pattern));
+    const staleIds = [];
+    existingShifts.forEach((s) => {
+      if (s.status === 'cancelled') return;
+      if (s.start_date < start_date || s.start_date > end_date) return;
+      if (s.start_date !== (s.end_date || s.start_date)) return;
+      if (!platoonSet.has(s.shift_type)) return;
+      if (s.is_swap || s.is_overtime || s.swap_id || s.notes) return;
+      const employee = activeUsers.find(u => u.email === s.employee_email);
+      if (!employee) return;
+      const dayShift = getShiftForDate(s.start_date, rotation);
+      const stillWorks = !isDarkDay(dayShift) && employee.assigned_shift === dayShift;
+      if (!stillWorks || s.shift_type !== dayShift) staleIds.push(s.id);
+    });
+
     if (dry_run) {
       return Response.json({
         success: true,
         dry_run: true,
         count: shiftsToCreate.length,
+        would_cancel: staleIds.length,
         pattern: fullPattern,
         sample: shiftsToCreate.slice(0, 10),
       });
+    }
+
+    // Clear the stale rotation days first, then write the ones the new cycle calls for.
+    let cancelled = 0;
+    for (let i = 0; i < staleIds.length; i += 100) {
+      const batch = staleIds.slice(i, i + 100);
+      await base44.asServiceRole.entities.EmployeeShift.updateMany(
+        { id: { $in: batch } },
+        { $set: { status: 'cancelled', notes: 'Cancelled — shift rotation changed' } },
+      );
+      cancelled += batch.length;
     }
 
     // Bulk create in batches of 100
@@ -98,7 +128,7 @@ export default async function(req) {
       created += batch.length;
     }
 
-    return Response.json({ success: true, created, total_eligible: shiftsToCreate.length });
+    return Response.json({ success: true, created, cancelled, total_eligible: shiftsToCreate.length });
   } catch (error) {
     console.error('generateRotation error:', error);
     return Response.json({ error: error.message, success: false }, { status: 500 });

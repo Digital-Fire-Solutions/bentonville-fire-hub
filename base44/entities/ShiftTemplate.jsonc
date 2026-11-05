@@ -11,7 +11,10 @@
       "enum": [
         "A",
         "B",
-        "C"
+        "C",
+        "D",
+        "E",
+        "F"
       ],
       "description": "Shift designation"
     },
