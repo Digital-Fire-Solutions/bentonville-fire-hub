@@ -52,8 +52,8 @@ export default function SchedulingAssistantChat() {
   // update live, plus the message the user just sent that the server hasn't echoed yet.
   const buildTranscript = (serverMessages = []) => {
     const rendered = serverMessages
-      .filter((m) => m.content || m.tool_calls?.length)
-      .map((m) => ({ role: m.role, content: m.content, tool_calls: m.tool_calls }));
+      .filter((m) => (m.content || '').trim() || m.tool_calls?.length)
+      .map((m) => ({ role: m.role, content: (m.content || '').trim(), tool_calls: m.tool_calls }));
     const transcript = [WELCOME, ...rendered];
     const pending = pendingUserMessageRef.current;
     if (pending && !serverMessages.some((m) => m.role === 'user' && m.content === pending)) {
@@ -65,11 +65,11 @@ export default function SchedulingAssistantChat() {
   // She answers in several assistant messages, and the in-between ones are placeholders: blank
   // text with the tool already marked done. Reading any of those as the final answer closed the
   // live feed mid-run, so the rest of her reply only appeared on the next message. A reply now
-  // has to sit after our request, carry real text, have no tool still running, be reported as
-  // no longer answering by the server, and hold that same state across two checks.
-  const replyComplete = (serverMessages = [], answering = false) => {
+  // has to sit after our request, carry real text, have no tool still running, and hold that
+  // same state across two checks.
+  const replyComplete = (serverMessages = []) => {
     const sent = sentMessageRef.current;
-    if (!sent || answering) return false;
+    if (!sent) return false;
     let lastUserIndex = -1;
     serverMessages.forEach((m, i) => {
       if (m.role === 'user') lastUserIndex = i;
@@ -133,13 +133,17 @@ export default function SchedulingAssistantChat() {
       stableTicks = signature === lastSignature ? stableTicks + 1 : 0;
       lastSignature = signature;
 
-      if (replyComplete(conversation.messages, conversation.answering) && stableTicks >= 1) {
+      const lastMessage = conversation.messages[conversation.messages.length - 1] || {};
+      const noRunningTool = (lastMessage.tool_calls || []).every(
+        (tc) => !RUNNING_STATUSES.includes(tc.status)
+      );
+      if (replyComplete(conversation.messages) && stableTicks >= 1) {
         settle(id);
         return;
       }
-      // She is no longer answering and nothing has moved for a few ticks — hand the input back
-      // instead of holding it on a run that ended on a bare tool step.
-      if (!conversation.answering && stableTicks >= 3) settle(id);
+      // Nothing has moved and no tool is still working — give the input back rather than holding
+      // it on a run that ended on a bare tool step, while still listening in case she continues.
+      if (noRunningTool && stableTicks >= 5) setIsLoading(false);
     }, POLL_MS);
   };
 
