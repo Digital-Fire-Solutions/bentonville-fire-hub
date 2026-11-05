@@ -92,7 +92,7 @@ export default function PediatricWeightModal({ isOpen, onClose }) {
               <Link
                 to={`${createPageUrl('PediatricReference')}?weight=${encodeURIComponent(band.label)}`}
                 onClick={onClose}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-pink-500 to-orange-500 px-3 py-2 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-90"
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold shadow-md transition-opacity hover:opacity-90 ${band.header} ${band.text}`}
               >
                 Open reference
                 <ArrowRight className="w-4 h-4" />
