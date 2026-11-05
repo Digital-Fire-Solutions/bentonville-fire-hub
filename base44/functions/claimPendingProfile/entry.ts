@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { syncEmployeeRotation } from '../../shared/employeeRotationSync.ts';
 
 // Applies a profile an admin prepared when inviting a new user.
 // Runs on sign-in for the signed-in user only, so an invited member is
@@ -38,6 +39,14 @@ export default async function (req) {
 
     if (Object.keys(updates).length > 0) {
       await base44.asServiceRole.entities.User.update(user.id, updates);
+
+      // New hire just landed on their station/shift — build their rotation now
+      // instead of waiting for the next manual regeneration.
+      try {
+        await syncEmployeeRotation(base44, { email, days: 120 });
+      } catch (e) {
+        console.warn('rotation sync failed for', email, e?.message);
+      }
     }
 
     await base44.asServiceRole.entities.PendingUserProfile.update(invite.id, {

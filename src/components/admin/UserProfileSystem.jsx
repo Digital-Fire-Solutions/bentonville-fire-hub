@@ -99,6 +99,16 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
     mutationFn: async ({ userId, data }) => {
       // Update user record
       await base44.entities.User.update(userId, data);
+
+      // Assignment changed — rebuild this employee's upcoming rotation shifts so
+      // the schedule reflects the new station / shift / role immediately.
+      if (data.assigned_shift !== undefined || data.assigned_station !== undefined || data.department_rank_id !== undefined) {
+        try {
+          await base44.functions.invoke('syncEmployeeRotation', { email: user.email, days: 120 });
+        } catch (e) {
+          console.error('Rotation sync failed:', e);
+        }
+      }
       
       // Update display name in UserPreferences
       if (data.first_name || data.last_name || data.full_name) {
