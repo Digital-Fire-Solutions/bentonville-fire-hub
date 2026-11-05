@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Sparkles, X, Send, Loader2, Mic, MicOff } from 'lucide-react';
+import { Sparkles, X, Send, Loader2, Mic, Check } from 'lucide-react';
 import useSpeechRecognition from '@/hooks/useSpeechRecognition';
 import AssistantStarters from '@/components/scheduler/AssistantStarters';
 import ReactMarkdown from 'react-markdown';
@@ -155,7 +155,7 @@ export default function SchedulingAssistantChat() {
     }
   };
 
-  const { isSupported: voiceSupported, isListening, start: startVoice, stop: stopVoice } = useSpeechRecognition(handleSend);
+  const { isSupported: voiceSupported, isListening, interimText, start: startVoice, stop: stopVoice } = useSpeechRecognition(handleSend);
 
   const resetChat = () => {
     stopListening();
@@ -231,13 +231,14 @@ export default function SchedulingAssistantChat() {
               {isListening && (
                 <div className="flex items-center gap-2 text-red-300 text-xs mb-2">
                   <Loader2 className="w-3 h-3 animate-spin" />
-                  <span>Listening… say what you need</span>
+                  <span>Listening… take your time, tap the red button when you're done.</span>
                 </div>
               )}
               <div className="flex gap-2">
                 <input
                   type="text"
-                  value={inputValue}
+                  value={isListening ? interimText : inputValue}
+                  readOnly={isListening}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={handleKeyPress}
                   placeholder="Ask about schedules, time off, swaps..."
@@ -248,14 +249,14 @@ export default function SchedulingAssistantChat() {
                     type="button"
                     onClick={isListening ? stopVoice : startVoice}
                     disabled={isLoading}
-                    title={isListening ? 'Stop listening' : 'Speak your request'}
+                    title={isListening ? 'Done talking — send it' : 'Speak your request'}
                     className={`px-3 py-2 rounded-lg border transition-colors disabled:opacity-40 ${
                       isListening
                         ? 'bg-red-500/20 border-red-500/50 text-red-300 animate-pulse'
                         : 'bg-slate-800/60 border-slate-700/50 text-slate-300 hover:text-white hover:border-indigo-500/50'
                     }`}
                   >
-                    {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                    {isListening ? <Check className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                   </button>
                 )}
                 <button
