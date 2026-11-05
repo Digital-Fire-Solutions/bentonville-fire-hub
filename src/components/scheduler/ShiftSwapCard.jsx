@@ -16,6 +16,7 @@ import {
 import { canFillRole, getRoleLabel } from '../../constants/scheduler';
 import { getUserDisplayName } from '../utils/userUtils';
 import SwapResponseDialog from './modals/SwapResponseDialog';
+import TradeContext from './requests/TradeContext';
 
 function ShiftLine({ label, startDate, endDate, startTime, endTime }) {
   const start = parseDateOnly(startDate);
@@ -164,6 +165,8 @@ export default function ShiftSwapCard({ swap, shifts = [], users = [], allSwaps 
           endTime={swap.their_shift_end_time}
         />
       </div>
+
+      {isAdmin && swap.status === 'pending_admin' && <TradeContext swap={swap} />}
 
       {swap.target_response && (
         <p className="text-slate-300 text-xs sm:text-sm bg-slate-800/50 p-2 rounded mb-2">

@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Clock, ArrowLeftRight, CheckCircle2 } from 'lucide-react';
+import { Clock, ArrowLeftRight, CheckCircle2, CheckCheck } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
 import ShiftSwapCard from '../ShiftSwapCard';
 import SmartTimeOffCard from './SmartTimeOffCard';
 import ShiftBiddingSystem from '../ShiftBiddingSystem';
 import RequestsToolbar from '../requests/RequestsToolbar';
 import { computeOpenShifts } from '../../../utils/openShifts';
+import { getTimeOffCoverage } from '../../../utils/requestCoverage';
 import { isSwapPending, isSwapDeclined } from '../../../utils/swapUtils';
 import { filterActiveShifts } from '../../../utils/shiftUtils';
 
@@ -20,11 +23,12 @@ function SectionHeader({ icon: Icon, iconClass, title, count, hint }) {
   );
 }
 
-export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stations, apparatus = [], users = [], currentUser, isAdmin, onApprove, onDeny, onCancel, manualShifts }) {
+export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stations, apparatus = [], users = [], currentUser, isAdmin, onApprove, onDeny, onCancel, onBulkApprove, manualShifts }) {
   const [statusFilter, setStatusFilter] = useState('pending');
   const [typeFilter, setTypeFilter] = useState('all');
   const [stationFilter, setStationFilter] = useState('all');
   const [userFilter, setUserFilter] = useState('all');
+  const [isBulkApproving, setIsBulkApproving] = useState(false);
 
   const openShifts = useMemo(
     () => computeOpenShifts({ shifts, stations, apparatus, timeOffRequests: allTimeOffRequests, days: 14 }),
@@ -97,6 +101,22 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stat
     return [...byEmail.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [users, scopeTimeOff, scopeSwaps]);
 
+  // Requests that cost the department nothing — safe to clear in one pass.
+  const noImpactRequests = useMemo(() => {
+    if (!isAdmin || statusFilter !== 'pending') return [];
+    return filteredTimeOff.filter(r => r.status === 'pending' && !getTimeOffCoverage({ req: r, shifts, stations, apparatus }).impacts);
+  }, [filteredTimeOff, isAdmin, statusFilter, shifts, stations, apparatus]);
+
+  const handleBulkApprove = async () => {
+    setIsBulkApproving(true);
+    let approved = 0;
+    for (const req of noImpactRequests) {
+      try { await onBulkApprove({ req }); approved += 1; } catch { /* each failure is reported on its own card */ }
+    }
+    setIsBulkApproving(false);
+    if (approved > 0) toast.success(`Approved ${approved} request${approved === 1 ? '' : 's'} with no staffing impact`);
+  };
+
   const pendingTimeOff = scopeTimeOff.filter(r => r.status === 'pending').length;
   const pendingSwapsCount = scopeSwaps.filter(s => isSwapPending(s.status)).length;
   const showTimeOff = typeFilter === 'all' || typeFilter === 'time_off';
@@ -138,6 +158,18 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stat
             </p>
           ) : (
             <div className="space-y-2">
+              {noImpactRequests.length > 1 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={isBulkApproving}
+                  onClick={handleBulkApprove}
+                  className="w-full border-green-500/40 text-green-400 hover:bg-green-500/10 text-xs"
+                >
+                  <CheckCheck className="w-3.5 h-3.5 mr-1.5" />
+                  {isBulkApproving ? 'Approving…' : `Approve ${noImpactRequests.length} with no staffing impact`}
+                </Button>
+              )}
               {filteredTimeOff.map(req => (
                 <SmartTimeOffCard
                   key={req.id} req={req} isAdmin={isAdmin} myEmail={myEmail}

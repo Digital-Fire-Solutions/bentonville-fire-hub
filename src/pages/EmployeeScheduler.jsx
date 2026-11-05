@@ -247,7 +247,7 @@ export default function EmployeeScheduler() {
             <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
           )}
           {activeSection === 'requests' && (
-            <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} apparatus={apparatus} users={users} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} onCancel={cancelTimeOffMutation.mutate} />
+            <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} apparatus={apparatus} users={users} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} onCancel={cancelTimeOffMutation.mutate} onBulkApprove={approveTimeOffMutation.mutateAsync} />
           )}
           {isAdmin && activeSection === 'payroll' && (
             <PayrollExport users={users} stations={stations} />
