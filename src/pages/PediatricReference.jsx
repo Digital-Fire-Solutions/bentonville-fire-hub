@@ -182,8 +182,8 @@ export default function PediatricReference() {
       </div>
 
       {/* Category Buttons */}
-      <div className="max-w-7xl mx-auto px-6 py-6 pb-28">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div className="max-w-7xl mx-auto px-3 py-3 pb-28">
+        <div className="grid grid-cols-4 gap-1.5 mb-3">
           {PEDIATRIC_CATEGORIES.map((cat) => (
             <motion.button
               key={cat.id}
@@ -192,14 +192,14 @@ export default function PediatricReference() {
                 setSelectedCategory(cat.id);
                 setIsEditing(false);
               }}
-              className={`p-4 rounded-xl border-2 transition-all flex items-center justify-center gap-2 font-semibold ${
+              className={`px-1 py-1.5 rounded-lg border transition-all flex flex-col items-center justify-center gap-0.5 font-semibold ${
                 selectedCategory === cat.id
                   ? `${colors.bg} ${colors.text} border-transparent shadow-lg`
                   : 'bg-slate-800/50 text-white border-slate-700 hover:border-slate-600'
               }`}
             >
-              <span className="text-xl">{cat.icon}</span>
-              <span>{cat.label}</span>
+              <span className="text-base leading-none">{cat.icon}</span>
+              <span className="text-[10px] leading-tight">{cat.label}</span>
             </motion.button>
           ))}
         </div>
@@ -220,11 +220,11 @@ export default function PediatricReference() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className={`w-full text-[13px] ${displayData.columns.length > 3 ? 'min-w-[620px]' : ''}`}>
                 <thead>
                   <tr className={`${colors.header} ${colors.text}`}>
                     {displayData.columns.map((col, index) => (
-                      <th key={index} className="px-4 py-3 text-left font-semibold">
+                      <th key={index} className="px-2.5 py-2 text-left font-semibold whitespace-nowrap">
                         {isEditing ? (
                           <div className="flex items-center gap-2">
                             <Input
@@ -262,7 +262,7 @@ export default function PediatricReference() {
                   {displayData.rows.map((row, rowIndex) => (
                     <tr key={rowIndex} className="border-t border-slate-700">
                       {row.map((cell, colIndex) => (
-                        <td key={colIndex} className="px-4 py-3 text-white">
+                        <td key={colIndex} className="px-2.5 py-1.5 text-white align-top">
                           {isEditing ? (
                             <Input
                               value={cell}
