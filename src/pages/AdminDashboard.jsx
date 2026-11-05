@@ -3,9 +3,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import {
-  Shield, Settings, Calendar, Users,
+  Shield, Calendar, Users,
   Building2, Database, Layers, Monitor, Zap
 } from 'lucide-react';
+import AdminTabs from '../components/admin/AdminTabs';
 import UserProfileSystem from '../components/admin/UserProfileSystem';
 import DepartmentSetup from '../components/admin/department/DepartmentSetup';
 import ScheduleReports from '../components/admin/ScheduleReports';
@@ -19,14 +20,6 @@ import PageHeader from '../components/layout/PageHeader';
 import PageContainer from '../components/layout/PageContainer';
 import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
-
-const TABS = [
-  { id: 'department', label: 'Department Setup', icon: Building2, color: 'from-cyan-500 to-blue-600' },
-  { id: 'general', label: "Protocols/SOG's", icon: Settings, color: 'from-blue-500 to-indigo-600' },
-  { id: 'site', label: 'Site Management', icon: Monitor, color: 'from-emerald-500 to-teal-600' },
-  { id: 'scheduler', label: 'Scheduler & Reports', icon: Calendar, color: 'from-orange-500 to-amber-600' },
-  { id: 'users', label: 'User Management', icon: Users, color: 'from-purple-500 to-fuchsia-600' },
-];
 
 function SectionPanel({ icon: Icon, title, color, children }) {
   return (
@@ -91,29 +84,7 @@ export default function AdminDashboard() {
       />
 
       <ContentContainer>
-        {/* Tab bar */}
-        <div className="sticky top-20 z-30 -mx-1 px-1 py-3 mb-5 bg-slate-950/60 backdrop-blur-xl rounded-2xl border border-white/10 shadow-lg">
-          <div className="flex gap-2 overflow-x-auto scrollbar-thin">
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
-                    isActive
-                      ? `bg-gradient-to-br ${tab.color} text-white shadow-lg`
-                      : 'bg-slate-800/40 text-slate-400 hover:text-white hover:bg-slate-700/50 border border-white/5'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 flex-shrink-0" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <AdminTabs activeTab={activeTab} onChange={setActiveTab} />
 
         <motion.div
           key={activeTab}
