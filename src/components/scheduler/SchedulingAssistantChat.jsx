@@ -274,7 +274,7 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-3">
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {messages.map((msg, i) => (
                 <MessageBubble key={i} message={msg} />
               ))}
@@ -347,8 +347,8 @@ function MessageBubble({ message }) {
             <p className="text-white text-sm whitespace-pre-wrap break-words">{message.content}</p>
           </div>
         ) : (
-          <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl rounded-tl-sm px-3 py-2 max-w-[90%]">
-            <ReactMarkdown className="text-slate-200 text-sm prose prose-sm prose-invert prose-p:my-1 prose-ul:my-1 prose-li:my-0 whitespace-pre-wrap break-words">{message.content}</ReactMarkdown>
+          <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl rounded-tl-sm px-2.5 py-1.5 max-w-[85%]">
+            <ReactMarkdown className="text-slate-200 text-[13px] leading-snug prose prose-sm prose-invert prose-p:my-0.5 prose-ul:my-0.5 prose-li:my-0 whitespace-pre-wrap break-words">{message.content}</ReactMarkdown>
           </div>
         )
       )}
