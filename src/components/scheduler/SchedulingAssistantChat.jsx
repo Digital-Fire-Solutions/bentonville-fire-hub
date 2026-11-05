@@ -5,27 +5,98 @@ import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 
+const WELCOME = {
+  role: 'assistant',
+  content: "Hi! I'm your scheduling assistant. I can help you with:\n\n- **Request time off** — just tell me the dates and type\n- **Request a shift swap** — tell me who and when\n- **Check your schedule** — upcoming shifts, leave balance\n- **Coverage** — which stations are short and where the open shifts are\n- **View open callbacks** and accept OT opportunities\n\nAdmins can also approve requests, edit shifts, and launch callbacks. What do you need?",
+};
+
+const RUNNING_STATUSES = ['pending', 'running', 'in_progress'];
+const IDLE_MS = 1200;      // quiet time after the last stream update before she is considered done
+const HARD_STOP_MS = 120000; // safety net so the input can never lock up
+
 export default function SchedulingAssistantChat() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState([WELCOME]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState(null);
   const messagesEndRef = useRef(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const unsubscribeRef = useRef(null);
+  const idleTimerRef = useRef(null);
+  const hardTimerRef = useRef(null);
+  const latestServerMessagesRef = useRef([]);
+  const pendingUserMessageRef = useRef(null);
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  useEffect(() => () => stopListening(), []);
+
   useEffect(() => {
-    if (isOpen && !conversationId) {
-      initConversation();
-    }
+    if (isOpen && !conversationId) initConversation();
   }, [isOpen]);
+
+  const stopListening = () => {
+    if (unsubscribeRef.current) unsubscribeRef.current();
+    unsubscribeRef.current = null;
+    clearTimeout(idleTimerRef.current);
+    clearTimeout(hardTimerRef.current);
+  };
+
+  // Builds the transcript from the server's own message list so tool call states
+  // update live, plus the message the user just sent that the server hasn't echoed yet.
+  const buildTranscript = (serverMessages = []) => {
+    const rendered = serverMessages
+      .filter((m) => m.content || m.tool_calls?.length)
+      .map((m) => ({ role: m.role, content: m.content, tool_calls: m.tool_calls }));
+    const transcript = [WELCOME, ...rendered];
+    const pending = pendingUserMessageRef.current;
+    if (pending && !serverMessages.some((m) => m.role === 'user' && m.content === pending)) {
+      transcript.push({ role: 'user', content: pending });
+    }
+    return transcript;
+  };
+
+  const stillWorking = (serverMessages = []) => {
+    const lastReply = [...serverMessages].reverse().find((m) => m.role === 'assistant');
+    if (!lastReply) return true;
+    const hasRunningTool = (lastReply.tool_calls || []).some((tc) => RUNNING_STATUSES.includes(tc.status));
+    return hasRunningTool || !lastReply.content;
+  };
+
+  const settle = () => {
+    stopListening();
+    pendingUserMessageRef.current = null;
+    setIsLoading(false);
+  };
+
+  const checkIfDone = () => {
+    if (stillWorking(latestServerMessagesRef.current)) {
+      clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = setTimeout(checkIfDone, IDLE_MS);
+      return;
+    }
+    settle();
+  };
+
+  const listen = (id) => {
+    stopListening();
+    unsubscribeRef.current = base44.agents.subscribeToConversation(id, (data) => {
+      if (!data?.messages) return;
+      latestServerMessagesRef.current = data.messages;
+      setMessages(buildTranscript(data.messages));
+      if (pendingUserMessageRef.current && data.messages.some((m) => m.role === 'user' && m.content === pendingUserMessageRef.current)) {
+        pendingUserMessageRef.current = null;
+      }
+      clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = setTimeout(checkIfDone, IDLE_MS);
+    });
+    hardTimerRef.current = setTimeout(() => {
+      setMessages(buildTranscript(latestServerMessagesRef.current));
+      settle();
+    }, HARD_STOP_MS);
+  };
 
   const initConversation = async () => {
     try {
@@ -34,64 +105,42 @@ export default function SchedulingAssistantChat() {
         metadata: { name: 'Scheduling Assistant' },
       });
       setConversationId(conversation.id);
-      setMessages([{
-        role: 'assistant',
-        content: "Hi! I'm your scheduling assistant. I can help you with:\n\n- **Request time off** — just tell me the dates and type\n- **Request a shift swap** — tell me who and when\n- **Check your schedule** — upcoming shifts, leave balance\n- **View open callbacks** and accept OT opportunities\n\nAdmins can also approve requests, create OT shifts, and launch callbacks. What do you need?",
-      }]);
+      setMessages([WELCOME]);
+      return conversation.id;
     } catch (error) {
       console.error('Error creating conversation:', error);
       toast.error('Could not start assistant');
+      return null;
     }
   };
 
   const handleSend = async () => {
-    if (!inputValue.trim() || isLoading || !conversationId) return;
-
     const userMessage = inputValue.trim();
+    if (!userMessage || isLoading) return;
+
+    let id = conversationId;
+    if (!id) {
+      id = await initConversation();
+      if (!id) return;
+    }
+
     setInputValue('');
     setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
+    pendingUserMessageRef.current = userMessage;
+    latestServerMessagesRef.current = [];
     setIsLoading(true);
+    listen(id);
 
     try {
-      const conversation = await base44.agents.getConversation(conversationId);
-
-      const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
-        if (data.messages && data.messages.length > 0) {
-          const assistantMessages = data.messages.filter((m) => m.role === 'assistant');
-          if (assistantMessages.length > 0) {
-            const latest = assistantMessages[assistantMessages.length - 1];
-            setMessages((prev) => {
-              const withoutStreaming = prev.filter((m) => !m.isStreaming);
-              const existing = withoutStreaming.filter((m) => m.role === 'assistant' && !m.isStreaming);
-              if (latest.content && latest.content !== existing[existing.length - 1]?.content) {
-                return [...withoutStreaming, {
-                  role: 'assistant',
-                  content: latest.content,
-                  tool_calls: latest.tool_calls,
-                  isStreaming: true,
-                }];
-              }
-              return prev;
-            });
-          }
-        }
-      });
-
-      await base44.agents.addMessage(conversation, {
-        role: 'user',
-        content: userMessage,
-      });
-
-      setTimeout(() => {
-        unsubscribe();
-        setMessages((prev) => prev.map((m) => ({ ...m, isStreaming: false })));
-        setIsLoading(false);
-      }, 3000);
+      const conversation = await base44.agents.getConversation(id);
+      await base44.agents.addMessage(conversation, { role: 'user', content: userMessage });
     } catch (error) {
       console.error('Error sending message:', error);
+      stopListening();
+      pendingUserMessageRef.current = null;
       setMessages((prev) => [...prev, {
         role: 'assistant',
-        content: 'Sorry, I encountered an error. Please try again.',
+        content: 'Sorry, I could not reach the scheduler. Please try again.',
       }]);
       setIsLoading(false);
     }
@@ -105,8 +154,11 @@ export default function SchedulingAssistantChat() {
   };
 
   const resetChat = () => {
+    stopListening();
+    pendingUserMessageRef.current = null;
+    setIsLoading(false);
     setConversationId(null);
-    setMessages([]);
+    setMessages([WELCOME]);
     initConversation();
   };
 
@@ -142,7 +194,7 @@ export default function SchedulingAssistantChat() {
                 </div>
                 <div>
                   <h3 className="text-white text-sm font-semibold">Scheduling Assistant</h3>
-                  <p className="text-slate-400 text-xs">Time off, swaps, OT, standbys & more</p>
+                  <p className="text-slate-400 text-xs">Time off, swaps, coverage, callbacks</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -163,7 +215,7 @@ export default function SchedulingAssistantChat() {
               {isLoading && messages[messages.length - 1]?.role === 'user' && (
                 <div className="flex items-center gap-2 text-slate-400 text-xs pl-2">
                   <Loader2 className="w-3 h-3 animate-spin" />
-                  <span>Thinking...</span>
+                  <span>Working on it…</span>
                 </div>
               )}
               <div ref={messagesEndRef} />
@@ -220,7 +272,7 @@ function ToolCallDisplay({ toolCall }) {
   const [expanded, setExpanded] = useState(false);
   const status = toolCall.status;
   const isFailed = status === 'failed' || status === 'error';
-  const isRunning = ['pending', 'running', 'in_progress'].includes(status);
+  const isRunning = RUNNING_STATUSES.includes(status);
 
   let icon = '⏳';
   let color = 'text-slate-400';
