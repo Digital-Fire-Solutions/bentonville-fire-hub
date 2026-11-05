@@ -14,6 +14,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import AddUserDialog from '@/components/admin/AddUserDialog';
+import PendingInvitesList from '@/components/admin/PendingInvitesList';
 
 function UserProfileCard({ user, onClick }) {
   if (!user) return null;
@@ -401,6 +403,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
 export default function UserProfileSystem({ currentUserEmail }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [shiftFilter, setShiftFilter] = useState('all');
+  const [showAddUser, setShowAddUser] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const queryClient = useQueryClient();
@@ -491,7 +494,13 @@ export default function UserProfileSystem({ currentUserEmail }) {
             <SelectItem value="unassigned" className="text-white focus:bg-slate-700 focus:text-white">Unassigned</SelectItem>
           </SelectContent>
         </Select>
+        <Button onClick={() => setShowAddUser(true)} className="bg-orange-600 hover:bg-orange-700">
+          <UserPlus className="w-4 h-4 mr-2" />
+          Add User
+        </Button>
       </div>
+
+      <PendingInvitesList />
 
       {/* User Grid */}
       {isLoading ? (
@@ -519,6 +528,12 @@ export default function UserProfileSystem({ currentUserEmail }) {
         onClose={() => setSelectedUser(null)}
         currentUserEmail={currentUserEmail}
         onDelete={() => setDeleteConfirm(true)}
+      />
+
+      <AddUserDialog
+        isOpen={showAddUser}
+        onClose={() => setShowAddUser(false)}
+        invitedBy={currentUserEmail}
       />
 
       {/* Delete Confirmation Dialog */}
