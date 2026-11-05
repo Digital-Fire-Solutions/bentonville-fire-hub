@@ -128,7 +128,7 @@ export default function PediatricReference() {
   const displayData = isEditing ? editData : (chartData || { columns: [], rows: [] });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div className="h-screen overflow-y-auto overflow-x-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       {/* Header with weight category color */}
       <div className={`${colors.bg} ${colors.text} border-b border-slate-700/50`}>
         <div className="max-w-7xl mx-auto px-6 py-6">
@@ -182,7 +182,7 @@ export default function PediatricReference() {
       </div>
 
       {/* Category Buttons */}
-      <div className="max-w-7xl mx-auto px-6 py-6">
+      <div className="max-w-7xl mx-auto px-6 py-6 pb-28">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {PEDIATRIC_CATEGORIES.map((cat) => (
             <motion.button
