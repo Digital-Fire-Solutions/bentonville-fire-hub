@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Sparkles, X, Send, Loader2 } from 'lucide-react';
+import { Sparkles, X, Send, Loader2, Mic, MicOff } from 'lucide-react';
+import useSpeechRecognition from '@/hooks/useSpeechRecognition';
+import AssistantStarters from '@/components/scheduler/AssistantStarters';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
@@ -114,8 +116,8 @@ export default function SchedulingAssistantChat() {
     }
   };
 
-  const handleSend = async () => {
-    const userMessage = inputValue.trim();
+  const handleSend = async (text) => {
+    const userMessage = (typeof text === 'string' ? text : inputValue).trim();
     if (!userMessage || isLoading) return;
 
     let id = conversationId;
@@ -152,6 +154,8 @@ export default function SchedulingAssistantChat() {
       handleSend();
     }
   };
+
+  const { isSupported: voiceSupported, isListening, start: startVoice, stop: stopVoice } = useSpeechRecognition(handleSend);
 
   const resetChat = () => {
     stopListening();
@@ -223,6 +227,13 @@ export default function SchedulingAssistantChat() {
 
             {/* Input */}
             <div className="p-3 border-t border-slate-700/50 bg-slate-900/80">
+              {messages.length === 1 && <AssistantStarters onSelect={handleSend} disabled={isLoading} />}
+              {isListening && (
+                <div className="flex items-center gap-2 text-red-300 text-xs mb-2">
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  <span>Listening… say what you need</span>
+                </div>
+              )}
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -232,8 +243,23 @@ export default function SchedulingAssistantChat() {
                   placeholder="Ask about schedules, time off, swaps..."
                   className="flex-1 bg-slate-800/60 border border-slate-700/50 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500/50 transition-colors"
                 />
+                {voiceSupported && (
+                  <button
+                    type="button"
+                    onClick={isListening ? stopVoice : startVoice}
+                    disabled={isLoading}
+                    title={isListening ? 'Stop listening' : 'Speak your request'}
+                    className={`px-3 py-2 rounded-lg border transition-colors disabled:opacity-40 ${
+                      isListening
+                        ? 'bg-red-500/20 border-red-500/50 text-red-300 animate-pulse'
+                        : 'bg-slate-800/60 border-slate-700/50 text-slate-300 hover:text-white hover:border-indigo-500/50'
+                    }`}
+                  >
+                    {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  </button>
+                )}
                 <button
-                  onClick={handleSend}
+                  onClick={() => handleSend()}
                   disabled={!inputValue.trim() || isLoading}
                   className="px-3 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 text-white disabled:opacity-40 transition-opacity"
                 >
