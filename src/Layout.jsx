@@ -408,7 +408,6 @@ export default function Layout({ children }) {
             { id: 'dashboard', label: 'My Dashboard' },
             { id: 'calendar', label: 'Calendar' },
             { id: 'requests', label: 'Requests' },
-            { id: 'payroll', label: 'Payroll Export' },
             { id: 'callbacks', label: 'Callbacks' },
           ];
           return tabs.map(tab => (

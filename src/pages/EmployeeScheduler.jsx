@@ -131,8 +131,7 @@ export default function EmployeeScheduler() {
     { id: 'calendar', label: 'Calendar', icon: Calendar },
     { id: 'requests', label: 'Requests', icon: TrendingUp, badge: isAdmin && pendingRequests.length ? pendingRequests.length : null },
     ...(isAdmin ? [
-      { id: 'payroll', label: 'Payroll Export', icon: FileText, divider: true },
-      { id: 'callbacks', label: 'Callbacks', icon: Phone },
+      { id: 'callbacks', label: 'Callbacks', icon: Phone, divider: true },
     ] : []),
   ];
 
