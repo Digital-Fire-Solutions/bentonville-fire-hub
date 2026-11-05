@@ -4,7 +4,7 @@ import { ChevronUp, ChevronDown } from 'lucide-react';
 const ITEM_H = 40;
 const YEARS = Array.from({ length: 19 }, (_, i) => i); // 0 – 18
 const MONTHS = Array.from({ length: 12 }, (_, i) => i); // 0 – 11
-const KILOGRAMS = Array.from({ length: 70 }, (_, i) => i + 1); // 1 – 70 kg
+const KILOGRAMS = Array.from({ length: 71 }, (_, i) => i); // 0 – 70 kg
 
 // One tumbler wheel. Scroll it, wheel it, or tap the arrows — it always settles on a number.
 function Drum({ label, unit, values, value, onChange }) {

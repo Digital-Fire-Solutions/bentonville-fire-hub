@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -8,8 +8,18 @@ import { PEDIATRIC_BANDS, bandForAge, bandForWeight, ageLabel } from '@/utils/pe
 
 export default function PediatricWeightModal({ isOpen, onClose }) {
   const [mode, setMode] = useState('age');
-  const [age, setAge] = useState({ years: 3, months: 0 });
-  const [weight, setWeight] = useState(15);
+  const [age, setAge] = useState({ years: 0, months: 0 });
+  const [weight, setWeight] = useState(0);
+
+  // Every time the panel opens, both selections start back at zero.
+  useEffect(() => {
+    if (isOpen) {
+      setMode('age');
+      setAge({ years: 0, months: 0 });
+      setWeight(0);
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const bandLabel = mode === 'age' ? bandForAge(age.years, age.months) : bandForWeight(weight);
