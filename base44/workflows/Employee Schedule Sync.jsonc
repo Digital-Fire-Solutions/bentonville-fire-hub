@@ -1,0 +1,41 @@
+{
+  "name": "Employee Schedule Sync",
+  "description": "Rebuilds an employee's upcoming rotation shifts whenever their assignment changes \u2014 new hire, station move, shift or role change, or being taken off the schedule.",
+  "trigger": {
+    "condition": "${ .trigger.event_type == \"create\" or ((.trigger.changed_fields // []) | index(\"assigned_station\") != null) or ((.trigger.changed_fields // []) | index(\"assigned_shift\") != null) or ((.trigger.changed_fields // []) | index(\"assigned_role\") != null) or ((.trigger.changed_fields // []) | index(\"department_rank_id\") != null) or ((.trigger.changed_fields // []) | index(\"is_active\") != null) }",
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "User",
+      "events": [
+        "create",
+        "update"
+      ]
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "employee_schedule_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sync_employee_rotation": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "syncEmployeeRotation",
+            "args": {
+              "email": "${ .trigger.data.email }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Sync rotation shifts",
+            "description": "Next 120 days for this employee"
+          }
+        }
+      }
+    ]
+  }
+}

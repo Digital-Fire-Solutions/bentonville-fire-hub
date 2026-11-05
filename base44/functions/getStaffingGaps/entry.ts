@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
+import { getShiftForDate, eachDateStr, toDateStr } from '../../shared/rotation.ts';
 
 /**
  * Coverage math for the scheduling assistant — the same rules the scheduler UI uses:
@@ -16,34 +17,6 @@ const CAN_FILL = {
   emt: ['battalion_chief', 'captain', 'engineer', 'paramedic', 'emt'],
   firefighter: ['battalion_chief', 'captain', 'engineer', 'paramedic', 'emt', 'firefighter'],
 };
-
-// Dec 10, 2025 = C-shift day 0, pattern CCAABB (48/96 rotation).
-function getShiftForDate(dateStr) {
-  const base = Date.UTC(2025, 11, 10);
-  const [y, m, d] = String(dateStr).split('-').map(Number);
-  const day = Date.UTC(y, (m || 1) - 1, d || 1);
-  const cycleDay = ((Math.round((day - base) / 86400000) % 6) + 6) % 6;
-  if (cycleDay < 2) return 'C';
-  if (cycleDay < 4) return 'A';
-  return 'B';
-}
-
-function toDateStr(date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function eachDateStr(start, end) {
-  const out = [];
-  if (!start) return out;
-  const last = end || start;
-  const cursor = new Date(`${start}T00:00:00Z`);
-  const stop = new Date(`${last}T00:00:00Z`);
-  for (let i = 0; i < 400 && cursor <= stop; i += 1) {
-    out.push(toDateStr(cursor));
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
-  }
-  return out;
-}
 
 function activeShifts(shifts) {
   const cancelled = new Set();
