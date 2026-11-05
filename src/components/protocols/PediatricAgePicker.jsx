@@ -4,6 +4,7 @@ import { ChevronUp, ChevronDown } from 'lucide-react';
 const ITEM_H = 40;
 const YEARS = Array.from({ length: 19 }, (_, i) => i); // 0 – 18
 const MONTHS = Array.from({ length: 12 }, (_, i) => i); // 0 – 11
+const KILOGRAMS = Array.from({ length: 70 }, (_, i) => i + 1); // 1 – 70 kg
 
 // One tumbler wheel. Scroll it, wheel it, or tap the arrows — it always settles on a number.
 function Drum({ label, unit, values, value, onChange }) {
@@ -46,7 +47,7 @@ function Drum({ label, unit, values, value, onChange }) {
           type="button"
           onClick={() => step(-1)}
           className="p-1 text-slate-500 hover:text-amber-300 transition-colors"
-          aria-label={`Increase ${label}`}
+          aria-label={`Decrease ${label}`}
         >
           <ChevronUp className="w-4 h-4" />
         </button>
@@ -75,7 +76,7 @@ function Drum({ label, unit, values, value, onChange }) {
           type="button"
           onClick={() => step(1)}
           className="p-1 text-slate-500 hover:text-amber-300 transition-colors"
-          aria-label={`Decrease ${label}`}
+          aria-label={`Increase ${label}`}
         >
           <ChevronDown className="w-4 h-4" />
         </button>
@@ -85,26 +86,33 @@ function Drum({ label, unit, values, value, onChange }) {
   );
 }
 
-export default function PediatricAgePicker({ years, months, onChange }) {
+// The briefcase lock: age wheels (years + months) or a single weight wheel, depending on mode.
+export default function PediatricAgePicker({ mode, age, weight, onAgeChange, onWeightChange }) {
   return (
     <div className="relative rounded-xl border border-slate-700 bg-slate-800/60 p-3">
       <style>{`.drum-scroll::-webkit-scrollbar{display:none}.drum-scroll{scrollbar-width:none}`}</style>
       <div className="flex items-start justify-center gap-3">
-        <Drum
-          label="Years"
-          unit="0 – 18"
-          values={YEARS}
-          value={years}
-          onChange={(y) => onChange({ years: y, months })}
-        />
-        <span className="pt-14 text-2xl font-mono text-slate-600">:</span>
-        <Drum
-          label="Months"
-          unit="0 – 11"
-          values={MONTHS}
-          value={months}
-          onChange={(m) => onChange({ years, months: m })}
-        />
+        {mode === 'weight' ? (
+          <Drum label="Weight" unit="kg" values={KILOGRAMS} value={weight} onChange={onWeightChange} />
+        ) : (
+          <>
+            <Drum
+              label="Years"
+              unit="0 – 18"
+              values={YEARS}
+              value={age.years}
+              onChange={(years) => onAgeChange({ ...age, years })}
+            />
+            <span className="pt-14 text-2xl font-mono text-slate-600">:</span>
+            <Drum
+              label="Months"
+              unit="0 – 11"
+              values={MONTHS}
+              value={age.months}
+              onChange={(months) => onAgeChange({ ...age, months })}
+            />
+          </>
+        )}
       </div>
     </div>
   );
