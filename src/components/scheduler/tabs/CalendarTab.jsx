@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -7,8 +7,9 @@ import { SHIFT_COLORS, getShiftForDate } from '../../../utils/shiftUtils';
 import { toDateStr } from '../../../utils/dateUtils';
 import { computeOpenShiftsForDates } from '../../../utils/openShifts';
 
-export default function CalendarTab({ shifts, stations, apparatus = [], timeOffRequests = [], onDayClick }) {
-  const [currentMonth, setCurrentMonth] = useState(new Date());
+export default function CalendarTab({ shifts, stations, apparatus = [], timeOffRequests = [], onDayClick, month, onMonthChange }) {
+  const currentMonth = month || new Date();
+  const setCurrentMonth = onMonthChange || (() => {});
 
   const days = useMemo(() => {
     const monthStart = startOfMonth(currentMonth);

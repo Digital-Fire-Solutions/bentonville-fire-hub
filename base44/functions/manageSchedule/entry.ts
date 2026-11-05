@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { userDisplayName } from '../../shared/personName.ts';
+import { getShiftForDate as rotationShiftForDate, loadRotationConfig } from '../../shared/rotation.ts';
 
 /**
  * Admin scheduling actions used by the scheduler UI and the scheduling assistant.
@@ -42,17 +43,6 @@ function eachDateStr(start, end) {
   return out;
 }
 
-// Dec 10, 2025 = C-shift day 0 under the 48/96 rotation.
-function getShiftForDate(dateStr) {
-  const base = Date.UTC(2025, 11, 10);
-  const [y, m, d] = String(dateStr).split('-').map(Number);
-  const day = Date.UTC(y, (m || 1) - 1, d || 1);
-  const cycleDay = ((Math.round((day - base) / 86400000) % 6) + 6) % 6;
-  if (cycleDay < 2) return 'C';
-  if (cycleDay < 4) return 'A';
-  return 'B';
-}
-
 function ownsShiftRange(email, startDate, endDate, shifts) {
   return eachDateStr(startDate, endDate).every((d) => shifts.some((s) => (
     s.employee_email === email &&
@@ -62,7 +52,7 @@ function ownsShiftRange(email, startDate, endDate, shifts) {
   )));
 }
 
-function resolveCoverage(email, dateStr, shifts, users) {
+function resolveCoverage(email, dateStr, shifts, users, rotation) {
   const person = users.find((u) => u.email === email);
   const existing = shifts.find((s) => (
     s.employee_email === email &&
@@ -73,13 +63,13 @@ function resolveCoverage(email, dateStr, shifts, users) {
   return {
     station: existing?.station || person?.assigned_station || '',
     role: existing?.role || person?.assigned_role || 'firefighter',
-    shift_type: existing?.shift_type || getShiftForDate(dateStr),
+    shift_type: existing?.shift_type || rotationShiftForDate(dateStr, rotation),
   };
 }
 
-function buildLeg(records, { giver, taker, startDate, endDate, startTime, endTime, shifts, users, swapId }) {
+function buildLeg(records, { giver, taker, startDate, endDate, startTime, endTime, shifts, users, swapId, rotation }) {
   eachDateStr(startDate, endDate).forEach((dateStr) => {
-    const { station, role, shift_type } = resolveCoverage(giver.email, dateStr, shifts, users);
+    const { station, role, shift_type } = resolveCoverage(giver.email, dateStr, shifts, users, rotation);
     const base = {
       shift_type,
       station,
@@ -138,6 +128,7 @@ async function applyApprovedSwap(base44, swap) {
     base44.asServiceRole.entities.User.list(),
     base44.asServiceRole.entities.ShiftSwap.filter({ requesting_employee_email: swap.requesting_employee_email }),
   ]);
+  const rotation = await loadRotationConfig(base44);
 
   if (!ownsShiftRange(swap.requesting_employee_email, swap.my_shift_start_date, swap.my_shift_end_date, shifts || [])) {
     throw new Error(`${swap.requesting_employee_name} no longer has an active shift covering ${swap.my_shift_start_date}`);
@@ -167,6 +158,7 @@ async function applyApprovedSwap(base44, swap) {
     shifts: shifts || [],
     users: users || [],
     swapId: swap.id,
+    rotation,
   });
   buildLeg(records, {
     giver: { email: swap.target_employee_email, name: swap.target_employee_name },
@@ -178,6 +170,7 @@ async function applyApprovedSwap(base44, swap) {
     shifts: shifts || [],
     users: users || [],
     swapId: swap.id,
+    rotation,
   });
 
   await base44.asServiceRole.entities.EmployeeShift.bulkCreate(records);

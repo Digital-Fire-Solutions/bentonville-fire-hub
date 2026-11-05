@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import StationManager from './StationManager';
 import ApparatusManager from './ApparatusManager';
 import RanksManager from './RanksManager';
+import RotationSettings from './RotationSettings';
 
 const TABS = [
   { id: 'stations', label: 'Stations', icon: Building2 },
@@ -92,6 +93,8 @@ function DeptConfigPanel() {
           </button>
         </div>
       </div>
+
+      <RotationSettings />
 
       <div className="bg-slate-800/50 border border-white/10 rounded-xl p-4 space-y-3">
         <p className="text-white font-semibold text-sm">Apparatus Types</p>

@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import { getShiftForDate, eachDateStr, toDateStr } from '../../shared/rotation.ts';
+import { getShiftForDate, eachDateStr, toDateStr, loadRotationConfig } from '../../shared/rotation.ts';
 
 /**
  * Coverage math for the scheduling assistant — the same rules the scheduler UI uses:
@@ -93,6 +93,7 @@ export default async function (req) {
     const days = Math.min(Math.max(Number(body.days) || 14, 1), 30);
     const stationFilter = body.station_id || null;
     const today = toDateStr(new Date());
+    const rotation = await loadRotationConfig(base44);
 
     const dates = [];
     const cursor = new Date(`${today}T00:00:00Z`);
@@ -120,7 +121,7 @@ export default async function (req) {
     const byDate = [];
 
     dates.forEach((dateStr) => {
-      const shiftType = getShiftForDate(dateStr);
+      const shiftType = getShiftForDate(dateStr, rotation);
       const stationsOnDate = [];
 
       liveStations.forEach((station) => {

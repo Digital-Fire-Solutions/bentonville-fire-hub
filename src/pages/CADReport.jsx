@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { exportCADReportCSV, exportCADReportPDF, exportCADReportWord } from '@/utils/cadReportExport';
+import { useRotationConfig } from '@/hooks/useRotationConfig';
 
 const STATUS_COLORS = {};
 STATUS_ORDER.forEach(s => { STATUS_COLORS[s] = STATUS_STYLES[s]?.hex || '#64748b'; });
@@ -79,6 +80,7 @@ export default function CADReport() {
   const [range, setRange] = useState('tour');
   const [stationFilter, setStationFilter] = useState('all');
   const [unitFilter, setUnitFilter] = useState('all');
+  const rotation = useRotationConfig();
   const now = useMemo(() => new Date(), []);
   const rangeMeta = useMemo(() => {
     if (range === 'tour') {
@@ -88,7 +90,7 @@ export default function CADReport() {
     if (range === '24h') return { since: new Date(now.getTime() - 24 * 3600000), label: 'Last 24 hours' };
     if (range === '30d') return { since: new Date(now.getTime() - 30 * 86400000), label: 'Last 30 days' };
     return { since: new Date(now.getTime() - 7 * 86400000), label: 'Last 7 days' };
-  }, [range, now]);
+  }, [range, now, rotation]);
 
   const { data: stations = [] } = useQuery({
     queryKey: ['stations-active'],

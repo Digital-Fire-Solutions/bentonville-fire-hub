@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { userDisplayName } from '../../shared/personName.ts';
+import { getShiftForDate, normalizeRotationConfig, rotationCycle, loadRotationConfig } from '../../shared/rotation.ts';
 
 export default async function(req) {
   try {
@@ -8,26 +9,18 @@ export default async function(req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (user.role !== 'admin') return Response.json({ error: 'Admin access required' }, { status: 403 });
 
-    const { start_date, end_date, anchor_date, anchor_shift, shift_start_time, shift_end_time, dry_run } = await req.json();
+    const { start_date, end_date, anchor_date, anchor_shift, pattern, shift_start_time, shift_end_time, dry_run } = await req.json();
     if (!start_date || !end_date) return Response.json({ error: 'Missing date range' }, { status: 400 });
 
-    // Rotation config: 48/96 pattern (CCAABB by default), each shift works 2 consecutive days
-    const ANCHOR = anchor_date ? new Date(anchor_date + 'T00:00:00') : new Date('2025-12-10T00:00:00');
-    const ANCHOR_SHIFT = anchor_shift || 'C';
-    const shiftOrder = ['A', 'B', 'C'];
-    const anchorIdx = shiftOrder.indexOf(ANCHOR_SHIFT);
-    const fullPattern = [];
-    for (let i = 0; i < 3; i++) {
-      const s = shiftOrder[(anchorIdx + i) % 3];
-      fullPattern.push(s, s);
-    }
-    // fullPattern is 6 entries, e.g. [C,C,A,A,B,B]
-
-    function getShiftForDate(dateStr) {
-      const d = new Date(dateStr + 'T00:00:00');
-      const cycleDay = ((Math.round((d - ANCHOR) / 86400000) % 6) + 6) % 6;
-      return fullPattern[cycleDay];
-    }
+    // The pattern and anchor live in DepartmentConfig; a caller may override either one
+    // for a single run without changing what the rest of the app uses.
+    const stored = await loadRotationConfig(base44);
+    const rotation = normalizeRotationConfig({
+      rotation_pattern: pattern || stored.pattern,
+      rotation_anchor_date: anchor_date || stored.anchorDate,
+      rotation_anchor_shift: anchor_shift || stored.anchorShift,
+    });
+    const fullPattern = rotationCycle(rotation);
 
     // Get all active users with assigned shift + station
     const allUsers = await base44.asServiceRole.entities.User.list();
@@ -67,7 +60,7 @@ export default async function(req) {
     const end = new Date(end_date + 'T00:00:00');
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const dateStr = d.toISOString().slice(0, 10);
-      const shiftType = getShiftForDate(dateStr);
+      const shiftType = getShiftForDate(dateStr, rotation);
       activeUsers
         .filter(u => u.assigned_shift === shiftType && !existingKeys.has(`${u.email}-${dateStr}`))
         .forEach(u => {

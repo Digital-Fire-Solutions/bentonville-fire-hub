@@ -1,4 +1,4 @@
-import { getShiftForDate, toDateStr } from './rotation.ts';
+import { getShiftForDate, toDateStr, loadRotationConfig } from './rotation.ts';
 
 /**
  * Reconciles one employee's rotation shifts against their current assignment.
@@ -30,6 +30,7 @@ export async function syncEmployeeRotation(base44, { email, days: requestedDays,
   const today = toDateStr(new Date());
   const end = toDateStr(new Date(Date.now() + days * 86400000));
 
+  const rotation = await loadRotationConfig(base44);
   const ranks = await base44.asServiceRole.entities.DepartmentRank.list();
   const rankRoleMap = {};
   (ranks || []).forEach((rank) => {
@@ -72,7 +73,7 @@ export async function syncEmployeeRotation(base44, { email, days: requestedDays,
   dates.forEach((dateStr) => {
     const rotations = byDate.get(dateStr) || [];
     const plain = rotations.filter(isPlainShift);
-    const worksToday = assignedShift && getShiftForDate(dateStr) === assignedShift;
+    const worksToday = assignedShift && getShiftForDate(dateStr, rotation) === assignedShift;
 
     // Off the rotation (or no assignment at all): clear stale plain shifts.
     if (!assignedShift || !station || !worksToday) {

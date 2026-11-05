@@ -35,7 +35,8 @@ import AdminCommandCenter from '../components/scheduler/admin/AdminCommandCenter
 
 export default function EmployeeScheduler() {
   const [currentUser, setCurrentUser] = useState(null);
-  const [currentMonth] = useState(new Date());
+  // Shared with the calendar so navigating months loads that month's shifts.
+  const [currentMonth, setCurrentMonth] = useState(new Date());
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const activeSection = searchParams.get('tab') || 'dashboard';
@@ -228,7 +229,7 @@ export default function EmployeeScheduler() {
               <div className="flex flex-col md:grid md:grid-cols-[1fr_480px] gap-6 items-start">
                 {/* Calendar — hidden on mobile */}
                 <div className="hidden md:block">
-                  <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
+                  <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} month={currentMonth} onMonthChange={setCurrentMonth} />
                 </div>
                 {/* Dashboard — always visible */}
                 <DashboardTab
@@ -244,7 +245,7 @@ export default function EmployeeScheduler() {
             )
           )}
           {activeSection === 'calendar' && (
-            <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} />
+            <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} month={currentMonth} onMonthChange={setCurrentMonth} />
           )}
           {activeSection === 'requests' && (
             <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} apparatus={apparatus} users={users} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} onCancel={cancelTimeOffMutation.mutate} onBulkApprove={approveTimeOffMutation.mutateAsync} />

@@ -47,7 +47,7 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
   // Shifts load for the window being looked at — the visible month plus its neighbours,
   // widened to always include today. Reading "the newest 500 shifts" silently dropped
   // whole months as soon as the calendar was walked back.
-  const window = React.useMemo(() => {
+  const shiftWindow = React.useMemo(() => {
     const today = new Date();
     const start = subMonths(startOfMonth(currentMonth), 1) < subMonths(startOfMonth(today), 1)
       ? subMonths(startOfMonth(currentMonth), 1)
@@ -59,10 +59,10 @@ export function useSchedulerData({ currentUser, isAdmin, currentMonth }) {
   }, [currentMonth]);
 
   const { data: manualShifts = [], isLoading: isLoadingShifts } = useQuery({
-    queryKey: ['employee-shifts', window.start, window.end],
+    queryKey: ['employee-shifts', shiftWindow.start, shiftWindow.end],
     queryFn: () => fetchAll(
       base44.entities.EmployeeShift,
-      { start_date: { $gte: window.start, $lte: window.end } },
+      { start_date: { $gte: shiftWindow.start, $lte: shiftWindow.end } },
       { sort: 'start_date' }
     ),
     staleTime: 10 * 60 * 1000,
