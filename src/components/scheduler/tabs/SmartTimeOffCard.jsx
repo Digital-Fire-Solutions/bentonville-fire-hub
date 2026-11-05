@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { format } from 'date-fns';
-import { Ban, AlertTriangle, Users, Clock, MapPin, Timer, Check } from 'lucide-react';
+import { Ban, Users, Clock, MapPin, Timer, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { parseDateOnly } from '../../../utils/dateUtils';
@@ -23,7 +23,8 @@ export default function SmartTimeOffCard({ req, isAdmin, myEmail, allTimeOffRequ
   const queryClient = useQueryClient();
   const [dialog, setDialog] = useState(null); // 'approve' | 'deny'
   const formatDate = d => { const p = parseDateOnly(d); return p ? format(p, 'MMM d, yyyy') : ''; };
-  const canCancel = req.status === 'pending' ? (isAdmin || req.employee_email === myEmail) : (req.status === 'approved' && isAdmin);
+  // Pending requests are closed by decision (approve/deny); the employee can pull their own.
+  const canCancel = req.status === 'pending' ? req.employee_email === myEmail : (req.status === 'approved' && isAdmin);
 
   const { data: balance } = useQuery({
     queryKey: ['leave-balance', req.employee_email],
@@ -121,11 +122,7 @@ export default function SmartTimeOffCard({ req, isAdmin, myEmail, allTimeOffRequ
               </span>
             </div>
           )}
-          {impactsStaffing ? (
-            <div className="flex items-center gap-1.5 text-xs text-red-400 bg-red-500/10 rounded px-2 py-1">
-              <AlertTriangle className="w-3 h-3" />Drops below minimum staffing — coverage needed
-            </div>
-          ) : coverage?.stationLabel ? (
+          {!impactsStaffing && coverage?.stationLabel ? (
             <div className="flex items-center gap-1.5 text-xs text-green-400 bg-green-500/10 rounded px-2 py-1">
               <Check className="w-3 h-3" />Coverage holds without them
             </div>

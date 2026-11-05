@@ -130,7 +130,6 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stat
           statusFilter={statusFilter} setStatusFilter={setStatusFilter}
           pendingCount={pendingTimeOff + pendingSwapsCount}
           typeFilter={typeFilter} setTypeFilter={setTypeFilter}
-          typeCounts={{ timeOff: pendingTimeOff, swaps: pendingSwapsCount }}
           stationFilter={stationFilter} setStationFilter={setStationFilter} stations={stations}
           userFilter={userFilter} setUserFilter={setUserFilter} userOptions={userOptions}
           isAdmin={isAdmin}
@@ -145,7 +144,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stat
         </GlassCard>
       )}
 
-      {showTimeOff && (
+      {!nothingWaiting && showTimeOff && (
         <GlassCard className="p-4">
           <SectionHeader
             icon={Clock} iconClass="text-orange-400" title="Time Off Requests"
@@ -183,7 +182,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stat
         </GlassCard>
       )}
 
-      {showSwaps && (
+      {!nothingWaiting && showSwaps && (
         <GlassCard className="p-4">
           <SectionHeader
             icon={ArrowLeftRight} iconClass="text-blue-400" title="Shift Trades"

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Scale, Timer } from 'lucide-react';
+import { Scale, Timer } from 'lucide-react';
 import { getSwapContext, TRADE_NOTICE_HOURS } from '../../../utils/swapContext';
 
 /**
@@ -36,12 +36,6 @@ export default function TradeContext({ swap }) {
             : ctx.shortNotice
             ? `Short notice — ${ctx.noticeHours}h, under the ${TRADE_NOTICE_HOURS}h standard`
             : `${Math.round(ctx.noticeHours / 24)}d notice`}
-        </div>
-      )}
-
-      {ctx.waitingDays !== null && (
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 px-2">
-          <Clock className="w-3 h-3" />Filed {ctx.waitingDays === 0 ? 'today' : `${ctx.waitingDays}d ago`}
         </div>
       )}
     </div>

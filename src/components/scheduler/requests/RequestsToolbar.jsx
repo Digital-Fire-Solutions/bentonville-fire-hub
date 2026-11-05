@@ -13,7 +13,7 @@ const selectClass = 'bg-slate-800 border border-slate-600 text-white text-xs rou
 
 export default function RequestsToolbar({
   statusFilter, setStatusFilter, pendingCount,
-  typeFilter, setTypeFilter, typeCounts,
+  typeFilter, setTypeFilter,
   stationFilter, setStationFilter, stations = [],
   userFilter, setUserFilter, userOptions = [],
   isAdmin,
@@ -43,9 +43,9 @@ export default function RequestsToolbar({
         <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-700/50">
           <div className="flex items-center gap-1">
             {[
-              { value: 'all', label: 'All types', count: null },
-              { value: 'time_off', label: 'Time off', count: typeCounts?.timeOff },
-              { value: 'swap', label: 'Trades', count: typeCounts?.swaps },
+              { value: 'all', label: 'All types' },
+              { value: 'time_off', label: 'Time off' },
+              { value: 'swap', label: 'Trades' },
             ].map(opt => (
               <button
                 key={opt.value}
@@ -57,7 +57,6 @@ export default function RequestsToolbar({
                 }`}
               >
                 {opt.label}
-                {opt.count > 0 && <span className="ml-1 text-slate-400">{opt.count}</span>}
               </button>
             ))}
           </div>
