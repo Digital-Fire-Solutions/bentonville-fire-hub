@@ -7,6 +7,7 @@ import { ArrowLeft, Pill, Stethoscope, Heart, Activity, Plus, Trash2, Save } fro
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PEDIATRIC_BANDS } from '@/utils/pediatricAge';
 
 const PEDIATRIC_CATEGORIES = [
   { id: 'medications', label: 'Medications', icon: '💊', lucideIcon: Pill },
@@ -14,23 +15,6 @@ const PEDIATRIC_CATEGORIES = [
   { id: 'cardiac', label: 'Cardiac', icon: '❤️', lucideIcon: Heart },
   { id: 'vitals', label: 'Vitals', icon: '📊', lucideIcon: Activity },
 ];
-
-const WEIGHT_COLORS = {
-  'Preemie-2KG': { bg: 'bg-gray-500', header: 'bg-gray-700', text: 'text-white' },
-  'NB-4KG': { bg: 'bg-gray-400', header: 'bg-gray-600', text: 'text-white' },
-  '4MO-6KG': { bg: 'bg-pink-400', header: 'bg-pink-600', text: 'text-white' },
-  '6MO-8KG': { bg: 'bg-red-500', header: 'bg-red-700', text: 'text-white' },
-  '1YR-10KG': { bg: 'bg-purple-500', header: 'bg-purple-700', text: 'text-white' },
-  '2YR-12KG': { bg: 'bg-yellow-400', header: 'bg-yellow-600', text: 'text-black' },
-  '3YR-15KG': { bg: 'bg-white', header: 'bg-gray-300', text: 'text-black' },
-  '4YR-17KG': { bg: 'bg-white', header: 'bg-gray-300', text: 'text-black' },
-  '5YR-20KG': { bg: 'bg-blue-500', header: 'bg-blue-700', text: 'text-white' },
-  '6YR-22KG': { bg: 'bg-blue-500', header: 'bg-blue-700', text: 'text-white' },
-  '7YR-25KG': { bg: 'bg-orange-500', header: 'bg-orange-700', text: 'text-white' },
-  '8YR-27KG': { bg: 'bg-orange-500', header: 'bg-orange-700', text: 'text-white' },
-  '9YR-30KG': { bg: 'bg-green-500', header: 'bg-green-700', text: 'text-white' },
-  '10YR-35KG': { bg: 'bg-green-500', header: 'bg-green-700', text: 'text-white' },
-};
 
 export default function PediatricReference() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -42,7 +26,7 @@ export default function PediatricReference() {
   const [currentUser, setCurrentUser] = useState(null);
   
   const queryClient = useQueryClient();
-  const colors = WEIGHT_COLORS[weightCategory] || WEIGHT_COLORS['Preemie-2KG'];
+  const colors = PEDIATRIC_BANDS.find((b) => b.label === weightCategory) || PEDIATRIC_BANDS[0];
 
   useEffect(() => {
     const fetchUser = async () => {

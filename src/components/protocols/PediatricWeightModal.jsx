@@ -1,28 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
-
-const PEDIATRIC_BARS = [
-  { label: 'Preemie-2KG', color: 'bg-gray-500', textColor: 'text-white' },
-  { label: 'NB-4KG', color: 'bg-gray-400', textColor: 'text-white' },
-  { label: '4MO-6KG', color: 'bg-pink-400', textColor: 'text-white' },
-  { label: '6MO-8KG', color: 'bg-red-500', textColor: 'text-white' },
-  { label: '1YR-10KG', color: 'bg-purple-500', textColor: 'text-white' },
-  { label: '2YR-12KG', color: 'bg-yellow-400', textColor: 'text-black' },
-  { label: '3YR-15KG', color: 'bg-white', textColor: 'text-black' },
-  { label: '4YR-17KG', color: 'bg-white', textColor: 'text-black' },
-  { label: '5YR-20KG', color: 'bg-blue-500', textColor: 'text-white' },
-  { label: '6YR-22KG', color: 'bg-blue-500', textColor: 'text-white' },
-  { label: '7YR-25KG', color: 'bg-orange-500', textColor: 'text-white' },
-  { label: '8YR-27KG', color: 'bg-orange-500', textColor: 'text-white' },
-  { label: '9YR-30KG', color: 'bg-green-500', textColor: 'text-white' },
-  { label: '10YR-35KG', color: 'bg-green-500', textColor: 'text-white' },
-];
+import { X, ArrowRight } from 'lucide-react';
+import PediatricAgePicker from './PediatricAgePicker';
+import { PEDIATRIC_BANDS, bandForAge, ageLabel } from '@/utils/pediatricAge';
 
 export default function PediatricWeightModal({ isOpen, onClose }) {
+  const [age, setAge] = useState({ years: 3, months: 0 });
   if (!isOpen) return null;
+
+  const band = PEDIATRIC_BANDS.find((b) => b.label === bandForAge(age.years, age.months)) || PEDIATRIC_BANDS[0];
 
   return (
     <AnimatePresence>
@@ -50,8 +38,32 @@ export default function PediatricWeightModal({ isOpen, onClose }) {
             </button>
           </div>
           
-          <div className="p-4 space-y-2 overflow-y-auto max-h-[70vh]">
-            {PEDIATRIC_BARS.map((bar, index) => (
+          <div className="p-4 border-b border-slate-700">
+            <p className="text-xs uppercase tracking-widest text-slate-400 mb-2">Enter patient age</p>
+            <PediatricAgePicker years={age.years} months={age.months} onChange={setAge} />
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2">
+              <div className="min-w-0">
+                <p className="text-[10px] uppercase tracking-wider text-slate-500">
+                  {ageLabel(age.years, age.months)} → estimated band
+                </p>
+                <p className={`truncate text-sm font-bold ${band.text === 'text-black' ? 'text-amber-300' : 'text-white'}`}>
+                  {band.label}
+                </p>
+              </div>
+              <Link
+                to={`${createPageUrl('PediatricReference')}?weight=${encodeURIComponent(band.label)}`}
+                onClick={onClose}
+                className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-pink-500 to-orange-500 px-3 py-2 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-90"
+              >
+                Open reference
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="p-4 space-y-2 overflow-y-auto max-h-[45vh]">
+            <p className="text-[10px] uppercase tracking-wider text-slate-500 pb-1">Or pick a weight band</p>
+            {PEDIATRIC_BANDS.map((bar, index) => (
               <motion.div
                 key={bar.label}
                 initial={{ opacity: 0, x: -20 }}
@@ -62,7 +74,7 @@ export default function PediatricWeightModal({ isOpen, onClose }) {
                   to={`${createPageUrl('PediatricReference')}?weight=${encodeURIComponent(bar.label)}`}
                   onClick={onClose}
                 >
-                  <div className={`${bar.color} ${bar.textColor} rounded-lg px-4 py-3 font-semibold text-center shadow-md hover:opacity-90 hover:scale-[1.02] transition-all cursor-pointer`}>
+                  <div className={`${bar.bg} ${bar.text} rounded-lg px-4 py-3 font-semibold text-center shadow-md hover:opacity-90 hover:scale-[1.02] transition-all cursor-pointer`}>
                     {bar.label}
                   </div>
                 </Link>
