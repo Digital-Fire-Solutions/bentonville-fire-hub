@@ -68,7 +68,7 @@
     },
     {
       "function_name": "getStaffingGaps",
-      "description": "Compute open shift coverage gaps per station and role for the next N days, with cascade applied"
+      "description": "Compute open shift coverage gaps per station and role for the next N days"
     },
     {
       "function_name": "manageScheduleRequest",
