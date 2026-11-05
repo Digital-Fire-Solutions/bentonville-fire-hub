@@ -57,6 +57,23 @@ function activeShifts(shifts) {
   ));
 }
 
+// Pulls every shift covering each day in the window. Reading "the newest 500 shifts"
+// silently drops anything further back, which makes a staffed station look empty.
+async function loadShifts(base44, dates) {
+  const byId = new Map();
+  const results = await Promise.all(dates.map((dateStr) => (
+    base44.asServiceRole.entities.EmployeeShift.filter({
+      start_date: { $lte: dateStr },
+      end_date: { $gte: dateStr },
+    })
+  )));
+  results.forEach((res) => {
+    const items = Array.isArray(res) ? res : (res?.items || []);
+    items.forEach((shift) => byId.set(shift.id, shift));
+  });
+  return Array.from(byId.values());
+}
+
 function stationRoleMinimums(apparatus, stationId) {
   const out = {};
   apparatus
@@ -104,26 +121,27 @@ export default async function (req) {
     const stationFilter = body.station_id || null;
     const today = toDateStr(new Date());
 
-    const [stations, apparatus, shiftRows, timeOff] = await Promise.all([
-      base44.asServiceRole.entities.Station.list(),
-      base44.asServiceRole.entities.Apparatus.list(),
-      base44.asServiceRole.entities.EmployeeShift.list('-start_date', 500),
-      base44.asServiceRole.entities.TimeOffRequest.filter({ status: 'approved' }),
-    ]);
-
-    const active = activeShifts(shiftRows || []);
-    const offKeys = new Set();
-    (timeOff || []).forEach((r) => {
-      eachDateStr(r.start_date, r.end_date).forEach((d) => offKeys.add(`${r.employee_email}|${d}`));
-    });
-
-    const liveStations = (stations || []).filter((s) => s.is_active !== false && (!stationFilter || s.id === stationFilter));
     const dates = [];
     const cursor = new Date(`${today}T00:00:00Z`);
     for (let i = 1; i <= days; i += 1) {
       cursor.setUTCDate(cursor.getUTCDate() + 1);
       dates.push(toDateStr(cursor));
     }
+
+    const [stations, apparatus, shiftRows, timeOff] = await Promise.all([
+      base44.asServiceRole.entities.Station.list(),
+      base44.asServiceRole.entities.Apparatus.list(),
+      loadShifts(base44, [today, ...dates]),
+      base44.asServiceRole.entities.TimeOffRequest.filter({ status: 'approved' }),
+    ]);
+
+    const active = activeShifts(shiftRows || []);
+    const offKeys = new Set();
+    (Array.isArray(timeOff) ? timeOff : timeOff?.items || []).forEach((r) => {
+      eachDateStr(r.start_date, r.end_date).forEach((d) => offKeys.add(`${r.employee_email}|${d}`));
+    });
+
+    const liveStations = (stations || []).filter((s) => s.is_active !== false && (!stationFilter || s.id === stationFilter));
 
     const gaps = [];
     const byDate = [];
