@@ -16,7 +16,7 @@ const RUNNING_STATUSES = ['pending', 'running', 'in_progress'];
 const POLL_MS = 700;         // backup fetch so a missed live update never loses a reply
 const HARD_STOP_MS = 300000; // last-resort unlock so the input can never lock up
 
-export default function SchedulingAssistantChat() {
+export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 md:bottom-6 right-4' }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([WELCOME]);
   const [inputValue, setInputValue] = useState('');
@@ -235,7 +235,7 @@ export default function SchedulingAssistantChat() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-20 md:bottom-6 right-4 z-[9999] w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 shadow-2xl shadow-indigo-500/40 flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20"
+            className={`fixed z-[9999] w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 shadow-2xl shadow-indigo-500/40 flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20 ${bubbleClassName}`}
           >
             <Sparkles className="w-6 h-6 text-white" />
           </motion.button>

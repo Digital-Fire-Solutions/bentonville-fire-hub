@@ -18,6 +18,7 @@ import CEUTracker from '../components/training/CEUTracker';
 import TrainingResources from '../components/training/TrainingResources.jsx';
 import ScenarioGenerator from '../components/training/ScenarioGenerator';
 import AdminCEUOverview from '../components/training/AdminCEUOverview';
+import SchedulingAssistantChat from '../components/scheduler/SchedulingAssistantChat';
 
 import { ShieldCheck } from 'lucide-react';
 
@@ -287,6 +288,8 @@ export default function Training() {
         {activeTab === 'resources' && <TrainingResources isAdmin={isAdmin} />}
         {activeTab === 'admin' && isAdmin && <AdminCEUOverview currentUser={currentUser} isTrainingOfficer={currentUser?.role === 'training_officer'} />}
       </ContentContainer>
+
+      <SchedulingAssistantChat bubbleClassName="bottom-40 md:bottom-8 right-4 md:right-24" />
 
       {aiEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
 

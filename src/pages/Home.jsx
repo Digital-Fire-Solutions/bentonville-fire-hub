@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { useTheme } from '../components/theme/ThemeDecorations';
 import PageContainer from '../components/layout/PageContainer';
-import ChatBubble from '../components/chat/ChatBubble';
+import SchedulingAssistantChat from '../components/scheduler/SchedulingAssistantChat';
 import NewsTicker from '../components/home/NewsTicker';
 import HomeHeader from '../components/home/HomeHeader';
 import HubNav from '../components/home/HubNav';
@@ -112,7 +112,7 @@ export default function Home() {
         </div>
       </div>
 
-      <ChatBubble />
+      <SchedulingAssistantChat />
     </PageContainer>
   );
 }
