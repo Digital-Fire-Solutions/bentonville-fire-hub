@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { action, shift, oldShift, affectedEmployee, swap } = await req.json();
+    const { action, shift, oldShift, affectedEmployee, swap, timeOff, decision, note } = await req.json();
 
     // Build notification message
     let message = '';
@@ -22,6 +22,13 @@ Deno.serve(async (req) => {
       message = `Shift canceled: ${oldShift.shift_type}-Shift on ${oldShift.start_date}`;
     } else if (action === 'swap_request') {
       message = `Shift swap request from ${swap?.requesting_employee_name || 'a coworker'} — review in the scheduler.`;
+    } else if (action === 'time_off_decision') {
+      const range = timeOff?.end_date && timeOff.end_date !== timeOff.start_date
+        ? `${timeOff.start_date} to ${timeOff.end_date}`
+        : `${timeOff?.start_date}`;
+      message = decision === 'approved'
+        ? `Time off approved: ${range}.`
+        : `Time off denied: ${range}.${note ? ` Reason: ${note}` : ''}`;
     }
 
     // Get user phone number from preferences
@@ -43,16 +50,17 @@ Deno.serve(async (req) => {
     }
 
     // Log to audit trail
+    const isTimeOff = action === 'time_off_decision';
     await base44.entities.ScheduleAuditLog.create({
       action: action,
-      entity_type: 'shift',
-      entity_id: shift.id || oldShift.id,
+      entity_type: isTimeOff ? 'time_off_request' : 'shift',
+      entity_id: isTimeOff ? timeOff.id : (shift?.id || oldShift?.id),
       changed_by: user.email,
       changed_by_name: userDisplayName(user),
       affected_employee: affectedEmployee.email,
       affected_employee_name: userDisplayName(affectedEmployee),
       old_data: oldShift || null,
-      new_data: shift || null,
+      new_data: isTimeOff ? { status: decision, note: note || null } : (shift || null),
       change_summary: message
     });
 

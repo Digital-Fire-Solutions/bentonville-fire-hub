@@ -70,10 +70,28 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
     onError: () => toast.error('Could not submit your request. Please try again.'),
   });
 
+  // Tells the employee the outcome of their request (SMS when they have a number on file).
+  // A notification failure must never make a recorded decision look like it failed.
+  const notifyTimeOffDecision = (req, decision, note) => {
+    const affectedEmployee = users?.find(u => u.email === req.employee_email)
+      || { email: req.employee_email, full_name: req.employee_name };
+    base44.functions.invoke('scheduleNotifications', {
+      action: 'time_off_decision',
+      timeOff: req,
+      decision,
+      note: note || '',
+      affectedEmployee,
+    }).catch(() => { /* decision is saved; notification is best-effort */ });
+  };
+
+  const readDecision = (payload) => (payload?.req ? payload : { req: payload, note: '' });
+
   const approveTimeOffMutation = useMutation({
-    mutationFn: async (req) => {
+    mutationFn: async (payload) => {
+      const { req, note } = readDecision(payload);
       await base44.entities.TimeOffRequest.update(req.id, {
         status: 'approved',
+        admin_notes: note || 'Approved',
         reviewed_by: getUserDisplayName(currentUser),
         reviewed_date: new Date().toISOString(),
       });
@@ -85,6 +103,7 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
         direction: -1,
         on_date: req.start_date,
       });
+      notifyTimeOffDecision(req, 'approved', note);
       return { req, balance };
     },
     onSuccess: ({ req, balance }) => {
@@ -101,11 +120,16 @@ export function useSchedulerMutations({ currentUser, users, shifts }) {
   });
 
   const denyTimeOffMutation = useMutation({
-    mutationFn: (req) => base44.entities.TimeOffRequest.update(req.id, {
-      status: 'denied',
-      reviewed_by: getUserDisplayName(currentUser),
-      reviewed_date: new Date().toISOString(),
-    }),
+    mutationFn: async (payload) => {
+      const { req, note } = readDecision(payload);
+      await base44.entities.TimeOffRequest.update(req.id, {
+        status: 'denied',
+        admin_notes: note || 'Denied',
+        reviewed_by: getUserDisplayName(currentUser),
+        reviewed_date: new Date().toISOString(),
+      });
+      notifyTimeOffDecision(req, 'denied', note);
+    },
     onSuccess: () => { invalidateTimeOff(); toast.success('Request denied'); },
     onError: () => toast.error('Could not deny the request. Please try again.'),
   });
