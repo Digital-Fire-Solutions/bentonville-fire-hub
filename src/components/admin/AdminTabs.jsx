@@ -11,7 +11,7 @@ export const ADMIN_TABS = [
 
 export default function AdminTabs({ activeTab, onChange }) {
   return (
-    <div className="sticky top-20 z-30 mb-5 rounded-xl border border-white/10 bg-slate-950/80 backdrop-blur-xl p-1.5 shadow-lg">
+    <div className="sticky top-[78px] md:top-[98px] z-30 mb-5 rounded-xl border border-white/10 bg-slate-950/90 backdrop-blur-xl p-1.5 shadow-lg">
       <div className="grid grid-cols-5 gap-1">
         {ADMIN_TABS.map((tab) => {
           const Icon = tab.icon;
