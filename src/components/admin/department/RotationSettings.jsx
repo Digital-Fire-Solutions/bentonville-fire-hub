@@ -1,20 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, addDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { normalizeRotationConfig, rotationCycle, getShiftForDate, setActiveRotationConfig } from '@/utils/rotation';
+import {
+  cleanPattern, isValidPattern, isDarkDay, platoonsOf, normalizeRotationConfig, rotationCycle,
+  getShiftForDate, setActiveRotationConfig, ROTATION_PRESETS, DARK_LABEL, DARK,
+} from '@/utils/rotation';
 import { SHIFT_COLORS } from '@/utils/shiftUtils';
 
-const SHIFT_OPTIONS = ['A', 'B', 'C'];
-const PREVIEW_DAYS = 8;
+const PREVIEW_DAYS = 14;
 
 /**
- * Where the department's shift pattern lives. Whatever is saved here drives the
- * calendar, staffing, payroll, coverage and the assistant — the code no longer
- * carries a hard-coded anchor.
+ * Where the department's shift pattern lives. The pattern is one character per day:
+ * A–F are platoons, anything else is a day nobody works (Kelly / off). That covers
+ * 24/48, 24/72, 48/96, modified Kelly and any other cycle, and it drives the calendar,
+ * staffing, payroll, coverage and the assistant.
  */
 export default function RotationSettings() {
   const queryClient = useQueryClient();
@@ -28,11 +31,37 @@ export default function RotationSettings() {
   });
 
   const saved = normalizeRotationConfig(config || {});
-  const [form, setForm] = useState(saved);
+  const [form, setForm] = useState({
+    pattern: saved.pattern,
+    anchorShift: saved.anchorShift,
+    anchorDate: saved.anchorDate,
+  });
 
   useEffect(() => {
-    setForm(saved);
+    setForm({ pattern: saved.pattern, anchorShift: saved.anchorShift, anchorDate: saved.anchorDate });
   }, [saved.pattern, saved.anchorShift, saved.anchorDate]);
+
+  const typed = cleanPattern(form.pattern);
+  const valid = isValidPattern(typed);
+
+  const draft = useMemo(() => (valid ? normalizeRotationConfig({
+    rotation_pattern: typed,
+    rotation_anchor_date: form.anchorDate,
+    rotation_anchor_shift: form.anchorShift,
+  }) : null), [typed, form.anchorDate, form.anchorShift, valid]);
+
+  const cycle = draft ? rotationCycle(draft) : [];
+  const platoons = draft ? platoonsOf(draft.pattern) : [];
+  const darkDays = cycle.filter(isDarkDay).length;
+  const perPlatoon = platoons.map((p) => [p, cycle.filter((d) => d === p).length]);
+  const uneven = perPlatoon.length > 0 && perPlatoon.some(([, n]) => n !== perPlatoon[0][1]);
+
+  const preview = draft
+    ? Array.from({ length: PREVIEW_DAYS }, (_, i) => {
+      const day = addDays(new Date(), i);
+      return { day, shift: getShiftForDate(day, draft) };
+    })
+    : [];
 
   const save = useMutation({
     mutationFn: async (values) => {
@@ -55,52 +84,83 @@ export default function RotationSettings() {
     },
   });
 
-  const typed = String(form.pattern || '').toUpperCase();
-  const lettersOnly = typed.replace(/[^ABC]/g, '');
-  const valid = lettersOnly.length >= SHIFT_OPTIONS.length;
+  const applyPreset = (preset) => {
+    const cleaned = cleanPattern(preset.pattern);
+    const presetPlatoons = platoonsOf(cleaned);
+    setForm((f) => ({
+      ...f,
+      pattern: cleaned,
+      anchorShift: presetPlatoons.includes(f.anchorShift) ? f.anchorShift : presetPlatoons[0],
+    }));
+  };
+
   const dirty = form.pattern !== saved.pattern
     || form.anchorShift !== saved.anchorShift
     || form.anchorDate !== saved.anchorDate;
-
-  const draft = normalizeRotationConfig({
-    rotation_pattern: form.pattern,
-    rotation_anchor_date: form.anchorDate,
-    rotation_anchor_shift: form.anchorShift,
-  });
-  const cycle = rotationCycle(draft);
-  const preview = Array.from({ length: PREVIEW_DAYS }, (_, i) => {
-    const day = addDays(new Date(), i);
-    return { day, shift: getShiftForDate(day, draft) };
-  });
 
   return (
     <div className="bg-slate-800/50 border border-white/10 rounded-xl p-4 space-y-4">
       <div>
         <p className="text-white font-semibold text-sm">Shift Rotation</p>
         <p className="text-slate-400 text-xs">
-          The pattern every schedule is built from. Each run of the same letter is one tour, so
-          CCAABB is a 48/96.
+          One character per day: A–F are platoons, anything else is a day nobody works.
+          Build any cycle from it.
         </p>
       </div>
 
       <div>
-        <label className="text-xs text-slate-400 mb-1 block">Shift Pattern</label>
+        <p className="text-[11px] text-slate-500 uppercase tracking-wide mb-1.5">Presets</p>
+        <div className="flex flex-wrap gap-1.5">
+          {ROTATION_PRESETS.map((preset) => {
+            const presetPattern = cleanPattern(preset.pattern);
+            const active = presetPattern === typed;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                title={preset.note}
+                onClick={() => applyPreset(preset)}
+                className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors ${
+                  active
+                    ? 'bg-blue-600 border-blue-500 text-white'
+                    : 'bg-slate-700/60 border-slate-600 text-slate-300 hover:text-white hover:border-blue-500/50'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+        {(() => {
+          const activePreset = ROTATION_PRESETS.find((p) => cleanPattern(p.pattern) === typed);
+          return activePreset ? <p className="text-[11px] text-slate-500 mt-1.5">{activePreset.note}</p> : null;
+        })()}
+      </div>
+
+      <div>
+        <label className="text-xs text-slate-400 mb-1 block">Pattern</label>
         <Input
           value={form.pattern}
           onChange={(e) => setForm((f) => ({ ...f, pattern: e.target.value.toUpperCase() }))}
           className="bg-slate-700 border-slate-600 text-white font-mono tracking-widest uppercase"
-          placeholder="CCAABB"
+          placeholder="ABC"
         />
+        <p className="text-[11px] text-slate-500 mt-1">
+          Letters work a platoon; type <span className="font-mono text-slate-400">-</span> for a
+          Kelly/off day. Example: <span className="font-mono text-slate-400">ABC</span> is 24/48,
+          <span className="font-mono text-slate-400"> ABCD</span> is 24/72,
+          <span className="font-mono text-slate-400"> AABBCC</span> is 48/96.
+        </p>
         {!valid && (
           <p className="text-[11px] text-amber-400 mt-1">
-            Use at least three letters of A, B or C — for example CCAABB.
+            Use at least two days and one platoon letter (A–F).
           </p>
         )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="text-xs text-slate-400 mb-1 block">Date This Pattern Starts</label>
+          <label className="text-xs text-slate-400 mb-1 block">Pattern Starts On</label>
           <Input
             type="date"
             value={form.anchorDate}
@@ -109,54 +169,89 @@ export default function RotationSettings() {
           />
         </div>
         <div>
-          <label className="text-xs text-slate-400 mb-1 block">Shift Working That Date</label>
-          <div className="flex gap-1.5">
-            {SHIFT_OPTIONS.map((shift) => (
+          <label className="text-xs text-slate-400 mb-1 block">Platoon Working That Date</label>
+          <div className="flex flex-wrap gap-1.5">
+            {platoons.map((platoon) => (
               <button
-                key={shift}
+                key={platoon}
                 type="button"
-                onClick={() => setForm((f) => ({ ...f, anchorShift: shift }))}
-                className={`flex-1 py-2 rounded-lg border text-sm font-semibold transition-colors ${
-                  form.anchorShift === shift
+                onClick={() => setForm((f) => ({ ...f, anchorShift: platoon }))}
+                className={`flex-1 min-w-9 py-2 rounded-lg border text-sm font-semibold transition-colors ${
+                  form.anchorShift === platoon
                     ? 'bg-blue-600 border-blue-500 text-white'
                     : 'bg-slate-700 border-slate-600 text-slate-300 hover:text-white'
                 }`}
               >
-                {shift}
+                {platoon}
               </button>
             ))}
           </div>
         </div>
       </div>
 
-      <div>
-        <p className="text-xs text-slate-400 mb-1.5">
-          Cycle: <span className="font-mono text-slate-300">{cycle.join(' · ')}</span>
-          {' — '}
-          {cycle.length / (cycle.filter((s, i) => s !== cycle[i - 1]).length || 1) === 2
-            ? '48-hour tours'
-            : 'one tour per letter run'}
-        </p>
-        <div className="flex flex-wrap gap-1.5">
-          {preview.map(({ day, shift }) => (
-            <div
-              key={format(day, 'yyyy-MM-dd')}
-              className={`px-2 py-1 rounded-lg border text-[11px] ${SHIFT_COLORS[shift] || 'bg-slate-700/40 border-slate-600 text-slate-300'}`}
-            >
-              <span className="opacity-70">{format(day, 'EEE')}</span>
-              <span className="font-bold ml-1">{shift}</span>
+      {draft && (
+        <div className="space-y-2">
+          <p className="text-xs text-slate-400">
+            <span className="text-slate-200 font-semibold">{platoons.length}</span> platoons
+            <span className="text-slate-600"> · </span>
+            <span className="text-slate-200 font-semibold">{cycle.length}</span>-day cycle
+            {darkDays > 0 && (
+              <>
+                <span className="text-slate-600"> · </span>
+                <span className="text-slate-200 font-semibold">{darkDays}</span> Kelly/off
+                {darkDays === 1 ? ' day' : ' days'}
+              </>
+            )}
+            <span className="text-slate-600"> · </span>
+            {perPlatoon.map(([p, n]) => `${p} works ${n}`).join(' · ')}
+          </p>
+
+          <div className="flex flex-wrap gap-1">
+            {cycle.map((letter, idx) => (
+              <span
+                key={idx}
+                className={`w-6 h-6 flex items-center justify-center rounded border text-[10px] font-bold ${
+                  isDarkDay(letter) ? SHIFT_COLORS[DARK] : SHIFT_COLORS[letter] || SHIFT_COLORS[DARK]
+                }`}
+              >
+                {isDarkDay(letter) ? 'K' : letter}
+              </span>
+            ))}
+          </div>
+
+          {uneven && (
+            <p className="text-[11px] text-amber-400">
+              The platoons don't work the same number of days in this cycle — repeat or lengthen
+              the pattern to even them out.
+            </p>
+          )}
+
+          <div>
+            <p className="text-[11px] text-slate-500 uppercase tracking-wide mb-1">Next {PREVIEW_DAYS} days</p>
+            <div className="flex flex-wrap gap-1">
+              {preview.map(({ day, shift }) => (
+                <div
+                  key={format(day, 'yyyy-MM-dd')}
+                  className={`px-2 py-1 rounded-lg border text-[11px] ${
+                    isDarkDay(shift) ? SHIFT_COLORS[DARK] : SHIFT_COLORS[shift] || SHIFT_COLORS[DARK]
+                  }`}
+                >
+                  <span className="opacity-70">{format(day, 'EEE')}</span>
+                  <span className="font-bold ml-1">{isDarkDay(shift) ? DARK_LABEL : shift}</span>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="flex items-center justify-between gap-3 pt-1">
         <p className="text-[11px] text-slate-500">
-          Changing this re-labels every existing schedule day. Past shifts keep their recorded letters.
+          Changing this re-labels every schedule day. Recorded past shifts keep their letters.
         </p>
         <Button
           size="sm"
-          onClick={() => save.mutate({ ...draft, pattern: lettersOnly })}
+          onClick={() => save.mutate({ pattern: typed, anchorDate: draft.anchorDate, anchorShift: draft.anchorShift })}
           disabled={!valid || !dirty || save.isPending}
           className="bg-blue-600 hover:bg-blue-700 flex-shrink-0"
         >

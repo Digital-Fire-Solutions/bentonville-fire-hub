@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
 import { SHIFT_COLORS, getShiftForDate } from '../../../utils/shiftUtils';
+import { DARK, isDarkDay } from '../../../utils/rotation';
 import { toDateStr } from '../../../utils/dateUtils';
 import { computeOpenShiftsForDates } from '../../../utils/openShifts';
 
@@ -54,7 +55,9 @@ export default function CalendarTab({ shifts, stations, apparatus = [], timeOffR
               <div key={i} onClick={() => onDayClick(day)} className={`relative min-h-16 sm:min-h-20 p-1 sm:p-2 border border-slate-700/50 rounded cursor-pointer hover:bg-slate-700/30 transition-colors ${isCurrentMonth ? 'bg-slate-800/30' : 'bg-slate-900/20'} ${isSameDay(day, new Date()) ? 'ring-2 ring-orange-500/60' : ''}`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className={`text-xs sm:text-sm font-medium ${isCurrentMonth ? 'text-white' : 'text-slate-600'}`}>{format(day, 'd')}</span>
-                  <span className={`text-[8px] sm:text-[10px] px-1.5 py-0.5 rounded ${SHIFT_COLORS[expectedShift]}`}>{expectedShift}</span>
+                  <span className={`text-[8px] sm:text-[10px] px-1.5 py-0.5 rounded ${SHIFT_COLORS[expectedShift] || SHIFT_COLORS[DARK]}`}>
+                    {isDarkDay(expectedShift) ? 'OFF' : expectedShift}
+                  </span>
                 </div>
                 {hasOpen && <div className="absolute bottom-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse" title="Coverage gap — station below minimum staffing" />}
               </div>

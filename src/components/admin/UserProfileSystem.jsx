@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
@@ -57,6 +58,7 @@ function UserProfileCard({ user, onClick }) {
 }
 
 function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete }) {
+  const { platoons } = usePlatoonOptions();
   const [isEditing, setIsEditing] = useState(true);
   const [editedUser, setEditedUser] = useState(user || {});
   const [localFirstName, setLocalFirstName] = useState(user?.first_name || '');
@@ -247,9 +249,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
                     <SelectItem value="none" className="text-white">No Shift</SelectItem>
-                    <SelectItem value="A" className="text-white">A-Shift</SelectItem>
-                    <SelectItem value="B" className="text-white">B-Shift</SelectItem>
-                    <SelectItem value="C" className="text-white">C-Shift</SelectItem>
+                    {platoons.map(p => <SelectItem key={p} value={p} className="text-white">{p}-Shift</SelectItem>)}
                     <SelectItem value="Administration" className="text-white">Administration</SelectItem>
                   </SelectContent>
                 </Select>
@@ -411,6 +411,7 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
 }
 
 export default function UserProfileSystem({ currentUserEmail }) {
+  const { platoons } = usePlatoonOptions();
   const [searchQuery, setSearchQuery] = useState('');
   const [shiftFilter, setShiftFilter] = useState('all');
   const [showAddUser, setShowAddUser] = useState(false);
@@ -498,9 +499,9 @@ export default function UserProfileSystem({ currentUserEmail }) {
           </SelectTrigger>
           <SelectContent className="bg-slate-800 border-slate-700 text-white">
             <SelectItem value="all" className="text-white focus:bg-slate-700 focus:text-white">All Shifts</SelectItem>
-            <SelectItem value="A" className="text-white focus:bg-slate-700 focus:text-white">A-Shift</SelectItem>
-            <SelectItem value="B" className="text-white focus:bg-slate-700 focus:text-white">B-Shift</SelectItem>
-            <SelectItem value="C" className="text-white focus:bg-slate-700 focus:text-white">C-Shift</SelectItem>
+            {platoons.map(p => (
+              <SelectItem key={p} value={p} className="text-white focus:bg-slate-700 focus:text-white">{p}-Shift</SelectItem>
+            ))}
             <SelectItem value="unassigned" className="text-white focus:bg-slate-700 focus:text-white">Unassigned</SelectItem>
           </SelectContent>
         </Select>

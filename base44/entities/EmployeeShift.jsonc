@@ -16,11 +16,14 @@
         "A",
         "B",
         "C",
+        "D",
+        "E",
+        "F",
         "Kelly Day",
         "Training",
         "Other"
       ],
-      "description": "Shift designation"
+      "description": "Shift designation \u2014 a platoon letter from the rotation pattern, or a special shift"
     },
     "station": {
       "type": "string",

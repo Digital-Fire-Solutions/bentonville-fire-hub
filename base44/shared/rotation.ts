@@ -4,15 +4,22 @@
  *
  * The pattern and its anchor live in DepartmentConfig so a department can change
  * them from the admin dashboard instead of editing code:
- *   rotation_pattern       e.g. "CCAABB" — one letter per day, each run is a tour
+ *   rotation_pattern       one character per day, see the grammar below
  *   rotation_anchor_date   the date the cycle starts on the anchor shift
- *   rotation_anchor_shift  which shift works that date
+ *   rotation_anchor_shift  which platoon works that date
+ *
+ * PATTERN GRAMMAR:
+ *   A–F     a platoon works that day (up to six platoons)
+ *   other   a dark day — nobody scheduled (Kelly / off day)
+ * "ABC" = 24/48, "ABCD" = 24/72, "AABBCC" = 48/96,
+ * "-BCABCAB-ABCABCA-CABC" = 24/48 with a Kelly day every 21 days.
  *
  * Defaults (Dec 10, 2025 = C, pattern CCAABB) reproduce the original 48/96 cycle,
  * so a department that never opens the setting keeps exactly the schedule it had.
  */
 
-export const SHIFT_LETTERS = ['A', 'B', 'C'];
+export const PLATOONS = ['A', 'B', 'C', 'D', 'E', 'F'];
+export const DARK = '-';
 
 export const DEFAULT_ROTATION = {
   anchorDate: '2025-12-10',
@@ -30,16 +37,41 @@ export function toDateStr(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+export function cleanPattern(input: any): string {
+  return Array.from(String(input ?? ''))
+    .filter((ch) => !/\s/.test(ch))
+    .map((ch) => {
+      const upper = ch.toUpperCase();
+      return PLATOONS.includes(upper) ? upper : DARK;
+    })
+    .join('');
+}
+
+export function platoonsOf(pattern: any): string[] {
+  const seen: string[] = [];
+  Array.from(String(pattern || '')).forEach((ch) => {
+    if (PLATOONS.includes(ch) && !seen.includes(ch)) seen.push(ch);
+  });
+  return seen;
+}
+
+export function isDarkDay(value: any): boolean {
+  return !value || !PLATOONS.includes(String(value));
+}
+
+export function isValidPattern(input: any): boolean {
+  const cleaned = cleanPattern(input);
+  return cleaned.length >= 2 && platoonsOf(cleaned).length >= 1;
+}
+
 export function normalizeRotationConfig(raw: any): RotationConfig {
-  const rawPattern = String(raw?.rotation_pattern ?? raw?.pattern ?? '')
-    .toUpperCase()
-    .replace(/[^ABC]/g, '');
-  const pattern = rawPattern.length >= SHIFT_LETTERS.length ? rawPattern : DEFAULT_ROTATION.pattern;
+  const candidate = cleanPattern(raw?.rotation_pattern ?? raw?.pattern ?? '');
+  const pattern = isValidPattern(candidate) ? candidate.slice(0, 120) : DEFAULT_ROTATION.pattern;
 
   const requestedShift = String(raw?.rotation_anchor_shift ?? raw?.anchorShift ?? '').toUpperCase();
-  // An anchor shift the pattern never works would make the cycle meaningless, so it
-  // falls back to whichever shift the pattern actually starts with.
-  const anchorShift = pattern.includes(requestedShift) ? requestedShift : pattern[0];
+  // An anchor platoon the pattern never works would make the cycle meaningless, so it
+  // falls back to whichever platoon the pattern actually starts with.
+  const anchorShift = pattern.includes(requestedShift) ? requestedShift : platoonsOf(pattern)[0];
 
   const rawDate = String(raw?.rotation_anchor_date ?? raw?.anchorDate ?? '');
   const anchorDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : DEFAULT_ROTATION.anchorDate;
@@ -47,7 +79,7 @@ export function normalizeRotationConfig(raw: any): RotationConfig {
   return { anchorDate, anchorShift, pattern };
 }
 
-// The cycle read from the anchor shift onward: "CCAABB" with a C anchor stays as-is,
+// The cycle read from the anchor platoon onward: "CCAABB" with a C anchor stays as-is,
 // the same pattern with an A anchor reads [A,A,B,B,C,C].
 export function rotationCycle(config: RotationConfig): string[] {
   const { pattern, anchorShift } = config;

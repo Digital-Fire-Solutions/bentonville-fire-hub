@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ROLE_ORDER, getRoleLabel } from '../../../constants/scheduler';
+import usePlatoonOptions from '../../../hooks/usePlatoonOptions';
 
 const INITIAL = { event_name: 'Standby Event', location: '', start_time: '07:00', end_time: '19:00', description: '', personnel_needed: 1, roles_needed: [], send_coverage_alert: false };
 
 export default function StandbyDialog({ isOpen, onClose, onConfirm }) {
+  const { platoons } = usePlatoonOptions();
   const [form, setForm] = useState(INITIAL);
   const [alertShifts, setAlertShifts] = useState([]);
   const [alertRoles, setAlertRoles] = useState([]);
@@ -74,7 +76,7 @@ export default function StandbyDialog({ isOpen, onClose, onConfirm }) {
                 <div className="space-y-1">
                   <Label className="text-xs text-slate-400">Shifts</Label>
                   <div className="flex gap-2">
-                    {['A','B','C'].map(s => (
+                    {platoons.map(s => (
                       <button key={s} onClick={() => toggle(alertShifts, setAlertShifts, s)} className={`text-[10px] px-2 py-1 rounded ${alertShifts.includes(s) ? 'bg-blue-600 text-white' : 'bg-slate-600 text-slate-300'}`}>{s}</button>
                     ))}
                   </div>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useAllPreferences } from '../../hooks/useUserPreferences';
@@ -14,6 +15,7 @@ import { ROLE_ORDER } from '../../constants/scheduler';
 export default function CoverageAlertButton() {
   const [showDialog, setShowDialog] = useState(false);
   const [message, setMessage] = useState('');
+  const { platoons } = usePlatoonOptions();
   const [targetType, setTargetType] = useState('all');
   const [selectedShifts, setSelectedShifts] = useState([]);
   const [selectedRoles, setSelectedRoles] = useState([]);
@@ -115,7 +117,7 @@ export default function CoverageAlertButton() {
               <div className="space-y-2">
                 <label className="text-slate-300 text-sm font-medium">Shifts</label>
                 <div className="flex gap-2">
-                  {['A', 'B', 'C'].map(shift => (
+                  {platoons.map(shift => (
                     <Button
                       key={shift}
                       size="sm"

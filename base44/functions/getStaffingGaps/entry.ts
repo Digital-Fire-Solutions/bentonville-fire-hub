@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import { getShiftForDate, eachDateStr, toDateStr, loadRotationConfig } from '../../shared/rotation.ts';
+import { getShiftForDate, eachDateStr, toDateStr, loadRotationConfig, isDarkDay } from '../../shared/rotation.ts';
 
 /**
  * Coverage math for the scheduling assistant — the same rules the scheduler UI uses:
@@ -122,9 +122,11 @@ export default async function (req) {
 
     dates.forEach((dateStr) => {
       const shiftType = getShiftForDate(dateStr, rotation);
+      // A Kelly / off day schedules nobody, so no station can be short that day.
+      const dark = isDarkDay(shiftType);
       const stationsOnDate = [];
 
-      liveStations.forEach((station) => {
+      (dark ? [] : liveStations).forEach((station) => {
         const minimums = stationRoleMinimums(apparatus || [], station.id);
         if (Object.keys(minimums).length === 0) return;
 
@@ -167,6 +169,7 @@ export default async function (req) {
       byDate.push({
         date: dateStr,
         shift_type: shiftType,
+        is_dark: dark,
         gap_count: stationsOnDate.reduce((sum, s) => sum + s.gap_count, 0),
         stations: stationsOnDate,
       });

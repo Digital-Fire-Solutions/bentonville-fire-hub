@@ -2,7 +2,8 @@ import React from 'react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { getShiftForDate } from '@/utils/rotation';
+import { DARK, isDarkDay, getShiftForDate } from '@/utils/rotation';
+import { SHIFT_COLORS } from '@/utils/shiftUtils';
 
 export default function ShiftCalendarPicker({ value, onChange, userShift }) {
   const [currentMonth, setCurrentMonth] = React.useState(value ? new Date(value) : new Date());
@@ -14,12 +15,6 @@ export default function ShiftCalendarPicker({ value, onChange, userShift }) {
   const calendarEnd = new Date(monthEnd);
   calendarEnd.setDate(calendarEnd.getDate() + (6 - monthEnd.getDay()));
   const calendarDays = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
-
-  const shiftColors = {
-    'A': 'bg-blue-500/20 border-blue-500/40 text-blue-300',
-    'B': 'bg-red-500/20 border-red-500/40 text-red-300',
-    'C': 'bg-green-500/20 border-green-500/40 text-green-300'
-  };
 
   return (
     <div className="space-y-2">
@@ -79,8 +74,8 @@ export default function ShiftCalendarPicker({ value, onChange, userShift }) {
                 <span className={`font-medium ${isCurrentMonth ? 'text-white' : 'text-slate-600'}`}>
                   {format(day, 'd')}
                 </span>
-                <span className={`text-[8px] px-1 py-0.5 rounded ${shiftColors[expectedShift]}`}>
-                  {expectedShift}
+                <span className={`text-[8px] px-1 py-0.5 rounded ${SHIFT_COLORS[expectedShift] || SHIFT_COLORS[DARK]}`}>
+                  {isDarkDay(expectedShift) ? 'OFF' : expectedShift}
                 </span>
               </div>
             </button>

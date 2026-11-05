@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Settings as SettingsIcon, Thermometer, Save, Loader2, Bell, Home as HomeIcon, Clock, Users, Shield } from 'lucide-react';
@@ -15,6 +16,7 @@ import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 
 export default function Settings() {
+  const { platoons } = usePlatoonOptions();
   const [currentUser, setCurrentUser] = useState(null);
   const queryClient = useQueryClient();
 
@@ -134,9 +136,7 @@ export default function Settings() {
                       <SelectValue placeholder="Select shift" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                      <SelectItem value="A" className="text-white">A-Shift</SelectItem>
-                      <SelectItem value="B" className="text-white">B-Shift</SelectItem>
-                      <SelectItem value="C" className="text-white">C-Shift</SelectItem>
+                      {platoons.map(p => <SelectItem key={p} value={p} className="text-white">{p}-Shift</SelectItem>)}
                     </SelectContent>
                   </Select>
                   <p className="text-slate-500 text-sm">Select your shift to access shift-specific chat groups</p>

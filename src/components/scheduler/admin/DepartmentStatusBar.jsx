@@ -2,12 +2,13 @@ import React, { useMemo } from 'react';
 import { format } from 'date-fns';
 import { Users, AlertTriangle, CheckCircle, Shield } from 'lucide-react';
 import { getShiftForDate, filterActiveShifts } from '../../../utils/shiftUtils';
+import { isDarkDay } from '../../../utils/rotation';
 import { todayStr, dateInRange } from '../../../utils/dateUtils';
 import { getStationRoleMinimums, getStationStaffing } from '../../../utils/apparatusStaffing';
 
 export default function DepartmentStatusBar({ shifts, stations, apparatus }) {
   const today = todayStr();
-  const shiftType = getShiftForDate(new Date());
+  const shiftType = isDarkDay(getShiftForDate(new Date())) ? 'OFF' : getShiftForDate(new Date());
 
   const stats = useMemo(() => {
     const dayShifts = filterActiveShifts(shifts).filter(s => dateInRange(today, s.start_date, s.end_date));

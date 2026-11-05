@@ -1,4 +1,5 @@
 import { getShiftForDate, filterActiveShifts } from './shiftUtils';
+import { isDarkDay } from './rotation';
 import { eachDateStr, toDateStr, parseDateOnly } from './dateUtils';
 import { getStationRoleMinimums, computeGapsWithCascade } from './apparatusStaffing';
 
@@ -25,6 +26,8 @@ export function computeOpenShiftsForDates({ shifts = [], stations = [], apparatu
   const out = [];
   dates.forEach((dateStr) => {
     const shiftType = getShiftForDate(parseDateOnly(dateStr));
+    // Nobody is scheduled on a Kelly / off day, so there is nothing short.
+    if (isDarkDay(shiftType)) return;
 
     stations.forEach((station) => {
       const minimums = getStationRoleMinimums(apparatus, station.id);

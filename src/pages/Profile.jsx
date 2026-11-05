@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -22,6 +23,7 @@ import ContentContainer from '../components/layout/ContentContainer';
 import GlassCard from '../components/ui/GlassCard';
 
 export default function Profile() {
+  const { platoons } = usePlatoonOptions();
   const [currentUser, setCurrentUser] = useState(null);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -346,9 +348,7 @@ export default function Profile() {
                        <SelectValue placeholder="Select shift" />
                      </SelectTrigger>
                      <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                       <SelectItem value="A" className="text-white">A-Shift</SelectItem>
-                       <SelectItem value="B" className="text-white">B-Shift</SelectItem>
-                       <SelectItem value="C" className="text-white">C-Shift</SelectItem>
+                       {platoons.map(p => <SelectItem key={p} value={p} className="text-white">{p}-Shift</SelectItem>)}
                      </SelectContent>
                    </Select>
                    <p className="text-slate-500 text-sm">Required for accessing shift chat groups</p>

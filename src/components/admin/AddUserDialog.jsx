@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -36,6 +37,7 @@ function Field({ label, children }) {
 }
 
 export default function AddUserDialog({ isOpen, onClose, invitedBy }) {
+  const { platoons } = usePlatoonOptions();
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const queryClient = useQueryClient();
@@ -185,9 +187,7 @@ export default function AddUserDialog({ isOpen, onClose, invitedBy }) {
                 </SelectTrigger>
                 <SelectContent className={contentClass}>
                   <SelectItem value="none" className={itemClass}>No Shift</SelectItem>
-                  <SelectItem value="A" className={itemClass}>A-Shift</SelectItem>
-                  <SelectItem value="B" className={itemClass}>B-Shift</SelectItem>
-                  <SelectItem value="C" className={itemClass}>C-Shift</SelectItem>
+                  {platoons.map(p => <SelectItem key={p} value={p} className={itemClass}>{p}-Shift</SelectItem>)}
                   <SelectItem value="Administration" className={itemClass}>Administration</SelectItem>
                 </SelectContent>
               </Select>

@@ -8,6 +8,11 @@ export const SHIFT_COLORS = {
   A: 'bg-blue-500/20 border-blue-500/40 text-blue-300',
   B: 'bg-red-500/20 border-red-500/40 text-red-300',
   C: 'bg-green-500/20 border-green-500/40 text-green-300',
+  D: 'bg-orange-500/20 border-orange-500/40 text-orange-300',
+  E: 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300',
+  F: 'bg-pink-500/20 border-pink-500/40 text-pink-300',
+  // A dark day: the pattern schedules no platoon (Kelly / off).
+  '-': 'bg-slate-600/20 border-slate-600/40 text-slate-400',
   'Kelly Day': 'bg-purple-500/20 border-purple-500/40 text-purple-300',
   Training: 'bg-amber-500/20 border-amber-500/40 text-amber-300',
   Other: 'bg-slate-500/20 border-slate-500/40 text-slate-300',

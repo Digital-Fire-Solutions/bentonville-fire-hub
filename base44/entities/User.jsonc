@@ -20,9 +20,12 @@
         "A",
         "B",
         "C",
+        "D",
+        "E",
+        "F",
         "Administration"
       ],
-      "description": "User's assigned shift"
+      "description": "User's assigned platoon (matches a letter in the department rotation pattern)"
     },
     "assigned_station": {
       "type": "string",

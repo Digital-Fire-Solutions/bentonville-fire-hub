@@ -140,9 +140,12 @@
       "enum": [
         "A",
         "B",
-        "C"
+        "C",
+        "D",
+        "E",
+        "F"
       ],
-      "description": "User's assigned shift"
+      "description": "User's assigned platoon"
     },
     "specialty_team": {
       "type": "string",

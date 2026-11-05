@@ -8,11 +8,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Trash2 } from 'lucide-react';
 import UserSearchSelect from '../../ui/UserSearchSelect';
 import { getUserDisplayName } from '../../utils/userUtils';
+import usePlatoonOptions from '../../../hooks/usePlatoonOptions';
 
-const SHIFT_TYPES = ['A', 'B', 'C', 'Kelly Day', 'Training', 'Other'];
 const ROLES = ['captain', 'engineer', 'firefighter', 'paramedic', 'emt'];
 
 export default function ShiftModal({ isOpen, onClose, form, setForm, stations, users, editingShift, onSubmit, onDelete }) {
+  const { platoons } = usePlatoonOptions();
+  const shiftTypes = [...platoons, 'Kelly Day', 'Training', 'Other'];
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto !fixed !inset-0 !m-auto !translate-x-0 !translate-y-0">
@@ -39,7 +42,7 @@ export default function ShiftModal({ isOpen, onClose, form, setForm, stations, u
               <Select value={form.shift_type} onValueChange={v => setForm({ ...form, shift_type: v })}>
                 <SelectTrigger className="bg-slate-800/50 border-slate-700/50 text-xs sm:text-sm h-9"><SelectValue /></SelectTrigger>
                 <SelectContent className="bg-slate-800 border-slate-700">
-                  {SHIFT_TYPES.map(t => <SelectItem key={t} value={t} className="text-xs">{t === 'A' ? 'A-Shift' : t === 'B' ? 'B-Shift' : t === 'C' ? 'C-Shift' : t}</SelectItem>)}
+                  {shiftTypes.map(t => <SelectItem key={t} value={t} className="text-xs">{platoons.includes(t) ? `${t}-Shift` : t}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

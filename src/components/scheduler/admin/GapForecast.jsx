@@ -4,24 +4,37 @@ import { AlertTriangle, Calendar, CalendarClock } from 'lucide-react';
 import { computeOpenShifts } from '../../../utils/openShifts';
 import { parseDateOnly } from '../../../utils/dateUtils';
 import { getStationName, ROLE_ABBR } from '../../../constants/scheduler';
+import usePlatoonOptions from '../../../hooks/usePlatoonOptions';
 
-const SHIFT_FILTERS = [
-  { id: 'all', label: 'All', color: 'slate' },
-  { id: 'A', label: 'A', color: 'blue' },
-  { id: 'B', label: 'B', color: 'red' },
-  { id: 'C', label: 'C', color: 'green' },
-];
+const FILTER_TONES = {
+  slate: 'bg-slate-500/30 text-white border-slate-400/50',
+  blue: 'bg-blue-500/25 text-blue-200 border-blue-400/50',
+  red: 'bg-red-500/25 text-red-200 border-red-400/50',
+  green: 'bg-green-500/25 text-green-200 border-green-400/50',
+  orange: 'bg-orange-500/25 text-orange-200 border-orange-400/50',
+  cyan: 'bg-cyan-500/25 text-cyan-200 border-cyan-400/50',
+  pink: 'bg-pink-500/25 text-pink-200 border-pink-400/50',
+};
+const PLATOON_TONES = { A: 'blue', B: 'red', C: 'green', D: 'orange', E: 'cyan', F: 'pink' };
 
 export default function GapForecast({ shifts, stations, apparatus, timeOffRequests, onCreateCallback, onOpenStaffing, currentUser }) {
   const [shiftFilter, setShiftFilter] = useState(currentUser?.assigned_shift || 'all');
+  const { platoons } = usePlatoonOptions();
+  const platoonKey = platoons.join('');
 
   const gaps = useMemo(() => computeOpenShifts({ shifts, stations, apparatus, timeOffRequests, days: 14 }), [shifts, stations, apparatus, timeOffRequests]);
 
+  // One filter per platoon the department actually runs.
+  const shiftFilters = useMemo(() => [
+    { id: 'all', label: 'All', tone: 'slate' },
+    ...platoons.map(p => ({ id: p, label: p, tone: PLATOON_TONES[p] || 'slate' })),
+  ], [platoonKey]);
+
   const counts = useMemo(() => {
-    const c = { all: gaps.length, A: 0, B: 0, C: 0 };
-    gaps.forEach(g => { if (c[g.type] !== undefined) c[g.type]++; });
+    const c = { all: gaps.length };
+    platoons.forEach(p => { c[p] = gaps.filter(g => g.type === p).length; });
     return c;
-  }, [gaps]);
+  }, [gaps, platoonKey]);
 
   const filteredGaps = useMemo(() => {
     if (shiftFilter === 'all') return gaps;
@@ -42,16 +55,13 @@ export default function GapForecast({ shifts, stations, apparatus, timeOffReques
           14-Day Gap Forecast
         </h3>
         <div className="flex gap-1">
-          {SHIFT_FILTERS.map(s => (
+          {shiftFilters.map(s => (
             <button
               key={s.id}
               onClick={() => setShiftFilter(s.id)}
               className={`px-2 py-1 rounded text-[11px] font-medium border transition-colors ${
                 shiftFilter === s.id
-                  ? s.color === 'slate' ? 'bg-slate-500/30 text-white border-slate-400/50'
-                    : s.color === 'blue' ? 'bg-blue-500/25 text-blue-200 border-blue-400/50'
-                    : s.color === 'red' ? 'bg-red-500/25 text-red-200 border-red-400/50'
-                    : 'bg-green-500/25 text-green-200 border-green-400/50'
+                  ? FILTER_TONES[s.tone] || FILTER_TONES.slate
                   : 'bg-slate-700/30 text-slate-400 border-transparent hover:text-white'
               }`}
             >

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ import { computeOpenShifts } from '../../utils/openShifts';
 import { ROLE_ORDER } from '../../constants/scheduler';
 
 export default function CallbackManager({ stations, currentUser, shifts = [], apparatus = [], timeOffRequests = [] }) {
+  const { platoons } = usePlatoonOptions();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const queryClient = useQueryClient();
 
@@ -277,9 +279,7 @@ export default function CallbackManager({ stations, currentUser, shifts = [], ap
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-800 border-slate-700 text-white">
-                    <SelectItem value="A">A-Shift</SelectItem>
-                    <SelectItem value="B">B-Shift</SelectItem>
-                    <SelectItem value="C">C-Shift</SelectItem>
+                    {platoons.map(p => <SelectItem key={p} value={p}>{p}-Shift</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>

@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { userDisplayName } from '../../shared/personName.ts';
-import { getShiftForDate, normalizeRotationConfig, rotationCycle, loadRotationConfig } from '../../shared/rotation.ts';
+import { getShiftForDate, normalizeRotationConfig, rotationCycle, loadRotationConfig, isDarkDay } from '../../shared/rotation.ts';
 
 export default async function(req) {
   try {
@@ -61,6 +61,7 @@ export default async function(req) {
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const dateStr = d.toISOString().slice(0, 10);
       const shiftType = getShiftForDate(dateStr, rotation);
+      if (isDarkDay(shiftType)) continue; // Kelly / off day — nobody is scheduled
       activeUsers
         .filter(u => u.assigned_shift === shiftType && !existingKeys.has(`${u.email}-${dateStr}`))
         .forEach(u => {
