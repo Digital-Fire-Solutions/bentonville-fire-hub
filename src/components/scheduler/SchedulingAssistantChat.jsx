@@ -13,8 +13,8 @@ const WELCOME = {
 };
 
 const RUNNING_STATUSES = ['pending', 'running', 'in_progress'];
-const IDLE_MS = 1200;      // quiet time after the last stream update before she is considered done
-const HARD_STOP_MS = 120000; // safety net so the input can never lock up
+const POLL_MS = 2500;        // backup fetch so a missed live update never loses a reply
+const HARD_STOP_MS = 300000; // last-resort unlock so the input can never lock up
 
 export default function SchedulingAssistantChat() {
   const [isOpen, setIsOpen] = useState(false);
@@ -24,10 +24,11 @@ export default function SchedulingAssistantChat() {
   const [conversationId, setConversationId] = useState(null);
   const messagesEndRef = useRef(null);
   const unsubscribeRef = useRef(null);
-  const idleTimerRef = useRef(null);
+  const pollTimerRef = useRef(null);
   const hardTimerRef = useRef(null);
   const latestServerMessagesRef = useRef([]);
   const pendingUserMessageRef = useRef(null);
+  const sentMessageRef = useRef(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -42,7 +43,8 @@ export default function SchedulingAssistantChat() {
   const stopListening = () => {
     if (unsubscribeRef.current) unsubscribeRef.current();
     unsubscribeRef.current = null;
-    clearTimeout(idleTimerRef.current);
+    clearInterval(pollTimerRef.current);
+    pollTimerRef.current = null;
     clearTimeout(hardTimerRef.current);
   };
 
@@ -60,44 +62,73 @@ export default function SchedulingAssistantChat() {
     return transcript;
   };
 
-  const stillWorking = (serverMessages = []) => {
-    const lastReply = [...serverMessages].reverse().find((m) => m.role === 'assistant');
-    if (!lastReply) return true;
+  // Only a reply that lands AFTER the message we just sent counts as finished. Looking at the
+  // newest assistant message alone means the previous turn's answer looks complete, and the
+  // live feed is dropped before the real reply ever arrives.
+  const replyComplete = (serverMessages = []) => {
+    const sent = sentMessageRef.current;
+    if (!sent) return false;
+    let lastUserIndex = -1;
+    serverMessages.forEach((m, i) => {
+      if (m.role === 'user') lastUserIndex = i;
+    });
+    const lastUser = lastUserIndex >= 0 ? serverMessages[lastUserIndex] : null;
+    if (!lastUser || lastUser.content !== sent) return false;
+    const replies = serverMessages.slice(lastUserIndex + 1).filter((m) => m.role === 'assistant');
+    if (!replies.length) return false;
+    const lastReply = replies[replies.length - 1];
     const hasRunningTool = (lastReply.tool_calls || []).some((tc) => RUNNING_STATUSES.includes(tc.status));
-    return hasRunningTool || !lastReply.content;
+    return Boolean(lastReply.content) && !hasRunningTool;
   };
 
-  const settle = () => {
+  const applyServerMessages = (serverMessages) => {
+    latestServerMessagesRef.current = serverMessages;
+    setMessages(buildTranscript(serverMessages));
+    if (pendingUserMessageRef.current && serverMessages.some((m) => m.role === 'user' && m.content === pendingUserMessageRef.current)) {
+      pendingUserMessageRef.current = null;
+    }
+  };
+
+  // Fetch the conversation one last time so the finished reply is on screen even when the
+  // final live update never landed.
+  const settle = async (id) => {
     stopListening();
     pendingUserMessageRef.current = null;
+    sentMessageRef.current = null;
     setIsLoading(false);
+    if (!id) return;
+    try {
+      const conversation = await base44.agents.getConversation(id);
+      if (conversation?.messages) applyServerMessages(conversation.messages);
+    } catch {
+      // keep whatever is already on screen
+    }
   };
 
-  const checkIfDone = () => {
-    if (stillWorking(latestServerMessagesRef.current)) {
-      clearTimeout(idleTimerRef.current);
-      idleTimerRef.current = setTimeout(checkIfDone, IDLE_MS);
-      return;
-    }
-    settle();
+  const pollUntilDone = (id) => {
+    clearInterval(pollTimerRef.current);
+    pollTimerRef.current = setInterval(async () => {
+      let conversation = null;
+      try {
+        conversation = await base44.agents.getConversation(id);
+      } catch {
+        return;
+      }
+      if (!conversation?.messages) return;
+      applyServerMessages(conversation.messages);
+      if (replyComplete(conversation.messages)) settle(id);
+    }, POLL_MS);
   };
 
   const listen = (id) => {
     stopListening();
     unsubscribeRef.current = base44.agents.subscribeToConversation(id, (data) => {
       if (!data?.messages) return;
-      latestServerMessagesRef.current = data.messages;
-      setMessages(buildTranscript(data.messages));
-      if (pendingUserMessageRef.current && data.messages.some((m) => m.role === 'user' && m.content === pendingUserMessageRef.current)) {
-        pendingUserMessageRef.current = null;
-      }
-      clearTimeout(idleTimerRef.current);
-      idleTimerRef.current = setTimeout(checkIfDone, IDLE_MS);
+      applyServerMessages(data.messages);
+      if (replyComplete(data.messages)) settle(id);
     });
-    hardTimerRef.current = setTimeout(() => {
-      setMessages(buildTranscript(latestServerMessagesRef.current));
-      settle();
-    }, HARD_STOP_MS);
+    pollUntilDone(id);
+    hardTimerRef.current = setTimeout(() => settle(id), HARD_STOP_MS);
   };
 
   const initConversation = async () => {
@@ -129,6 +160,7 @@ export default function SchedulingAssistantChat() {
     setInputValue('');
     setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
     pendingUserMessageRef.current = userMessage;
+    sentMessageRef.current = userMessage;
     latestServerMessagesRef.current = [];
     setIsLoading(true);
     listen(id);
@@ -140,6 +172,7 @@ export default function SchedulingAssistantChat() {
       console.error('Error sending message:', error);
       stopListening();
       pendingUserMessageRef.current = null;
+      sentMessageRef.current = null;
       setMessages((prev) => [...prev, {
         role: 'assistant',
         content: 'Sorry, I could not reach the scheduler. Please try again.',
@@ -160,6 +193,7 @@ export default function SchedulingAssistantChat() {
   const resetChat = () => {
     stopListening();
     pendingUserMessageRef.current = null;
+    sentMessageRef.current = null;
     setIsLoading(false);
     setConversationId(null);
     setMessages([WELCOME]);
