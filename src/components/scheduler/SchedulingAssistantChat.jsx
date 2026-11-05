@@ -13,7 +13,7 @@ const WELCOME = {
 };
 
 const RUNNING_STATUSES = ['pending', 'running', 'in_progress'];
-const POLL_MS = 2500;        // backup fetch so a missed live update never loses a reply
+const POLL_MS = 2000;        // backup fetch so a missed live update never loses a reply
 const HARD_STOP_MS = 300000; // last-resort unlock so the input can never lock up
 
 export default function SchedulingAssistantChat() {
@@ -62,12 +62,14 @@ export default function SchedulingAssistantChat() {
     return transcript;
   };
 
-  // Only a reply that lands AFTER the message we just sent counts as finished. Looking at the
-  // newest assistant message alone means the previous turn's answer looks complete, and the
-  // live feed is dropped before the real reply ever arrives.
-  const replyComplete = (serverMessages = []) => {
+  // She answers in several assistant messages, and the in-between ones are placeholders: blank
+  // text with the tool already marked done. Reading any of those as the final answer closed the
+  // live feed mid-run, so the rest of her reply only appeared on the next message. A reply now
+  // has to sit after our request, carry real text, have no tool still running, be reported as
+  // no longer answering by the server, and hold that same state across two checks.
+  const replyComplete = (serverMessages = [], answering = false) => {
     const sent = sentMessageRef.current;
-    if (!sent) return false;
+    if (!sent || answering) return false;
     let lastUserIndex = -1;
     serverMessages.forEach((m, i) => {
       if (m.role === 'user') lastUserIndex = i;
@@ -78,7 +80,13 @@ export default function SchedulingAssistantChat() {
     if (!replies.length) return false;
     const lastReply = replies[replies.length - 1];
     const hasRunningTool = (lastReply.tool_calls || []).some((tc) => RUNNING_STATUSES.includes(tc.status));
-    return Boolean(lastReply.content) && !hasRunningTool;
+    return (lastReply.content || '').trim().length > 0 && !hasRunningTool;
+  };
+
+  const messageSignature = (serverMessages = []) => {
+    const last = serverMessages[serverMessages.length - 1] || {};
+    const tools = (last.tool_calls || []).map((tc) => tc.status).join(',');
+    return `${serverMessages.length}|${last.role || ''}|${(last.content || '').length}|${tools}`;
   };
 
   const applyServerMessages = (serverMessages) => {
@@ -105,8 +113,12 @@ export default function SchedulingAssistantChat() {
     }
   };
 
+  // The poll decides when she is finished; live updates only paint the transcript. That way no
+  // single streaming event can end the wait too early.
   const pollUntilDone = (id) => {
     clearInterval(pollTimerRef.current);
+    let lastSignature = null;
+    let stableTicks = 0;
     pollTimerRef.current = setInterval(async () => {
       let conversation = null;
       try {
@@ -116,16 +128,26 @@ export default function SchedulingAssistantChat() {
       }
       if (!conversation?.messages) return;
       applyServerMessages(conversation.messages);
-      if (replyComplete(conversation.messages)) settle(id);
+
+      const signature = messageSignature(conversation.messages);
+      stableTicks = signature === lastSignature ? stableTicks + 1 : 0;
+      lastSignature = signature;
+
+      if (replyComplete(conversation.messages, conversation.answering) && stableTicks >= 1) {
+        settle(id);
+        return;
+      }
+      // She is no longer answering and nothing has moved for a few ticks — hand the input back
+      // instead of holding it on a run that ended on a bare tool step.
+      if (!conversation.answering && stableTicks >= 3) settle(id);
     }, POLL_MS);
   };
 
   const listen = (id) => {
     stopListening();
     unsubscribeRef.current = base44.agents.subscribeToConversation(id, (data) => {
-      if (!data?.messages) return;
+      if (!data?.messages || !sentMessageRef.current) return;
       applyServerMessages(data.messages);
-      if (replyComplete(data.messages)) settle(id);
     });
     pollUntilDone(id);
     hardTimerRef.current = setTimeout(() => settle(id), HARD_STOP_MS);
