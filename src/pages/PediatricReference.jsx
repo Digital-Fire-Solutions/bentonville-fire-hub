@@ -130,18 +130,18 @@ export default function PediatricReference() {
   return (
     <div className="h-screen overflow-y-auto overflow-x-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       {/* Header with weight category color */}
-      <div className={`${colors.bg} ${colors.text} border-b border-slate-700/50`}>
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+      <div className={`${colors.bg} ${colors.text} border-b border-slate-700/50 sticky top-0 z-30 shadow-lg`}>
+        <div className="max-w-7xl mx-auto px-4 py-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <Link to={createPageUrl('EMSProtocols')}>
-                <button className={`p-2 hover:bg-black/20 rounded-lg transition-colors`}>
-                  <ArrowLeft className="w-6 h-6" />
+                <button className={`p-1.5 hover:bg-black/20 rounded-lg transition-colors`}>
+                  <ArrowLeft className="w-5 h-5" />
                 </button>
               </Link>
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight">{weightCategory}</h1>
-                <p className="text-sm opacity-80">Pediatric Reference</p>
+              <div className="min-w-0 leading-tight">
+                <h1 className="text-base font-bold tracking-tight truncate">{weightCategory}</h1>
+                <p className="text-[10px] opacity-80">Pediatric Reference</p>
               </div>
             </div>
             {isAdmin && (
