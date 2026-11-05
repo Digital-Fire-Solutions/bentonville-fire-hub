@@ -253,7 +253,7 @@ export default function EmployeeScheduler() {
             <PayrollExport users={users} stations={stations} />
           )}
           {isAdmin && activeSection === 'callbacks' && (
-            <CallbackManager stations={stations} currentUser={currentUser} />
+            <CallbackManager stations={stations} currentUser={currentUser} shifts={shifts} apparatus={apparatus} timeOffRequests={timeOffRequests} />
           )}
         </div>
       </ContentContainer>

@@ -5,13 +5,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { TrendingUp, DollarSign, Award } from 'lucide-react';
+import { TrendingUp, DollarSign, Award, ChevronDown } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import GlassCard from '../ui/GlassCard';
 import { parseDateOnly } from '../../utils/dateUtils';
 import { getStationName, getRoleLabel, canFillRole } from '../../constants/scheduler';
 import { getUserDisplayName } from '../utils/userUtils';
+
+const SELECT_CLASS = 'h-8 rounded-md bg-slate-800/60 border border-slate-700/60 text-xs text-white px-2 max-w-[45%]';
+
+const PREVIEW_COUNT = 4;
 
 const formatShiftDate = (d) => {
   const parsed = parseDateOnly(d);
@@ -22,6 +26,12 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
   const [showBidModal, setShowBidModal] = useState(false);
   const [selectedShift, setSelectedShift] = useState(null);
   const [bidAmount, setBidAmount] = useState(0);
+  // The 14-day gap list is long — start folded so it doesn't flood the tab.
+  const [expanded, setExpanded] = useState(false);
+  const [stationFilter, setStationFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [showAll, setShowAll] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: bids = [] } = useQuery({
@@ -150,20 +160,75 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
     }, {});
   }, [bids]);
 
+  const roleOptions = useMemo(() => [...new Set(openShifts.map(s => s.role))].sort(), [openShifts]);
+  const typeOptions = useMemo(() => [...new Set(openShifts.map(s => s.type))].sort(), [openShifts]);
+
+  const filteredShifts = useMemo(() => [
+    ...openShifts
+      .filter(s => (stationFilter === 'all' || s.station === stationFilter))
+      .filter(s => (typeFilter === 'all' || s.type === typeFilter))
+      .filter(s => (roleFilter === 'all' || s.role === roleFilter))
+  ].sort((a, b) => a.date.localeCompare(b.date)), [openShifts, stationFilter, typeFilter, roleFilter]);
+
+  const visibleShifts = showAll ? filteredShifts : filteredShifts.slice(0, PREVIEW_COUNT);
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-emerald-400" />
+      <button onClick={() => setExpanded(v => !v)} className="w-full flex items-center justify-between gap-2 text-left">
+        <h3 className="text-base font-semibold text-white flex items-center gap-2">
+          <TrendingUp className="w-4 h-4 text-emerald-400" />
           Open Shifts
+          {openShifts.length > 0 && (
+            <span className="text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">{openShifts.length}</span>
+          )}
         </h3>
-        <span className="text-xs text-slate-400">{myBids.length} active bids</span>
-      </div>
+        <span className="flex items-center gap-1.5 text-xs text-slate-400 flex-shrink-0">
+          {expanded ? 'Hide' : `${myBids.length} active bid${myBids.length === 1 ? '' : 's'}`}
+          <ChevronDown className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+        </span>
+      </button>
 
-      {openShifts.length > 0 && (
+      {!expanded && openShifts.length > 0 && (
+        <p className="text-xs text-slate-500">
+          {openShifts.length} coverage gap{openShifts.length === 1 ? '' : 's'} over the next 14 days
+        </p>
+      )}
+
+      {expanded && openShifts.length > 0 && (
         <div className="space-y-3">
-          <h4 className="text-sm font-medium text-slate-300">Coverage Needed (next 14 days)</h4>
-          {openShifts.map((shift) => {
+          <div className="flex flex-wrap gap-2">
+            <select
+              value={stationFilter}
+              onChange={(e) => { setStationFilter(e.target.value); setShowAll(false); }}
+              className={SELECT_CLASS}
+              aria-label="Filter by station"
+            >
+              <option value="all">All stations</option>
+              {stations.map(s => <option key={s.id} value={s.id}>{getStationName(stations, s.id)}</option>)}
+            </select>
+            <select
+              value={typeFilter}
+              onChange={(e) => { setTypeFilter(e.target.value); setShowAll(false); }}
+              className={SELECT_CLASS}
+              aria-label="Filter by shift"
+            >
+              <option value="all">All shifts</option>
+              {typeOptions.map(t => <option key={t} value={t}>{t}-Shift</option>)}
+            </select>
+            <select
+              value={roleFilter}
+              onChange={(e) => { setRoleFilter(e.target.value); setShowAll(false); }}
+              className={SELECT_CLASS}
+              aria-label="Filter by role"
+            >
+              <option value="all">All roles</option>
+              {roleOptions.map(r => <option key={r} value={r}>{getRoleLabel(r)}</option>)}
+            </select>
+          </div>
+          {visibleShifts.length === 0 && (
+            <p className="text-xs text-slate-500 text-center py-4">No open shifts match these filters</p>
+          )}
+          {visibleShifts.map((shift) => {
             const hasBid = myBids.some(b =>
               b.shift_date === shift.date &&
               b.station === shift.station &&
@@ -197,7 +262,25 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
               </GlassCard>
             );
           })}
+          {filteredShifts.length > visibleShifts.length && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setShowAll(true)}
+              className="w-full border-slate-600 text-slate-300 hover:bg-slate-800 text-xs"
+            >
+              Show {filteredShifts.length - visibleShifts.length} more
+            </Button>
+          )}
         </div>
+      )}
+
+      {expanded && openShifts.length === 0 && (
+        <GlassCard className="p-6">
+          <p className="text-slate-400 text-center text-sm">
+            All stations meet minimum staffing for the next 14 days
+          </p>
+        </GlassCard>
       )}
 
       {isAdmin && Object.keys(bidsByShift).length > 0 && (
@@ -257,14 +340,6 @@ export default function ShiftBiddingSystem({ openShifts = [], stations = [], cur
             );
           })}
         </div>
-      )}
-
-      {openShifts.length === 0 && (
-        <GlassCard className="p-8">
-          <p className="text-slate-400 text-center text-sm">
-            All stations meet minimum staffing for the next 14 days
-          </p>
-        </GlassCard>
       )}
 
       <Dialog open={showBidModal} onOpenChange={setShowBidModal}>

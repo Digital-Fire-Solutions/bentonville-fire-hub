@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -12,9 +12,11 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { getUserDisplayName } from '../utils/userUtils';
 import GlassCard from '../ui/GlassCard';
+import ShiftBiddingSystem from './ShiftBiddingSystem';
+import { computeOpenShifts } from '../../utils/openShifts';
 import { ROLE_ORDER } from '../../constants/scheduler';
 
-export default function CallbackManager({ stations, currentUser }) {
+export default function CallbackManager({ stations, currentUser, shifts = [], apparatus = [], timeOffRequests = [] }) {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const queryClient = useQueryClient();
 
@@ -142,6 +144,11 @@ export default function CallbackManager({ stations, currentUser }) {
     onError: (e) => toast.error(e?.response?.data?.error || 'Could not accept callback'),
   });
 
+  const openShifts = useMemo(
+    () => computeOpenShifts({ shifts, stations, apparatus, timeOffRequests, days: 14 }),
+    [shifts, stations, apparatus, timeOffRequests]
+  );
+
   const openCallbacks = callbacks.filter(c => c.status === 'open');
   const isAdmin = currentUser?.role === 'admin';
 
@@ -247,6 +254,10 @@ export default function CallbackManager({ stations, currentUser }) {
           })}
         </div>
       )}
+
+      <GlassCard className="p-4">
+        <ShiftBiddingSystem openShifts={openShifts} stations={stations} currentUser={currentUser} isAdmin={isAdmin} />
+      </GlassCard>
 
       <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
         <DialogContent className="bg-slate-900 border-slate-700/50 text-white max-w-[95vw] sm:max-w-md !fixed !top-[50%] !left-[50%] !-translate-x-1/2 !-translate-y-1/2">

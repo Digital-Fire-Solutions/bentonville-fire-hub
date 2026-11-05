@@ -5,9 +5,7 @@ import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
 import ShiftSwapCard from '../ShiftSwapCard';
 import SmartTimeOffCard from './SmartTimeOffCard';
-import ShiftBiddingSystem from '../ShiftBiddingSystem';
 import RequestsToolbar from '../requests/RequestsToolbar';
-import { computeOpenShifts } from '../../../utils/openShifts';
 import { getTimeOffCoverage } from '../../../utils/requestCoverage';
 import { isSwapPending, isSwapDeclined } from '../../../utils/swapUtils';
 import { filterActiveShifts } from '../../../utils/shiftUtils';
@@ -29,11 +27,6 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stat
   const [stationFilter, setStationFilter] = useState('all');
   const [userFilter, setUserFilter] = useState('all');
   const [isBulkApproving, setIsBulkApproving] = useState(false);
-
-  const openShifts = useMemo(
-    () => computeOpenShifts({ shifts, stations, apparatus, timeOffRequests: allTimeOffRequests, days: 14 }),
-    [shifts, stations, apparatus, allTimeOffRequests]
-  );
 
   const myEmail = currentUser?.email;
 
@@ -200,12 +193,6 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stat
               ))}
             </div>
           )}
-        </GlassCard>
-      )}
-
-      {showSwaps && (
-        <GlassCard className="p-4">
-          <ShiftBiddingSystem openShifts={openShifts} stations={stations} currentUser={currentUser} isAdmin={isAdmin} />
         </GlassCard>
       )}
     </div>
