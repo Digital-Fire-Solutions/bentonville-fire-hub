@@ -17,6 +17,7 @@ const LINDA_AVATAR = 'https://base44.app/api/apps/691e6615851305b0a2ce7c54/files
 const RUNNING_STATUSES = ['pending', 'running', 'in_progress'];
 const POLL_MS = 700;         // backup fetch so a missed live update never loses a reply
 const HARD_STOP_MS = 300000; // last-resort unlock so the input can never lock up
+const STORAGE_PREFIX = 'mrs-linda-conversation::';
 
 export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 md:bottom-6 right-4' }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -24,6 +25,7 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState(null);
+  const [storageKey, setStorageKey] = useState(null);
   const messagesEndRef = useRef(null);
   const unsubscribeRef = useRef(null);
   const pollTimerRef = useRef(null);
@@ -38,9 +40,26 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
 
   useEffect(() => () => stopListening(), []);
 
+  // Her thread follows the person, not the page. Keyed by the signed-in user so a shared
+  // station tablet never hands one crew member another's conversation.
   useEffect(() => {
-    if (isOpen && !conversationId) initConversation();
-  }, [isOpen]);
+    let cancelled = false;
+    base44.auth
+      .me()
+      .then((user) => {
+        if (!cancelled) setStorageKey(user?.email ? `${STORAGE_PREFIX}${user.email}` : '');
+      })
+      .catch(() => {
+        if (!cancelled) setStorageKey('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isOpen && !conversationId && storageKey !== null) openConversation();
+  }, [isOpen, conversationId, storageKey]);
 
   const stopListening = () => {
     if (unsubscribeRef.current) unsubscribeRef.current();
@@ -159,7 +178,11 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
     hardTimerRef.current = setTimeout(() => settle(id), HARD_STOP_MS);
   };
 
-  const initConversation = async () => {
+  const remember = (id) => {
+    if (storageKey) localStorage.setItem(storageKey, id);
+  };
+
+  const createConversation = async () => {
     try {
       const conversation = await base44.agents.createConversation({
         agent_name: 'scheduling_assistant',
@@ -167,6 +190,7 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
       });
       setConversationId(conversation.id);
       setMessages([WELCOME]);
+      remember(conversation.id);
       return conversation.id;
     } catch (error) {
       console.error('Error creating conversation:', error);
@@ -175,13 +199,32 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
     }
   };
 
+  // Pick the thread back up where she left it — home, schedule or training, same conversation.
+  const openConversation = async () => {
+    const saved = storageKey ? localStorage.getItem(storageKey) : null;
+    if (saved) {
+      try {
+        const conversation = await base44.agents.getConversation(saved);
+        if (conversation?.id) {
+          setConversationId(conversation.id);
+          applyServerMessages(conversation.messages || []);
+          return conversation.id;
+        }
+      } catch {
+        // Stale or removed thread — a fresh one starts below.
+      }
+      localStorage.removeItem(storageKey);
+    }
+    return createConversation();
+  };
+
   const handleSend = async (text) => {
     const userMessage = (typeof text === 'string' ? text : inputValue).trim();
     if (!userMessage || isLoading) return;
 
     let id = conversationId;
     if (!id) {
-      id = await initConversation();
+      id = await openConversation();
       if (!id) return;
     }
 
@@ -223,9 +266,10 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
     pendingUserMessageRef.current = null;
     sentMessageRef.current = null;
     setIsLoading(false);
+    if (storageKey) localStorage.removeItem(storageKey);
     setConversationId(null);
     setMessages([WELCOME]);
-    initConversation();
+    createConversation();
   };
 
   return (
