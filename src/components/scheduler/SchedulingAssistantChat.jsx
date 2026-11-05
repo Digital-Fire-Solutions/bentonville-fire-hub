@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 
 const WELCOME = {
   role: 'assistant',
-  content: "Morning, dear. I keep the roster for this house.\n\n- **Time off** — tell me the dates and I'll file it\n- **Shift swaps** — say who and which shift\n- **Your schedule** — next shifts, leave balance\n- **Coverage** — who's short and where\n\nTell me what you need and I'll enter it straight away.",
+  content: "Morning, dear. Mrs. Linda here — I keep the roster for this house.\n\n- **Time off** — tell me the dates and I'll file it\n- **Shift swaps** — say who and which shift\n- **Your schedule** — next shifts, leave balance\n- **Coverage** — who's short and where\n\nTell me what you need and I'll enter it straight away.",
 };
 
 const RUNNING_STATUSES = ['pending', 'running', 'in_progress'];
@@ -161,7 +161,7 @@ export default function SchedulingAssistantChat() {
     try {
       const conversation = await base44.agents.createConversation({
         agent_name: 'scheduling_assistant',
-        metadata: { name: 'Scheduling Assistant' },
+        metadata: { name: 'Mrs. Linda' },
       });
       setConversationId(conversation.id);
       setMessages([WELCOME]);
@@ -257,7 +257,7 @@ export default function SchedulingAssistantChat() {
                   <Sparkles className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-white text-sm font-semibold">Scheduling Assistant</h3>
+                  <h3 className="text-white text-sm font-semibold">Mrs. Linda</h3>
                   <p className="text-slate-400 text-xs">Time off, swaps, coverage, callbacks</p>
                 </div>
               </div>
