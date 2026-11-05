@@ -458,7 +458,11 @@ export default function UserProfileSystem({ currentUserEmail }) {
     const matchesSearch = 
       fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesShift = shiftFilter === 'all' || user.assigned_shift === shiftFilter;
+    const matchesShift = shiftFilter === 'all'
+      ? true
+      : shiftFilter === 'unassigned'
+        ? !user.assigned_shift
+        : user.assigned_shift === shiftFilter;
     return matchesSearch && matchesShift;
   });
 
@@ -476,14 +480,15 @@ export default function UserProfileSystem({ currentUserEmail }) {
           />
         </div>
         <Select value={shiftFilter} onValueChange={setShiftFilter}>
-          <SelectTrigger className="w-32 bg-slate-700/50 border-slate-600/50 text-white">
+          <SelectTrigger className="w-36 bg-slate-700/50 border-slate-600/50 text-white">
             <SelectValue placeholder="Shift" />
           </SelectTrigger>
-          <SelectContent className="bg-slate-800 border-slate-700">
-            <SelectItem value="all">All Shifts</SelectItem>
-            <SelectItem value="A">A-Shift</SelectItem>
-            <SelectItem value="B">B-Shift</SelectItem>
-            <SelectItem value="C">C-Shift</SelectItem>
+          <SelectContent className="bg-slate-800 border-slate-700 text-white">
+            <SelectItem value="all" className="text-white focus:bg-slate-700 focus:text-white">All Shifts</SelectItem>
+            <SelectItem value="A" className="text-white focus:bg-slate-700 focus:text-white">A-Shift</SelectItem>
+            <SelectItem value="B" className="text-white focus:bg-slate-700 focus:text-white">B-Shift</SelectItem>
+            <SelectItem value="C" className="text-white focus:bg-slate-700 focus:text-white">C-Shift</SelectItem>
+            <SelectItem value="unassigned" className="text-white focus:bg-slate-700 focus:text-white">Unassigned</SelectItem>
           </SelectContent>
         </Select>
       </div>
