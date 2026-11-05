@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { ExternalLink, Link2, Zap, Eye, EyeOff, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
@@ -20,7 +21,38 @@ export default function QuickLinksMenu({ compact = false }) {
   const [showSettings, setShowSettings] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const buttonRef = React.useRef(null);
+  const [anchor, setAnchor] = useState(null);
   const queryClient = useQueryClient();
+
+  // Place the panel directly under the button, right edges aligned, so it reads as
+  // something that dropped out of the button rather than a centered dialog.
+  const measure = useCallback(() => {
+    const el = buttonRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    setAnchor({
+      top: rect.bottom + 10,
+      right: Math.max(12, window.innerWidth - rect.right),
+      width: Math.min(256, window.innerWidth - 24),
+      caretRight: Math.max(14, rect.width / 2 - 6),
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    measure();
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', measure, true);
+    return () => {
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure, true);
+    };
+  }, [isOpen, measure]);
+
+  const toggleOpen = () => {
+    if (!isOpen) measure();
+    setIsOpen((open) => !open);
+  };
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -92,7 +124,7 @@ export default function QuickLinksMenu({ compact = false }) {
         ref={buttonRef}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={toggleOpen}
         className="relative bg-cyan-500/20 hover:bg-cyan-500/30 rounded-xl transition-all duration-200 border border-cyan-500/30 hover:border-cyan-400/50 shadow-lg group px-3 py-2 flex items-center gap-2"
       >
         <Zap className="w-4 h-4 text-cyan-400 group-hover:text-cyan-300 transition-colors" />
@@ -100,25 +132,33 @@ export default function QuickLinksMenu({ compact = false }) {
       </motion.button>
 
       <AnimatePresence>
-        {isOpen && (
+        {isOpen && createPortal(
           <>
-            {/* Backdrop */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/40 z-[99998]" 
-              onClick={() => setIsOpen(false)}
-            />
-            
-            {/* Centered Modal */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-48px)] sm:w-64 max-h-[80vh] bg-slate-900 rounded-2xl shadow-2xl shadow-black/70 overflow-hidden z-[99999]"
-            >
+            {/* Click-away layer — undimmed, this is a popover, not a dialog */}
+            <div className="fixed inset-0 z-[99998]" onClick={() => setIsOpen(false)} />
+
+            {/* Panel anchored to the button, dropping down from it */}
+            {anchor && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, y: -8 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: -6 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  top: anchor.top,
+                  right: anchor.right,
+                  width: anchor.width,
+                  transformOrigin: `calc(100% - ${anchor.caretRight + 6}px) top`,
+                }}
+                className="fixed z-[99999]"
+              >
+                {/* Caret pointing up at the button */}
+                <div
+                  className="absolute -top-[6px] h-3 w-3 rotate-45 bg-slate-900 border-l border-t border-white/10"
+                  style={{ right: anchor.caretRight }}
+                />
+
+                <div className="relative max-h-[70vh] bg-slate-900 border border-white/10 rounded-2xl shadow-2xl shadow-black/70 overflow-hidden">
               {/* Header */}
               <div className="px-3 py-2 sm:px-4 sm:py-3 border-b border-white/5 bg-gradient-to-r from-cyan-500/10 to-transparent flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -176,8 +216,11 @@ export default function QuickLinksMenu({ compact = false }) {
                   ))}
                 </div>
               )}
-            </motion.div>
-          </>
+                </div>
+              </motion.div>
+            )}
+          </>,
+          document.body
         )}
       </AnimatePresence>
     </>
