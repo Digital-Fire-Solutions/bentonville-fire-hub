@@ -9,11 +9,11 @@ import { toast } from 'sonner';
 
 const WELCOME = {
   role: 'assistant',
-  content: "Hi! I'm your scheduling assistant. I can help you with:\n\n- **Request time off** — just tell me the dates and type\n- **Request a shift swap** — tell me who and when\n- **Check your schedule** — upcoming shifts, leave balance\n- **Coverage** — which stations are short and where the open shifts are\n- **View open callbacks** and accept OT opportunities\n\nAdmins can also approve requests, edit shifts, and launch callbacks. What do you need?",
+  content: "Morning, dear. I keep the roster for this house.\n\n- **Time off** — tell me the dates and I'll file it\n- **Shift swaps** — say who and which shift\n- **Your schedule** — next shifts, leave balance\n- **Coverage** — who's short and where\n\nTell me what you need and I'll enter it straight away.",
 };
 
 const RUNNING_STATUSES = ['pending', 'running', 'in_progress'];
-const POLL_MS = 2000;        // backup fetch so a missed live update never loses a reply
+const POLL_MS = 700;         // backup fetch so a missed live update never loses a reply
 const HARD_STOP_MS = 300000; // last-resort unlock so the input can never lock up
 
 export default function SchedulingAssistantChat() {
@@ -279,7 +279,7 @@ export default function SchedulingAssistantChat() {
               {isLoading && messages[messages.length - 1]?.role === 'user' && (
                 <div className="flex items-center gap-2 text-slate-400 text-xs pl-2">
                   <Loader2 className="w-3 h-3 animate-spin" />
-                  <span>Working on it…</span>
+                  <span>One moment, dear…</span>
                 </div>
               )}
               <div ref={messagesEndRef} />
