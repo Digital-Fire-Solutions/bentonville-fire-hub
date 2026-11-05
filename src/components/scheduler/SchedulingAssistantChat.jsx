@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Sparkles, X, Send, Loader2, Mic, Check } from 'lucide-react';
+import { X, Send, Loader2, Mic, Check } from 'lucide-react';
 import useSpeechRecognition from '@/hooks/useSpeechRecognition';
 import AssistantStarters from '@/components/scheduler/AssistantStarters';
 import ReactMarkdown from 'react-markdown';
@@ -11,6 +11,8 @@ const WELCOME = {
   role: 'assistant',
   content: "Morning, dear. Mrs. Linda here — I keep the roster for this house.\n\n- **Time off** — tell me the dates and I'll file it\n- **Shift swaps** — say who and which shift\n- **Your schedule** — next shifts, leave balance\n- **Coverage** — who's short and where\n\nTell me what you need and I'll enter it straight away.",
 };
+
+const LINDA_AVATAR = 'https://base44.app/api/apps/691e6615851305b0a2ce7c54/files/mp/public/691e6615851305b0a2ce7c54/a21c09739_MrsLinda.jpg';
 
 const RUNNING_STATUSES = ['pending', 'running', 'in_progress'];
 const POLL_MS = 700;         // backup fetch so a missed live update never loses a reply
@@ -237,7 +239,7 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
             onClick={() => setIsOpen(true)}
             className={`fixed z-[9999] w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 shadow-2xl shadow-indigo-500/40 flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20 ${bubbleClassName}`}
           >
-            <Sparkles className="w-6 h-6 text-white" />
+            <img src={LINDA_AVATAR} alt="Mrs. Linda" className="w-full h-full object-cover rounded-full" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -253,8 +255,8 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
             {/* Header */}
             <div className="flex items-center justify-between p-3 border-b border-slate-700/50 bg-slate-900/80">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 text-white" />
+                <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 ring-1 ring-indigo-400/40">
+                  <img src={LINDA_AVATAR} alt="Mrs. Linda" className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <h3 className="text-white text-sm font-semibold">Mrs. Linda</h3>
