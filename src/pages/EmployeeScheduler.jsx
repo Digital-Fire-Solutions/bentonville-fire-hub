@@ -30,7 +30,6 @@ import DashboardTab from '../components/scheduler/tabs/DashboardTab';
 import CalendarTab from '../components/scheduler/tabs/CalendarTab';
 import RequestsTab from '../components/scheduler/tabs/RequestsTab';
 import CallbackManager from '../components/scheduler/CallbackManager';
-import ReportBuilder from '../components/scheduler/ReportBuilder';
 import SchedulingAssistantChat from '../components/scheduler/SchedulingAssistantChat';
 import AdminCommandCenter from '../components/scheduler/admin/AdminCommandCenter';
 
@@ -133,7 +132,6 @@ export default function EmployeeScheduler() {
     { id: 'requests', label: 'Requests', icon: TrendingUp, badge: isAdmin && pendingRequests.length ? pendingRequests.length : null },
     ...(isAdmin ? [
       { id: 'payroll', label: 'Payroll Export', icon: FileText, divider: true },
-      { id: 'reports', label: 'Reports', icon: FileText },
       { id: 'callbacks', label: 'Callbacks', icon: Phone },
     ] : []),
   ];
@@ -170,7 +168,7 @@ export default function EmployeeScheduler() {
           >
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
             <span className="text-sm font-medium hidden sm:inline">
-              {activeSection === 'dashboard' ? 'My Dashboard' : activeSection === 'calendar' ? 'Calendar' : activeSection === 'requests' ? 'Requests' : activeSection === 'payroll' ? 'Payroll' : activeSection === 'reports' ? 'Reports' : activeSection === 'callbacks' ? 'Callbacks' : 'Menu'}
+              {activeSection === 'dashboard' ? 'My Dashboard' : activeSection === 'calendar' ? 'Calendar' : activeSection === 'requests' ? 'Requests' : activeSection === 'payroll' ? 'Payroll' : activeSection === 'callbacks' ? 'Callbacks' : 'Menu'}
             </span>
           </button>
         }
@@ -254,9 +252,6 @@ export default function EmployeeScheduler() {
           )}
           {isAdmin && activeSection === 'payroll' && (
             <PayrollExport users={users} stations={stations} />
-          )}
-          {isAdmin && activeSection === 'reports' && (
-            <ReportBuilder stations={stations} users={users} />
           )}
           {isAdmin && activeSection === 'callbacks' && (
             <CallbackManager stations={stations} currentUser={currentUser} />
