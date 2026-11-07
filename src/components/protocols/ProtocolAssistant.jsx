@@ -146,7 +146,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0, opacity: 0 }}
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-20 md:bottom-6 left-4 z-[9999] w-16 h-16 rounded-full shadow-lg overflow-hidden border-2 bg-slate-900 transition-all hover:scale-105"
+          className="fixed bottom-20 md:bottom-6 right-4 z-[9999] w-16 h-16 rounded-full shadow-lg overflow-hidden border-2 bg-slate-900 transition-all hover:scale-105"
           style={{ borderColor: assistantBorder }}>
             <img src={assistantImage} alt={assistantName} className="w-full h-full object-cover" />
           </motion.button>
@@ -160,7 +160,7 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
           initial={{ opacity: 0, y: 20, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          className="fixed left-3 right-3 bottom-24 max-h-[72vh] h-[460px] md:left-6 md:right-auto md:bottom-6 md:w-[340px] md:h-[460px] md:max-h-[78vh] z-[9999] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+          className="fixed left-3 right-3 bottom-24 max-h-[72vh] h-[460px] md:left-auto md:right-6 md:bottom-6 md:w-[340px] md:h-[460px] md:max-h-[78vh] z-[9999] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
           >
 
             {/* Header */}

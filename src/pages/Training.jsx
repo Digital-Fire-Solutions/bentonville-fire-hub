@@ -289,7 +289,7 @@ export default function Training() {
         {activeTab === 'admin' && isAdmin && <AdminCEUOverview currentUser={currentUser} isTrainingOfficer={currentUser?.role === 'training_officer'} />}
       </ContentContainer>
 
-      <SchedulingAssistantChat bubbleClassName="bottom-40 md:bottom-8 left-4" />
+      <SchedulingAssistantChat bubbleClassName="bottom-40 md:bottom-8 right-4" />
 
       {aiEnabled && <ScenarioGenerator isOpen={showScenarioGen} onClose={() => setShowScenarioGen(false)} />}
 

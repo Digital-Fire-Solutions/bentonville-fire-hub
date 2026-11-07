@@ -19,7 +19,7 @@ const POLL_MS = 700;         // backup fetch so a missed live update never loses
 const HARD_STOP_MS = 300000; // last-resort unlock so the input can never lock up
 const STORAGE_PREFIX = 'mrs-linda-conversation::';
 
-export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 md:bottom-6 left-4' }) {
+export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 md:bottom-6 right-4' }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([WELCOME]);
   const [inputValue, setInputValue] = useState('');
@@ -294,7 +294,7 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed left-3 right-3 bottom-24 max-h-[72vh] h-[460px] md:left-6 md:right-auto md:bottom-6 md:w-[340px] md:h-[460px] md:max-h-[78vh] z-[9999] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            className="fixed left-3 right-3 bottom-24 max-h-[72vh] h-[460px] md:left-auto md:right-6 md:bottom-6 md:w-[340px] md:h-[460px] md:max-h-[78vh] z-[9999] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-3 shrink-0" style={{ backgroundColor: '#4f46e5' }}>
