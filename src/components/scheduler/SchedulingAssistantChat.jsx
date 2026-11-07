@@ -281,9 +281,9 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className={`fixed z-[9999] w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 shadow-2xl shadow-indigo-500/40 flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20 ${bubbleClassName}`}
+            className={`fixed z-[9999] w-16 h-16 rounded-full shadow-lg overflow-hidden border-2 border-indigo-400 bg-slate-900 transition-all hover:scale-105 ${bubbleClassName}`}
           >
-            <img src={LINDA_AVATAR} alt="Mrs. Linda" className="w-full h-full object-cover rounded-full" />
+            <img src={LINDA_AVATAR} alt="Mrs. Linda" className="w-full h-full object-cover" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -294,10 +294,10 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed inset-0 md:inset-auto md:bottom-6 md:right-6 md:w-[400px] md:h-[600px] z-[9999] bg-slate-900/95 backdrop-blur-xl border border-indigo-500/30 md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            className="fixed inset-0 md:inset-auto md:bottom-6 md:right-4 md:w-[380px] md:h-[500px] md:max-h-[80vh] z-[9999] bg-slate-900 border border-slate-700 md:rounded-2xl shadow-2xl flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:pt-0 md:pb-0"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-3 border-b border-slate-700/50 bg-slate-900/80">
+            <div className="flex items-center justify-between p-3 border-b border-slate-700/50 bg-slate-900/80 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 ring-1 ring-indigo-400/40">
                   <img src={LINDA_AVATAR} alt="Mrs. Linda" className="w-full h-full object-cover" />
@@ -308,11 +308,16 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={resetChat} className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors" title="New conversation">
+                <button onClick={resetChat} className="text-slate-300 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition-colors" title="New conversation">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
                 </button>
-                <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition-colors">
-                  <X className="w-4 h-4" />
+                <button
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close chat"
+                  title="Close"
+                  className="text-white p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 transition-colors"
+                >
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
