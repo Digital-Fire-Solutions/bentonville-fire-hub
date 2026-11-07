@@ -6,6 +6,7 @@ import AssistantStarters from '@/components/scheduler/AssistantStarters';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
+import { linkifyPhones, safeUrlTransform } from '@/utils/phoneLink';
 
 const WELCOME = {
   role: 'assistant',
@@ -397,7 +398,15 @@ function MessageBubble({ message }) {
           </div>
         ) : (
           <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl rounded-tl-sm px-2.5 py-1.5 max-w-[85%]">
-            <ReactMarkdown className="text-slate-200 text-[13px] leading-snug prose prose-sm prose-invert prose-p:my-0.5 prose-ul:my-0.5 prose-li:my-0 whitespace-pre-wrap break-words">{message.content}</ReactMarkdown>
+            <ReactMarkdown
+              className="text-slate-200 text-[13px] leading-snug prose prose-sm prose-invert prose-p:my-0.5 prose-ul:my-0.5 prose-li:my-0 whitespace-pre-wrap break-words"
+              urlTransform={safeUrlTransform}
+              components={{
+                a: ({ node, ...props }) => (
+                  <a {...props} className="text-indigo-300 font-semibold underline underline-offset-2" />
+                )
+              }}
+            >{linkifyPhones(message.content)}</ReactMarkdown>
           </div>
         )
       )}
