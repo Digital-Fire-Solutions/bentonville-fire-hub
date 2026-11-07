@@ -19,7 +19,7 @@ const POLL_MS = 700;         // backup fetch so a missed live update never loses
 const HARD_STOP_MS = 300000; // last-resort unlock so the input can never lock up
 const STORAGE_PREFIX = 'mrs-linda-conversation::';
 
-export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 md:bottom-6 right-4' }) {
+export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 md:bottom-6 left-4' }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([WELCOME]);
   const [inputValue, setInputValue] = useState('');
@@ -294,28 +294,28 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed inset-0 md:inset-auto md:bottom-6 md:right-4 md:w-[380px] md:h-[500px] md:max-h-[80vh] z-[9999] bg-slate-900 border border-slate-700 md:rounded-2xl shadow-2xl flex flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:pt-0 md:pb-0"
+            className="fixed left-3 right-3 bottom-24 max-h-[72vh] h-[460px] md:left-6 md:right-auto md:bottom-6 md:w-[340px] md:h-[460px] md:max-h-[78vh] z-[9999] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-3 border-b border-slate-700/50 bg-slate-900/80 shrink-0">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 ring-1 ring-indigo-400/40">
+            <div className="flex items-center justify-between p-3 shrink-0" style={{ backgroundColor: '#4f46e5' }}>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border-2 border-white/30">
                   <img src={LINDA_AVATAR} alt="Mrs. Linda" className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <h3 className="text-white text-sm font-semibold">Mrs. Linda</h3>
-                  <p className="text-slate-400 text-xs">Time off, swaps, coverage, callbacks</p>
+                  <p className="text-white/70 text-xs">Time off, swaps, coverage, callbacks</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={resetChat} className="text-slate-300 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition-colors" title="New conversation">
+                <button onClick={resetChat} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors" title="New conversation">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
                 </button>
                 <button
                   onClick={() => setIsOpen(false)}
                   aria-label="Close chat"
                   title="Close"
-                  className="text-white p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 transition-colors"
+                  className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -337,7 +337,7 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
             </div>
 
             {/* Input */}
-            <div className="p-3 border-t border-slate-700/50 bg-slate-900/80">
+            <div className="p-3 border-t border-slate-700 bg-slate-800/50 shrink-0">
               {messages.length === 1 && <AssistantStarters onSelect={handleSend} disabled={isLoading} />}
               {isListening && (
                 <div className="flex items-center gap-2 text-red-300 text-xs mb-2">
