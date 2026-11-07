@@ -34,9 +34,11 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
   const latestServerMessagesRef = useRef([]);
   const pendingUserMessageRef = useRef(null);
   const sentMessageRef = useRef(null);
+  const messageStoreRef = useRef({ conversationId: null, messages: [] });
+  const lastSignatureRef = useRef(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: isLoading ? 'auto' : 'smooth' });
   }, [messages]);
 
   useEffect(() => () => stopListening(), []);
@@ -72,17 +74,25 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
 
   // Builds the transcript from the server's own message list so tool call states
   // update live, plus the message the user just sent that the server hasn't echoed yet.
-  const buildTranscript = (serverMessages = []) => {
+  const buildTranscript = (serverMessages = [], pending = null) => {
     const rendered = serverMessages
       .filter((m) => (m.content || '').trim() || m.tool_calls?.length)
-      .map((m) => ({ role: m.role, content: (m.content || '').trim(), tool_calls: m.tool_calls }));
+      .map((m) => ({
+        key: m.id || `${m.role}-${m.content || ''}`,
+        role: m.role,
+        content: (m.content || '').trim(),
+        tool_calls: m.tool_calls,
+      }));
+    const echoed = pending && serverMessages.some((m) => m.role === 'user' && m.content === pending);
     const transcript = [WELCOME, ...rendered];
-    const pending = pendingUserMessageRef.current;
-    if (pending && !serverMessages.some((m) => m.role === 'user' && m.content === pending)) {
-      transcript.push({ role: 'user', content: pending });
-    }
+    if (pending && !echoed) transcript.push({ key: 'pending', role: 'user', content: pending });
     return transcript;
   };
+
+  const transcriptSignature = (list = []) =>
+    list
+      .map((m) => `${m.role}|${m.content}|${(m.tool_calls || []).map((tc) => tc.status).join(',')}`)
+      .join('~');
 
   // She answers in several assistant messages, and the in-between ones are placeholders: blank
   // text with the tool already marked done. Reading any of those as the final answer closed the
@@ -111,12 +121,43 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
     return `${serverMessages.length}|${last.role || ''}|${(last.content || '').length}|${tools}`;
   };
 
-  const applyServerMessages = (serverMessages) => {
-    latestServerMessagesRef.current = serverMessages;
-    setMessages(buildTranscript(serverMessages));
-    if (pendingUserMessageRef.current && serverMessages.some((m) => m.role === 'user' && m.content === pendingUserMessageRef.current)) {
+  // She streams updates over the socket while a slower poll reads the whole thread, and the two
+  // views arrive in different shapes. Painting either one straight to the screen made finished
+  // bubbles blink out and back. Both now feed one store keyed by message id that only ever grows.
+  const applyServerMessages = (id, incoming = []) => {
+    if (messageStoreRef.current.conversationId !== id) {
+      messageStoreRef.current = { conversationId: id, messages: [] };
+    }
+    const store = messageStoreRef.current;
+    const index = new Map(store.messages.map((m, i) => [m.id, i]));
+    incoming.forEach((m) => {
+      if (!m?.id) return;
+      const at = index.get(m.id);
+      if (at === undefined) {
+        index.set(m.id, store.messages.length);
+        store.messages.push(m);
+        return;
+      }
+      const prev = store.messages[at];
+      store.messages[at] = {
+        ...prev,
+        ...m,
+        // A placeholder update must never blank out text already on screen.
+        content: (m.content || '').trim() ? m.content : prev.content,
+      };
+    });
+    latestServerMessagesRef.current = store.messages;
+
+    const pending = pendingUserMessageRef.current;
+    if (pending && store.messages.some((m) => m.role === 'user' && m.content === pending)) {
       pendingUserMessageRef.current = null;
     }
+
+    const next = buildTranscript(store.messages, pendingUserMessageRef.current);
+    const signature = transcriptSignature(next);
+    if (signature === lastSignatureRef.current) return;
+    lastSignatureRef.current = signature;
+    setMessages(next);
   };
 
   // Fetch the conversation one last time so the finished reply is on screen even when the
@@ -129,7 +170,7 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
     if (!id) return;
     try {
       const conversation = await base44.agents.getConversation(id);
-      if (conversation?.messages) applyServerMessages(conversation.messages);
+      if (conversation?.messages) applyServerMessages(id, conversation.messages);
     } catch {
       // keep whatever is already on screen
     }
@@ -149,17 +190,19 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
         return;
       }
       if (!conversation?.messages) return;
-      applyServerMessages(conversation.messages);
+      applyServerMessages(id, conversation.messages);
 
-      const signature = messageSignature(conversation.messages);
+      // Judge completion on the merged thread, never on one view's snapshot.
+      const merged = latestServerMessagesRef.current;
+      const signature = messageSignature(merged);
       stableTicks = signature === lastSignature ? stableTicks + 1 : 0;
       lastSignature = signature;
 
-      const lastMessage = conversation.messages[conversation.messages.length - 1] || {};
+      const lastMessage = merged[merged.length - 1] || {};
       const noRunningTool = (lastMessage.tool_calls || []).every(
         (tc) => !RUNNING_STATUSES.includes(tc.status)
       );
-      if (replyComplete(conversation.messages) && stableTicks >= 1) {
+      if (replyComplete(merged) && stableTicks >= 1) {
         settle(id);
         return;
       }
@@ -173,7 +216,7 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
     stopListening();
     unsubscribeRef.current = base44.agents.subscribeToConversation(id, (data) => {
       if (!data?.messages || !sentMessageRef.current) return;
-      applyServerMessages(data.messages);
+      applyServerMessages(id, data.messages);
     });
     pollUntilDone(id);
     hardTimerRef.current = setTimeout(() => settle(id), HARD_STOP_MS);
@@ -190,6 +233,8 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
         metadata: { name: 'Mrs. Linda' },
       });
       setConversationId(conversation.id);
+      messageStoreRef.current = { conversationId: null, messages: [] };
+      lastSignatureRef.current = null;
       setMessages([WELCOME]);
       remember(conversation.id);
       return conversation.id;
@@ -208,7 +253,7 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
         const conversation = await base44.agents.getConversation(saved);
         if (conversation?.id) {
           setConversationId(conversation.id);
-          applyServerMessages(conversation.messages || []);
+          applyServerMessages(conversation.id, conversation.messages || []);
           return conversation.id;
         }
       } catch {
@@ -233,7 +278,6 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
     setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
     pendingUserMessageRef.current = userMessage;
     sentMessageRef.current = userMessage;
-    latestServerMessagesRef.current = [];
     setIsLoading(true);
     listen(id);
 
@@ -266,6 +310,8 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
     stopListening();
     pendingUserMessageRef.current = null;
     sentMessageRef.current = null;
+    messageStoreRef.current = { conversationId: null, messages: [] };
+    lastSignatureRef.current = null;
     setIsLoading(false);
     if (storageKey) localStorage.removeItem(storageKey);
     setConversationId(null);
@@ -326,9 +372,9 @@ export default function SchedulingAssistantChat({ bubbleClassName = 'bottom-20 m
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {messages.map((msg, i) => (
-                <MessageBubble key={i} message={msg} />
+                <MessageBubble key={msg.key ?? i} message={msg} />
               ))}
-              {isLoading && messages[messages.length - 1]?.role === 'user' && (
+              {isLoading && (
                 <div className="flex items-center gap-2 text-slate-400 text-xs pl-2">
                   <Loader2 className="w-3 h-3 animate-spin" />
                   <span>One moment, dear…</span>
