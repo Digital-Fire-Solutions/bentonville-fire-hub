@@ -1,14 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { X, Send, Loader2, MessageSquare, Minimize2, Maximize2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { X, Send, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 
 export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = false, isFire = false }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -22,7 +19,8 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
   'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/cb702d170_Gemini_Generated_Image_mmylv5mmylv5mmyl.png' :
   isFire ? 'https://media.base44.com/images/public/691e6615851305b0a2ce7c54/9534d0fc2_generated_image.png' :
   'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/691e6615851305b0a2ce7c54/82dc2b4a1_8a4056df-f07f-4701-83d6-d1c0b47e2a8f.png';
-  const assistantColor = isHazMat ? 'from-yellow-600 to-yellow-700' : isFire ? 'from-orange-600 to-red-700' : 'from-blue-600 to-indigo-700';
+  const assistantHeader = isHazMat ? '#ca8a04' : isFire ? '#c2410c' : '#1e40af';
+  const assistantBorder = isHazMat ? '#eab308' : isFire ? '#f97316' : '#3b82f6';
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -147,15 +145,10 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0, opacity: 0 }}
-          onClick={() => setIsOpen(true)} 
-          className={`bg-gradient-to-br mx-1 my-1 rounded-full fixed bottom-20 md:bottom-6 right-6 z-[9999] w-16 h-16 ${assistantColor} shadow-2xl ${isHazMat ? 'shadow-yellow-500/50' : isFire ? 'shadow-orange-500/50' : 'shadow-blue-500/50'} flex items-center justify-center transition-all hover:scale-105 border-2 border-white/20`}>
-
-
-            <img
-            src={assistantImage}
-            alt={assistantName} className="mx-1 my-1 rounded-full w-14 h-14 object-cover" />
-
-
+          onClick={() => setIsOpen(true)}
+          className="fixed bottom-20 md:bottom-6 left-4 z-[9999] w-16 h-16 rounded-full shadow-lg overflow-hidden border-2 bg-slate-900 transition-all hover:scale-105"
+          style={{ borderColor: assistantBorder }}>
+            <img src={assistantImage} alt={assistantName} className="w-full h-full object-cover" />
           </motion.button>
         }
       </AnimatePresence>
@@ -167,111 +160,95 @@ export default function ProtocolAssistant({ protocolType = 'EMS', isHazMat = fal
           initial={{ opacity: 0, y: 20, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          className={`fixed z-[9999] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
-          isExpanded ?
-          'inset-4 md:inset-8' :
-          'bottom-20 md:bottom-6 right-6 w-[380px] h-[500px] max-h-[80vh]'}`
-          }>
+          className="fixed left-3 right-3 bottom-24 max-h-[72vh] h-[460px] md:left-6 md:right-auto md:bottom-6 md:w-[340px] md:h-[460px] md:max-h-[78vh] z-[9999] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+          >
 
             {/* Header */}
-            <div className={`p-4 border-b border-white/10 flex items-center justify-between bg-gradient-to-r ${assistantColor}`}>
+            <div className="flex items-center justify-between p-3 shrink-0" style={{ backgroundColor: assistantHeader }}>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
-                  <img
-                  src={assistantImage}
-                  alt={assistantName}
-                  className="w-10 h-10 rounded-full object-cover" />
-
+                <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border-2 border-white/30">
+                  <img src={assistantImage} alt={assistantName} className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white">{assistantName}</h3>
-                  <p className="text-xs text-white/80">{assistantTitle}</p>
+                  <h3 className="text-white text-sm font-semibold">{assistantName}</h3>
+                  <p className="text-white/70 text-xs">{assistantTitle}</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <button
-                onClick={() => setIsExpanded(!isExpanded)}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors text-white">
-
-                  {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                <button onClick={resetChat} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors" title="New conversation">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
                 </button>
                 <button
-                onClick={() => setIsOpen(false)}
-                className="p-2 hover:bg-white/20 rounded-lg transition-colors text-white">
-
-                  <X className="w-4 h-4" />
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close chat"
+                  title="Close"
+                  className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-2">
               {messages.map((message, index) =>
-            <div
-              key={index}
-              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div key={index} className={message.role === 'user' ? 'flex justify-end' : 'flex flex-col items-start'}>
 
                   <div
-                className={`max-w-[85%] min-w-0 rounded-2xl px-4 py-2.5 break-words overflow-hidden ${
+                className={`max-w-[85%] min-w-0 break-words ${
                 message.role === 'user' ?
-                'bg-slate-700 text-white' :
-                'bg-slate-800 border border-slate-700 text-slate-200'}`
+                'bg-indigo-500/20 border border-indigo-500/30 rounded-2xl rounded-tr-sm px-3 py-2 text-white' :
+                'bg-slate-800/60 border border-slate-700/50 rounded-xl rounded-tl-sm px-2.5 py-1.5 text-slate-200'}`
                 }>
 
                     {message.role === 'assistant' ?
                 <ReactMarkdown
-                  className="text-sm prose prose-sm prose-invert max-w-none break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                  className="text-slate-200 text-[13px] leading-snug prose prose-sm prose-invert prose-p:my-0.5 prose-ul:my-0.5 prose-li:my-0 max-w-none whitespace-pre-wrap break-words"
                   components={{
-                    p: ({ children }) => <p className="my-1">{children}</p>,
-                    ul: ({ children }) => <ul className="my-1 ml-4 list-disc">{children}</ul>,
-                    ol: ({ children }) => <ol className="my-1 ml-4 list-decimal">{children}</ol>,
-                    li: ({ children }) => <li className="my-0.5">{children}</li>,
+                    p: ({ children }) => <p className="my-0.5">{children}</p>,
+                    ul: ({ children }) => <ul className="my-0.5 ml-4 list-disc">{children}</ul>,
+                    ol: ({ children }) => <ol className="my-0.5 ml-4 list-decimal">{children}</ol>,
+                    li: ({ children }) => <li className="my-0">{children}</li>,
                     strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>
                   }}>
 
                         {message.content}
                       </ReactMarkdown> :
 
-                <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                <p className="text-white text-sm whitespace-pre-wrap break-words">{message.content}</p>
                 }
                   </div>
                 </div>
             )}
               {isLoading &&
-            <div className="flex justify-start">
-                  <div className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3">
-                    <Loader2 className="w-5 h-5 text-slate-400 animate-spin" />
-                  </div>
+            <div className="flex items-center gap-2 text-slate-400 text-xs pl-2">
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  <span>One moment…</span>
                 </div>
             }
               <div ref={messagesEndRef} />
             </div>
 
             {/* Input */}
-            <div className="p-4 border-t border-slate-700 bg-slate-800/50">
+            <div className="p-3 border-t border-slate-700 bg-slate-800/50 shrink-0">
               <div className="flex gap-2">
-                <Input
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder={isHazMat ? "Ask about HazMat..." : "Ask about protocols..."}
-                className="flex-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
-                disabled={isLoading} />
-
-                <Button
-                onClick={handleSend}
-                disabled={!inputValue.trim() || isLoading}
-                className={`px-4 bg-gradient-to-r ${assistantColor} ${isHazMat ? 'hover:from-yellow-700 hover:to-yellow-800' : isFire ? 'hover:from-orange-700 hover:to-red-800' : 'hover:from-blue-700 hover:to-indigo-800'}`}>
-
+                <input
+                  type="text"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={handleKeyPress}
+                  placeholder={isHazMat ? "Ask about HazMat..." : "Ask about protocols..."}
+                  disabled={isLoading}
+                  className="flex-1 bg-slate-800/60 border border-slate-700/50 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500/50 transition-colors disabled:opacity-50"
+                />
+                <button
+                  onClick={handleSend}
+                  disabled={!inputValue.trim() || isLoading}
+                  className="px-3 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 text-white disabled:opacity-40 transition-opacity"
+                >
                   <Send className="w-4 h-4" />
-                </Button>
+                </button>
               </div>
-              <button
-              onClick={resetChat}
-              className="mt-2 text-xs text-slate-500 hover:text-slate-400 transition-colors">
-
-                Start new conversation
-              </button>
             </div>
           </motion.div>
         }
