@@ -1,8 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { X, Send, Loader2, Minimize2, Maximize2, ExternalLink, FileText } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { X, Send, Loader2, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import { createPageUrl } from '@/utils';
@@ -102,7 +100,6 @@ const BOT_CONFIG = {
 export default function OfflineJarvis({ protocolType = 'EMS' }) {
   const botConfig = BOT_CONFIG[protocolType] || BOT_CONFIG.EMS;
   const [isOpen, setIsOpen] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -376,16 +373,10 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-20 md:bottom-6 right-6 z-50 w-16 h-16 rounded-full shadow-lg transition-all hover:scale-105 overflow-hidden border-2 border-blue-400"
-            style={{ backgroundColor: '#2563eb' }}
+            className="fixed bottom-20 md:bottom-6 left-4 z-[9999] w-16 h-16 rounded-full shadow-lg overflow-hidden border-2 bg-slate-900 transition-all hover:scale-105"
+            style={{ borderColor: botConfig.buttonColor }}
           >
-            <div className="relative w-full h-full">
-              <img 
-                src={botConfig.image} 
-                alt={botConfig.name}
-                className="w-full h-full object-cover"
-              />
-            </div>
+            <img src={botConfig.image} alt={botConfig.name} className="w-full h-full object-cover" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -397,72 +388,44 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={`fixed z-50 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden ${
-              isExpanded 
-                ? 'inset-4 md:inset-8' 
-                : 'bottom-20 md:bottom-6 right-6 w-[380px] h-[500px] max-h-[80vh]'
-            }`}
+            className="fixed left-3 right-3 bottom-24 max-h-[72vh] h-[460px] md:left-6 md:right-auto md:bottom-6 md:w-[340px] md:h-[460px] md:max-h-[78vh] z-[9999] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-                          <div 
-                            className="p-4 border-b border-slate-700 flex items-center justify-between"
-                            style={{ backgroundColor: botConfig.headerColor }}
-                          >
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/30">
-                                <img 
-                                  src={botConfig.image} 
-                                  alt={botConfig.name}
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                              <div>
-                                <div className="flex items-center gap-2">
-                                  <h3 className="font-semibold text-white">{botConfig.name}</h3>
-                                </div>
-                                <p className="text-xs text-white/70">{botConfig.description}</p>
-                              </div>
-                            </div>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setIsExpanded(!isExpanded)}
-                  className="p-2 hover:bg-white/20 rounded-lg transition-colors text-white"
-                >
-                  {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-                </button>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-2 hover:bg-white/20 rounded-lg transition-colors text-white"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+            <div className="flex items-center justify-between p-3 shrink-0" style={{ backgroundColor: botConfig.headerColor }}>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border-2 border-white/30">
+                  <img src={botConfig.image} alt={botConfig.name} className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <h3 className="text-white text-sm font-semibold">{botConfig.name}</h3>
+                  <p className="text-white/70 text-xs">{botConfig.description}</p>
+                </div>
               </div>
+              <button
+                onClick={() => setIsOpen(false)}
+                aria-label="Close chat"
+                title="Close"
+                className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {messages.map((message, index) => (
-                <div
-                  key={index}
-                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div className={`flex items-start gap-2 max-w-[85%]`}>
-                    {message.role === 'assistant' && (
-                      <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 border border-slate-600">
-                        <img src={botConfig.image} alt={botConfig.name} className="w-full h-full object-cover" />
-                      </div>
-                    )}
-                    <div
-                      className={`rounded-2xl px-4 py-2.5 ${
-                        message.role === 'user'
-                          ? 'bg-slate-700 text-white'
-                          : 'bg-slate-800 border border-slate-700 text-slate-200'
-                      }`}
-                    >
+                <div key={index} className={message.role === 'user' ? 'flex justify-end' : 'flex flex-col items-start'}>
+                  <div
+                    className={`max-w-[85%] ${
+                      message.role === 'user'
+                        ? 'bg-indigo-500/20 border border-indigo-500/30 rounded-2xl rounded-tr-sm px-3 py-2'
+                        : 'bg-slate-800/60 border border-slate-700/50 rounded-xl rounded-tl-sm px-2.5 py-1.5'
+                    }`}
+                  >
                     {message.role === 'assistant' ? (
                       <>
                         <ReactMarkdown 
-                          className="text-sm prose prose-sm prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                          className="text-slate-200 text-[13px] leading-snug prose prose-sm prose-invert prose-p:my-0.5 prose-ul:my-0.5 prose-li:my-0 max-w-none whitespace-pre-wrap break-words"
                           components={{
                             p: ({ children }) => <p className="my-1">{children}</p>,
                             ul: ({ children }) => <ul className="my-1 ml-4 list-disc">{children}</ul>,
@@ -499,41 +462,39 @@ I couldn't find this in our department's protocols. Please provide a helpful, ac
                         )}
                       </>
                     ) : (
-                      <p className="text-sm">{message.content}</p>
+                      <p className="text-white text-sm whitespace-pre-wrap break-words">{message.content}</p>
                     )}
-                    </div>
                   </div>
                 </div>
               ))}
               {isLoading && (
-                <div className="flex justify-start">
-                  <div className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3">
-                    <Loader2 className="w-5 h-5 text-slate-400 animate-spin" />
-                  </div>
+                <div className="flex items-center gap-2 text-slate-400 text-xs pl-2">
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  <span>One moment…</span>
                 </div>
               )}
               <div ref={messagesEndRef} />
             </div>
 
             {/* Input */}
-            <div className="p-4 border-t border-slate-700 bg-slate-800/50">
+            <div className="p-3 border-t border-slate-700 bg-slate-800/50 shrink-0">
               <div className="flex gap-2">
-                <Input
-                                      value={inputValue}
-                                      onChange={(e) => setInputValue(e.target.value)}
-                                      onKeyPress={handleKeyPress}
-                                      placeholder={`Ask ${botConfig.name} anything...`}
-                                      className="flex-1 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
-                                      disabled={isLoading}
-                                    />
-                                    <Button
-                                      onClick={handleSend}
-                                      disabled={!inputValue.trim() || isLoading}
-                                      className="px-3"
-                                      style={{ backgroundColor: botConfig.buttonColor }}
-                                    >
-                                      <Send className="w-4 h-4" />
-                                    </Button>
+                <input
+                  type="text"
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  onKeyDown={handleKeyPress}
+                  placeholder={`Ask ${botConfig.name} anything...`}
+                  disabled={isLoading}
+                  className="flex-1 bg-slate-800/60 border border-slate-700/50 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500/50 transition-colors disabled:opacity-50"
+                />
+                <button
+                  onClick={handleSend}
+                  disabled={!inputValue.trim() || isLoading}
+                  className="px-3 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-600 text-white disabled:opacity-40 transition-opacity"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </motion.div>
