@@ -162,7 +162,7 @@ export default function SmartTimeOffCard({ req, isAdmin, myEmail, allTimeOffRequ
       <div className="flex gap-2 mt-2">
         {isAdmin && req.status === 'pending' && (
           <>
-            <Button size="sm" variant="outline" className="flex-1 border-green-500/50 text-green-400 hover:bg-green-500/10 text-xs" onClick={() => setDialog('approve')}>
+            <Button size="sm" variant="outline" className="flex-1 bg-green-500/15 border-green-500/60 text-green-300 hover:bg-green-500/25 hover:text-green-200 text-xs" onClick={() => setDialog('approve')}>
               <Check className="w-3 h-3 mr-1" />Approve
             </Button>
             {impactsStaffing && empShift?.station && (
@@ -170,13 +170,13 @@ export default function SmartTimeOffCard({ req, isAdmin, myEmail, allTimeOffRequ
                 {approveAndFillMutation.isPending ? '...' : 'Approve + Fill'}
               </Button>
             )}
-            <Button size="sm" variant="outline" className="flex-1 border-red-500/50 text-red-400 hover:bg-red-500/10 text-xs" onClick={() => setDialog('deny')}>
+            <Button size="sm" variant="outline" className="flex-1 bg-red-500/15 border-red-500/60 text-red-300 hover:bg-red-500/25 hover:text-red-200 text-xs" onClick={() => setDialog('deny')}>
               Deny
             </Button>
           </>
         )}
         {canCancel && (
-          <Button size="sm" variant="outline" className="flex-1 border-slate-500/50 text-slate-300 hover:bg-slate-500/10 text-xs" onClick={() => onCancel(req)}>
+          <Button size="sm" variant="outline" className="flex-1 bg-slate-600/30 border-slate-500/60 text-slate-200 hover:bg-slate-600/50 hover:text-white text-xs" onClick={() => onCancel(req)}>
             <Ban className="w-3 h-3 mr-1" />Cancel
           </Button>
         )}

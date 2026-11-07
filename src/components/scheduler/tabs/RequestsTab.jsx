@@ -156,7 +156,7 @@ export default function RequestsTab({ allTimeOffRequests, allSwaps, shifts, stat
                   variant="outline"
                   disabled={isBulkApproving}
                   onClick={handleBulkApprove}
-                  className="w-full border-green-500/40 text-green-400 hover:bg-green-500/10 text-xs"
+                  className="w-full bg-green-500/15 border-green-500/60 text-green-300 hover:bg-green-500/25 hover:text-green-200 text-xs"
                 >
                   <CheckCheck className="w-3.5 h-3.5 mr-1.5" />
                   {isBulkApproving ? 'Approving…' : `Approve ${noImpactRequests.length} with no staffing impact`}
