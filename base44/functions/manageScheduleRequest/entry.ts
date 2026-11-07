@@ -31,6 +31,95 @@ export default async function(req) {
     const { action, data } = await req.json();
 
     switch (action) {
+      // Time off is filed one 24-hour shift at a time: a 48-hour tour becomes two records.
+      case 'request_time_off': {
+        const callerEmail = (user.email || '').toLowerCase();
+        const targetEmail = (data?.employee_email || user.email || '').toLowerCase();
+        if (targetEmail !== callerEmail && user.role !== 'admin') {
+          return Response.json({ error: 'You can only file your own time off' }, { status: 403 });
+        }
+
+        const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+        const start = data?.start_date;
+        const end = data?.end_date || start;
+        if (!isDate(start) || !isDate(end) || end < start) {
+          return Response.json({ error: 'start_date and end_date must be YYYY-MM-DD, with end on or after start' }, { status: 400 });
+        }
+
+        const leaveType = data.leave_type || 'vacation';
+        const allowedLeave = ['vacation', 'sick', 'personal', 'fmla', 'training', 'military', 'other'];
+        if (!allowedLeave.includes(leaveType)) {
+          return Response.json({ error: `leave_type must be one of ${allowedLeave.join(', ')}` }, { status: 400 });
+        }
+
+        const shiftHours = Number(data.hours_per_shift) || 24;
+        const days = [];
+        const cursor = new Date(`${start}T00:00:00Z`);
+        const last = new Date(`${end}T00:00:00Z`);
+        while (cursor <= last) {
+          days.push(cursor.toISOString().slice(0, 10));
+          cursor.setUTCDate(cursor.getUTCDate() + 1);
+        }
+        if (days.length > 62) {
+          return Response.json({ error: 'That range is longer than 62 days — split it up' }, { status: 400 });
+        }
+
+        const users = await base44.asServiceRole.entities.User.filter({ email: targetEmail });
+        const employee = users[0];
+        const employeeName = employee
+          ? (employee.first_name && employee.last_name ? `${employee.first_name} ${employee.last_name}` : (employee.full_name || targetEmail))
+          : (data.employee_name || targetEmail);
+
+        const existing = await base44.asServiceRole.entities.TimeOffRequest.filter({ employee_email: targetEmail });
+        const takenDays = new Set();
+        (Array.isArray(existing) ? existing : existing?.items || [])
+          .filter((r) => r.status === 'pending' || r.status === 'approved')
+          .forEach((r) => {
+            const c = new Date(`${r.start_date}T00:00:00Z`);
+            const e = new Date(`${r.end_date || r.start_date}T00:00:00Z`);
+            while (c <= e) {
+              takenDays.add(c.toISOString().slice(0, 10));
+              c.setUTCDate(c.getUTCDate() + 1);
+            }
+          });
+
+        const tourId = crypto.randomUUID();
+        const toCreate = days
+          .filter((day) => !takenDays.has(day))
+          .map((day) => ({
+            employee_email: targetEmail,
+            employee_name: employeeName,
+            leave_type: leaveType,
+            start_date: day,
+            end_date: day,
+            hours_requested: shiftHours,
+            reason: data.reason || '',
+            tour_id: tourId,
+          }));
+
+        if (toCreate.length === 0) {
+          return Response.json({
+            success: true,
+            created: 0,
+            dates: [],
+            skipped_dates: days,
+            message: 'Those shifts already have time off filed on them',
+          });
+        }
+
+        const created = await base44.asServiceRole.entities.TimeOffRequest.bulkCreate(toCreate);
+        return Response.json({
+          success: true,
+          created: toCreate.length,
+          dates: toCreate.map((r) => r.start_date),
+          hours_per_shift: shiftHours,
+          total_hours: toCreate.length * shiftHours,
+          skipped_dates: days.filter((d) => takenDays.has(d)),
+          tour_id: tourId,
+          data: created,
+        });
+      }
+
       case 'cancel_time_off': {
         const request = await base44.asServiceRole.entities.TimeOffRequest.get(data.request_id);
         if (!request) return Response.json({ error: 'Request not found' }, { status: 404 });

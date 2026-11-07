@@ -27,20 +27,24 @@
     "start_date": {
       "type": "string",
       "format": "date",
-      "description": "Start date of leave"
+      "description": "Start date of leave \u2014 one record covers one 24-hour shift"
     },
     "end_date": {
       "type": "string",
       "format": "date",
-      "description": "End date of leave"
+      "description": "End date of leave \u2014 equal to start_date for a single 24-hour shift"
     },
     "hours_requested": {
       "type": "number",
-      "description": "Number of hours requested"
+      "description": "Number of hours requested (24 per 24-hour shift)"
     },
     "reason": {
       "type": "string",
       "description": "Reason for time off"
+    },
+    "tour_id": {
+      "type": "string",
+      "description": "Groups the 24-hour shift records filed together from one tour request"
     },
     "status": {
       "type": "string",
