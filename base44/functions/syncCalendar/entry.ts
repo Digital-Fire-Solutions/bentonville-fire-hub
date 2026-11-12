@@ -1,32 +1,20 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import {
+  TIME_ZONE,
+  addDays,
+  toDateString,
+  shiftTimes,
+  shiftLabel,
+  shiftDetails,
+  timeOffLabel,
+} from '../../shared/calendarSchedule.ts';
 
 const CONNECTOR_ID = '6af5f0b8f9913d94dcb6c3ec';
-const TIME_ZONE = 'America/Chicago';
 const CALENDAR_ID = 'primary';
-const DEFAULT_START_TIME = '07:00';
 const WINDOW_PAST_DAYS = 14;
 const WINDOW_FUTURE_DAYS = 180;
 const BATCH_SIZE = 6;
 
-function pad(value) {
-  return String(value).padStart(2, '0');
-}
-
-function toDateString(date) {
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
-}
-
-function addDays(dateString, days) {
-  const date = new Date(`${dateString}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return toDateString(date);
-}
-
-function titleCase(value) {
-  return String(value || '')
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, c => c.toUpperCase());
-}
 
 async function googleRequest(token, path, options = {}) {
   const res = await fetch(`https://www.googleapis.com/calendar/v3${path}`, {
@@ -50,24 +38,9 @@ async function googleRequest(token, path, options = {}) {
 
 function shiftItem(shift) {
   if (!shift || !shift.start_date) return null;
-  const startTime = (shift.start_time || DEFAULT_START_TIME).slice(0, 5);
-  const endTime = (shift.end_time || DEFAULT_START_TIME).slice(0, 5);
-  const startIso = `${shift.start_date}T${startTime}:00`;
-  let endIso = `${shift.end_date || shift.start_date}T${endTime}:00`;
-  if (endIso <= startIso) {
-    endIso = `${addDays(shift.start_date, 1)}T${startTime}:00`;
-  }
-
-  const platoon = shift.shift_type || 'Shift';
-  let label = platoon === 'Kelly Day' ? 'Kelly Day' : `${platoon} Shift`;
-  if (shift.is_swap) label = `${platoon} Shift (Traded)`;
-  else if (shift.is_overtime) label = `${platoon} Shift (OT)`;
-
-  const details = [];
-  if (shift.station) details.push(`Station: ${shift.station}`);
-  if (shift.role) details.push(`Role: ${titleCase(shift.role)}`);
-  if (shift.notes) details.push(shift.notes);
-  details.push('Synced from Bentonville Fire Hub');
+  const { startLocal: startIso, endLocal: endIso } = shiftTimes(shift);
+  const label = shiftLabel(shift);
+  const details = shiftDetails(shift);
 
   return {
     source_type: 'shift',
@@ -84,7 +57,7 @@ function shiftItem(shift) {
 
 function timeOffItem(record) {
   if (!record || !record.start_date) return null;
-  const label = `Time Off – ${titleCase(record.leave_type || 'Leave')}`;
+  const label = timeOffLabel(record);
   return {
     source_type: 'time_off',
     source_id: record.id,
@@ -258,6 +231,26 @@ export default async function (req) {
       { limit: 1 }
     );
     let settings = settingsPage.items[0] || null;
+
+    if (action === 'feed') {
+      let token = settings?.feed_token;
+      if (!token) {
+        token = crypto.randomUUID().replace(/-/g, '');
+        settings = settings
+          ? await base44.asServiceRole.entities.CalendarSync.update(settings.id, { feed_token: token })
+          : await base44.asServiceRole.entities.CalendarSync.create({
+              user_email: user.email,
+              enabled: false,
+              calendar_id: CALENDAR_ID,
+              feed_token: token,
+            });
+      }
+      return Response.json({
+        feed_url: `https://bentonvillehub.base44.app/functions/calendarFeed?token=${token}`,
+        connected: !!connection,
+        settings,
+      });
+    }
 
     if (!connection) {
       return Response.json({ connected: false, enabled: !!settings?.enabled, settings });

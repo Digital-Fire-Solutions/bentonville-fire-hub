@@ -28,6 +28,10 @@
     "last_error": {
       "type": "string",
       "description": "Last sync error, if any"
+    },
+    "feed_token": {
+      "type": "string",
+      "description": "Secret token for the personal calendar subscription link (Apple Calendar, Outlook, and other apps)"
     }
   },
   "required": [

@@ -16,6 +16,7 @@ import ProfileFavorites from '../components/profile/ProfileFavorites';
 import ProfileDisplaySettings from '../components/profile/ProfileDisplaySettings';
 import ProfileAccountCard from '../components/profile/ProfileAccountCard';
 import CalendarSyncCard from '../components/profile/CalendarSyncCard';
+import CalendarSubscriptionCard from '../components/profile/CalendarSubscriptionCard';
 import { useMyPreferences } from '@/hooks/useUserPreferences';
 
 export default function Profile() {
@@ -109,7 +110,12 @@ export default function Profile() {
             </div>
           )}
 
-          {activeTab === 'calendar' && <CalendarSyncCard currentUser={currentUser} />}
+          {activeTab === 'calendar' && (
+            <div className="space-y-6">
+              <CalendarSyncCard currentUser={currentUser} />
+              <CalendarSubscriptionCard currentUser={currentUser} />
+            </div>
+          )}
 
           {activeTab === 'favorites' && (
             <ProfileFavorites preferences={preferences} protocols={protocols} />
