@@ -29,7 +29,8 @@ export default function CallbackManager({ stations, currentUser, shifts = [], ap
     role: 'firefighter',
     reason: 'minimum_staffing',
     priority: 'routine',
-    hours: 24
+    hours: 24,
+    notes: ''
   });
   const [autoCascade, setAutoCascade] = useState(true);
 
@@ -56,7 +57,7 @@ export default function CallbackManager({ stations, currentUser, shifts = [], ap
       await base44.functions.invoke('sendEmailNotifications', {
         type: 'system',
         title: 'Shift Coverage Needed',
-        message: `${callback.role} needed for ${callback.shift_type} shift on ${format(new Date(callback.shift_date), 'MMM d')} at ${stations.find(s => s.id === callback.station)?.name || 'station'}`,
+        message: `${callback.role} needed for ${callback.shift_type} shift on ${format(new Date(callback.shift_date), 'MMM d')} at ${stations.find(s => s.id === callback.station)?.name || 'station'}${callback.notes ? ` — Notes: ${callback.notes}` : ''}`,
         priority: callback.priority === 'critical' ? 'urgent' : 'normal'
       });
       
@@ -69,7 +70,8 @@ export default function CallbackManager({ stations, currentUser, shifts = [], ap
         role: 'firefighter',
         reason: 'minimum_staffing',
         priority: 'routine',
-        hours: 24
+        hours: 24,
+        notes: ''
       });
     }
   });
@@ -132,7 +134,7 @@ export default function CallbackManager({ stations, currentUser, shifts = [], ap
       const notified = res.data.notified?.filter(n => n.sent) || [];
       toast.success(`Auto-callback launched: ${res.data.eligible_count} eligible, ${notified.length} texted`);
       setShowCreateModal(false);
-      setCallbackForm({ shift_date: '', shift_type: 'A', station: '', role: 'firefighter', reason: 'minimum_staffing', priority: 'routine', hours: 24 });
+      setCallbackForm({ shift_date: '', shift_type: 'A', station: '', role: 'firefighter', reason: 'minimum_staffing', priority: 'routine', hours: 24, notes: '' });
     },
     onError: (e) => toast.error(e?.response?.data?.error || 'Could not launch auto-callback'),
   });
@@ -343,6 +345,10 @@ export default function CallbackManager({ stations, currentUser, shifts = [], ap
             <div className="space-y-1">
               <Label className="text-xs">Hours</Label>
               <Input type="number" value={callbackForm.hours} onChange={(e) => setCallbackForm({ ...callbackForm, hours: parseFloat(e.target.value) })} className="bg-slate-800/50 border-slate-700/50 text-xs h-9" />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Notes for the alert (text message & email)</Label>
+              <Textarea value={callbackForm.notes || ''} onChange={(e) => setCallbackForm({ ...callbackForm, notes: e.target.value })} placeholder="Details the crew should know..." className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs" />
             </div>
             <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
               <input type="checkbox" checked={autoCascade} onChange={(e) => setAutoCascade(e.target.checked)} className="rounded border-slate-600" />

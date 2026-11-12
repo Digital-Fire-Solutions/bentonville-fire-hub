@@ -23,7 +23,7 @@ export default async function(req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     if (user.role !== 'admin') return Response.json({ error: 'Admin access required' }, { status: 403 });
 
-    const { shift_date, shift_type, station, role, reason, priority, hours, batch_size, station_name } = await req.json();
+    const { shift_date, shift_type, station, role, reason, priority, hours, batch_size, station_name, notes } = await req.json();
     if (!shift_date || !station || !role) return Response.json({ error: 'Missing required fields' }, { status: 400 });
 
     // Gather all active users
@@ -87,6 +87,7 @@ export default async function(req) {
       reason: reason || 'minimum_staffing',
       priority: priority || 'routine',
       hours: hours || 24,
+      notes: notes || '',
       created_by: userDisplayName(user),
       status: 'open',
       responses: [],
@@ -98,7 +99,7 @@ export default async function(req) {
     const batchSize = batch_size || 3;
     const batch = eligible.slice(0, batchSize);
     const label = station_name || station;
-    const message = `BFD Callback: ${role} needed ${shift_date} at ${label}. ${(hours || 24)}h OT shift. Open the app to accept.`;
+    const message = `BFD Callback: ${role} needed ${shift_date} at ${label}. ${(hours || 24)}h OT shift.${notes ? ` Note: ${notes}` : ''} Open the app to accept.`;
 
     const notified = [];
     for (const person of batch) {

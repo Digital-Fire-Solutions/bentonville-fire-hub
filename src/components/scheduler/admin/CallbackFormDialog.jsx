@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import ShiftCalendarPicker from '../ShiftCalendarPicker';
 import usePlatoonOptions from '@/hooks/usePlatoonOptions';
 import { getUserDisplayName } from '../../utils/userUtils';
@@ -23,6 +24,7 @@ const EMPTY_FORM = {
   required_ems_level: '',
   reason: 'minimum_staffing',
   priority: 'routine',
+  notes: '',
 };
 
 const hoursBetween = (startDate, startTime, endDate, endTime) => {
@@ -65,6 +67,7 @@ export default function CallbackFormDialog({ open, onOpenChange, callback, stati
       required_ems_level: callback.required_ems_level || '',
       reason: callback.reason || 'minimum_staffing',
       priority: callback.priority || 'routine',
+      notes: callback.notes || '',
     } : EMPTY_FORM);
   }, [open, callback]);
 
@@ -195,6 +198,16 @@ export default function CallbackFormDialog({ open, onOpenChange, callback, stati
                 </SelectContent>
               </Select>
             </div>
+          </div>
+
+          <div className="space-y-1">
+            <Label className="text-xs">Notes for the alert (included in the text message and email)</Label>
+            <Textarea
+              value={form.notes}
+              onChange={e => set({ notes: e.target.value })}
+              placeholder="e.g. Bring turnout gear, report to Station 1 at 06:45..."
+              className="bg-slate-800/50 border-slate-700/50 min-h-[60px] text-xs"
+            />
           </div>
 
           <Button

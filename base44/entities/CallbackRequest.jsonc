@@ -61,6 +61,10 @@
       "default": "routine",
       "description": "Priority level"
     },
+    "notes": {
+      "type": "string",
+      "description": "Notes from the admin, included in the callback text message and email alert"
+    },
     "status": {
       "type": "string",
       "enum": [

@@ -131,6 +131,7 @@ export default function ActiveCallbacksWidget({ stations = [], currentUser }) {
                     </span>
                     <span className="flex items-center gap-1 capitalize"><MapPin className="w-3 h-3" />{(cb.reason || '').replace('_', ' ')}</span>
                   </p>
+                  {cb.notes && <p className="text-[10px] text-orange-300/80 mt-0.5 truncate">{cb.notes}</p>}
                 </div>
                 <button
                   onClick={() => openEdit(cb)}
