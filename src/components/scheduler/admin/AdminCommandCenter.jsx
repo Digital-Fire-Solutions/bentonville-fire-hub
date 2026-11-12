@@ -6,6 +6,7 @@ import { getUserDisplayName } from '../../utils/userUtils';
 import DepartmentStatusBar from './DepartmentStatusBar';
 import DailyStaffingPanel from './DailyStaffingPanel';
 import GapForecast from './GapForecast';
+import ActiveCallbacksWidget from './ActiveCallbacksWidget';
 
 export default function AdminCommandCenter({ shifts, stations, apparatus, users, timeOffRequests, shiftSwaps, currentUser, onApprove, onDeny, onOpenStaffing, onNavigateToTab }) {
   const queryClient = useQueryClient();
@@ -31,6 +32,7 @@ export default function AdminCommandCenter({ shifts, stations, apparatus, users,
   return (
     <div className="space-y-4">
       <DepartmentStatusBar shifts={shifts} stations={stations} apparatus={apparatus} />
+      <ActiveCallbacksWidget stations={stations} currentUser={currentUser} />
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_440px] gap-4 items-start">
         <div className="space-y-4">
           <GapForecast
