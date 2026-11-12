@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay } from 'date-fns';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import GlassCard from '../../ui/GlassCard';
+import MonthYearPicker from '../MonthYearPicker';
 import { SHIFT_COLORS, getShiftForDate } from '../../../utils/shiftUtils';
 import { DARK, isDarkDay } from '../../../utils/rotation';
 import { toDateStr } from '../../../utils/dateUtils';
@@ -11,6 +12,7 @@ import { computeOpenShiftsForDates } from '../../../utils/openShifts';
 export default function CalendarTab({ shifts, stations, apparatus = [], timeOffRequests = [], onDayClick, month, onMonthChange }) {
   const currentMonth = month || new Date();
   const setCurrentMonth = onMonthChange || (() => {});
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const days = useMemo(() => {
     const monthStart = startOfMonth(currentMonth);
@@ -34,9 +36,32 @@ export default function CalendarTab({ shifts, stations, apparatus = [], timeOffR
     <div className="space-y-4">
       <div className="flex justify-center">
         <div className="flex gap-2 items-center">
-          <Button size="sm" variant="outline" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}><ChevronLeft className="w-4 h-4" /></Button>
-          <span className="text-sm sm:text-base font-bold text-white px-4">{format(currentMonth, 'MMMM yyyy')}</span>
-          <Button size="sm" variant="outline" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}><ChevronRight className="w-4 h-4" /></Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-label="Previous month"
+            onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
+            className="h-8 w-9 rounded-lg border border-slate-700/60 bg-slate-800/50 text-slate-300 hover:bg-slate-700/60 hover:text-white"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+          <button
+            onClick={() => setPickerOpen(true)}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-700/60 bg-slate-800/50 px-3 py-1.5 text-sm sm:text-base font-bold text-white hover:bg-slate-700/60 transition-colors"
+            title="Pick a month and year"
+          >
+            {format(currentMonth, 'MMMM yyyy')}
+            <ChevronDown className="w-4 h-4 text-slate-400" />
+          </button>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-label="Next month"
+            onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+            className="h-8 w-9 rounded-lg border border-slate-700/60 bg-slate-800/50 text-slate-300 hover:bg-slate-700/60 hover:text-white"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </Button>
         </div>
       </div>
       <GlassCard className="p-2 sm:p-4">
@@ -65,6 +90,8 @@ export default function CalendarTab({ shifts, stations, apparatus = [], timeOffR
           })}
         </div>
       </GlassCard>
+
+      <MonthYearPicker open={pickerOpen} onOpenChange={setPickerOpen} value={currentMonth} onChange={setCurrentMonth} />
     </div>
   );
 }

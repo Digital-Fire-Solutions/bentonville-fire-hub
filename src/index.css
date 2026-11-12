@@ -148,6 +148,15 @@ button:focus-visible {
 
 
 
+/* Tumbler rollers hide their own scrollbar */
+.roller-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.roller-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
