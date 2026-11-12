@@ -121,10 +121,14 @@ export default function ActiveCallbacksWidget({ stations = [], currentUser }) {
                     )}
                   </div>
                   <p className="text-xs text-white mt-1 truncate">
-                    {getRoleLabel(cb.role)} <span className="text-slate-500">·</span> <span className="text-slate-300">{stationName(cb.station)}</span>
+                    {[cb.required_rank, cb.required_ems_level].filter(Boolean).join(' · ') || getRoleLabel(cb.role || '') || 'Any personnel'}
+                    <span className="text-slate-500"> · </span><span className="text-slate-300">{stationName(cb.station)}</span>
                   </p>
                   <p className="text-[10px] text-slate-500 flex items-center gap-2 mt-0.5">
-                    <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{cb.hours || 24}h</span>
+                    <span className="flex items-center gap-1"><Clock className="w-3 h-3" />
+                      {cb.start_time && cb.end_time ? `${cb.start_time}–${cb.end_time}` : `${cb.hours || 24}h`}
+                      {cb.hours ? ` (${cb.hours}h)` : ''}
+                    </span>
                     <span className="flex items-center gap-1 capitalize"><MapPin className="w-3 h-3" />{(cb.reason || '').replace('_', ' ')}</span>
                   </p>
                 </div>

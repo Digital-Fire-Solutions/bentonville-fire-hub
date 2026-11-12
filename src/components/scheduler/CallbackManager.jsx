@@ -193,7 +193,7 @@ export default function CallbackManager({ stations, currentUser, shifts = [], ap
                       <span className="text-xs text-slate-500 capitalize">• {callback.reason.replace('_', ' ')}</span>
                     </div>
                     <h4 className="text-white font-semibold text-sm sm:text-base">
-                      {callback.role} - {callback.shift_type} Shift
+                      {[callback.required_rank, callback.required_ems_level].filter(Boolean).join(' · ') || callback.role} - {callback.shift_type} Shift
                     </h4>
                     <p className="text-slate-400 text-xs sm:text-sm mt-1">
                       {station?.name || 'Unknown Station'} • {callback.hours}h

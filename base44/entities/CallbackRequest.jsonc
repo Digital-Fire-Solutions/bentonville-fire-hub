@@ -5,19 +5,40 @@
     "shift_date": {
       "type": "string",
       "format": "date",
-      "description": "Date needing coverage"
+      "description": "First date needing coverage"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Last date of the coverage window"
+    },
+    "start_time": {
+      "type": "string",
+      "description": "Coverage start time (HH:MM)"
+    },
+    "end_time": {
+      "type": "string",
+      "description": "Coverage end time (HH:MM)"
     },
     "shift_type": {
       "type": "string",
-      "description": "Type of shift needing coverage"
+      "description": "Type of shift needing coverage (platoon letter or Standby)"
     },
     "station": {
       "type": "string",
       "description": "Station needing coverage"
     },
+    "required_rank": {
+      "type": "string",
+      "description": "Department rank needed for this callback (DepartmentRank name)"
+    },
+    "required_ems_level": {
+      "type": "string",
+      "description": "EMS certification level needed for this callback (EMSLevel name)"
+    },
     "role": {
       "type": "string",
-      "description": "Role needing coverage"
+      "description": "Legacy operational role needing coverage"
     },
     "reason": {
       "type": "string",
@@ -142,14 +163,13 @@
     },
     "hours": {
       "type": "number",
-      "description": "Hours for this shift"
+      "description": "Hours in the coverage window (computed from the start and end date and time)"
     }
   },
   "required": [
     "shift_date",
     "shift_type",
     "station",
-    "role",
     "reason"
   ]
 }
