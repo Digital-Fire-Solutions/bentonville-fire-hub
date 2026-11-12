@@ -6,8 +6,8 @@ export const PROFILE_TABS = [
   { id: 'favorites', label: 'Favorites', shortLabel: 'Favorites', icon: Star, color: 'from-amber-500 to-orange-600' },
   {
     id: 'display',
-    label: 'Display & Notifications',
-    shortLabel: 'Display',
+    label: 'Settings & Notifications',
+    shortLabel: 'Settings',
     icon: SlidersHorizontal,
     color: 'from-emerald-500 to-teal-600',
   },
