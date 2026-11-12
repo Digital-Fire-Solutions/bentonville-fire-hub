@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-export default function NotificationVectorManager({ userEmail, preferences, onUpdate }) {
+export default function NotificationVectorManager({ userEmail, preferences, onUpdate, onFileNumber }) {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [smsEnabled, setSmsEnabled] = useState(false);
 
@@ -83,6 +83,15 @@ export default function NotificationVectorManager({ userEmail, preferences, onUp
           Format: +1 followed by 10 digits. This number is used for texts only — it does not change the number
           your administrator has on file. Signed in as {userEmail}.
         </p>
+        {onFileNumber && onFileNumber !== phoneNumber && (
+          <button
+            type="button"
+            onClick={() => setPhoneNumber(onFileNumber)}
+            className="text-xs text-blue-400 hover:text-blue-300 underline underline-offset-2"
+          >
+            Use the number on my crew record ({onFileNumber})
+          </button>
+        )}
       </div>
     </div>
   );

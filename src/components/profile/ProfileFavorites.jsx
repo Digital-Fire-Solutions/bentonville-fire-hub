@@ -3,6 +3,37 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Star, ChevronRight } from 'lucide-react';
 
+/**
+ * Favourites are stored as "Type-Section[-Subcategory]" with plain hyphens, and
+ * section names can contain hyphens themselves, so a naive split sends the link
+ * to the wrong place. Matching a real protocol first keeps the link correct and
+ * falls back to splitting only when the protocol is gone from the library.
+ */
+function resolveFavorite(id, kind, protocols) {
+  const match = protocols.find((p) =>
+    kind === 'section'
+      ? `${p.type}-${p.section}` === id
+      : `${p.type}-${p.section}-${p.subcategory || ''}` === id
+  );
+  if (match) {
+    return kind === 'section'
+      ? { type: match.type, section: match.section, label: match.section }
+      : {
+          type: match.type,
+          section: match.section,
+          subcategory: match.subcategory || '',
+          label: match.subcategory || '',
+        };
+  }
+  const parts = id.split('-');
+  const type = parts[0];
+  const section = parts[1];
+  const subcategory = parts.slice(2).join('-');
+  return kind === 'section'
+    ? { type, section: parts.slice(1).join('-'), label: parts.slice(1).join('-') }
+    : { type, section, subcategory, label: subcategory };
+}
+
 export default function ProfileFavorites({ preferences, protocols }) {
   const favoriteProtocols = preferences?.favorite_protocols || [];
   const favoriteSections = preferences?.favorite_sections || [];
@@ -51,17 +82,16 @@ export default function ProfileFavorites({ preferences, protocols }) {
         ) : (
           <div className="flex flex-wrap gap-2">
             {favoriteSections.map((sectionId) => {
-              const [type, ...nameParts] = sectionId.split('-');
-              const name = nameParts.join('-');
+              const target = resolveFavorite(sectionId, 'section', protocols);
               return (
                 <Link
                   key={sectionId}
-                  to={`${createPageUrl('SectionSubcategories')}?type=${type}&section=${encodeURIComponent(name)}`}
+                  to={`${createPageUrl('SectionSubcategories')}?type=${target.type}&section=${encodeURIComponent(target.section)}`}
                 >
                   <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm text-white transition-colors">
                     <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                    {name}
-                    <span className="text-slate-400 text-xs">({type})</span>
+                    {target.label}
+                    <span className="text-slate-400 text-xs">({target.type})</span>
                   </span>
                 </Link>
               );
@@ -80,18 +110,15 @@ export default function ProfileFavorites({ preferences, protocols }) {
         ) : (
           <div className="flex flex-wrap gap-2">
             {favoriteSubcategories.map((subId) => {
-              const parts = subId.split('-');
-              const type = parts[0];
-              const section = parts[1];
-              const subcategory = parts.slice(2).join('-');
+              const target = resolveFavorite(subId, 'subcategory', protocols);
               return (
                 <Link
                   key={subId}
-                  to={`${createPageUrl('ProtocolSection')}?type=${type}&section=${encodeURIComponent(section)}&subcategory=${encodeURIComponent(subcategory)}`}
+                  to={`${createPageUrl('ProtocolSection')}?type=${target.type}&section=${encodeURIComponent(target.section)}&subcategory=${encodeURIComponent(target.subcategory)}`}
                 >
                   <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm text-white transition-colors">
                     <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                    {subcategory}
+                    {target.label}
                   </span>
                 </Link>
               );

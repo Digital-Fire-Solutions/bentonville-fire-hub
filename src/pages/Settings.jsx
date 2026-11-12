@@ -176,6 +176,7 @@ export default function Settings() {
                 userEmail={currentUser?.email}
                 preferences={preferences}
                 onUpdate={(data) => savePreferences.mutate(data)}
+                onFileNumber={currentUser?.phone_number || ''}
               />
             </GlassCard>
 
@@ -185,7 +186,9 @@ export default function Settings() {
                 <Bell className="w-5 h-5 text-amber-400" />
                 <h2 className="text-lg font-semibold text-white">Email Subscriptions</h2>
               </div>
-              <p className="text-slate-400 text-sm mb-4">Choose which department emails you want to receive</p>
+              <p className="text-slate-400 text-sm mb-4">
+                Choose which department emails you want to receive. They go to {currentUser?.email}.
+              </p>
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>

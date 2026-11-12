@@ -120,6 +120,23 @@ function UserProfileModal({ user, isOpen, onClose, currentUserEmail, onDelete })
         }
       }
       
+      // Texts are sent to the number stored on UserPreferences, so a number added
+      // here is copied across when the crew member has not set one of their own.
+      if (data.phone_number) {
+        const digits = String(data.phone_number).replace(/\D/g, '');
+        const normalized = digits.length === 10
+          ? `+1${digits}`
+          : digits.length === 11 && digits.startsWith('1')
+          ? `+${digits}`
+          : '';
+        if (normalized) {
+          const smsPrefs = await base44.entities.UserPreferences.filter({ created_by: user.email });
+          if (smsPrefs.length > 0 && !smsPrefs[0].phone_number) {
+            await base44.entities.UserPreferences.update(smsPrefs[0].id, { phone_number: normalized });
+          }
+        }
+      }
+
       // Update display name in UserPreferences
       if (data.first_name || data.last_name || data.full_name) {
         const displayName = data.full_name || `${data.first_name || ''} ${data.last_name || ''}`.trim();
