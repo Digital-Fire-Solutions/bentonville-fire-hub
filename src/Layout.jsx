@@ -470,6 +470,16 @@ export default function Layout({ children }) {
           ));
         })()}
 
+        <button
+          onClick={() => navigate(createPageUrl('Directory'))}
+          className={`sidebar-nav-item ${pathLower.includes('/directory') ? 'active' : ''}`}
+        >
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 100-8 4 4 0 000 8zm6-4a3 3 0 11-6 0 3 3 0 016 0zM3 8a3 3 0 106 0 3 3 0 00-6 0z" />
+          </svg>
+          <span>Directory</span>
+        </button>
+
         <div className="mt-2 mb-1 px-2">
           <div className="h-px bg-white/10" />
           <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-2 mb-1 px-1">Learning</p>

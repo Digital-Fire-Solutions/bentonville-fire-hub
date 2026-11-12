@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import CADPortal from './pages/CADPortal.jsx';
 import ScbaBottles from './pages/ScbaBottles.jsx';
+import Directory from './pages/Directory.jsx';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -65,6 +66,7 @@ const AuthenticatedApp = () => {
       ))}
       <Route path="/CADPortal" element={<LayoutWrapper currentPageName="CADPortal"><CADPortal /></LayoutWrapper>} />
       <Route path="/ScbaBottles" element={<LayoutWrapper currentPageName="ScbaBottles"><ScbaBottles /></LayoutWrapper>} />
+      <Route path="/Directory" element={<LayoutWrapper currentPageName="Directory"><Directory /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

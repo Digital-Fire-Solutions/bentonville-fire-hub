@@ -24,6 +24,9 @@ export default async function(req) {
         assigned_station: u.assigned_station || null,
         secondary_role: u.secondary_role || null,
         department_rank_id: u.department_rank_id || null,
+        ems_level: u.ems_level || null,
+        phone_number: u.phone_number || null,
+        disabled: u.disabled === true,
         is_active: u.is_active !== false,
       }));
 

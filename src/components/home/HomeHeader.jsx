@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Flame, Calendar, Cloud, Settings, Loader2, User, Shield, Menu } from 'lucide-react';
+import { Flame, Users, Cloud, Settings, Loader2, User, Shield, Menu } from 'lucide-react';
 import NotificationBell from '../notifications/NotificationBell';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 
@@ -67,8 +67,8 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
                 )}
               </Link>
               <div className="w-px h-7 bg-white/10" />
-              <Link to={createPageUrl('Events')} className={`${btnBase} p-2`} title="Events">
-                <Calendar className="w-4 h-4 text-amber-400" />
+              <Link to={createPageUrl('Directory')} className={`${btnBase} p-2`} title="Directory">
+                <Users className="w-4 h-4 text-sky-400" />
               </Link>
             </div>
 
@@ -135,8 +135,8 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link to={createPageUrl('Events')} className="flex items-center gap-2 cursor-pointer">
-                      <Calendar className="w-4 h-4 text-amber-400" /> Events
+                    <Link to={createPageUrl('Directory')} className="flex items-center gap-2 cursor-pointer">
+                      <Users className="w-4 h-4 text-sky-400" /> Directory
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
