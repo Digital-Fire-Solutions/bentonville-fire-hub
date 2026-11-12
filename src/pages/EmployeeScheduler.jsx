@@ -59,6 +59,14 @@ export default function EmployeeScheduler() {
 
   const isAdmin = useIsAdmin(currentUser);
 
+  // Admins can flip into the same view a regular employee sees.
+  const [viewMode, setViewMode] = useState('admin');
+  const adminView = isAdmin && viewMode === 'admin';
+  const switchView = (mode) => {
+    setViewMode(mode);
+    if (mode === 'user' && ['callbacks', 'payroll'].includes(activeSection)) setActiveSection('dashboard');
+  };
+
   const { stations, apparatus, users, manualShifts, shifts, timeOffRequests, shiftSwaps, leaveBalance, employeeRoles, isLoading } =
     useSchedulerData({ currentUser, isAdmin, currentMonth });
 
@@ -128,10 +136,10 @@ export default function EmployeeScheduler() {
   };
 
   const navTabs = [
-    { id: 'dashboard', label: isAdmin ? 'Command Center' : 'My Dashboard', icon: isAdmin ? Shield : Users },
+    { id: 'dashboard', label: adminView ? 'Command Center' : 'My Dashboard', icon: adminView ? Shield : Users },
     { id: 'calendar', label: 'Calendar', icon: Calendar },
-    { id: 'requests', label: 'Requests', icon: TrendingUp, badge: isAdmin && pendingRequests.length ? pendingRequests.length : null },
-    ...(isAdmin ? [
+    { id: 'requests', label: 'Requests', icon: TrendingUp, badge: adminView && pendingRequests.length ? pendingRequests.length : null },
+    ...(adminView ? [
       { id: 'callbacks', label: 'Callbacks', icon: Phone, divider: true },
     ] : []),
   ];
@@ -172,7 +180,29 @@ export default function EmployeeScheduler() {
             </span>
           </button>
         }
-        rightContent={isAdmin && <CoverageAlertButton />}
+        rightContent={isAdmin && (
+          <div className="flex items-center gap-2">
+            <div className="flex items-center rounded-lg bg-white/5 border border-white/10 p-0.5 backdrop-blur-sm relative z-50">
+              <button
+                onClick={() => switchView('admin')}
+                title="Admin view"
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${adminView ? 'bg-red-500/30 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                <Shield className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Admin</span>
+              </button>
+              <button
+                onClick={() => switchView('user')}
+                title="My view — what a regular employee sees"
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-all ${!adminView ? 'bg-white/15 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>My View</span>
+              </button>
+            </div>
+            {adminView && <CoverageAlertButton />}
+          </div>
+        )}
       />
 
       <ContentContainer maxWidth="7xl">
@@ -201,7 +231,7 @@ export default function EmployeeScheduler() {
                     );
                   })}
                 </nav>
-                {isAdmin && (
+                {adminView && (
                   <div className="p-3 border-t border-red-900/40">
                     <button onClick={() => { setShowCallbackList(true); setShowNavDrawer(false); }} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs text-slate-400 hover:text-orange-300 hover:bg-red-900/20 transition-all">
                       <Users className="w-3.5 h-3.5" />Call Back List
@@ -215,7 +245,7 @@ export default function EmployeeScheduler() {
 
           {/* Tab Content */}
           {activeSection === 'dashboard' && (
-            isAdmin ? (
+            adminView ? (
               <AdminCommandCenter
                 shifts={shifts} stations={stations} apparatus={apparatus}
                 users={users} timeOffRequests={timeOffRequests} shiftSwaps={shiftSwaps}
@@ -233,7 +263,7 @@ export default function EmployeeScheduler() {
                 </div>
                 {/* Dashboard — always visible */}
                 <DashboardTab
-                  isAdmin={isAdmin} myShifts={myShifts} stations={stations}
+                  isAdmin={adminView} myShifts={myShifts} stations={stations}
                   myTimeOffRequests={myTimeOffRequests} mySwaps={mySwaps}
                   leaveBalance={leaveBalance} currentUser={currentUser}
                   shifts={shifts} users={users} timeOffRequests={timeOffRequests}
@@ -248,12 +278,12 @@ export default function EmployeeScheduler() {
             <CalendarTab shifts={shifts} stations={stations} apparatus={apparatus} timeOffRequests={timeOffRequests} onDayClick={(day) => { setSelectedDate(day); setShowStaffingModal(true); }} month={currentMonth} onMonthChange={setCurrentMonth} />
           )}
           {activeSection === 'requests' && (
-            <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} apparatus={apparatus} users={users} currentUser={currentUser} isAdmin={isAdmin} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} onCancel={cancelTimeOffMutation.mutate} onBulkApprove={approveTimeOffMutation.mutateAsync} />
+            <RequestsTab allTimeOffRequests={timeOffRequests} allSwaps={shiftSwaps} manualShifts={manualShifts} stations={stations} apparatus={apparatus} users={users} currentUser={currentUser} isAdmin={adminView} shifts={shifts} onApprove={approveTimeOffMutation.mutate} onDeny={denyTimeOffMutation.mutate} onCancel={cancelTimeOffMutation.mutate} onBulkApprove={approveTimeOffMutation.mutateAsync} />
           )}
-          {isAdmin && activeSection === 'payroll' && (
+          {adminView && activeSection === 'payroll' && (
             <PayrollExport users={users} stations={stations} />
           )}
-          {isAdmin && activeSection === 'callbacks' && (
+          {adminView && activeSection === 'callbacks' && (
             <CallbackManager stations={stations} currentUser={currentUser} shifts={shifts} apparatus={apparatus} timeOffRequests={timeOffRequests} />
           )}
         </div>
