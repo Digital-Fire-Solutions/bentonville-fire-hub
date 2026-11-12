@@ -1,0 +1,86 @@
+{
+  "name": "CalendarSync",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Owner of this calendar sync setting"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether shifts are pushed to the user's personal calendar"
+    },
+    "calendar_id": {
+      "type": "string",
+      "default": "primary",
+      "description": "Google calendar the events are written to"
+    },
+    "last_synced_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last successful sync"
+    },
+    "last_sync_summary": {
+      "type": "string",
+      "description": "Short summary of the last sync result"
+    },
+    "last_error": {
+      "type": "string",
+      "description": "Last sync error, if any"
+    }
+  },
+  "required": [
+    "user_email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

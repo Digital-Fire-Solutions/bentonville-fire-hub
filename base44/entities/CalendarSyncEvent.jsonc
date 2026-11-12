@@ -1,0 +1,99 @@
+{
+  "name": "CalendarSyncEvent",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Owner email"
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "shift",
+        "time_off"
+      ],
+      "description": "What this calendar event came from"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "ID of the EmployeeShift or TimeOffRequest record"
+    },
+    "google_event_id": {
+      "type": "string",
+      "description": "Google Calendar event ID"
+    },
+    "calendar_id": {
+      "type": "string",
+      "default": "primary",
+      "description": "Calendar the event lives in"
+    },
+    "signature": {
+      "type": "string",
+      "description": "Fingerprint of the synced content, used to skip unchanged events"
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Start date of the source record"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Event title at time of sync"
+    }
+  },
+  "required": [
+    "user_email",
+    "source_type",
+    "source_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

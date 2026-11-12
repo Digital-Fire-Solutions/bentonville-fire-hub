@@ -1,8 +1,9 @@
 import React from 'react';
-import { User, Star, SlidersHorizontal, LogOut } from 'lucide-react';
+import { User, Star, SlidersHorizontal, LogOut, CalendarDays } from 'lucide-react';
 
 export const PROFILE_TABS = [
   { id: 'profile', label: 'Profile', shortLabel: 'Profile', icon: User, color: 'from-cyan-500 to-blue-600' },
+  { id: 'calendar', label: 'Calendar Sync', shortLabel: 'Calendar', icon: CalendarDays, color: 'from-sky-500 to-indigo-600' },
   { id: 'favorites', label: 'Favorites', shortLabel: 'Favorites', icon: Star, color: 'from-amber-500 to-orange-600' },
   {
     id: 'display',
@@ -17,7 +18,7 @@ export const PROFILE_TABS = [
 export default function ProfileTabs({ activeTab, onChange }) {
   return (
     <div className="sticky top-[78px] md:top-[98px] z-30 mb-5 rounded-xl border border-white/10 bg-slate-950/90 backdrop-blur-xl p-1.5 shadow-lg">
-      <div className="grid grid-cols-4 gap-1">
+      <div className="grid grid-cols-5 gap-1">
         {PROFILE_TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

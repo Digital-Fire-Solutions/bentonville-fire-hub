@@ -3,6 +3,7 @@ import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { useMyPreferences } from './hooks/useUserPreferences';
+import { useCalendarAutoSync } from './hooks/useCalendarAutoSync';
 import { createPageUrl } from '@/utils';
 
 
@@ -46,6 +47,9 @@ export default function Layout({ children }) {
   }, []);
 
   const { data: preferences } = useMyPreferences(currentUser?.email);
+
+  // Keep the user's linked personal calendar in step with their shifts
+  useCalendarAutoSync(currentUser?.email);
 
   const { data: appTheme } = useQuery({
     queryKey: ['app-theme'],
