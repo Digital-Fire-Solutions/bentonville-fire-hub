@@ -540,6 +540,19 @@ export default function Layout({ children }) {
             </button>
           ));
         })()}
+
+        <div className="mt-auto pt-2">
+          <div className="h-px bg-white/10 mb-2" />
+          <button
+            onClick={() => navigate(createPageUrl('Profile'))}
+            className={`sidebar-nav-item ${pathLower.includes('/profile') || pathLower.includes('/settings') ? 'active' : ''}`}
+          >
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span>My Profile</span>
+          </button>
+        </div>
       </nav>
 
       <div className="main-content-with-sidebar overflow-hidden">

@@ -32,7 +32,10 @@ export default function ChatBubble() {
     enabled: !!currentUser?.email
   });
 
-  const shift = preferences?.shift;
+  // The platoon an administrator assigned wins, so chat rooms always match the
+  // roster and schedule; the self-selected value is only a fallback for crew
+  // who have no assignment yet.
+  const shift = currentUser?.assigned_shift || preferences?.shift;
   const specialtyTeam = preferences?.specialty_team;
 
   // Fetch all messages for unread badge calculation
@@ -131,7 +134,7 @@ export default function ChatBubble() {
           <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
                 <MessageCircle className="w-12 h-12 text-slate-500 mb-4" />
                 <h3 className="text-white font-semibold mb-2">No Shift Selected</h3>
-                <p className="text-slate-400 text-sm">Please select your shift in Settings to access the messaging center.</p>
+                <p className="text-slate-400 text-sm">Please select your shift on your profile to access the messaging center.</p>
               </div> :
           selectedGroup ?
           <ChatWindow

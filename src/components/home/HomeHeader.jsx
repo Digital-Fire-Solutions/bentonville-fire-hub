@@ -96,7 +96,7 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
               {isAdmin ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className={`${btnBase} p-2`} title="Settings">
+                    <button className={`${btnBase} p-2`} title="Account">
                       <Settings className="w-4 h-4 text-slate-300" />
                     </button>
                   </DropdownMenuTrigger>
@@ -114,8 +114,8 @@ export default function HomeHeader({ isAdmin, currentUser, appCustomization, bur
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : (
-                <Link to={createPageUrl('Profile')} className={`${btnBase} p-2`} title="Profile">
-                  <Settings className="w-4 h-4 text-slate-300" />
+                <Link to={createPageUrl('Profile')} className={`${btnBase} p-2`} title="My Profile">
+                  <User className="w-4 h-4 text-slate-300" />
                 </Link>
               )}
             </div>
