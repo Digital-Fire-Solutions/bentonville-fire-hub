@@ -172,7 +172,7 @@ export default function QuickOTWidget({ isAdmin, currentUser }) {
             <DollarSign className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="font-bold text-white text-sm">Quick OT Board</h3>
+            <h3 className="font-bold text-white text-sm">Callback Board</h3>
             <p className="text-[10px] text-green-400">
               {filteredItems.length} opportunities • {totalOTHours}hrs available
             </p>
