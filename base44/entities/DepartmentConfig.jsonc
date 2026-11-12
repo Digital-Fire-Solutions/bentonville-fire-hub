@@ -2,6 +2,15 @@
   "name": "DepartmentConfig",
   "type": "object",
   "properties": {
+    "department_name": {
+      "type": "string",
+      "description": "Full department name"
+    },
+    "time_zone": {
+      "type": "string",
+      "default": "America/Chicago",
+      "description": "IANA time zone for the department (e.g. America/Chicago, America/Los_Angeles). Drives shift times, calendar sync, and date boundaries."
+    },
     "uses_stations": {
       "type": "boolean",
       "default": true,
@@ -28,10 +37,6 @@
         "Other"
       ],
       "description": "Custom apparatus type labels for this department"
-    },
-    "department_name": {
-      "type": "string",
-      "description": "Full department name"
     },
     "rotation_pattern": {
       "type": "string",

@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import {
-  TIME_ZONE,
+  getDepartmentTimeZone,
   addDays,
   toDateString,
   shiftTimes,
@@ -13,9 +13,9 @@ const WINDOW_PAST_DAYS = 60;
 const WINDOW_FUTURE_DAYS = 365;
 const CALENDAR_NAME = 'Bentonville Fire Hub';
 
-function zoneOffsetMinutes(utcDate) {
+function zoneOffsetMinutes(utcDate, timeZone) {
   const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: TIME_ZONE,
+    timeZone,
     hour12: false,
     year: 'numeric',
     month: '2-digit',
@@ -37,9 +37,9 @@ function zoneOffsetMinutes(utcDate) {
   return (asUtc - utcDate.getTime()) / 60000;
 }
 
-function localToUtc(dateString, timeString) {
+function localToUtc(dateString, timeString, timeZone) {
   const naive = new Date(`${dateString}T${timeString}Z`);
-  const offset = zoneOffsetMinutes(naive);
+  const offset = zoneOffsetMinutes(naive, timeZone);
   return new Date(naive.getTime() - offset * 60000);
 }
 
@@ -73,7 +73,7 @@ function fold(line) {
   return chunks.join('\r\n ');
 }
 
-function shiftEvent(shift) {
+function shiftEvent(shift, timeZone) {
   if (!shift || !shift.start_date) return null;
   const { startTime, endLocal } = shiftTimes(shift);
   const label = shiftLabel(shift);
@@ -85,8 +85,8 @@ function shiftEvent(shift) {
     description: shiftDetails(shift).join('\n'),
     location: shift.station || '',
     all_day: false,
-    start: stampUtc(localToUtc(shift.start_date, startTime)),
-    end: stampUtc(localToUtc(endDatePart, endTimePart.slice(0, 5))),
+    start: stampUtc(localToUtc(shift.start_date, startTime, timeZone)),
+    end: stampUtc(localToUtc(endDatePart, endTimePart.slice(0, 5), timeZone)),
   };
 }
 
@@ -165,8 +165,10 @@ export default async function (req) {
       ),
     ]);
 
+    const timeZone = await getDepartmentTimeZone(base44);
+
     const events = [
-      ...shiftPage.items.filter((s) => s.status !== 'cancelled').map(shiftEvent),
+      ...shiftPage.items.filter((s) => s.status !== 'cancelled').map((s) => shiftEvent(s, timeZone)),
       ...timeOffPage.items.map(timeOffEvent),
     ].filter(Boolean);
 

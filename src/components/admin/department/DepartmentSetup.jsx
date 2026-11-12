@@ -9,6 +9,7 @@ import StationManager from './StationManager';
 import ApparatusManager from './ApparatusManager';
 import RanksManager from './RanksManager';
 import RotationSettings from './RotationSettings';
+import TimeZoneSettings from './TimeZoneSettings';
 
 const TABS = [
   { id: 'stations', label: 'Stations', icon: Building2 },
@@ -93,6 +94,8 @@ function DeptConfigPanel() {
           </button>
         </div>
       </div>
+
+      <TimeZoneSettings />
 
       <RotationSettings />
 

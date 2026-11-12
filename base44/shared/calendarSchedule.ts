@@ -1,4 +1,4 @@
-export const TIME_ZONE = 'America/Chicago';
+export const DEFAULT_TIME_ZONE = 'America/Chicago';
 export const DEFAULT_START_TIME = '07:00';
 
 export function pad(value) {
@@ -51,4 +51,25 @@ export function shiftDetails(shift) {
 
 export function timeOffLabel(record) {
   return `Time Off – ${titleCase(record.leave_type || 'Leave')}`;
+}
+
+export function isValidTimeZone(timeZone) {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone });
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+// The department's configured zone (admin dashboard → Department Setup → Dept Config).
+export async function getDepartmentTimeZone(base44) {
+  try {
+    const page = await base44.asServiceRole.entities.DepartmentConfig.filter({}, { limit: 1 });
+    const zone = page?.items?.[0]?.time_zone;
+    if (zone && isValidTimeZone(zone)) return zone;
+  } catch (error) {
+    // fall back to the default zone
+  }
+  return DEFAULT_TIME_ZONE;
 }

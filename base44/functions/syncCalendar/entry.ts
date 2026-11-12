@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import {
-  TIME_ZONE,
+  getDepartmentTimeZone,
   addDays,
   toDateString,
   shiftTimes,
@@ -36,7 +36,7 @@ async function googleRequest(token, path, options = {}) {
   return text ? JSON.parse(text) : null;
 }
 
-function shiftItem(shift) {
+function shiftItem(shift, timeZone) {
   if (!shift || !shift.start_date) return null;
   const { startLocal: startIso, endLocal: endIso } = shiftTimes(shift);
   const label = shiftLabel(shift);
@@ -50,8 +50,8 @@ function shiftItem(shift) {
     description: details.join('\n'),
     location: shift.station || '',
     starts_at: shift.start_date,
-    start: { dateTime: startIso, timeZone: TIME_ZONE },
-    end: { dateTime: endIso, timeZone: TIME_ZONE },
+    start: { dateTime: startIso, timeZone },
+    end: { dateTime: endIso, timeZone },
   };
 }
 
@@ -109,8 +109,10 @@ async function runSync(base44, user, token) {
     ),
   ]);
 
+  const timeZone = await getDepartmentTimeZone(base44);
+
   const desired = [
-    ...shiftPage.items.filter(s => s.status !== 'cancelled').map(shiftItem),
+    ...shiftPage.items.filter(s => s.status !== 'cancelled').map(s => shiftItem(s, timeZone)),
     ...timeOffPage.items.map(timeOffItem),
   ].filter(Boolean);
 
