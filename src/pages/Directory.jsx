@@ -73,7 +73,12 @@ export default function Directory() {
   ), [people, rankMap, emsColorMap]);
 
   const filterGroups = useMemo(() => {
-    const shiftValues = Array.from(new Set(directory.map(p => p.assigned_shift).filter(Boolean))).sort();
+    const shiftValues = Array.from(new Set(directory.map(p => p.assigned_shift).filter(Boolean)))
+      .sort((a, b) => {
+        if (a === 'Administration') return -1;
+        if (b === 'Administration') return 1;
+        return a.localeCompare(b);
+      });
 
     const rankOptions = [];
     const seenRanks = new Set();
